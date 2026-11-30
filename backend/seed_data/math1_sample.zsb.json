@@ -1,0 +1,1061 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-11-28T18:30:00+08:00",
+  "meta": {
+    "title": "高等数学（一）-极限、导数、积分与微分方程精选共享包",
+    "exam_year_ref": 2026,
+    "joint_group": "ligong3",
+    "license": "CC-BY-4.0",
+    "source_ref": "自编样例"
+  },
+  "subjects": [
+    {
+      "code": "math1",
+      "name": "高等数学（一）",
+      "category": "professional",
+      "sort_order": 3
+    }
+  ],
+  "knowledge_nodes": [
+    {
+      "uid": "node-math1-ch1",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "函数与极限",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "函数性质、数列与函数极限、无穷小比较。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch1-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch1",
+      "title": "函数概念与性质",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "定义域、复合函数、初等函数与连续性。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch1-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch1",
+      "title": "数列与函数极限",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "两个重要极限、夹逼准则、极限运算法则。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-math1-ch1-s3",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch1",
+      "title": "无穷小与等价无穷小",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "无穷小阶的比较与常用等价替换。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-math1-ch2",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "导数与微分",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "导数定义、求导法则、微分与高阶导数。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-math1-ch2-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch2",
+      "title": "导数定义与计算",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "基本求导公式、复合函数与隐函数求导。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch2-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch2",
+      "title": "微分与高阶导数",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "微分形式不变性、二阶及高阶导数。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-math1-ch3",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "积分学",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "不定积分、定积分及其应用。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-math1-ch3-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch3",
+      "title": "不定积分",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "换元积分法、分部积分法。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch3-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch3",
+      "title": "定积分及其应用",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "牛顿-莱布尼茨公式、面积与体积。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-math1-ch4",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "常微分方程",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "一阶微分方程与二阶常系数线性微分方程。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-math1-ch4-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch4",
+      "title": "一阶微分方程",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "可分离变量方程、一阶线性方程。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch4-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch4",
+      "title": "二阶常系数线性微分方程",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "特征方程与通解结构。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-math1-ch5",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "向量与解析几何",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "向量代数、平面与直线方程。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-math1-ch5-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch5",
+      "title": "向量代数",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "数量积、向量积与混合积。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch5-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch5",
+      "title": "平面与直线",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "点法式平面方程、对称式直线方程。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-math1-ch6",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "多元函数微积分",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "偏导数、全微分与二重积分。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-math1-ch6-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch6",
+      "title": "偏导数与全微分",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "偏导数计算、全微分与复合函数求导。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch6-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch6",
+      "title": "二重积分",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "直角坐标与极坐标下的二重积分计算。",
+      "sort_order": 2
+    }
+  ],
+  "questions": [
+    {
+      "uid": "q-math1-0001",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "single",
+      "stem_md": "极限 $\\lim\\limits_{x \\to 0} \\frac{\\sin x}{x}$ 的值为（ ）。",
+      "options_json": {
+        "A": "0",
+        "B": "1",
+        "C": "2",
+        "D": "不存在"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "第一重要极限：$\\lim\\limits_{x \\to 0} \\frac{\\sin x}{x}=1$。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "重要极限"
+      ]
+    },
+    {
+      "uid": "q-math1-0002",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "single",
+      "stem_md": "设 $y=x\\ln x$，则 $y'(1)=$（ ）。",
+      "options_json": {
+        "A": "0",
+        "B": "1",
+        "C": "2",
+        "D": "e"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "$y'=\\ln x+x\\cdot\\frac{1}{x}=\\ln x+1$，故 $y'(1)=1$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "导数",
+        "乘积法则"
+      ]
+    },
+    {
+      "uid": "q-math1-0003",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "q_type": "single",
+      "stem_md": "$\\int_0^1 2x\\,dx=$（ ）。",
+      "options_json": {
+        "A": "0",
+        "B": "$\\frac{1}{2}$",
+        "C": "1",
+        "D": "2"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "$\\int_0^1 2x\\,dx=\\left.x^2\\right|_0^1=1$。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "定积分"
+      ]
+    },
+    {
+      "uid": "q-math1-0004",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s1",
+      "q_type": "single",
+      "stem_md": "微分方程 $y'=2x$ 的通解为（ ）。",
+      "options_json": {
+        "A": "$y=x^2$",
+        "B": "$y=x^2+C$",
+        "C": "$y=2x^2+C$",
+        "D": "$y=Cx^2$"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "两边积分得 $y=\\int 2x\\,dx=x^2+C$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "微分方程",
+        "通解"
+      ]
+    },
+    {
+      "uid": "q-math1-0005",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s1",
+      "q_type": "single",
+      "stem_md": "已知 $\\vec a=(1,2,-1)$，$\\vec b=(2,0,1)$，则 $\\vec a\\cdot\\vec b=$（ ）。",
+      "options_json": {
+        "A": "-1",
+        "B": "0",
+        "C": "1",
+        "D": "3"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "$\\vec a\\cdot\\vec b=1\\times 2+2\\times 0+(-1)\\times 1=1$。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "向量",
+        "数量积"
+      ]
+    },
+    {
+      "uid": "q-math1-0006",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "$\\lim\\limits_{n\\to\\infty}\\left(1+\\frac{1}{n}\\right)^n=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "e",
+              "$e$",
+              "e^1"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "第二重要极限：$\\lim\\limits_{n\\to\\infty}\\left(1+\\frac{1}{n}\\right)^n=e$。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "重要极限"
+      ]
+    },
+    {
+      "uid": "q-math1-0007",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s3",
+      "q_type": "fill",
+      "stem_md": "$\\lim\\limits_{x\\to 0}\\frac{1-\\cos x}{x^2}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "1/2",
+              "0.5",
+              "$\\frac{1}{2}$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "当 $x\\to 0$ 时 $1-\\cos x\\sim\\frac{x^2}{2}$，故极限为 $\\frac{1}{2}$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "等价无穷小"
+      ]
+    },
+    {
+      "uid": "q-math1-0008",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "q_type": "fill",
+      "stem_md": "$\\int x e^x\\,dx=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "e^x(x-1)+C",
+              "(x-1)e^x+C",
+              "$e^x(x-1)+C$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "分部积分：$\\int x e^x\\,dx=x e^x-\\int e^x\\,dx=e^x(x-1)+C$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "分部积分"
+      ]
+    },
+    {
+      "uid": "q-math1-0009",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s2",
+      "q_type": "fill",
+      "stem_md": "设 $D$ 为单位圆盘 $x^2+y^2\\le 1$，则 $\\iint_D 1\\,d\\sigma=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "\\pi",
+              "π",
+              "$\\pi$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "单位圆面积为 $\\pi$，即 $\\iint_D 1\\,d\\sigma=\\pi$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "二重积分",
+        "极坐标"
+      ]
+    },
+    {
+      "uid": "q-math1-0010",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s3",
+      "q_type": "calc",
+      "stem_md": "求极限 $\\lim\\limits_{x\\to 0}\\frac{\\tan x-\\sin x}{x^3}$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：$\\tan x-\\sin x=\\sin x\\left(\\frac{1}{\\cos x}-1\\right)=\\sin x\\cdot\\frac{1-\\cos x}{\\cos x}$。\n\n当 $x\\to 0$ 时，$\\sin x\\sim x$，$1-\\cos x\\sim\\frac{x^2}{2}$，$\\cos x\\to 1$，所以\n\n$$\\lim_{x\\to 0}\\frac{\\tan x-\\sin x}{x^3}=\\lim_{x\\to 0}\\frac{x\\cdot\\frac{x^2}{2}}{x^3}=\\frac{1}{2}.$$",
+        "scoring_points": [
+          {
+            "keyword": "恒等变形",
+            "score": 3,
+            "description": "将 tan x - sin x 化为 sin x(1-cos x)/cos x"
+          },
+          {
+            "keyword": "等价无穷小",
+            "score": 4,
+            "description": "正确使用 sin x ~ x、1-cos x ~ x^2/2"
+          },
+          {
+            "keyword": "结果",
+            "score": 3,
+            "description": "得出极限值 1/2"
+          }
+        ]
+      },
+      "analysis_md": "先通分或提取公因式，把差式化成乘积，再用等价无穷小替换，避免直接对 tan x 和 sin x 分别替换。",
+      "scoring_points_json": [
+        {
+          "keyword": "恒等变形",
+          "score": 3,
+          "description": "将 tan x - sin x 化为 sin x(1-cos x)/cos x"
+        },
+        {
+          "keyword": "等价无穷小",
+          "score": 4,
+          "description": "正确使用 sin x ~ x、1-cos x ~ x^2/2"
+        },
+        {
+          "keyword": "结果",
+          "score": 3,
+          "description": "得出极限值 1/2"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "计算题",
+        "等价无穷小"
+      ]
+    },
+    {
+      "uid": "q-math1-0011",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "q_type": "calc",
+      "stem_md": "求不定积分 $\\int x^2\\ln x\\,dx$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：令 $u=\\ln x$，$dv=x^2\\,dx$，则 $du=\\frac{1}{x}dx$，$v=\\frac{x^3}{3}$。由分部积分公式得\n\n$$\\int x^2\\ln x\\,dx=\\frac{x^3}{3}\\ln x-\\int\\frac{x^3}{3}\\cdot\\frac{1}{x}dx=\\frac{x^3}{3}\\ln x-\\frac{x^3}{9}+C.$$",
+        "scoring_points": [
+          {
+            "keyword": "分部积分",
+            "score": 3,
+            "description": "正确选取 u=ln x，dv=x^2 dx"
+          },
+          {
+            "keyword": "求导积分",
+            "score": 3,
+            "description": "正确得到 du=dx/x，v=x^3/3"
+          },
+          {
+            "keyword": "结果",
+            "score": 4,
+            "description": "得到 x^3/3 ln x - x^3/9 + C"
+          }
+        ]
+      },
+      "analysis_md": "对数函数优先作 u，幂函数作 dv，这是分部积分的“反对幂指三”选 u 顺序。",
+      "scoring_points_json": [
+        {
+          "keyword": "分部积分",
+          "score": 3,
+          "description": "正确选取 u=ln x，dv=x^2 dx"
+        },
+        {
+          "keyword": "求导积分",
+          "score": 3,
+          "description": "正确得到 du=dx/x，v=x^3/3"
+        },
+        {
+          "keyword": "结果",
+          "score": 4,
+          "description": "得到 x^3/3 ln x - x^3/9 + C"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "计算题",
+        "分部积分"
+      ]
+    },
+    {
+      "uid": "q-math1-0012",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s2",
+      "q_type": "calc",
+      "stem_md": "求微分方程 $y''-3y'+2y=0$ 的通解。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：特征方程为 $r^2-3r+2=0$，即 $(r-1)(r-2)=0$，特征根为 $r_1=1$，$r_2=2$。\n\n两个特征根为不相等的实根，故通解为\n\n$$y=C_1e^{x}+C_2e^{2x},$$\n\n其中 $C_1,C_2$ 为任意常数。",
+        "scoring_points": [
+          {
+            "keyword": "特征方程",
+            "score": 3,
+            "description": "写出 r^2-3r+2=0"
+          },
+          {
+            "keyword": "特征根",
+            "score": 3,
+            "description": "解得 r1=1，r2=2"
+          },
+          {
+            "keyword": "通解",
+            "score": 4,
+            "description": "写出 C1 e^x + C2 e^{2x}"
+          }
+        ]
+      },
+      "analysis_md": "二阶常系数齐次线性方程：写特征方程—求特征根—按实根/重根/复根三种情形写通解。",
+      "scoring_points_json": [
+        {
+          "keyword": "特征方程",
+          "score": 3,
+          "description": "写出 r^2-3r+2=0"
+        },
+        {
+          "keyword": "特征根",
+          "score": 3,
+          "description": "解得 r1=1，r2=2"
+        },
+        {
+          "keyword": "通解",
+          "score": 4,
+          "description": "写出 C1 e^x + C2 e^{2x}"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "计算题",
+        "微分方程"
+      ]
+    },
+    {
+      "uid": "q-math1-0013",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s2",
+      "q_type": "calc",
+      "stem_md": "计算 $\\iint_D (x+y)\\,d\\sigma$，其中 $D$ 由直线 $y=x$、$x=1$ 与 $x$ 轴围成。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：积分区域 $D=\\{(x,y)\\mid 0\\le x\\le 1,\\ 0\\le y\\le x\\}$。化为累次积分：\n\n$$\\iint_D(x+y)d\\sigma=\\int_0^1\\int_0^x(x+y)\\,dy\\,dx=\\int_0^1\\left(x^2+\\frac{x^2}{2}\\right)dx=\\frac{3}{2}\\cdot\\frac{1}{3}=\\frac{1}{2}.$$",
+        "scoring_points": [
+          {
+            "keyword": "积分区域",
+            "score": 3,
+            "description": "正确写出 0≤x≤1，0≤y≤x"
+          },
+          {
+            "keyword": "累次积分",
+            "score": 3,
+            "description": "正确化为先 y 后 x 的累次积分"
+          },
+          {
+            "keyword": "结果",
+            "score": 4,
+            "description": "计算得 1/2"
+          }
+        ]
+      },
+      "analysis_md": "先画区域再定限：三角形区域用先 y 后 x 最简单，内层上限是 y=x。",
+      "scoring_points_json": [
+        {
+          "keyword": "积分区域",
+          "score": 3,
+          "description": "正确写出 0≤x≤1，0≤y≤x"
+        },
+        {
+          "keyword": "累次积分",
+          "score": 3,
+          "description": "正确化为先 y 后 x 的累次积分"
+        },
+        {
+          "keyword": "结果",
+          "score": 4,
+          "description": "计算得 1/2"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "计算题",
+        "二重积分"
+      ]
+    },
+    {
+      "uid": "q-math1-0014",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "fill",
+      "stem_md": "设 $f(x)=x^3+2x$，则 $f'(1)=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "5"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$f'(x)=3x^2+2$，故 $f'(1)=3+2=5$。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "导数"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "uid": "card-math1-0001",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "source_question_uid": "q-math1-0001",
+      "source_note_uid": "note-math1-0001",
+      "card_type": "basic",
+      "front_md": "第一重要极限是什么？",
+      "back_md": "$\\lim\\limits_{x\\to 0}\\frac{\\sin x}{x}=1$。注意分子分母必须同阶且趋于 0。",
+      "mnemonic_hint": "零比零，正弦比自变量等于一。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "重要极限"
+      ]
+    },
+    {
+      "uid": "card-math1-0002",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "source_question_uid": "q-math1-0006",
+      "source_note_uid": "note-math1-0001",
+      "card_type": "basic",
+      "front_md": "第二重要极限是什么？",
+      "back_md": "$\\lim\\limits_{x\\to\\infty}\\left(1+\\frac{1}{x}\\right)^x=e$，也可写成 $\\lim\\limits_{x\\to 0}(1+x)^{1/x}=e$。",
+      "mnemonic_hint": "一加无穷小，外面套个倒数，极限就是 e。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "重要极限"
+      ]
+    },
+    {
+      "uid": "card-math1-0003",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s3",
+      "source_question_uid": "q-math1-0007",
+      "source_note_uid": "note-math1-0001",
+      "card_type": "cloze",
+      "front_md": "当 $x\\to 0$ 时：$\\sin x\\sim$ {{c1::x}}，$\\tan x\\sim$ {{c1::x}}，$1-\\cos x\\sim$ {{c2::x^2/2}}，$\\ln(1+x)\\sim$ {{c1::x}}，$e^x-1\\sim$ {{c1::x}}。",
+      "back_md": "等价无穷小替换只适用于乘除因子，加减项中直接替换容易出错。",
+      "mnemonic_hint": "正弦正切对数指数都约等于 x，只有余弦差是 x²/2。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "等价无穷小"
+      ]
+    },
+    {
+      "uid": "card-math1-0004",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "source_question_uid": "q-math1-0002",
+      "source_note_uid": null,
+      "card_type": "basic",
+      "front_md": "基本求导公式：$(x^n)'$、$(\\sin x)'$、$(\\cos x)'$、$(e^x)'$、$(\\ln x)'$ 分别是什么？",
+      "back_md": "$(x^n)'=nx^{n-1}$；$(\\sin x)'=\\cos x$；$(\\cos x)'=-\\sin x$；$(e^x)'=e^x$；$(\\ln x)'=\\frac{1}{x}$。",
+      "mnemonic_hint": "幂降一次，正弦变余弦，余弦多负号，指数不变，对数变倒数。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "求导公式"
+      ]
+    },
+    {
+      "uid": "card-math1-0005",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "basic",
+      "front_md": "基本积分公式：$\\int x^n dx$、$\\int\\frac{1}{x}dx$、$\\int e^x dx$、$\\int\\cos x\\,dx$ 分别是什么？",
+      "back_md": "$\\int x^n dx=\\frac{x^{n+1}}{n+1}+C\\ (n \\neq -1)$；$\\int\\frac{1}{x}dx=\\ln|x|+C$；$\\int e^x dx=e^x+C$；$\\int\\cos x\\,dx=\\sin x+C$。",
+      "mnemonic_hint": "积分是求导倒着走，别忘常数 C。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "积分公式"
+      ]
+    },
+    {
+      "uid": "card-math1-0006",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "source_question_uid": "q-math1-0011",
+      "source_note_uid": "note-math1-0002",
+      "card_type": "basic",
+      "front_md": "分部积分公式是什么？",
+      "back_md": "$\\int u\\,dv=uv-\\int v\\,du$。选 u 的顺序口诀：反对幂指三。",
+      "mnemonic_hint": "反（反三角）对（对数）幂（幂函数）指（指数）三（三角），越靠前越当 u。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "分部积分"
+      ]
+    },
+    {
+      "uid": "card-math1-0007",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "source_question_uid": "q-math1-0003",
+      "source_note_uid": "note-math1-0002",
+      "card_type": "basic",
+      "front_md": "牛顿-莱布尼茨公式是什么？",
+      "back_md": "若 $F'(x)=f(x)$，则 $\\int_a^b f(x)dx=F(b)-F(a)$。",
+      "mnemonic_hint": "定积分 = 原函数在上限的值减下限的值。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "定积分"
+      ]
+    },
+    {
+      "uid": "card-math1-0008",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s2",
+      "source_question_uid": "q-math1-0012",
+      "source_note_uid": null,
+      "card_type": "cloze",
+      "front_md": "二阶常系数齐次方程 $y''+py'+qy=0$：特征根为两个不等实根时通解为 {{c1::C1 e^{r1 x}+C2 e^{r2 x}}}；二重根时通解为 {{c2::(C1+C2 x)e^{r x}}}；共轭复根 $\\alpha\\pm\\beta i$ 时通解为 {{c3::e^{\\alpha x}(C1\\cos\\beta x+C2\\sin\\beta x)}}。",
+      "back_md": "先写特征方程 r²+pr+q=0，再按三种根的情形套通解。",
+      "mnemonic_hint": "异根两条指数，重根乘个 x，复根套三角。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "微分方程"
+      ]
+    },
+    {
+      "uid": "card-math1-0009",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s1",
+      "source_question_uid": "q-math1-0005",
+      "source_note_uid": null,
+      "card_type": "basic",
+      "front_md": "向量数量积与向量积的坐标公式分别是什么？",
+      "back_md": "$\\vec a\\cdot\\vec b=a_1b_1+a_2b_2+a_3b_3$；$\\vec a\\times\\vec b=(a_2b_3-a_3b_2,\\ a_3b_1-a_1b_3,\\ a_1b_2-a_2b_1)$。",
+      "mnemonic_hint": "点积对应相乘再相加，叉积交叉相乘再相减。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "向量"
+      ]
+    },
+    {
+      "uid": "card-math1-0010",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s2",
+      "source_question_uid": "q-math1-0013",
+      "source_note_uid": null,
+      "card_type": "basic",
+      "front_md": "二重积分在直角坐标下如何化为累次积分？",
+      "back_md": "若 $D=\\{(x,y)\\mid a\\le x\\le b,\\ \\varphi_1(x)\\le y\\le\\varphi_2(x)\\}$，则 $\\iint_D f(x,y)d\\sigma=\\int_a^b dx\\int_{\\varphi_1(x)}^{\\varphi_2(x)}f(x,y)dy$。",
+      "mnemonic_hint": "先画图、后定限，外层常数限，内层函数限。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "二重积分"
+      ]
+    }
+  ],
+  "knowledge_notes": [
+    {
+      "uid": "note-math1-0001",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s3",
+      "title": "极限与等价无穷小母题套路",
+      "raw_text_md": "# 极限与等价无穷小母题套路\n\n## 一、先判型\n\n拿到极限先代入，识别 $0/0$、$\\infty/\\infty$、$1^\\infty$ 等未定式，再选方法。\n\n## 二、等价无穷小替换\n\n当 $x\\to 0$ 时：$\\sin x\\sim x$，$\\tan x\\sim x$，$\\arcsin x\\sim x$，$\\arctan x\\sim x$，$1-\\cos x\\sim\\frac{x^2}{2}$，$\\ln(1+x)\\sim x$，$e^x-1\\sim x$。\n\n替换只能在乘除因子中整体进行，加减项中直接替换容易出错，必要时先通分或泰勒展开。\n\n## 三、常用套路\n\n$0/0$ 型优先考虑等价无穷小、洛必达法则、泰勒公式；$1^\\infty$ 型化为 $e^{\\lim (f-1)g}$。\n\n## 四、口诀\n\n先定型，再等价；乘除换，加减慎；不行就洛必达，再不行上泰勒。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 109,
+          "end": 138,
+          "text": "$\\sin x\\sim x$，$\\tan x\\sim x$",
+          "label": "最常用等价"
+        },
+        {
+          "kind": "underline",
+          "start": 236,
+          "end": 276,
+          "text": "替换只能在乘除因子中整体进行，加减项中直接替换容易出错，必要时先通分或泰勒展开。",
+          "label": "替换条件"
+        },
+        {
+          "kind": "bracket",
+          "start": 289,
+          "end": 350,
+          "text": "$0/0$ 型优先考虑等价无穷小、洛必达法则、泰勒公式；$1^\\infty$ 型化为 $e^{\\lim (f-1)g}$。",
+          "label": "题型套路"
+        },
+        {
+          "kind": "box",
+          "start": 361,
+          "end": 391,
+          "text": "先定型，再等价；乘除换，加减慎；不行就洛必达，再不行上泰勒。",
+          "label": "口诀"
+        }
+      ],
+      "mnemonic_text": "先定型，再等价；乘除换，加减慎；不行就洛必达，再不行上泰勒。",
+      "confusable_pairs_json": [
+        {
+          "attr": "等价替换适用范围",
+          "concept": "乘除因子",
+          "note": "加减项中不能直接替换，需先变形"
+        },
+        {
+          "attr": "$1-\\cos x$ 的等价",
+          "concept": "$\\frac{x^2}{2}$",
+          "note": "不是 $x^2$，系数 1/2 容易丢"
+        },
+        {
+          "attr": "$1^\\infty$ 型",
+          "concept": "化为 $e^{\\lim(f-1)g}$",
+          "note": "不要直接写成 1"
+        }
+      ],
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified"
+    },
+    {
+      "uid": "note-math1-0002",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "title": "分部积分与定积分应用套路",
+      "raw_text_md": "# 分部积分与定积分应用套路\n\n## 一、分部积分公式\n\n$$\\int u\\,dv=uv-\\int v\\,du$$\n\n选 $u$ 的顺序口诀：反对幂指三。\n\n## 二、定积分求面积\n\n由 $y=f(x)$、$x=a$、$x=b$ 与 $x$ 轴围成的曲边梯形面积 $S=\\int_a^b|f(x)|dx$。\n\n## 三、旋转体体积\n\n曲线 $y=f(x)$ 绕 $x$ 轴旋转一周所得旋转体体积 $V=\\pi\\int_a^b f^2(x)dx$。\n\n## 四、避坑提醒\n\n定积分换元时，上下限要跟着换；算出原函数后不要再加常数 $C$。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 29,
+          "end": 57,
+          "text": "$$\\int u\\,dv=uv-\\int v\\,du$$",
+          "label": "分部积分公式"
+        },
+        {
+          "kind": "underline",
+          "start": 59,
+          "end": 77,
+          "text": "选 $u$ 的顺序口诀：反对幂指三。",
+          "label": "选 u 顺序"
+        },
+        {
+          "kind": "bracket",
+          "start": 236,
+          "end": 268,
+          "text": "定积分换元时，上下限要跟着换；算出原函数后不要再加常数 $C$。",
+          "label": "避坑核心段"
+        }
+      ],
+      "mnemonic_text": "反对幂指三，越靠前越当 u；换元换限，定积分不加 C。",
+      "confusable_pairs_json": [
+        {
+          "attr": "不定积分结果",
+          "concept": "要加 $C$",
+          "note": "不定积分表示原函数族"
+        },
+        {
+          "attr": "定积分结果",
+          "concept": "不加 $C$",
+          "note": "定积分是一个确定的数"
+        },
+        {
+          "attr": "定积分换元",
+          "concept": "上下限同步换",
+          "note": "换元后仍用原变量回代会出错"
+        }
+      ],
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified"
+    }
+  ],
+  "knowledge_edges": [
+    {
+      "uid": "edge-math1-0001",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch1",
+      "target_node_uid": "node-math1-ch1-s2",
+      "relation_type": "contains",
+      "label": "极限-重要极限"
+    },
+    {
+      "uid": "edge-math1-0002",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch1",
+      "target_node_uid": "node-math1-ch1-s3",
+      "relation_type": "contains",
+      "label": "极限-等价无穷小"
+    },
+    {
+      "uid": "edge-math1-0003",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch2",
+      "target_node_uid": "node-math1-ch2-s1",
+      "relation_type": "contains",
+      "label": "导数-计算"
+    },
+    {
+      "uid": "edge-math1-0004",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch3",
+      "target_node_uid": "node-math1-ch3-s1",
+      "relation_type": "contains",
+      "label": "积分-不定积分"
+    },
+    {
+      "uid": "edge-math1-0005",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch1-s3",
+      "target_node_uid": "node-math1-ch2-s1",
+      "relation_type": "relates",
+      "label": "极限是导数定义的基础"
+    },
+    {
+      "uid": "edge-math1-0006",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch2-s1",
+      "target_node_uid": "node-math1-ch3-s1",
+      "relation_type": "relates",
+      "label": "求导与积分互为逆运算"
+    },
+    {
+      "uid": "edge-math1-0007",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch6-s2",
+      "target_node_uid": "node-math1-ch3-s2",
+      "relation_type": "relates",
+      "label": "二重积分化为累次定积分"
+    }
+  ]
+}

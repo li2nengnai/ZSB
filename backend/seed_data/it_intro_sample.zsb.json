@@ -1,0 +1,1098 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-11-28T18:30:00+08:00",
+  "meta": {
+    "title": "信息技术概论-数制、网络、数据库与算法精选共享包",
+    "exam_year_ref": 2026,
+    "joint_group": "ligong3",
+    "license": "CC-BY-4.0",
+    "source_ref": "自编样例"
+  },
+  "subjects": [
+    {
+      "code": "it_intro",
+      "name": "信息技术概论",
+      "category": "professional",
+      "sort_order": 4
+    }
+  ],
+  "knowledge_nodes": [
+    {
+      "uid": "node-it-ch1",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "数制与编码",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "进制转换、机器数表示与字符编码。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-it-ch1-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch1",
+      "title": "进制转换",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "二、八、十、十六进制之间的相互转换。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-it-ch1-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch1",
+      "title": "原码、反码与补码",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "机器数的符号位表示与补码运算。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-it-ch1-s3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch1",
+      "title": "字符编码",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "ASCII、GB2312、Unicode 与 UTF-8。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-it-ch2",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "计算机硬件与操作系统",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "冯·诺依曼结构、CPU、操作系统与进程管理。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-it-ch2-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch2",
+      "title": "冯·诺依曼结构与CPU",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "五大部件、指令周期与存储程序思想。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-it-ch2-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch2",
+      "title": "操作系统与进程管理",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "操作系统功能、进程与线程、调度与死锁。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-it-ch3",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "计算机网络与子网划分",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "网络体系结构、IP 地址与子网划分。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-it-ch3-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch3",
+      "title": "OSI与TCP/IP模型",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "分层模型、各层协议与封装解封装。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-it-ch3-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch3",
+      "title": "IP地址与子网掩码",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "IP 地址分类、私有地址、子网划分与可用主机数。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-it-ch4",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "数据库与SQL",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "关系模型、范式与 SQL 查询。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-it-ch4-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch4",
+      "title": "关系模型与范式",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "表、行、列、主键、外键与三范式。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-it-ch4-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch4",
+      "title": "SQL查询与约束",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "SELECT、WHERE、GROUP BY、HAVING、ORDER BY 与连接查询。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-it-ch5",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "算法与数据结构基础",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "时间复杂度、线性表、栈队列与树。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-it-ch5-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch5",
+      "title": "时间复杂度",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "大 O 表示法与常见算法复杂度。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-it-ch5-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch5",
+      "title": "线性表、栈与队列",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "顺序表、链表、栈与队列的特性。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-it-ch5-s3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch5",
+      "title": "树与查找",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "二叉树遍历、二叉排序树与二分查找。",
+      "sort_order": 3
+    }
+  ],
+  "questions": [
+    {
+      "uid": "q-it-0001",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s1",
+      "q_type": "single",
+      "stem_md": "二进制数 10111010 转换为十进制数是（ ）。",
+      "options_json": {
+        "A": "170",
+        "B": "186",
+        "C": "202",
+        "D": "234"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "按权展开：1×2^7+0×2^6+1×2^5+1×2^4+1×2^3+0×2^2+1×2^1+0×2^0=128+32+16+8+2=186。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "进制转换"
+      ]
+    },
+    {
+      "uid": "q-it-0002",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s2",
+      "q_type": "single",
+      "stem_md": "8 位补码 11110110 表示的真值是（ ）。",
+      "options_json": {
+        "A": "-9",
+        "B": "-10",
+        "C": "10",
+        "D": "246"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "最高位为 1，是负数。按位取反得 00001001，加 1 得 00001010，即 10，所以真值为 -10。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "补码"
+      ]
+    },
+    {
+      "uid": "q-it-0003",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s1",
+      "q_type": "single",
+      "stem_md": "中央处理器（CPU）主要由（ ）组成。",
+      "options_json": {
+        "A": "运算器和存储器",
+        "B": "控制器和存储器",
+        "C": "运算器和控制器",
+        "D": "输入设备和输出设备"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "CPU 由运算器（ALU）和控制器（CU）组成，存储器、输入输出设备属于主机或外设的其他部件。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "CPU"
+      ]
+    },
+    {
+      "uid": "q-it-0004",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s2",
+      "q_type": "single",
+      "stem_md": "主机地址 192.168.1.100 使用子网掩码 255.255.255.192，其所在子网地址是（ ）。",
+      "options_json": {
+        "A": "192.168.1.0",
+        "B": "192.168.1.64",
+        "C": "192.168.1.96",
+        "D": "192.168.1.128"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "/26 的块大小为 64，子网边界为 0、64、128、192。100 落在 64～127 区间，因此网络地址是 192.168.1.64。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "子网划分"
+      ]
+    },
+    {
+      "uid": "q-it-0005",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s1",
+      "q_type": "multiple",
+      "stem_md": "下列设备中，属于输入设备的有（ ）。",
+      "options_json": {
+        "A": "键盘",
+        "B": "鼠标",
+        "C": "显示器",
+        "D": "扫描仪"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "D"
+        ]
+      },
+      "analysis_md": "键盘、鼠标、扫描仪都向计算机输入信息；显示器属于输出设备。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "输入输出设备"
+      ]
+    },
+    {
+      "uid": "q-it-0006",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s1",
+      "q_type": "multiple",
+      "stem_md": "下列协议中，属于 TCP/IP 模型应用层的有（ ）。",
+      "options_json": {
+        "A": "HTTP",
+        "B": "FTP",
+        "C": "TCP",
+        "D": "DNS"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "D"
+        ]
+      },
+      "analysis_md": "HTTP、FTP、DNS 都属于应用层协议；TCP 属于传输层协议。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "TCP/IP",
+        "应用层"
+      ]
+    },
+    {
+      "uid": "q-it-0007",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s2",
+      "q_type": "judge",
+      "stem_md": "在补码表示中，减法运算可以转化为加法运算来实现。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "补码把减法 a-b 转化为 a+(-b) 的加法，符号位一起参与运算，简化了计算机的运算器设计。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "补码",
+        "运算"
+      ]
+    },
+    {
+      "uid": "q-it-0008",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s1",
+      "q_type": "judge",
+      "stem_md": "在 OSI 参考模型中，IP 协议工作在网络层。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "IP 协议负责逻辑寻址和路由选择，位于 OSI 参考模型的网络层（TCP/IP 模型的网际层）。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "OSI",
+        "IP"
+      ]
+    },
+    {
+      "uid": "q-it-0009",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s1",
+      "q_type": "fill",
+      "stem_md": "十进制数 45 转换为二进制数是 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "101101",
+              "101101B",
+              "(101101)2"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "45=32+8+4+1=2^5+2^3+2^2+2^0，所以二进制为 101101。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "进制转换"
+      ]
+    },
+    {
+      "uid": "q-it-0010",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s2",
+      "q_type": "fill",
+      "stem_md": "子网掩码 255.255.255.224 对应的网络前缀长度是 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "/27",
+              "27"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "224 的二进制是 11100000，占 3 个主机位变网络位，原 /24 加 3 得 /27。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "子网掩码"
+      ]
+    },
+    {
+      "uid": "q-it-0011",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "十进制数 -13 的 8 位补码是 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "11110011",
+              "11110011B"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "-13 的原码为 10001101，反码为 11110010，末位加 1 得补码 11110011。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "补码"
+      ]
+    },
+    {
+      "uid": "q-it-0012",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s2",
+      "q_type": "fill",
+      "stem_md": "查询 student 表中年龄大于 18 的学生姓名，补全 SQL：SELECT ______ FROM student WHERE age > 18;",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "name"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "SELECT 后写要查询的列名 name，FROM 指定表 student，WHERE 过滤 age > 18。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "SQL",
+        "查询"
+      ]
+    },
+    {
+      "uid": "q-it-0013",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s1",
+      "q_type": "calc",
+      "stem_md": "将十进制数 205 分别转换为二进制数和十六进制数，写出转换过程。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：用除 2 取余法，从下往上读余数：\n\n205÷2=102 余 1\n\n102÷2=51 余 0\n\n51÷2=25 余 1\n\n25÷2=12 余 1\n\n12÷2=6 余 0\n\n6÷2=3 余 0\n\n3÷2=1 余 1\n\n1÷2=0 余 1\n\n所以 205=(11001101)2。\n\n二进制每 4 位一组：1100 1101，即 C、D，所以 205=(CD)16。",
+        "scoring_points": [
+          {
+            "keyword": "除2取余",
+            "score": 3,
+            "description": "写出除 2 取余、逆序读取的过程"
+          },
+          {
+            "keyword": "二进制结果",
+            "score": 3,
+            "description": "得到 11001101"
+          },
+          {
+            "keyword": "十六进制结果",
+            "score": 4,
+            "description": "按 4 位一组转换为 CD"
+          }
+        ]
+      },
+      "analysis_md": "十进制转二进制用除 2 取余、逆序排列；二进制转十六进制按 4 位一组，高位不足补 0。",
+      "scoring_points_json": [
+        {
+          "keyword": "除2取余",
+          "score": 3,
+          "description": "写出除 2 取余、逆序读取的过程"
+        },
+        {
+          "keyword": "二进制结果",
+          "score": 3,
+          "description": "得到 11001101"
+        },
+        {
+          "keyword": "十六进制结果",
+          "score": 4,
+          "description": "按 4 位一组转换为 CD"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "计算题",
+        "进制转换"
+      ]
+    },
+    {
+      "uid": "q-it-0014",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s2",
+      "q_type": "calc",
+      "stem_md": "将 192.168.10.0/24 划分为至少 6 个等长子网。求子网掩码、每个子网的可用主机数，并写出前两个子网的网络地址。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：至少 6 个子网，需借 3 位主机位（2^3=8≥6），新前缀为 /24+3=/27，子网掩码为 255.255.255.224。\n\n剩余主机位 5 位，每个子网可用主机数为 2^5-2=30。\n\n块大小为 256-224=32，前两个子网网络地址为 192.168.10.0/27 和 192.168.10.32/27。",
+        "scoring_points": [
+          {
+            "keyword": "借3位",
+            "score": 3,
+            "description": "由 2^3≥6 确定借 3 位主机位"
+          },
+          {
+            "keyword": "子网掩码",
+            "score": 3,
+            "description": "得到 /27 或 255.255.255.224"
+          },
+          {
+            "keyword": "可用主机数",
+            "score": 2,
+            "description": "得到 30 台"
+          },
+          {
+            "keyword": "网络地址",
+            "score": 2,
+            "description": "写出 192.168.10.0 与 192.168.10.32"
+          }
+        ]
+      },
+      "analysis_md": "先由子网数确定借位数，再算新前缀和可用主机数；块大小=256-掩码最后一段，网络地址按块大小递增。",
+      "scoring_points_json": [
+        {
+          "keyword": "借3位",
+          "score": 3,
+          "description": "由 2^3≥6 确定借 3 位主机位"
+        },
+        {
+          "keyword": "子网掩码",
+          "score": 3,
+          "description": "得到 /27 或 255.255.255.224"
+        },
+        {
+          "keyword": "可用主机数",
+          "score": 2,
+          "description": "得到 30 台"
+        },
+        {
+          "keyword": "网络地址",
+          "score": 2,
+          "description": "写出 192.168.10.0 与 192.168.10.32"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "计算题",
+        "子网划分"
+      ]
+    },
+    {
+      "uid": "q-it-0015",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s2",
+      "q_type": "calc",
+      "stem_md": "已知学生表 student(id, name, class_id) 和成绩表 score(id, student_id, score)。写一条 SQL 查询每个班级的平均分，只显示平均分不低于 80 的班级，并按平均分降序排列。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：\n\nSELECT s.class_id, AVG(sc.score) AS avg_score\nFROM student s\nJOIN score sc ON s.id = sc.student_id\nGROUP BY s.class_id\nHAVING AVG(sc.score) >= 80\nORDER BY avg_score DESC;",
+        "scoring_points": [
+          {
+            "keyword": "连接查询",
+            "score": 3,
+            "description": "使用 JOIN ... ON 正确连接 student 与 score"
+          },
+          {
+            "keyword": "分组聚合",
+            "score": 3,
+            "description": "GROUP BY class_id 且使用 AVG 聚合"
+          },
+          {
+            "keyword": "HAVING",
+            "score": 2,
+            "description": "用 HAVING 过滤平均分不低于 80"
+          },
+          {
+            "keyword": "排序",
+            "score": 2,
+            "description": "ORDER BY avg_score DESC"
+          }
+        ]
+      },
+      "analysis_md": "聚合条件不能写在 WHERE 中，要用 HAVING；GROUP BY 的列要与 SELECT 中的非聚合列一致。",
+      "scoring_points_json": [
+        {
+          "keyword": "连接查询",
+          "score": 3,
+          "description": "使用 JOIN ... ON 正确连接 student 与 score"
+        },
+        {
+          "keyword": "分组聚合",
+          "score": 3,
+          "description": "GROUP BY class_id 且使用 AVG 聚合"
+        },
+        {
+          "keyword": "HAVING",
+          "score": 2,
+          "description": "用 HAVING 过滤平均分不低于 80"
+        },
+        {
+          "keyword": "排序",
+          "score": 2,
+          "description": "ORDER BY avg_score DESC"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "计算题",
+        "SQL"
+      ]
+    },
+    {
+      "uid": "q-it-0016",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s2",
+      "q_type": "single",
+      "stem_md": "SQL 中用于对分组结果进行过滤的子句是（ ）。",
+      "options_json": {
+        "A": "WHERE",
+        "B": "GROUP BY",
+        "C": "HAVING",
+        "D": "ORDER BY"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "WHERE 过滤行，HAVING 过滤分组后的结果；GROUP BY 用于分组，ORDER BY 用于排序。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "SQL",
+        "HAVING"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "uid": "card-it-0001",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s2",
+      "source_question_uid": "q-it-0002",
+      "source_note_uid": "note-it-0001",
+      "card_type": "basic",
+      "front_md": "负数的原码、反码、补码如何转换？",
+      "back_md": "符号位固定为 1；反码是其余各位取反；补码是反码末位加 1。正数三码相同。",
+      "mnemonic_hint": "负号不变，反码取反，补码加一。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "原反补码"
+      ]
+    },
+    {
+      "uid": "card-it-0002",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s2",
+      "source_question_uid": "q-it-0011",
+      "source_note_uid": "note-it-0001",
+      "card_type": "cloze",
+      "front_md": "8 位补码的表示范围是 {{c1::-128～127}}；n 位补码的表示范围是 {{c2::-2^(n-1)～2^(n-1)-1}}。",
+      "back_md": "补码比原码多表示一个最小负数，例如 8 位补码的 -128 没有对应的原码。",
+      "mnemonic_hint": "负数多一个，正数少一个，0 只算一次。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "补码",
+        "范围"
+      ]
+    },
+    {
+      "uid": "card-it-0003",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s2",
+      "source_question_uid": "q-it-0004",
+      "source_note_uid": "note-it-0001",
+      "card_type": "basic",
+      "front_md": "子网掩码的作用是什么？",
+      "back_md": "用连续的 1 标识网络位、连续的 0 标识主机位，从而区分网络地址和主机地址，判断两台主机是否在同一子网。",
+      "mnemonic_hint": "1 是网络，0 是主机；与运算得网络地址。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "子网掩码"
+      ]
+    },
+    {
+      "uid": "card-it-0004",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s2",
+      "source_question_uid": "q-it-0014",
+      "source_note_uid": "note-it-0002",
+      "card_type": "cloze",
+      "front_md": "私有 IP 地址范围：{{c1::10.0.0.0/8}}、{{c1::172.16.0.0/12}}、{{c1::192.168.0.0/16}}。",
+      "back_md": "私有地址不能直接在公网路由，需要 NAT 转换。",
+      "mnemonic_hint": "10 开头、172.16～31、192.168 开头，三块私有地。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "私有地址"
+      ]
+    },
+    {
+      "uid": "card-it-0005",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s1",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "basic",
+      "front_md": "OSI 参考模型分为哪七层？",
+      "back_md": "物理层、数据链路层、网络层、传输层、会话层、表示层、应用层。",
+      "mnemonic_hint": "物链网传会表应——“物联网传会表应”。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "OSI"
+      ]
+    },
+    {
+      "uid": "card-it-0006",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s1",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "basic",
+      "front_md": "TCP 与 UDP 的主要区别是什么？",
+      "back_md": "TCP 面向连接、可靠传输、有流量控制和拥塞控制、开销大；UDP 无连接、不可靠、开销小、实时性好。",
+      "mnemonic_hint": "TCP 像打电话先接通，UDP 像寄明信片直接扔。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "TCP",
+        "UDP"
+      ]
+    },
+    {
+      "uid": "card-it-0007",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s2",
+      "source_question_uid": null,
+      "source_note_uid": "note-it-0001",
+      "card_type": "basic",
+      "front_md": "进程与线程的区别是什么？",
+      "back_md": "进程是资源分配的基本单位，拥有独立地址空间；线程是 CPU 调度的基本单位，同一进程的线程共享地址空间，切换开销更小。",
+      "mnemonic_hint": "进程管资源，线程管执行；进程重，线程轻。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "进程",
+        "线程"
+      ]
+    },
+    {
+      "uid": "card-it-0008",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s2",
+      "source_question_uid": "q-it-0016",
+      "source_note_uid": "note-it-0002",
+      "card_type": "basic",
+      "front_md": "SQL 中 WHERE 与 HAVING 有什么区别？",
+      "back_md": "WHERE 在分组前过滤行，不能直接使用聚合函数；HAVING 在分组后过滤分组结果，可以使用聚合函数。",
+      "mnemonic_hint": "WHERE 管行，HAVING 管组。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "SQL"
+      ]
+    },
+    {
+      "uid": "card-it-0009",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s1",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "cloze",
+      "front_md": "常见时间复杂度：二分查找 {{c1::O(log n)}}，冒泡排序 {{c2::O(n^2)}}，快速排序平均 {{c3::O(n log n)}}。",
+      "back_md": "大 O 表示法关注输入规模趋于无穷时的增长趋势，忽略常数和低阶项。",
+      "mnemonic_hint": "二分砍一半是对数，冒泡两两比是平方。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "时间复杂度"
+      ]
+    },
+    {
+      "uid": "card-it-0010",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s3",
+      "source_question_uid": null,
+      "source_note_uid": "note-it-0001",
+      "card_type": "basic",
+      "front_md": "ASCII、Unicode 与 UTF-8 的关系是什么？",
+      "back_md": "ASCII 用 7 位表示 128 个字符；Unicode 是字符集，为每个字符分配唯一码点；UTF-8 是 Unicode 的一种变长编码，兼容 ASCII。",
+      "mnemonic_hint": "Unicode 是“名单”，UTF-8 是“打包方式”。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "字符编码"
+      ]
+    }
+  ],
+  "knowledge_notes": [
+    {
+      "uid": "note-it-0001",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1",
+      "title": "数制编码与网络易混概念",
+      "raw_text_md": "# 数制编码与网络易混概念\n\n## 一、原码、反码、补码\n\n正数的原码、反码、补码相同。负数的反码是原码符号位不变、其余各位取反；补码在反码基础上末位加 1。8 位补码的表示范围是 -128～127。\n\n## 二、子网掩码\n\n子网掩码用来区分网络地址和主机地址，1 对应网络位，0 对应主机位。255.255.255.224 写成前缀是 /27，每个子网可用主机数为 2^5-2=30。\n\n## 三、常见编码\n\nASCII 用 7 位二进制表示 128 个字符；UTF-8 是变长编码，兼容 ASCII，一个汉字通常占 3 个字节。\n\n## 四、OSI 与 TCP/IP\n\nOSI 是七层参考模型；TCP/IP 通常分为网络接口层、网际层、传输层、应用层四层。IP 工作在网络层，TCP/UDP 工作在传输层。\n\n## 五、口诀\n\n正数三码同，负数反加一；掩码数 1 是网络，数 0 是主机；ASCII 七位，UTF-8 变长。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 44,
+          "end": 78,
+          "text": "负数的反码是原码符号位不变、其余各位取反；补码在反码基础上末位加 1",
+          "label": "原反补码规则"
+        },
+        {
+          "kind": "underline",
+          "start": 79,
+          "end": 99,
+          "text": "8 位补码的表示范围是 -128～127",
+          "label": "补码范围"
+        },
+        {
+          "kind": "bracket",
+          "start": 113,
+          "end": 147,
+          "text": "子网掩码用来区分网络地址和主机地址，1 对应网络位，0 对应主机位。",
+          "label": "子网掩码核心段"
+        },
+        {
+          "kind": "underline",
+          "start": 147,
+          "end": 193,
+          "text": "255.255.255.224 写成前缀是 /27，每个子网可用主机数为 2^5-2=30。",
+          "label": "子网计算"
+        },
+        {
+          "kind": "box",
+          "start": 366,
+          "end": 414,
+          "text": "正数三码同，负数反加一；掩码数 1 是网络，数 0 是主机；ASCII 七位，UTF-8 变长。",
+          "label": "口诀"
+        }
+      ],
+      "mnemonic_text": "正数三码同，负数反加一；掩码数 1 是网络，数 0 是主机；ASCII 七位，UTF-8 变长。",
+      "confusable_pairs_json": [
+        {
+          "attr": "原码",
+          "concept": "符号位 + 绝对值",
+          "note": "最高位 0 表示正、1 表示负"
+        },
+        {
+          "attr": "反码",
+          "concept": "负数除符号位外按位取反",
+          "note": "正数的反码与原码相同"
+        },
+        {
+          "attr": "补码",
+          "concept": "反码末位加 1",
+          "note": "计算机内部用补码存储和运算"
+        },
+        {
+          "attr": "子网掩码",
+          "concept": "区分网络位与主机位",
+          "note": "不能与默认网关混为一谈"
+        },
+        {
+          "attr": "默认网关",
+          "concept": "本网段出口路由器地址",
+          "note": "网关是具体 IP，掩码是位掩码"
+        },
+        {
+          "attr": "ASCII",
+          "concept": "7 位编码 128 个字符",
+          "note": "UTF-8 是变长编码且兼容 ASCII"
+        }
+      ],
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified"
+    },
+    {
+      "uid": "note-it-0002",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s2",
+      "title": "SQL查询与子网划分计算套路",
+      "raw_text_md": "# SQL 查询与子网划分计算套路\n\n## 一、SQL 语句执行顺序\n\nFROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT。WHERE 过滤行，HAVING 过滤分组。\n\n## 二、聚合查询模板\n\nSELECT class_id, AVG(score) AS avg_score FROM student s JOIN score sc ON s.id = sc.student_id GROUP BY class_id HAVING AVG(score) >= 80 ORDER BY avg_score DESC;\n\n## 三、子网划分步骤\n\n1. 确定需要借用的主机位数 n，使 2^n ≥ 子网数；2. 新前缀 = 原前缀 + n；3. 每个子网可用主机数 = 2^(剩余主机位) - 2。\n\n## 四、避坑提醒\n\n可用主机数要减去网络地址和广播地址；/31 和 /32 是特殊场景，普通子网划分不使用。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 97,
+          "end": 118,
+          "text": "WHERE 过滤行，HAVING 过滤分组",
+          "label": "WHERE vs HAVING"
+        },
+        {
+          "kind": "underline",
+          "start": 358,
+          "end": 383,
+          "text": "每个子网可用主机数 = 2^(剩余主机位) - 2",
+          "label": "可用主机数公式"
+        },
+        {
+          "kind": "bracket",
+          "start": 397,
+          "end": 441,
+          "text": "可用主机数要减去网络地址和广播地址；/31 和 /32 是特殊场景，普通子网划分不使用。",
+          "label": "避坑核心段"
+        }
+      ],
+      "mnemonic_text": "WHERE 管行，HAVING 管组；子网主机数，二的次方减二。",
+      "confusable_pairs_json": [
+        {
+          "attr": "WHERE",
+          "concept": "分组前过滤行",
+          "note": "不能直接使用聚合函数"
+        },
+        {
+          "attr": "HAVING",
+          "concept": "分组后过滤组",
+          "note": "可以使用 AVG、SUM 等聚合函数"
+        },
+        {
+          "attr": "可用主机数",
+          "concept": "2^主机位 - 2",
+          "note": "要减去网络地址与广播地址"
+        }
+      ],
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified"
+    }
+  ],
+  "knowledge_edges": [
+    {
+      "uid": "edge-it-0001",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch1",
+      "target_node_uid": "node-it-ch1-s1",
+      "relation_type": "contains",
+      "label": "数制-进制转换"
+    },
+    {
+      "uid": "edge-it-0002",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch1",
+      "target_node_uid": "node-it-ch1-s2",
+      "relation_type": "contains",
+      "label": "数制-原反补码"
+    },
+    {
+      "uid": "edge-it-0003",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch3",
+      "target_node_uid": "node-it-ch3-s2",
+      "relation_type": "contains",
+      "label": "网络-子网划分"
+    },
+    {
+      "uid": "edge-it-0004",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch4",
+      "target_node_uid": "node-it-ch4-s2",
+      "relation_type": "contains",
+      "label": "数据库-SQL查询"
+    },
+    {
+      "uid": "edge-it-0005",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch1-s2",
+      "target_node_uid": "node-it-ch2-s1",
+      "relation_type": "relates",
+      "label": "补码运算由运算器实现"
+    },
+    {
+      "uid": "edge-it-0006",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch3-s2",
+      "target_node_uid": "node-it-ch5-s1",
+      "relation_type": "relates",
+      "label": "子网划分涉及地址空间计算"
+    },
+    {
+      "uid": "edge-it-0007",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch4-s2",
+      "target_node_uid": "node-it-ch5-s3",
+      "relation_type": "relates",
+      "label": "数据库索引依赖查找结构"
+    }
+  ]
+}

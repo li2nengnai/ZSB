@@ -1,0 +1,552 @@
+import { useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  AlertTriangle,
+  BookOpen,
+  Brain,
+  CheckCircle2,
+  Download,
+  FileUp,
+  Network,
+  ShieldCheck,
+  Sparkles,
+  Wand2,
+} from "lucide-react";
+import { api } from "@/api/endpoints";
+import type { AiParseDocOut, ImportConfirmResponse, ImportPreviewResponse } from "@/api/types";
+import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
+import { LanSyncPanel } from "@/components/LanSyncPanel";
+import { StudyFlowBar } from "@/components/StudyFlowBar";
+import type { CrystalPalette } from "@/lib/crystalThree";
+import { useSpatialStore } from "@/stores/spatial";
+
+const CAPSULE_PALETTE: CrystalPalette = {
+  shellLight: 0xdbe5e2,
+  shellDark: 0x243330,
+  coreLight: 0x46736a,
+  coreDark: 0x8cc2b7,
+  edgeLight: 0x355851,
+  edgeDark: 0xbce0d8,
+  accentHexLight: "#46736A",
+  accentHexDark: "#8CC2B7",
+};
+
+export function ImportExportPage() {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const triggerPulse = useSpatialStore((s) => s.triggerPulse);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [dragActive, setDragActive] = useState(false);
+  const [importMode, setImportMode] = useState<"package" | "template" | "ai_doc">("package");
+  const isPackageMode = importMode === "package";
+  const [importSubjectCode, setImportSubjectCode] = useState<string>("");
+  const [aiConfirmRemote, setAiConfirmRemote] = useState(false);
+  const [preview, setPreview] = useState<ImportPreviewResponse | null>(null);
+  const [aiParseRes, setAiParseRes] = useState<AiParseDocOut | null>(null);
+  const [confirmRes, setConfirmRes] = useState<ImportConfirmResponse | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [pulseTick, setPulseTick] = useState(0);
+
+  const [exportSubjects, setExportSubjects] = useState<string[]>([]);
+  const [incQuestions, setIncQuestions] = useState(true);
+  const [incFlashcards, setIncFlashcards] = useState(true);
+  const [incNotesContent, setIncNotesContent] = useState(true);
+
+  const { data: subjects = [] } = useQuery({
+    queryKey: ["subjects"],
+    queryFn: api.getSubjects,
+    retry: false,
+  });
+
+  const acceptFile = (file: File | null) => {
+    setSelectedFile(file);
+    setPreview(null);
+    setAiParseRes(null);
+    setConfirmRes(null);
+    setErrorMsg(null);
+    if (file) setPulseTick((n) => n + 1);
+  };
+
+  const previewMutation = useMutation({
+    mutationFn: () => {
+      if (!selectedFile) throw new Error("请先选择文件");
+      return api.previewImportFile(selectedFile, isPackageMode, importSubjectCode || undefined);
+    },
+    onSuccess: (data) => {
+      setPreview(data);
+      setAiParseRes(null);
+      setConfirmRes(null);
+      setErrorMsg(null);
+      setPulseTick((n) => n + 1);
+      triggerPulse("import");
+    },
+    onError: (err: Error) => {
+      setErrorMsg(err.message);
+      setPreview(null);
+    },
+  });
+
+  const aiParseDocMutation = useMutation({
+    mutationFn: () => {
+      if (!selectedFile) throw new Error("请先选择待解析文档");
+      return api.parseDocWithAi(selectedFile, importSubjectCode || "math1", aiConfirmRemote);
+    },
+    onSuccess: (data) => {
+      setAiParseRes(data);
+      setPreview(null);
+      setConfirmRes(null);
+      setErrorMsg(null);
+      setPulseTick((n) => n + 1);
+      triggerPulse("ai");
+    },
+    onError: (err: Error) => {
+      setErrorMsg(err.message);
+      setAiParseRes(null);
+    },
+  });
+
+  const confirmMutation = useMutation({
+    mutationFn: (overrideBatchId?: string) => {
+      const batchId = overrideBatchId || preview?.import_batch_id;
+      if (!batchId) throw new Error("缺少预览批次");
+      return api.confirmImport(
+        { import_batch_id: batchId, duplicate_policy: "skip" },
+        importMode === "package"
+      );
+    },
+    onSuccess: (data) => {
+      setConfirmRes(data);
+      setPreview(null);
+      setAiParseRes(null);
+      setErrorMsg(null);
+      setPulseTick((n) => n + 1);
+      triggerPulse("import");
+      void qc.invalidateQueries({ queryKey: ["subjects"] });
+      void qc.invalidateQueries({ queryKey: ["knowledge-graph"] });
+      void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
+    },
+    onError: (err: Error) => {
+      setErrorMsg(err.message);
+    },
+  });
+
+  const toggleExportSubject = (code: string) => {
+    setExportSubjects((prev) =>
+      prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]
+    );
+  };
+
+  const handleExport = () => {
+    setPulseTick((n) => n + 1);
+    triggerPulse("export");
+    const codes = exportSubjects.length > 0 ? exportSubjects : subjects.map((s) => s.code);
+    const url = api.getExportPackageUrl({
+      subject_codes: codes,
+      include_questions: incQuestions,
+      include_flashcards: incFlashcards,
+      include_notes_content: incNotesContent,
+    });
+    window.location.href = url;
+  };
+
+  const isScanning = previewMutation.isPending || aiParseDocMutation.isPending || confirmMutation.isPending;
+
+  return (
+    <div className="space-y-5">
+      <StudyFlowBar
+        current="import-export"
+        hint="两阶段校验原子拆封导入 · 隐私隔离晶体胶囊封存导出 · iOS 局域网配对同步"
+      />
+
+      {/* 顶部 3D 晶体胶囊观测台 */}
+      <div className="zsb-facet-panel p-4 md:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <div className="lg:col-span-4">
+          <CrystalSpecimenStage
+            morphology="capsule"
+            palette={CAPSULE_PALETTE}
+            pulseTick={pulseTick}
+            alertRipple={isScanning || dragActive}
+            caption={isScanning ? "光学校验扫描中…" : "双晶体封装胶囊 · 拖拽旋转"}
+            className="h-44 w-full"
+          />
+        </div>
+        <div className="lg:col-span-8 space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono-index text-[10.5px] px-2 py-0.5 rounded-[4px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-semibold">
+              CRYSTAL CAPSULE PROTOCOL · UID 去重
+            </span>
+            <span className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)]">
+              单事务原子回滚 · 零个人隐私外泄
+            </span>
+          </div>
+          <h1 className="font-editorial text-[20px] font-bold text-[var(--zsb-ink)]">
+            学习资料晶体胶囊：无损拆封导入与同学互助封存
+          </h1>
+          <p className="text-[12.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
+            支持 <code className="font-mono-index text-[11px] px-1 py-0.5 rounded bg-[var(--zsb-surface-soft)]">.zsb.json</code> 全景共享包、固定模板 <code className="font-mono-index text-[11px] px-1 py-0.5 rounded bg-[var(--zsb-surface-soft)]">.md / .xlsx / .pdf</code>，以及 AI 非标准文档智能抽取。导入前先预览核对差异，确认后单事务写入本地 SQLite。
+          </p>
+          <div className="grid grid-cols-3 gap-2.5 pt-1 text-[11.5px] font-mono-index">
+            <div className="rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 px-3 py-2">
+              <div className="text-[var(--zsb-text-muted)] text-[10px]">文本/JSON/Excel</div>
+              <div className="text-[var(--zsb-ink)] font-semibold mt-0.5">≤ 10 MB</div>
+            </div>
+            <div className="rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 px-3 py-2">
+              <div className="text-[var(--zsb-text-muted)] text-[10px]">PDF 文档上限</div>
+              <div className="text-[var(--zsb-ink)] font-semibold mt-0.5">≤ 20 MB</div>
+            </div>
+            <div className="rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 px-3 py-2">
+              <div className="text-[var(--zsb-text-muted)] text-[10px]">单批记录上限</div>
+              <div className="text-[var(--zsb-ink)] font-semibold mt-0.5">≤ 5,000 条</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 下方对称双晶面舱：左拆封导入 / 右封存导出 */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* 左侧：两阶段拆封导入舱 */}
+        <section className="zsb-facet-panel p-5 md:p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="font-editorial text-[16.5px] font-bold text-[var(--zsb-ink)] flex items-center gap-2">
+              <FileUp className="w-4 h-4 text-[var(--zsb-accent)]" />
+              拆封导入舱
+            </h2>
+            <span className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)]">STAGE 01 → 02</span>
+          </div>
+
+          <div className="inline-flex flex-wrap rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 p-0.5 text-[12px]">
+            {(
+              [
+                ["package", ".zsb.json 共享包"],
+                ["template", "MD / Excel / PDF"],
+                ["ai_doc", "AI 非标准文档"],
+              ] as const
+            ).map(([m, label]) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => {
+                  setImportMode(m);
+                  setPreview(null);
+                  setAiParseRes(null);
+                  setErrorMsg(null);
+                }}
+                className={`px-3 py-1.5 rounded-[5px] font-medium transition inline-flex items-center gap-1 ${
+                  importMode === m
+                    ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] shadow-xs font-semibold"
+                    : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+                }`}
+              >
+                {m === "ai_doc" && <Sparkles className="w-3 h-3 text-[var(--zsb-accent)]" />}
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {!isPackageMode && subjects.length > 0 && (
+            <div className="flex flex-wrap items-center gap-2 text-[12px]">
+              <span className="text-[var(--zsb-text-secondary)]">目标科目：</span>
+              <select
+                value={importSubjectCode}
+                onChange={(e) => setImportSubjectCode(e.target.value)}
+                className="zsb-input px-3 py-1.5 text-[12px]"
+              >
+                <option value="">自动识别（从模板头读取）</option>
+                {subjects.map((s) => (
+                  <option key={s.code} value={s.code}>
+                    {s.name} ({s.code})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={
+              importMode === "package"
+                ? ".json"
+                : importMode === "template"
+                ? ".json,.md,.xlsx,.pdf"
+                : ".pdf,.md,.txt,.docx,.png,.jpg,.jpeg,.webp"
+            }
+            onChange={(e) => acceptFile(e.target.files?.[0] ?? null)}
+            className="hidden"
+          />
+
+          {/* 光学扫描拖放投递区 */}
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragActive(true);
+            }}
+            onDragLeave={() => setDragActive(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragActive(false);
+              acceptFile(e.dataTransfer.files?.[0] ?? null);
+            }}
+            className={`relative zsb-crystal-stage p-7 text-center cursor-pointer overflow-hidden transition ${
+              dragActive ? "border-[var(--zsb-accent)] ring-2 ring-[var(--zsb-accent)]/25" : ""
+            }`}
+          >
+            {isScanning && (
+              <div
+                className="pointer-events-none absolute inset-x-0 top-0 h-16 zsb-scan-beam"
+                style={{
+                  background: "linear-gradient(180deg, transparent, rgba(42,131,110,0.22), transparent)",
+                }}
+              />
+            )}
+            <div className="w-11 h-11 mx-auto rounded-[9px] border border-[var(--zsb-accent)]/40 bg-[var(--zsb-accent-soft)] flex items-center justify-center text-[var(--zsb-accent)]">
+              <FileUp className="w-5 h-5" />
+            </div>
+            <div className="mt-3 text-[13.5px] font-semibold text-[var(--zsb-ink)]">
+              {selectedFile ? selectedFile.name : "点击选择或直接拖拽文件到此光学舱"}
+            </div>
+            <div className="mt-1 font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
+              {selectedFile
+                ? `${(selectedFile.size / 1024).toFixed(1)} KB · 已就绪等待校验`
+                : "支持拖拽投递 · 先做 Dry-Run 差异预览再原子写入"}
+            </div>
+          </div>
+
+          {importMode === "ai_doc" && (
+            <label className="flex items-start gap-2 text-[11.5px] text-[var(--zsb-text-secondary)] p-2.5 rounded-[7px] bg-[var(--zsb-warm)]/10 border border-[var(--zsb-warm)]/30">
+              <input
+                type="checkbox"
+                checked={aiConfirmRemote}
+                onChange={(e) => setAiConfirmRemote(e.target.checked)}
+                className="mt-0.5 accent-[#C27A1E]"
+              />
+              <span>允许将文档发送至已授权远程 AI 渠道解析（未勾选时仅使用本机 Ollama / 离线正则抽取）</span>
+            </label>
+          )}
+
+          <button
+            type="button"
+            disabled={!selectedFile || isScanning}
+            onClick={() =>
+              importMode === "ai_doc" ? aiParseDocMutation.mutate() : previewMutation.mutate()
+            }
+            className="w-full py-2.5 text-[12.5px] zsb-btn-ink disabled:opacity-40"
+          >
+            {importMode === "ai_doc"
+              ? aiParseDocMutation.isPending
+                ? "AI 正在解析抽取题目..."
+                : "第一步：AI 智能解析预览"
+              : previewMutation.isPending
+              ? "光学校验中..."
+              : "第一步：解析预览"}
+          </button>
+
+          {errorMsg && (
+            <div className="rounded-[8px] bg-[var(--zsb-coral-soft)] border border-[var(--zsb-coral)]/35 p-3 text-[12px] text-[var(--zsb-coral)] flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+
+          {preview && (
+            <div className="rounded-[8px] border border-[var(--zsb-accent)]/35 bg-[var(--zsb-accent-soft)] p-4 space-y-3 text-[12px]">
+              <div className="font-bold text-[var(--zsb-accent)] font-mono-index">
+                校验通过 · BATCH {preview.import_batch_id.slice(0, 8)}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {Object.entries(preview.counts).map(([k, v]) => (
+                  <div
+                    key={k}
+                    className="rounded-[6px] bg-[var(--zsb-surface)]/80 border border-[var(--zsb-border)] px-3 py-1.5 flex justify-between"
+                  >
+                    <span className="text-[var(--zsb-text-secondary)]">{k}</span>
+                    <span className="font-mono-index">
+                      <strong className="text-[var(--zsb-ink)]">{v}</strong>
+                      {(preview.duplicate_counts[k] ?? 0) > 0 && (
+                        <span className="text-[var(--zsb-warm)] ml-1">(跳过 {preview.duplicate_counts[k]})</span>
+                      )}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {preview.warnings.length > 0 && (
+                <ul className="list-disc pl-4 text-[var(--zsb-warm)] space-y-0.5">
+                  {preview.warnings.map((w, i) => (
+                    <li key={i}>{w}</li>
+                  ))}
+                </ul>
+              )}
+              <button
+                type="button"
+                disabled={confirmMutation.isPending}
+                onClick={() => confirmMutation.mutate(undefined)}
+                className="w-full py-2.5 text-[12px] zsb-btn-ink"
+              >
+                {confirmMutation.isPending ? "事务写入中..." : "第二步：确认原子写入数据库"}
+              </button>
+            </div>
+          )}
+
+          {aiParseRes && (
+            <div className="rounded-[8px] border border-[var(--zsb-accent)]/35 bg-[var(--zsb-accent-soft)] p-4 space-y-3 text-[12px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-bold text-[var(--zsb-accent)]">
+                  AI 抽取完成：共 {aiParseRes.questions_preview?.length ?? 0} 道题目草稿
+                </span>
+                <span className="font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
+                  {aiParseRes.meta.degraded_offline ? "离线降级" : aiParseRes.meta.model_used || "AI"}
+                </span>
+              </div>
+              {(aiParseRes.questions_preview ?? []).length > 0 && (
+                <div className="max-h-44 overflow-y-auto space-y-1.5 pr-1">
+                  {(aiParseRes.questions_preview ?? []).slice(0, 8).map((q, idx) => (
+                    <div
+                      key={idx}
+                      className="rounded-[6px] bg-[var(--zsb-surface)]/80 border border-[var(--zsb-border)] px-3 py-2 text-[11.5px]"
+                    >
+                      <span className="font-mono-index text-[var(--zsb-accent)] mr-1.5">[{q.q_type}]</span>
+                      <span className="text-[var(--zsb-ink)] line-clamp-2">{q.stem_md}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
+              {aiParseRes.import_batch_id && (
+                <button
+                  type="button"
+                  disabled={confirmMutation.isPending}
+                  onClick={() => confirmMutation.mutate(aiParseRes.import_batch_id!)}
+                  className="w-full py-2.5 text-[12px] zsb-btn-ink"
+                >
+                  {confirmMutation.isPending ? "事务写入中..." : "第二步：确认原子写入题库"}
+                </button>
+              )}
+            </div>
+          )}
+
+          {confirmRes && (
+            <div className="rounded-[8px] border border-[var(--zsb-accent)]/40 bg-[var(--zsb-accent-soft)] p-4 text-[12px] space-y-2.5">
+              <div className="font-bold text-[var(--zsb-accent)] flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4" /> 晶体胶囊拆封完成，已写入本地题库
+              </div>
+              <div className="font-mono-index text-[11px] text-[var(--zsb-text-secondary)]">
+                新增：{JSON.stringify(confirmRes.inserted)} · 跳过：{JSON.stringify(confirmRes.skipped)}
+              </div>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <button type="button" onClick={() => navigate("/practice")} className="px-3 py-1.5 zsb-btn-ink text-[11.5px] inline-flex items-center gap-1">
+                  <BookOpen className="w-3.5 h-3.5" /> 立即刷题
+                </button>
+                <button type="button" onClick={() => navigate("/knowledge")} className="px-3 py-1.5 zsb-btn-soft text-[11.5px] inline-flex items-center gap-1">
+                  <Network className="w-3.5 h-3.5" /> 3D 图谱
+                </button>
+                <button type="button" onClick={() => navigate("/flashcards")} className="px-3 py-1.5 zsb-btn-soft text-[11.5px] inline-flex items-center gap-1">
+                  <Brain className="w-3.5 h-3.5" /> 3D 背卡
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* 右侧：隐私隔离封存导出舱 */}
+        <section className="zsb-facet-panel p-5 md:p-6 flex flex-col justify-between space-y-5">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="font-editorial text-[16.5px] font-bold text-[var(--zsb-ink)] flex items-center gap-2">
+                <Download className="w-4 h-4 text-[var(--zsb-accent)]" />
+                封存导出舱（.zsb.json）
+              </h2>
+              <span className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)]">PRIVACY SHIELD</span>
+            </div>
+
+            <div className="rounded-[8px] border border-[var(--zsb-accent)]/30 bg-[var(--zsb-accent-soft)] p-3.5 text-[12px] text-[var(--zsb-ink-soft)] flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-[var(--zsb-accent)] shrink-0 mt-0.5" />
+              <span>
+                隐私隔离边界：共享胶囊<strong>绝不导出</strong>你的个人错题笔记、错题次数、FSRS 复习状态、学习断点或任何 AI 凭据。
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-[11.5px] font-mono-index text-[var(--zsb-text-muted)]">
+                选择封存学科晶簇（不选则封存全部 4 科）
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {subjects.map((s) => {
+                  const checked = exportSubjects.includes(s.code);
+                  return (
+                    <button
+                      key={s.code}
+                      type="button"
+                      onClick={() => toggleExportSubject(s.code)}
+                      className={`px-3 py-1.5 rounded-[6px] text-[12px] border transition ${
+                        checked
+                          ? "bg-[var(--zsb-accent-soft)] border-[var(--zsb-accent)]/55 text-[var(--zsb-ink)] font-semibold"
+                          : "border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+                      }`}
+                    >
+                      {s.name}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="space-y-2.5 text-[12.5px] text-[var(--zsb-text-secondary)] pt-1">
+              <label className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={incQuestions}
+                  onChange={(e) => setIncQuestions(e.target.checked)}
+                  className="accent-[var(--zsb-accent)]"
+                />
+                包含题库题目、标准答案与解析
+              </label>
+              <label className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={incFlashcards}
+                  onChange={(e) => setIncFlashcards(e.target.checked)}
+                  className="accent-[var(--zsb-accent)]"
+                />
+                包含公共 FSRS 记忆卡片内容（剥离个人进度）
+              </label>
+              <label className="flex items-center gap-2.5">
+                <input
+                  type="checkbox"
+                  checked={incNotesContent}
+                  onChange={(e) => setIncNotesContent(e.target.checked)}
+                  className="accent-[var(--zsb-accent)]"
+                />
+                包含勾画整理稿、易混配对表与 3D 图谱关联边
+              </label>
+            </div>
+          </div>
+
+          <div className="space-y-2.5 pt-2">
+            <button
+              type="button"
+              onClick={handleExport}
+              className="w-full py-3 text-[13px] zsb-btn-ink inline-flex items-center justify-center gap-2"
+            >
+              <Download className="w-4 h-4" />
+              封存下载 .zsb.json 晶体共享包
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/ai-tools")}
+              className="w-full py-2 text-[12px] zsb-btn-soft inline-flex items-center justify-center gap-1.5"
+            >
+              <Wand2 className="w-3.5 h-3.5 text-[var(--zsb-warm)]" />
+              需要拍照识题或主观批改？跃迁至 AI 光学工坊
+            </button>
+          </div>
+        </section>
+      </div>
+
+      {/* M3-C：iOS / 局域网配对与一键增量同步工作台 */}
+      <LanSyncPanel />
+    </div>
+  );
+}

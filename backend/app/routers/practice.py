@@ -1,0 +1,106 @@
+from sqlalchemy import func, select
+
+from fastapi import APIRouter
+
+from app.config import settings
+from app.models import AttemptLog, Question, WrongBook
+from app.schemas.question import (
+    PracticeSessionIn, PracticeSessionOut, PracticeSubmitIn, PracticeSubmitOut,
+    QuestionBlindOut, QuestionFullOut, SelfGradeIn,
+)
+from app.security import AppError
+from app.services.core import DB, ERROR_RESPONSES, begin_write, check_subject, commit, node_scope
+from app.services.grading import grade, load_snapshot, mark_wrong
+
+router = APIRouter(prefix="/practice", tags=["practice"], responses=ERROR_RESPONSES)
+
+
+@router.post("/session", response_model=PracticeSessionOut)
+async def practice_session(payload: PracticeSessionIn, db: DB):
+    await check_subject(db, payload.subject_id)
+    query = select(Question).where(Question.subject_id == payload.subject_id)
+    if payload.node_id is not None:
+        scope = await node_scope(db, payload.subject_id, payload.node_id)
+        query = query.where(Question.node_id.in_(select(scope.c.id)))
+    if payload.only_wrong or payload.mode == "review":
+        query = query.join(WrongBook).where(WrongBook.user_id == settings.default_user_id)
+    order = func.random() if payload.mode == "random" else Question.id
+    questions = (await db.scalars(query.order_by(order).limit(payload.limit))).all()
+    schema = QuestionFullOut if payload.mode == "memorize" else QuestionBlindOut
+    return PracticeSessionOut(
+        mode=payload.mode, total=len(questions), questions=[schema.model_validate(q) for q in questions],
+    )
+
+
+def submission_result(attempt: AttemptLog, snapshot: dict, duplicate: bool = False) -> PracticeSubmitOut:
+    status = attempt.grading_status
+    score = attempt.score_obtained
+    if duplicate and snapshot["q_type"] in ("essay", "calc"):
+        # Self-grading changes the stored status, but the original submission was pending.
+        status, score = "pending_review", 0.0
+    answer = snapshot["answer_json"]
+    return PracticeSubmitOut(
+        attempt_id=attempt.id, duplicate=duplicate, question_id=attempt.question_id,
+        question_version=attempt.question_version, grading_status=status,
+        score_obtained=score, max_score=attempt.max_score, correct_answer=answer,
+        analysis_md=snapshot["analysis_md"],
+        scoring_points=snapshot["scoring_points_json"] or answer.get("scoring_points", []),
+        wrong_book_updated=status == "wrong",
+    )
+
+
+@router.post("/submit", response_model=PracticeSubmitOut)
+async def submit_practice(payload: PracticeSubmitIn, db: DB):
+    await begin_write(db)
+    existing = await db.scalar(select(AttemptLog).where(
+        AttemptLog.user_id == settings.default_user_id,
+        AttemptLog.client_submission_id == payload.client_submission_id,
+    ))
+    if existing is not None:
+        version = await load_snapshot(db, existing.question_id, existing.question_version)
+        return submission_result(existing, version, duplicate=True)
+    if payload.mode in ("memorize", "exam"):
+        raise AppError(400, "ERR_INVALID_PRACTICE_MODE", "此模式不支持单题提交")
+    version = await load_snapshot(db, payload.question_id, payload.question_version)
+    status, score, max_score = grade(version, payload.user_answer)
+    attempt = AttemptLog(
+        user_id=settings.default_user_id, client_submission_id=payload.client_submission_id,
+        question_id=payload.question_id, question_version=payload.question_version, mode=payload.mode,
+        user_answer_json=payload.user_answer, time_spent_sec=payload.time_spent_sec,
+        grading_status=status, score_obtained=score, max_score=max_score,
+    )
+    db.add(attempt)
+    if status == "wrong":
+        await mark_wrong(db, payload.question_id)
+    await commit(db)
+    return submission_result(attempt, version)
+
+
+@router.post("/attempts/{attempt_id}/self-grade", response_model=PracticeSubmitOut)
+async def self_grade(attempt_id: int, payload: SelfGradeIn, db: DB):
+    await begin_write(db)
+    attempt = await db.scalar(select(AttemptLog).where(
+        AttemptLog.id == attempt_id, AttemptLog.user_id == settings.default_user_id,
+    ))
+    if attempt is None:
+        raise AppError(404, "ERR_NOT_FOUND", "作答记录不存在")
+    if attempt.grading_status != "pending_review":
+        raise AppError(409, "ERR_ALREADY_GRADED", "仅待自评作答可以自评")
+    version = await load_snapshot(db, attempt.question_id, attempt.question_version)
+    status = payload.grading_status
+    score = payload.score_obtained
+    if score is None:
+        score = attempt.max_score * {"correct": 1, "partial": 0.5, "wrong": 0}[status]
+    valid = {
+        "correct": score == attempt.max_score,
+        "partial": 0 < score < attempt.max_score,
+        "wrong": score == 0,
+    }
+    if not valid[status]:
+        raise AppError(400, "ERR_INVALID_SCORE", "分数须与自评结果及满分相符")
+    attempt.grading_status = status
+    attempt.score_obtained = score
+    if status == "wrong":
+        await mark_wrong(db, attempt.question_id)
+    await commit(db)
+    return submission_result(attempt, version)

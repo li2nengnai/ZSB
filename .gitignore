@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.db
+*.db-shm
+*.db-wal
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Local data & env
+data/
+.env
+.env.local
+
+# Tauri / Rust / Build outputs
+frontend/src-tauri/target/
+frontend/src-tauri/gen/
+dist/
+*.ipa
+*.exe
+*.msi
+
+# Local agent/dev artifacts
+.agent/
+_cleanup_backup_*/
+*.log

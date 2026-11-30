@@ -1,0 +1,310 @@
+from datetime import datetime, timedelta, timezone
+from math import ceil
+
+from sqlalchemy import func, select, tuple_
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from app.config import settings
+from app.models import AttemptLog, ExamPaper, ExamProfile, ExamSession, Question, QuestionVersion, Subject
+from app.models.base import utc_now
+from app.schemas.exam import (
+    ExamPaperGenerateIn, ExamPaperOut, ExamQuestionBlindOut, ExamReportItemOut, ExamReportOut,
+    ExamReportSectionOut, ExamSectionDraftIn, ExamSectionDraftOut, ExamSectionStartOut,
+    ExamSectionStateOut, ExamSectionSubmitIn, ExamSectionSubmitOut, ExamSessionOut,
+)
+from app.security import AppError
+from app.services.core import begin_write, commit, new_uid, require
+from app.services.grading import grade, mark_wrong
+
+LOCKED = {"submitted", "auto_locked"}
+FULL_SUBJECTS = ("politics", "english", "math1", "it_intro")
+
+
+def paper_out(paper: ExamPaper) -> ExamPaperOut:
+    return ExamPaperOut(
+        id=paper.id, uid=paper.uid, title=paper.title, exam_profile_id=paper.exam_profile_id,
+        mode=paper.mode, total_score=paper.total_score, sections=paper.sections_json,
+        created_at=paper.created_at.replace(tzinfo=timezone.utc),
+    )
+
+
+async def generate_paper(db: AsyncSession, payload: ExamPaperGenerateIn) -> ExamPaperOut:
+    await begin_write(db)
+    if payload.exam_profile_id is None:
+        profile = await db.scalar(select(ExamProfile).where(ExamProfile.is_default).limit(1))
+        if profile is None:
+            raise AppError(404, "ERR_NOT_FOUND", "默认考试配置不存在")
+    else:
+        profile = await require(db, ExamProfile, payload.exam_profile_id)
+    configs = {item["subject_code"]: item for item in profile.subject_configs_json}
+    codes = FULL_SUBJECTS if payload.mode == "full_4_subjects" else (payload.subject_code,)
+    if any(code not in configs for code in codes):
+        raise AppError(400, "ERR_EXAM_SUBJECT", "考试配置缺少指定科目")
+
+    subjects = {row.code: row for row in (await db.scalars(select(Subject).where(Subject.code.in_(codes)))).all()}
+    sections = []
+    for code in codes:
+        subject = subjects.get(code)
+        if subject is None:
+            raise AppError(400, "ERR_EXAM_SUBJECT", "题库缺少指定科目")
+        questions = (await db.execute(select(Question.id, Question.current_version)
+                                      .where(Question.subject_id == subject.id)
+                                      .order_by(func.random()).limit(payload.max_questions_per_section))).all()
+        if not questions:
+            raise AppError(400, "ERR_EXAM_EMPTY_SECTION", f"{subject.name}题库为空，无法组卷")
+        total = configs[code]["full_score"]
+        scores = [total / len(questions)] * (len(questions) - 1)
+        scores.append(total - sum(scores))
+        sections.append({
+            "section_code": code, "subject_id": subject.id, "subject_name": subject.name,
+            "duration_min": configs[code]["duration_min"], "total_score": total,
+            "question_count": len(questions),
+            "items": [{"order": order, "question_id": qid, "question_version": version, "score": score}
+                      for order, ((qid, version), score) in enumerate(zip(questions, scores), 1)],
+        })
+    paper = ExamPaper(
+        uid=new_uid(None), title=payload.title or f"{profile.name} · 模拟考", exam_profile_id=profile.id,
+        mode=payload.mode, total_score=sum(section["total_score"] for section in sections), sections_json=sections,
+    )
+    db.add(paper)
+    await commit(db)
+    return paper_out(paper)
+
+
+def session_query():
+    return select(ExamSession).options(selectinload(ExamSession.paper)).where(
+        ExamSession.user_id == settings.default_user_id,
+    )
+
+
+async def create_session(db: AsyncSession, paper_id: int) -> ExamSessionOut:
+    await begin_write(db)
+    paper = await require(db, ExamPaper, paper_id)
+    session = ExamSession(
+        paper=paper, user_id=settings.default_user_id,
+        section_states_json={section["section_code"]: {"status": "not_started"} for section in paper.sections_json},
+    )
+    db.add(session)
+    await commit(db)
+    return session_out(session, utc_now())
+
+
+def _remaining(state: dict, now: datetime) -> int:
+    if state["status"] != "in_progress":
+        return 0
+    return max(0, ceil((datetime.fromisoformat(state["deadline_at"]) - now).total_seconds()))
+
+
+def session_out(session: ExamSession, now: datetime) -> ExamSessionOut:
+    sections = []
+    for section in session.paper.sections_json:
+        state = session.section_states_json[section["section_code"]]
+        sections.append(ExamSectionStateOut(
+            **state, section_code=section["section_code"], subject_name=section["subject_name"],
+            duration_min=section["duration_min"], total_score=section["total_score"],
+            question_count=section["question_count"], remaining_sec=_remaining(state, now),
+            answered_count=len(state.get("draft_answers", {})),
+        ))
+    return ExamSessionOut(
+        id=session.id, paper_id=session.paper_id, paper_title=session.paper.title, mode=session.paper.mode,
+        status=session.status, total_score=session.paper.total_score, auto_graded_score=session.auto_graded_score,
+        pending_manual_score=session.pending_manual_score, created_at=session.created_at.replace(tzinfo=timezone.utc),
+        submitted_at=_submitted_at(session), sections=sections,
+    )
+
+
+async def _load_session(db: AsyncSession, session_id: int) -> tuple[ExamSession, datetime]:
+    await begin_write(db)
+    session = await db.scalar(session_query().where(ExamSession.id == session_id))
+    if session is None:
+        raise AppError(404, "ERR_NOT_FOUND", "模拟考会话不存在")
+    now = utc_now()
+    await _reconcile_timeouts(db, session, now)
+    return session, now
+
+
+async def _snapshots(db: AsyncSession, section: dict) -> dict:
+    keys = [(item["question_id"], item["question_version"]) for item in section["items"]]
+    rows = await db.execute(select(QuestionVersion.question_id, QuestionVersion.version, QuestionVersion.snapshot_json)
+                            .where(tuple_(QuestionVersion.question_id, QuestionVersion.version).in_(keys)))
+    snapshots = {(qid, version): snapshot for qid, version, snapshot in rows}
+    if len(snapshots) != len(keys):
+        raise AppError(404, "ERR_QUESTION_VERSION", "试卷所锁定的题目版本不存在")
+    return snapshots
+
+
+def _section(session: ExamSession, code: str) -> tuple[dict, dict]:
+    for section in session.paper.sections_json:
+        if section["section_code"] == code:
+            return section, session.section_states_json[code]
+    raise AppError(404, "ERR_NOT_FOUND", "试卷科目不存在")
+
+
+def _save_state(session: ExamSession, code: str, state: dict) -> None:
+    session.section_states_json = session.section_states_json | {code: state}
+
+
+def _check_answers(section: dict, answers: dict) -> None:
+    if answers.keys() - {str(item["question_id"]) for item in section["items"]}:
+        raise AppError(400, "ERR_EXAM_ANSWER", "答案包含不属于本科目的题目")
+
+
+async def _lock_section(db: AsyncSession, session: ExamSession, section: dict, state: dict,
+                        answers: dict, now: datetime, client_submit_id: str | None = None) -> dict:
+    code = section["section_code"]
+    snapshots = await _snapshots(db, section)
+    attempts = []
+    for item in section["items"]:
+        qid, version, maximum = item["question_id"], item["question_version"], item["score"]
+        answer = answers.get(str(qid), {})
+        status, fraction, _ = grade(snapshots[qid, version], answer)
+        attempt = AttemptLog(
+            user_id=session.user_id, client_submission_id=f"exam:{session.id}:{code}:{qid}",
+            question_id=qid, question_version=version, mode="exam", exam_session_id=session.id,
+            user_answer_json=answer, grading_status=status, score_obtained=maximum * fraction, max_score=maximum,
+        )
+        db.add(attempt)
+        attempts.append(attempt)
+        if status == "wrong":
+            await mark_wrong(db, qid, now)
+    await db.flush()
+
+    auto_score, pending_score = _scores(attempts)
+    state = state | {
+        "status": "auto_locked" if client_submit_id is None else "submitted",
+        "submitted_at": now.isoformat(), "client_submit_id": client_submit_id, "draft_answers": answers,
+        "auto_graded_score": auto_score, "pending_manual_score": pending_score,
+        "attempt_ids": [attempt.id for attempt in attempts],
+    }
+    _save_state(session, code, state)
+    if all(row["status"] in LOCKED for row in session.section_states_json.values()):
+        session.status = "submitted"
+        session.submitted_at = now
+        session.auto_graded_score = sum(row["auto_graded_score"] for row in session.section_states_json.values())
+        session.pending_manual_score = sum(row["pending_manual_score"] for row in session.section_states_json.values())
+    return state
+
+
+async def _reconcile_timeouts(db: AsyncSession, session: ExamSession, now: datetime) -> None:
+    for section in session.paper.sections_json:
+        state = session.section_states_json[section["section_code"]]
+        if state["status"] == "in_progress" and now > datetime.fromisoformat(state["deadline_at"]):
+            await _lock_section(db, session, section, state, state.get("draft_answers", {}), now)
+
+
+async def get_session(db: AsyncSession, session_id: int) -> ExamSessionOut:
+    session, now = await _load_session(db, session_id)
+    await commit(db)
+    return session_out(session, now)
+
+
+async def start_section(db: AsyncSession, session_id: int, code: str) -> ExamSectionStartOut:
+    session, now = await _load_session(db, session_id)
+    section, state = _section(session, code)
+    snapshots = await _snapshots(db, section)
+    if state["status"] == "not_started":
+        state = {
+            "status": "in_progress", "started_at": now.isoformat(),
+            "deadline_at": (now + timedelta(minutes=section["duration_min"])).isoformat(),
+        }
+        _save_state(session, code, state)
+    await commit(db)
+    return ExamSectionStartOut(
+        session_id=session_id, section_code=code, status=state["status"], started_at=state["started_at"],
+        deadline_at=state["deadline_at"], remaining_sec=_remaining(state, now),
+        questions=[ExamQuestionBlindOut.model_validate(snapshots[item["question_id"], item["question_version"]] | item)
+                   for item in section["items"]], draft_answers=state.get("draft_answers", {}),
+    )
+
+
+async def save_draft(db: AsyncSession, session_id: int, code: str,
+                     payload: ExamSectionDraftIn) -> ExamSectionDraftOut:
+    session, now = await _load_session(db, session_id)
+    section, state = _section(session, code)
+    locked = state["status"] in LOCKED
+    if not locked:
+        if state["status"] != "in_progress":
+            await commit(db)
+            raise AppError(409, "ERR_EXAM_NOT_STARTED", "请先开始本科目考试")
+        _check_answers(section, payload.answers)
+        state = state | {"draft_answers": payload.answers}
+        _save_state(session, code, state)
+    await commit(db)
+    return ExamSectionDraftOut(
+        session_id=session_id, section_code=code, status=state["status"], auto_locked=locked,
+        remaining_sec=_remaining(state, now), saved_count=len(state.get("draft_answers", {})),
+    )
+
+
+async def submit_section(db: AsyncSession, session_id: int, code: str,
+                         payload: ExamSectionSubmitIn) -> ExamSectionSubmitOut:
+    session, now = await _load_session(db, session_id)
+    section, state = _section(session, code)
+    duplicate = state["status"] in LOCKED
+    if not duplicate:
+        if state["status"] != "in_progress":
+            await commit(db)
+            raise AppError(409, "ERR_EXAM_NOT_STARTED", "请先开始本科目考试")
+        answers = state.get("draft_answers", {}) if payload.answers is None else payload.answers
+        _check_answers(section, answers)
+        state = await _lock_section(db, session, section, state, answers, now, payload.client_submit_id)
+    await commit(db)
+    return ExamSectionSubmitOut(
+        session_id=session_id, section_code=code, duplicate=duplicate, status=state["status"],
+        auto_graded_score=state["auto_graded_score"], pending_manual_score=state["pending_manual_score"],
+        max_score=section["total_score"], session_status=session.status,
+    )
+
+
+def _scores(attempts) -> tuple[float, float]:
+    return (sum(attempt.score_obtained for attempt in attempts),
+            sum(attempt.max_score for attempt in attempts if attempt.grading_status == "pending_review"))
+
+
+def _submitted_at(session: ExamSession) -> datetime | None:
+    return session.submitted_at.replace(tzinfo=timezone.utc) if session.submitted_at else None
+
+
+async def report(db: AsyncSession, session_id: int) -> ExamReportOut:
+    session, _ = await _load_session(db, session_id)
+    await commit(db)
+    attempts = {attempt.id: attempt for attempt in (await db.scalars(select(AttemptLog).where(
+        AttemptLog.exam_session_id == session.id, AttemptLog.user_id == session.user_id,
+    ))).all()}
+    sections = []
+    for section in session.paper.sections_json:
+        code = section["section_code"]
+        state = session.section_states_json[code]
+        items, section_attempts = [], []
+        if state["status"] in LOCKED:
+            snapshots = await _snapshots(db, section)
+            section_attempts = [attempts[attempt_id] for attempt_id in state["attempt_ids"]]
+            items = _report_items(section, snapshots, section_attempts)
+        auto_score, pending_score = _scores(section_attempts)
+        sections.append(ExamReportSectionOut(
+            section_code=code, subject_name=section["subject_name"], status=state["status"],
+            auto_graded_score=auto_score, pending_manual_score=pending_score,
+            max_score=section["total_score"], submitted_at=state.get("submitted_at"), items=items,
+        ))
+    return ExamReportOut(
+        session_id=session.id, paper_id=session.paper_id, paper_title=session.paper.title,
+        status=session.status, total_max_score=session.paper.total_score, submitted_at=_submitted_at(session),
+        auto_graded_score=sum(section.auto_graded_score for section in sections),
+        pending_manual_score=sum(section.pending_manual_score for section in sections), sections=sections,
+    )
+
+
+def _report_items(section: dict, snapshots: dict, attempts: list[AttemptLog]) -> list[ExamReportItemOut]:
+    items = []
+    for item, attempt in zip(section["items"], attempts, strict=True):
+        snapshot = snapshots[attempt.question_id, attempt.question_version]
+        answer = snapshot["answer_json"]
+        items.append(ExamReportItemOut(
+            order=item["order"], question_id=attempt.question_id, question_version=attempt.question_version,
+            q_type=snapshot["q_type"], stem_md=snapshot["stem_md"], options_json=snapshot["options_json"],
+            attempt_id=attempt.id, user_answer=attempt.user_answer_json, grading_status=attempt.grading_status,
+            score_obtained=attempt.score_obtained, max_score=attempt.max_score, correct_answer=answer,
+            analysis_md=snapshot["analysis_md"], scoring_points=snapshot["scoring_points_json"] or answer.get("scoring_points", []),
+        ))
+    return items

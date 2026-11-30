@@ -1,0 +1,175 @@
+name: Build iOS Unsigned IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: "可选版本标签（例如 v0.2.0），仅用于构建记录；留空则记录触发 ref"
+        required: false
+        type: string
+  push:
+    tags:
+      - "v*.*.*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios-ipa:
+    name: Build unsigned iOS IPA
+    runs-on: macos-latest
+    timeout-minutes: 60
+    env:
+      CI: "true"
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Rust stable with iOS target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Install iOS build helpers
+        run: |
+          set -euo pipefail
+          brew install xcodegen
+          if ! command -v pod >/dev/null 2>&1; then
+            brew install cocoapods
+          fi
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build frontend production bundle
+        working-directory: frontend
+        run: npm run build
+
+      - name: Initialize Tauri iOS project
+        working-directory: frontend
+        run: |
+          set -euo pipefail
+          npx tauri ios init --ci
+          test -d src-tauri/gen/apple
+          ls -d src-tauri/gen/apple/*.xcodeproj 2>/dev/null || true
+
+      - name: Build unsigned Release .app with xcodebuild
+        working-directory: frontend
+        env:
+          DERIVED_DATA: ${{ runner.temp }}/zsb-ios-derived-data
+        run: |
+          set -euo pipefail
+          PROJECT_DIR="src-tauri/gen/apple"
+          PROJECT_FILE="$(ls -d "$PROJECT_DIR"/*.xcodeproj 2>/dev/null | head -n 1 || true)"
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "::error::No generated Xcode project found in $PROJECT_DIR"
+            exit 1
+          fi
+
+          # The generated Tauri iOS project is a .xcodeproj (XcodeGen), not a workspace.
+          SCHEME="$(xcodebuild -project "$PROJECT_FILE" -list -json 2>/dev/null | python3 -c 'import json,sys; data=json.load(sys.stdin); schemes=data.get("project", {}).get("schemes", []); print(schemes[0] if schemes else "")' || true)"
+          if [ -z "$SCHEME" ]; then
+            SCHEME="$(basename "$PROJECT_FILE" .xcodeproj)_iOS"
+            echo "::warning::Could not read a scheme from xcodebuild -list; falling back to $SCHEME"
+          fi
+          echo "Using Xcode project: $PROJECT_FILE"
+          echo "Using scheme: $SCHEME"
+
+          rm -rf "$DERIVED_DATA"
+          xcodebuild \
+            -project "$PROJECT_FILE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination "generic/platform=iOS" \
+            -derivedDataPath "$DERIVED_DATA" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            ENABLE_USER_SCRIPT_SANDBOXING=NO \
+            ONLY_ACTIVE_ARCH=NO \
+            build
+
+          APP_PATH="$(ls -d "$DERIVED_DATA/Build/Products/Release-iphoneos"/*.app 2>/dev/null | head -n 1 || true)"
+          if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
+            echo "::error::Unsigned .app was not produced under $DERIVED_DATA/Build/Products/Release-iphoneos"
+            find "$DERIVED_DATA/Build/Products" -name '*.app' -print 2>/dev/null || true
+            exit 1
+          fi
+          echo "Built app: $APP_PATH"
+          echo "APP_PATH=$APP_PATH" >> "$GITHUB_ENV"
+
+      - name: Package unsigned IPA with Payload layout
+        run: |
+          set -euo pipefail
+          if [ -z "${APP_PATH:-}" ] || [ ! -d "$APP_PATH" ]; then
+            echo "::error::APP_PATH is missing or not a directory"
+            exit 1
+          fi
+
+          rm -rf dist
+          mkdir -p dist/Payload
+          cp -R "$APP_PATH" "dist/Payload/$(basename "$APP_PATH")"
+
+          # An unsigned sideloading IPA must not carry stale signature artifacts.
+          find dist/Payload -type d -name _CodeSignature -exec rm -rf {} \;
+          find dist/Payload -type f -name embedded.mobileprovision -exec rm -f {} \;
+
+          (
+            cd dist
+            /usr/bin/zip -qry "ZSB-Studio-ios-unsigned.ipa" Payload
+          )
+
+          IPA_PATH="dist/ZSB-Studio-ios-unsigned.ipa"
+          test -s "$IPA_PATH"
+          unzip -l "$IPA_PATH" | grep -Eq 'Payload/[^/]+\.app/'
+          (
+            cd dist
+            shasum -a 256 "ZSB-Studio-ios-unsigned.ipa" > "ZSB-Studio-ios-unsigned.ipa.sha256"
+          )
+          cat "dist/ZSB-Studio-ios-unsigned.ipa.sha256"
+
+      - name: Resolve build label and write summary
+        env:
+          INPUT_VERSION_TAG: ${{ inputs.version_tag }}
+        run: |
+          set -euo pipefail
+          BUILD_LABEL="${INPUT_VERSION_TAG:-${GITHUB_REF_NAME}}"
+          echo "IOS_BUILD_TAG=$BUILD_LABEL" >> "$GITHUB_ENV"
+          CHECKSUM="$(cut -d' ' -f1 dist/ZSB-Studio-ios-unsigned.ipa.sha256)"
+          {
+            echo "### iOS 未签名 IPA 构建完成"
+            echo ""
+            echo "- 触发 ref：\`${GITHUB_REF}\`"
+            echo "- 构建标签：\`${BUILD_LABEL}\`"
+            echo "- 产物：\`ZSB-Studio-ios-unsigned.ipa\`"
+            echo "- SHA-256：\`${CHECKSUM}\`"
+            echo ""
+            echo "该 IPA 未签名，需使用 AltStore / SideStore / Sideloadly 以免费 Apple ID 自签安装，签名 7 天后需续签。"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload unsigned IPA and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZSB-Studio-ios-unsigned-${{ github.run_number }}
+          path: |
+            dist/ZSB-Studio-ios-unsigned.ipa
+            dist/ZSB-Studio-ios-unsigned.ipa.sha256
+          retention-days: 30
+          if-no-files-found: error

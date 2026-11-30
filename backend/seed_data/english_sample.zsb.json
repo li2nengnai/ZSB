@@ -1,0 +1,888 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-11-28T18:30:00+08:00",
+  "meta": {
+    "title": "英语-高频词汇、语法与写作精选共享包",
+    "exam_year_ref": 2026,
+    "joint_group": "ligong3",
+    "license": "CC-BY-4.0",
+    "source_ref": "自编样例"
+  },
+  "subjects": [
+    {
+      "code": "english",
+      "name": "英语",
+      "category": "common",
+      "sort_order": 2
+    }
+  ],
+  "knowledge_nodes": [
+    {
+      "uid": "node-english-ch1",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "核心词汇",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "专升本高频动词、名词、形容词及固定搭配。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-english-ch1-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch1",
+      "title": "高频动词与短语",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "turn、take、make、get 等高频动词短语。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-english-ch1-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch1",
+      "title": "名词与形容词辨析",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "unverified",
+      "summary_md": "近义词辨析与固定介词搭配。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-english-ch2",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "语法结构",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "时态语态、从句、非谓语动词与虚拟语气。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-english-ch2-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch2",
+      "title": "时态与语态",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "一般时、完成时、被动语态与主谓一致。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-english-ch2-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch2",
+      "title": "从句与非谓语",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "定语从句、状语从句、分词与不定式。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-english-ch3",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "阅读理解",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "主旨题、细节题、推断题与词义猜测题。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-english-ch3-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch3",
+      "title": "主旨大意题",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "unverified",
+      "summary_md": "抓首尾段、转折词与高频复现词。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-english-ch3-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch3",
+      "title": "细节与推断题",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "unverified",
+      "summary_md": "定位原文、同义替换与排除绝对化选项。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-english-ch4",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "翻译与写作",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "英汉互译技巧与应用文、短文写作。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-english-ch4-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch4",
+      "title": "英汉互译技巧",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "unverified",
+      "summary_md": "拆分长句、调整语序、词性转换。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-english-ch4-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch4",
+      "title": "应用文与短文写作",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "书信、通知、感谢信与议论文三段式。",
+      "sort_order": 2
+    }
+  ],
+  "questions": [
+    {
+      "uid": "q-english-0001",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "q_type": "single",
+      "stem_md": "The manager ______ the plan because of the budget cut.",
+      "options_json": {
+        "A": "turned down",
+        "B": "turned up",
+        "C": "turned on",
+        "D": "turned out"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "turn down 意为“拒绝”；turn up 出现/调高，turn on 打开，turn out 结果是。根据“because of the budget cut”可知计划被拒绝。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "动词短语",
+        "turn"
+      ]
+    },
+    {
+      "uid": "q-english-0002",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "q_type": "single",
+      "stem_md": "By the time we arrived, the meeting ______.",
+      "options_json": {
+        "A": "has started",
+        "B": "had started",
+        "C": "started",
+        "D": "would start"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "“By the time + 一般过去时”主句用过去完成时，表示在过去某一时间之前已经完成的动作。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "过去完成时"
+      ]
+    },
+    {
+      "uid": "q-english-0003",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "q_type": "single",
+      "stem_md": "______ from the top of the hill, the city looks beautiful.",
+      "options_json": {
+        "A": "Seen",
+        "B": "Seeing",
+        "C": "To see",
+        "D": "See"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "city 与 see 之间是被动关系，用过去分词 Seen 作状语。若用 Seeing，则逻辑主语必须是人。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "非谓语动词",
+        "分词"
+      ]
+    },
+    {
+      "uid": "q-english-0004",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s1",
+      "q_type": "single",
+      "stem_md": "Many students believe that studying longer hours always leads to better grades. However, research shows that frequent short breaks and active recall improve retention more than passive rereading. The key is not how long you study but how you study.\n\nWhat is the main idea of the passage?",
+      "options_json": {
+        "A": "Longer study hours always guarantee better grades.",
+        "B": "How you study matters more than how long you study.",
+        "C": "Passive rereading is the most effective learning method.",
+        "D": "Students should never take breaks while studying."
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "转折词 However 之后是作者观点：关键不在于学多久，而在于怎么学。A、C、D 均与原文相反或绝对化。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "阅读理解",
+        "主旨题"
+      ]
+    },
+    {
+      "uid": "q-english-0005",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s2",
+      "q_type": "single",
+      "stem_md": "Which of the following sentences is most appropriate in a letter of complaint?",
+      "options_json": {
+        "A": "You people are totally useless.",
+        "B": "I am writing to express my concern about the delay in delivery.",
+        "C": "Fix it now or else.",
+        "D": "Whatever, it doesn't matter."
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "投诉信应语气礼貌、事实清楚、诉求明确。B 项使用 I am writing to express my concern about... 的正式表达。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "应用文",
+        "投诉信"
+      ]
+    },
+    {
+      "uid": "q-english-0006",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "The company attaches great importance ______ quality control.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "to"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "attach importance to 是固定搭配，意为“重视”，to 不可省略。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "固定搭配"
+      ]
+    },
+    {
+      "uid": "q-english-0007",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "q_type": "fill",
+      "stem_md": "If I ______ (be) you, I would accept the offer.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "were"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "与现在事实相反的虚拟条件句，if 从句谓语用过去式，be 动词统一用 were（口语中第一、三人称也可用 was）。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "虚拟语气"
+      ]
+    },
+    {
+      "uid": "q-english-0008",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "q_type": "fill",
+      "stem_md": "The boy ______ (stand) at the gate is my brother.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "standing"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "句子已有谓语 is，stand 作后置定语，与 the boy 是主动关系，用现在分词 standing。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "非谓语动词",
+        "现在分词"
+      ]
+    },
+    {
+      "uid": "q-english-0009",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s1",
+      "q_type": "fill",
+      "stem_md": "翻译：这项政策使更多人能够接受高等教育。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "The policy enables more people to receive higher education.",
+              "This policy enables more people to access higher education.",
+              "The policy makes it possible for more people to receive higher education."
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "“使……能够……”可用 enable sb. to do sth. 或 make it possible for sb. to do sth.；“接受高等教育”译为 receive/access higher education。",
+      "scoring_points_json": [],
+      "difficulty": 4,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "翻译",
+        "enable"
+      ]
+    },
+    {
+      "uid": "q-english-0010",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s2",
+      "q_type": "essay",
+      "stem_md": "Directions: Your friend Li Ming helped you prepare for an important exam. Write a letter of thanks to him (about 100 words). Do not sign your own name; use \"Zhang Wei\" instead.",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "Dear Li Ming,\n\nI am writing to express my sincere thanks for your help with my exam preparation. Your notes on grammar were clear and well organized, and the practice questions you shared helped me find my weak points. Thanks to your patience and encouragement, I felt much more confident in the exam.\n\nI would like to invite you to dinner this weekend as a small token of my gratitude. Please let me know what time suits you.\n\nThank you again for your kindness.\n\nYours sincerely,\nZhang Wei",
+        "scoring_points": [
+          {
+            "keyword": "称呼与落款",
+            "score": 2,
+            "description": "Dear Li Ming 开头，Yours sincerely / Zhang Wei 结尾，格式完整"
+          },
+          {
+            "keyword": "感谢事由",
+            "score": 3,
+            "description": "明确说明感谢原因：帮助备考、分享笔记和练习题"
+          },
+          {
+            "keyword": "具体细节",
+            "score": 3,
+            "description": "写出具体帮助及自己的感受，内容充实"
+          },
+          {
+            "keyword": "礼貌收尾",
+            "score": 2,
+            "description": "再次致谢并表达邀请或祝愿，语气得体"
+          }
+        ]
+      },
+      "analysis_md": "感谢信三段式：说明感谢事由—回顾具体帮助—再次致谢并表达回报意愿。注意格式与语气。",
+      "scoring_points_json": [
+        {
+          "keyword": "称呼与落款",
+          "score": 2,
+          "description": "Dear Li Ming 开头，Yours sincerely / Zhang Wei 结尾，格式完整"
+        },
+        {
+          "keyword": "感谢事由",
+          "score": 3,
+          "description": "明确说明感谢原因：帮助备考、分享笔记和练习题"
+        },
+        {
+          "keyword": "具体细节",
+          "score": 3,
+          "description": "写出具体帮助及自己的感受，内容充实"
+        },
+        {
+          "keyword": "礼貌收尾",
+          "score": 2,
+          "description": "再次致谢并表达邀请或祝愿，语气得体"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "应用文",
+        "感谢信"
+      ]
+    },
+    {
+      "uid": "q-english-0011",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s2",
+      "q_type": "essay",
+      "stem_md": "Directions: Write a notice for the Student Union about a volunteer activity in the city library. Your notice should include the time, place, activity and how to sign up (about 100 words).",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "NOTICE\n\nIn order to encourage students to serve the community, the Student Union will organize a volunteer activity at the City Library on Saturday, December 12. Volunteers will help sort books, guide readers and clean the reading rooms from 9:00 a.m. to 4:00 p.m.\n\nStudents who are interested should sign up at the Student Union office before December 8. Please bring your student card. Everyone is welcome, and all volunteers will receive a certificate.\n\nThe Student Union\nDecember 1, 2026",
+        "scoring_points": [
+          {
+            "keyword": "NOTICE",
+            "score": 2,
+            "description": "标题 NOTICE 居中，格式正确"
+          },
+          {
+            "keyword": "时间地点",
+            "score": 3,
+            "description": "写清活动时间、地点"
+          },
+          {
+            "keyword": "活动内容",
+            "score": 3,
+            "description": "说明志愿活动具体内容"
+          },
+          {
+            "keyword": "报名方式",
+            "score": 2,
+            "description": "写清报名地点、截止时间及注意事项"
+          }
+        ]
+      },
+      "analysis_md": "通知需具备标题、正文（活动目的、时间、地点、内容、报名方式）与落款。语言简洁，信息完整。",
+      "scoring_points_json": [
+        {
+          "keyword": "NOTICE",
+          "score": 2,
+          "description": "标题 NOTICE 居中，格式正确"
+        },
+        {
+          "keyword": "时间地点",
+          "score": 3,
+          "description": "写清活动时间、地点"
+        },
+        {
+          "keyword": "活动内容",
+          "score": 3,
+          "description": "说明志愿活动具体内容"
+        },
+        {
+          "keyword": "报名方式",
+          "score": 2,
+          "description": "写清报名地点、截止时间及注意事项"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "应用文",
+        "通知"
+      ]
+    },
+    {
+      "uid": "q-english-0012",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "q_type": "single",
+      "stem_md": "The new policy will come into ______ next month.",
+      "options_json": {
+        "A": "effect",
+        "B": "affect",
+        "C": "effort",
+        "D": "offer"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "come into effect 是固定短语，意为“生效”。affect 是动词“影响”，effort 是“努力”，offer 是“提供”。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "固定搭配",
+        "effect"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "uid": "card-english-0001",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "vocab",
+      "front_md": "abandon",
+      "back_md": "v. 放弃；抛弃；离弃。例：He abandoned the plan because of the high cost. 他因成本过高而放弃了这个计划。",
+      "mnemonic_hint": "a + band（乐队）+ on：乐队散了，人走茶凉——放弃。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "高频词",
+        "动词"
+      ]
+    },
+    {
+      "uid": "card-english-0002",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "vocab",
+      "front_md": "accomplish",
+      "back_md": "v. 完成；实现。例：She accomplished the task ahead of schedule. 她提前完成了任务。",
+      "mnemonic_hint": "ac + com（共同）+ plish（填满）：一起把事情填满——完成。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "高频词",
+        "动词"
+      ]
+    },
+    {
+      "uid": "card-english-0003",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "vocab",
+      "front_md": "adapt / adopt",
+      "back_md": "adapt v. 适应；改编（adapt to the new environment）；adopt v. 采用；收养（adopt a method / a child）。",
+      "mnemonic_hint": "adapt 的 a 像“适应”弯腰；adopt 的 o 像“抱养”的怀抱。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "易混词",
+        "动词"
+      ]
+    },
+    {
+      "uid": "card-english-0004",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "vocab",
+      "front_md": "benefit",
+      "back_md": "n. 益处；v. 使受益；得益于（benefit from）。例：Both sides will benefit from the agreement.",
+      "mnemonic_hint": "bene（好）+ fit（适合）：对自己好的事——益处。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "高频词",
+        "名词"
+      ]
+    },
+    {
+      "uid": "card-english-0005",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "vocab",
+      "front_md": "consequence",
+      "back_md": "n. 结果；后果；重要性。例：He had to face the consequences of his decision. 他不得不承担决定的后果。",
+      "mnemonic_hint": "con + sequ（跟随）+ ence：跟着来的东西——结果。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "高频词",
+        "名词"
+      ]
+    },
+    {
+      "uid": "card-english-0006",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "vocab",
+      "front_md": "demonstrate",
+      "back_md": "v. 证明；演示；表明。例：The experiment demonstrates that the theory is correct.",
+      "mnemonic_hint": "de + monstr（展示）+ ate：拿出来给大家看——演示、证明。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "高频词",
+        "动词"
+      ]
+    },
+    {
+      "uid": "card-english-0007",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "vocab",
+      "front_md": "efficient / effective",
+      "back_md": "efficient adj. 高效的（不浪费时间）；effective adj. 有效的（能达到目的）。例：an efficient worker；an effective measure。",
+      "mnemonic_hint": "efficient 讲“省”，effective 讲“成”。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "易混词",
+        "形容词"
+      ]
+    },
+    {
+      "uid": "card-english-0008",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s2",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "vocab",
+      "front_md": "priority",
+      "back_md": "n. 优先事项；优先权。例：Safety is our top priority. 安全是我们的首要任务。",
+      "mnemonic_hint": "prior（在前的）+ ity：排在最前面的事——优先事项。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "高频词",
+        "名词"
+      ]
+    },
+    {
+      "uid": "card-english-0009",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "cloze",
+      "front_md": "It is not until we lose our health {{c1::that}} we realize its value.",
+      "back_md": "not until 的强调句型：It is not until ... that ...。that 后面用陈述语序。",
+      "mnemonic_hint": "Not until 放句首，主句倒装；It is not until...that... 是强调句，不倒装。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "长难句",
+        "强调句"
+      ]
+    },
+    {
+      "uid": "card-english-0010",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "cloze",
+      "front_md": "The more you practice, {{c1::the more confident}} you will become.",
+      "back_md": "“the + 比较级，the + 比较级”结构，表示“越……越……”。",
+      "mnemonic_hint": "两个 the，两个比较级，前面是从句后面是主句。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "长难句",
+        "比较级"
+      ]
+    }
+  ],
+  "knowledge_notes": [
+    {
+      "uid": "note-english-0001",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "title": "非谓语动词作状语：主动与被动一秒判定",
+      "raw_text_md": "# 非谓语动词作状语：主动与被动\n\n## 一、核心判据\n\n看逻辑主语与非谓语动词的关系：主动关系用现在分词（doing），被动关系用过去分词（done）。\n\n## 二、例句对比\n\nSeen from the top of the hill, the city looks beautiful.（city 被看，用 seen）\n\nSeeing the teacher coming, the students stood up.（students 主动看，用 seeing）\n\n## 三、避坑提醒\n\n分词作状语时，其逻辑主语必须与主句主语一致；否则要改用状语从句或独立主格结构。\n\n## 四、口诀\n\n主动 doing，被动 done；逻辑主语要一致，不一致就改从句。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 44,
+          "end": 76,
+          "text": "主动关系用现在分词（doing），被动关系用过去分词（done）",
+          "label": "核心判据"
+        },
+        {
+          "kind": "underline",
+          "start": 90,
+          "end": 146,
+          "text": "Seen from the top of the hill, the city looks beautiful.",
+          "label": "被动例句"
+        },
+        {
+          "kind": "underline",
+          "start": 164,
+          "end": 213,
+          "text": "Seeing the teacher coming, the students stood up.",
+          "label": "主动例句"
+        },
+        {
+          "kind": "bracket",
+          "start": 249,
+          "end": 288,
+          "text": "分词作状语时，其逻辑主语必须与主句主语一致；否则要改用状语从句或独立主格结构。",
+          "label": "避坑核心段"
+        }
+      ],
+      "mnemonic_text": "主动 doing，被动 done；逻辑主语要一致，不一致就改从句。",
+      "confusable_pairs_json": [
+        {
+          "attr": "主动关系",
+          "concept": "现在分词 doing",
+          "note": "逻辑主语是动作发出者"
+        },
+        {
+          "attr": "被动关系",
+          "concept": "过去分词 done",
+          "note": "逻辑主语是动作承受者"
+        },
+        {
+          "attr": "逻辑主语不一致",
+          "concept": "改用状语从句或独立主格",
+          "note": "避免悬垂分词"
+        }
+      ],
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified"
+    },
+    {
+      "uid": "note-english-0002",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s2",
+      "title": "应用文写作三段式模板（书信/通知通用）",
+      "raw_text_md": "# 应用文写作三段式模板\n\n## 第一段：点明目的\n\nI am writing to express my sincere thanks for... / I am writing to inform you that...\n\n## 第二段：展开细节\n\n写清时间、地点、事由与具体安排，用 First、Besides、Finally 等衔接词分层。\n\n## 第三段：礼貌收尾\n\nThank you again for your kindness. / I am looking forward to your reply.\n\n## 格式提醒\n\n书信要有称呼和落款；通知要有标题 NOTICE 和落款单位、日期。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 27,
+          "end": 75,
+          "text": "I am writing to express my sincere thanks for...",
+          "label": "开头句型"
+        },
+        {
+          "kind": "underline",
+          "start": 127,
+          "end": 174,
+          "text": "写清时间、地点、事由与具体安排，用 First、Besides、Finally 等衔接词分层。",
+          "label": "细节展开"
+        },
+        {
+          "kind": "bracket",
+          "start": 272,
+          "end": 305,
+          "text": "书信要有称呼和落款；通知要有标题 NOTICE 和落款单位、日期。",
+          "label": "格式提醒"
+        }
+      ],
+      "mnemonic_text": "目的—细节—收尾，三段走；书信称呼落款，通知标题日期。",
+      "confusable_pairs_json": [
+        {
+          "attr": "书信开头",
+          "concept": "I am writing to...",
+          "note": "直接点明写作目的"
+        },
+        {
+          "attr": "通知标题",
+          "concept": "NOTICE",
+          "note": "通知必须有标题，书信不需要"
+        }
+      ],
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified"
+    }
+  ],
+  "knowledge_edges": [
+    {
+      "uid": "edge-english-0001",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch1",
+      "target_node_uid": "node-english-ch1-s1",
+      "relation_type": "contains",
+      "label": "词汇-动词短语"
+    },
+    {
+      "uid": "edge-english-0002",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch2",
+      "target_node_uid": "node-english-ch2-s1",
+      "relation_type": "contains",
+      "label": "语法-时态语态"
+    },
+    {
+      "uid": "edge-english-0003",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch3",
+      "target_node_uid": "node-english-ch3-s1",
+      "relation_type": "contains",
+      "label": "阅读-主旨题"
+    },
+    {
+      "uid": "edge-english-0004",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch4",
+      "target_node_uid": "node-english-ch4-s2",
+      "relation_type": "contains",
+      "label": "写作-应用文"
+    },
+    {
+      "uid": "edge-english-0005",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch2-s2",
+      "target_node_uid": "node-english-ch4-s1",
+      "relation_type": "relates",
+      "label": "长难句分析服务翻译"
+    },
+    {
+      "uid": "edge-english-0006",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch1-s1",
+      "target_node_uid": "node-english-ch4-s2",
+      "relation_type": "relates",
+      "label": "动词短语支撑写作"
+    }
+  ]
+}

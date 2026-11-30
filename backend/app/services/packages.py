@@ -1,0 +1,274 @@
+from dataclasses import dataclass
+from uuid import uuid4
+
+from pydantic import ValidationError
+from sqlalchemy import or_, select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.config import settings
+from app.models import ExamProfile, Flashcard, KnowledgeEdge, KnowledgeNode, KnowledgeNote, Question, Subject
+from app.models.base import utc_now
+from app.schemas.package import ZsbPackageSchema
+from app.security import AppError
+from app.services.fsrs import USER, new_card
+from app.services.grading import add_version, content_hash, validate_answer
+from app.services.notes import validate_annotations
+from app.services.core import digest
+
+MODELS = {
+    "knowledge_nodes": KnowledgeNode,
+    "questions": Question,
+    "knowledge_notes": KnowledgeNote,
+    "flashcards": Flashcard,
+    "knowledge_edges": KnowledgeEdge,
+}
+LINKS = {
+    "parent_uid": ("knowledge_nodes", "parent_id"),
+    "node_uid": ("knowledge_nodes", "node_id"),
+    "source_question_uid": ("questions", "source_question_id"),
+    "source_note_uid": ("knowledge_notes", "source_note_id"),
+    "source_node_uid": ("knowledge_nodes", "source_node_id"),
+    "target_node_uid": ("knowledge_nodes", "target_node_id"),
+}
+
+
+@dataclass
+class PackageInput:
+    package: ZsbPackageSchema
+    without_uid: set[tuple[str, int]]
+
+
+def parse_package(raw) -> PackageInput:
+    absent = set()
+    if isinstance(raw, dict):
+        count = sum(len(items) for key in ("subjects", *MODELS)
+                    if isinstance(items := raw.get(key), list))
+        if count > settings.max_import_items:
+            raise AppError(413, "ERR_IMPORT_ITEM_LIMIT", f"单批最多导入 {settings.max_import_items} 条")
+        for key in MODELS:
+            items = raw.get(key, [])
+            if isinstance(items, list):
+                for index, item in enumerate(items):
+                    if isinstance(item, dict) and item.get("uid") in (None, ""):
+                        absent.add((key, index))
+                        item["uid"] = uuid4().hex
+    try:
+        package = ZsbPackageSchema.model_validate(raw)
+    except ValidationError as exc:
+        error = exc.errors()[0]
+        field = ".".join(map(str, error["loc"]))
+        raise AppError(400, "ERR_IMPORT_INVALID", f"{field}: {error['msg']}") from exc
+
+    for key, index in absent:
+        item = getattr(package, key)[index]
+        values = item.model_dump(exclude={"uid"})
+        item.uid = f"import-{digest([key, item.subject_code, fingerprint(key, values)])}"
+    for key in MODELS:
+        for index, item in enumerate(getattr(package, key)):
+            try:
+                if not item.uid.strip():
+                    raise AppError(400, "ERR_INVALID_UID", "uid 不能为空")
+                if key == "questions":
+                    validate_answer(item.q_type, item.answer_json, item.scoring_points_json)
+                elif key == "knowledge_notes":
+                    validate_annotations(item.raw_text_md, [a.model_dump() for a in item.annotations_json])
+            except AppError as exc:
+                raise AppError(400, exc.code, f"{key}[{index}]: {exc.detail}") from exc
+    return PackageInput(package, absent)
+
+
+def fingerprint(key: str, values: dict) -> str:
+    if key == "questions":
+        return content_hash(values)
+    if key == "flashcards":
+        return digest({field: values.get(field) for field in ("card_type", "front_md", "back_md")})
+    return digest({field: value for field, value in values.items() if field != "subject_code"})
+
+
+def public_scoring_points(points: list[dict]) -> list[dict]:
+    return [
+        {key: point[key] for key in ("keyword", "score", "description") if key in point}
+        for point in points
+    ]
+
+
+def public_answer(question: Question) -> dict:
+    answer = question.answer_json
+    if question.q_type == "fill":
+        return {"blanks": [
+            {key: blank[key] for key in ("acceptable", "case_sensitive") if key in blank}
+            for blank in answer["blanks"]
+        ]}
+    if question.q_type in ("essay", "calc"):
+        fields = {"reference_md": answer["reference_md"]}
+        if "scoring_points" in answer:
+            fields["scoring_points"] = public_scoring_points(answer["scoring_points"])
+        return fields
+    return {"correct": answer["correct"]}
+
+
+def public_fields(key: str, row, codes: dict, uid_by_id: dict) -> dict:
+    from app.schemas import package as schemas
+
+    schemas_by_key = {
+        "knowledge_nodes": schemas.ZsbPackageNode,
+        "questions": schemas.ZsbPackageQuestion,
+        "knowledge_notes": schemas.ZsbPackageNote,
+        "flashcards": schemas.ZsbPackageFlashcard,
+        "knowledge_edges": schemas.ZsbPackageEdge,
+    }
+    fields = {}
+    for name in schemas_by_key[key].model_fields:
+        if name == "subject_code":
+            fields[name] = codes[row.subject_id]
+        elif name in LINKS:
+            link_key, attribute = LINKS[name]
+            fields[name] = uid_by_id[link_key].get(getattr(row, attribute))
+        else:
+            fields[name] = getattr(row, "tags_json" if name == "tags" else name)
+    return fields
+
+
+async def apply_package(db: AsyncSession, source: PackageInput, *, persist: bool) -> tuple[dict, dict]:
+    package = source.package
+    counts = {key: 0 for key in ("subjects", *MODELS)}
+    inserted, skipped = counts.copy(), counts.copy()
+    subjects = {subject.code: subject for subject in (await db.scalars(select(Subject))).all()}
+    existing_ids = {subject.id: subject.code for subject in subjects.values()}
+    for item in package.subjects:
+        if item.code in subjects:
+            skipped["subjects"] += 1
+            continue
+        subject = Subject(**item.model_dump())
+        subjects[item.code] = subject
+        inserted["subjects"] += 1
+        if persist:
+            db.add(subject)
+    if persist:
+        await db.flush()
+
+    incoming = {key: list(enumerate(getattr(package, key))) for key in MODELS}
+    subject_codes = {item.subject_code for items in incoming.values() for _, item in items}
+    selected_ids = [subject_id for subject_id, code in existing_ids.items() if code in subject_codes]
+    records, uid_by_id = {}, {}
+    for key, model in MODELS.items():
+        uids = [item.uid for _, item in incoming[key]]
+        rows = (await db.scalars(select(model).where(
+            or_(model.subject_id.in_(selected_ids), model.uid.in_(uids))
+        ))).all()
+        records[key] = {row.uid: (existing_ids[row.subject_id], row) for row in rows}
+        uid_by_id[key] = {row.id: row.uid for row in rows}
+
+    hashes = {key: {} for key in MODELS}
+    for key in {key for key, _ in source.without_uid}:
+        for code, row in records[key].values():
+            values = public_fields(key, row, existing_ids, uid_by_id)
+            values.pop("uid")
+            hashes[key][(code, fingerprint(key, values))] = row
+
+    def process(key: str, entries) -> list:
+        fresh = []
+        for index, item in entries:
+            location = f"{key}[{index}] ({item.uid})"
+            subject = subjects.get(item.subject_code)
+            if subject is None:
+                raise AppError(400, "ERR_IMPORT_REFERENCE", f"{location}.subject_code 不存在")
+            code = item.subject_code
+            data = item.model_dump(exclude={"uid", "subject_code"})
+            linked = {}
+            for field, (link_key, attribute) in LINKS.items():
+                if field not in data:
+                    continue
+                uid = data.pop(field)
+                target = records[link_key].get(uid)
+                if uid is not None and (target is None or target[0] != code):
+                    raise AppError(400, "ERR_IMPORT_REFERENCE", f"{location}.{field} 无法在本科目解析：{uid}")
+                linked[attribute] = target[1] if target else None
+            if key == "knowledge_nodes":
+                parent = linked["parent_id"]
+                if item.level != (parent.level + 1 if parent else 1):
+                    raise AppError(400, "ERR_IMPORT_REFERENCE", f"{location}.level 与父节点层级不符")
+            if key == "knowledge_edges" and item.source_node_uid == item.target_node_uid:
+                raise AppError(400, "ERR_IMPORT_REFERENCE", f"{location} 的关联边不能指向自身")
+
+            existing = records[key].get(item.uid)
+            if existing and existing[0] != code:
+                raise AppError(400, "ERR_IMPORT_REFERENCE", f"{location}.uid 已属于其他科目")
+            signature = (code, fingerprint(key, item.model_dump(exclude={"uid", "subject_code"})))
+            duplicate = existing[1] if existing else None
+            if duplicate is None and (key, index) in source.without_uid:
+                duplicate = hashes[key].get(signature)
+            if duplicate is not None:
+                records[key][item.uid] = (code, duplicate)
+                skipped[key] += 1
+                continue
+
+            if "tags" in data:
+                data["tags_json"] = data.pop("tags")
+            if key == "questions":
+                data.update(current_version=1, content_hash=content_hash(data))
+            data.update(uid=item.uid, subject_id=subject.id)
+            data.update({field: target.id if target is not None else None for field, target in linked.items()})
+            row = new_card(**data) if key == "flashcards" else MODELS[key](**data)
+            records[key][item.uid] = (code, row)
+            hashes[key][signature] = row
+            inserted[key] += 1
+            if persist:
+                db.add(row)
+                fresh.append(row)
+        return fresh
+
+    async def flush(location: str) -> None:
+        if persist:
+            try:
+                await db.flush()
+            except IntegrityError as exc:
+                raise AppError(400, "ERR_IMPORT_CONSTRAINT", f"{location}: {exc.orig}") from exc
+
+    for level in range(1, 6):
+        process("knowledge_nodes", ((index, item) for index, item in incoming["knowledge_nodes"] if item.level == level))
+        await flush(f"knowledge_nodes level {level}")
+    for key in ("questions", "knowledge_notes", "flashcards", "knowledge_edges"):
+        fresh = process(key, incoming[key])
+        await flush(key)
+        if key == "questions" and persist:
+            for question in fresh:
+                add_version(db, question)
+            await flush("question_versions")
+    return inserted, skipped
+
+
+async def export_package(db: AsyncSession, codes: list[str] | None, include_questions: bool,
+                         include_flashcards: bool, include_notes: bool) -> ZsbPackageSchema:
+    query = select(Subject).order_by(Subject.sort_order, Subject.id)
+    if codes:
+        query = query.where(Subject.code.in_(codes))
+    subjects = (await db.scalars(query)).all()
+    code_by_id = {subject.id: subject.code for subject in subjects}
+    if codes and set(codes) - set(code_by_id.values()):
+        raise AppError(400, "ERR_UNKNOWN_SUBJECT", "共享包包含未知科目")
+    enabled = {
+        "knowledge_nodes": True, "questions": include_questions, "flashcards": include_flashcards,
+        "knowledge_notes": include_notes, "knowledge_edges": True,
+    }
+    rows = {}
+    for key, model in MODELS.items():
+        statement = select(model).where(model.subject_id.in_(code_by_id)).order_by(model.id)
+        if key == "flashcards":
+            statement = statement.where(Flashcard.user_id == USER)
+        rows[key] = (await db.scalars(statement)).all() if enabled[key] else []
+    uid_by_id = {key: {row.id: row.uid for row in values} for key, values in rows.items()}
+    payload = {key: [public_fields(key, row, code_by_id, uid_by_id) for row in values]
+               for key, values in rows.items()}
+    for question, public in zip(rows["questions"], payload["questions"]):
+        public["answer_json"] = public_answer(question)
+        public["scoring_points_json"] = public_scoring_points(question.scoring_points_json)
+    profile = await db.scalar(select(ExamProfile).where(ExamProfile.is_default).order_by(ExamProfile.id).limit(1))
+    meta = {"title": "ZSB 科目共享包", "source_ref": "ZSB 导出"}
+    if profile:
+        meta.update(exam_year_ref=profile.exam_year, joint_group=profile.joint_group)
+    return ZsbPackageSchema.model_validate({
+        "exported_at": utc_now(), "meta": meta,
+        "subjects": [vars(subject) for subject in subjects], **payload,
+    })

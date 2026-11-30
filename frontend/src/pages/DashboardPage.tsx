@@ -1,0 +1,392 @@
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowRight,
+  Brain,
+  CalendarClock,
+  Check,
+  Compass,
+  Flame,
+  Network,
+  Orbit,
+  RotateCcw,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { api } from "@/api/endpoints";
+import { getSubjectPigment } from "@/lib/subjectPalette";
+import { useSpatialStore, type WorkbenchNodeId } from "@/stores/spatial";
+import { useThemeStore } from "@/stores/theme";
+import { useWorkspaceStore } from "@/stores/workspace";
+
+/**
+ * 满屏 3D 万物工作台 HUD 层（底层 90%+ 视口完全交给持久化 SpatialUniverse3D）：
+ * 1. 3D 节点自身悬浮无边框精密标注与实时脉动角标（在 SpatialUniverse3D 内 60fps 投影）
+ * 2. 右侧可折叠「今日简报抽屉」（默认收起，点击右上按钮或中央 3D 主核展开：考期切换、四科遥测、到期背卡速览）
+ * 3. 底部单行超薄透明状态遥测条（倒计时 · 题库/待背/错题 · 一键续接上次断点 · 3D 自动巡航与视角回正）
+ */
+export function DashboardPage() {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const isDark = useThemeStore((s) => s.mode === "dark");
+  const { state, savePartial } = useWorkspaceStore();
+  const {
+    briefingOpen,
+    setBriefingOpen,
+    autoRotate,
+    toggleAutoRotate,
+    requestResetCamera,
+    setFocusedNodeId,
+    setDivingNodeId,
+  } = useSpatialStore();
+
+  const [customDate, setCustomDate] = useState("");
+
+  const { data: subjects = [] } = useQuery({
+    queryKey: ["subjects"],
+    queryFn: api.getSubjects,
+    retry: false,
+  });
+
+  const { data: profiles = [] } = useQuery({
+    queryKey: ["exam-profiles"],
+    queryFn: api.getExamProfiles,
+    retry: false,
+  });
+
+  const { data: dueCards = [] } = useQuery({
+    queryKey: ["due-flashcards", undefined],
+    queryFn: () => api.getDueFlashcards(),
+    retry: false,
+  });
+
+  const activeProfile =
+    profiles.find((p) => p.id === state?.active_profile_id) ??
+    profiles.find((p) => p.is_default) ??
+    profiles[0];
+
+  useEffect(() => {
+    if (activeProfile?.exam_date) {
+      setCustomDate(activeProfile.exam_date);
+    }
+  }, [activeProfile?.id, activeProfile?.exam_date]);
+
+  const updateDateMutation = useMutation({
+    mutationFn: ({ id, exam_date }: { id: number; exam_date: string }) =>
+      api.updateExamProfile(id, { exam_date }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["exam-profiles"] });
+    },
+  });
+
+  const countdownDays = useMemo(() => {
+    if (!activeProfile || activeProfile.policy_status === "historical" || !activeProfile.exam_date) {
+      return null;
+    }
+    const target = new Date(`${activeProfile.exam_date}T09:00:00+08:00`);
+    return Math.ceil((target.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+  }, [activeProfile]);
+
+  const totalQuestions = subjects.reduce((acc, s) => acc + s.question_count, 0);
+  const totalWrong = subjects.reduce((acc, s) => acc + s.wrong_count, 0);
+  const totalDue = subjects.reduce((acc, s) => acc + s.due_card_count, 0);
+
+  const resumeRoute = state?.last_route && state.last_route !== "/" ? state.last_route : "/practice";
+
+  const diveTo = (nodeId: WorkbenchNodeId, route: string) => {
+    setBriefingOpen(false);
+    setFocusedNodeId(nodeId);
+    setDivingNodeId(nodeId);
+    window.setTimeout(() => {
+      navigate(route);
+      window.setTimeout(() => setDivingNodeId(null), 180);
+    }, 390);
+  };
+
+  return (
+    <div className="relative min-h-screen w-full pointer-events-none select-none">
+      {/* 右侧可折叠「今日简报抽屉」（默认收起，保证 3D 空间 90%+ 纯净视野） */}
+      <AnimatePresence>
+        {briefingOpen && (
+          <motion.aside
+            initial={{ opacity: 0, x: 36 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 36 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-auto fixed top-16 right-4 md:right-6 bottom-16 w-[320px] max-w-[calc(100vw-2rem)] z-30 zsb-facet-panel flex flex-col overflow-hidden"
+          >
+            <div className="px-4 py-3 border-b border-[var(--zsb-border)] flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[var(--zsb-accent)]" />
+                <span className="font-editorial text-[14.5px] font-bold text-[var(--zsb-ink)]">今日备考简报</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBriefingOpen(false)}
+                className="p-1 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+                title="收起简报抽屉"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+              {/* 考期方案与倒计时编辑 */}
+              <section className="space-y-2.5">
+                <div className="flex items-center justify-between text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                  <span className="inline-flex items-center gap-1">
+                    <CalendarClock className="w-3.5 h-3.5 text-[var(--zsb-coral)]" />
+                    考期方案
+                  </span>
+                  {countdownDays !== null && countdownDays >= 0 && (
+                    <span className="text-[var(--zsb-coral)] font-semibold">剩余 {countdownDays} 天</span>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap gap-1.5">
+                  {profiles.map((p) => {
+                    const selected = p.id === activeProfile?.id;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => void savePartial({ active_profile_id: p.id })}
+                        className={`px-2.5 py-1 rounded-[5px] text-[11.5px] border transition ${
+                          selected
+                            ? "bg-[var(--zsb-accent)] text-[#F8F5EE] dark:text-[#0C1411] border-transparent font-semibold"
+                            : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+                        }`}
+                      >
+                        {p.exam_year} {p.policy_status === "historical" ? "真题档" : "冲刺"}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {activeProfile && activeProfile.policy_status !== "historical" && (
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      type="date"
+                      value={customDate}
+                      onChange={(e) => setCustomDate(e.target.value)}
+                      className="flex-1 zsb-input px-2.5 py-1 text-[11.5px] font-mono-index"
+                    />
+                    <button
+                      type="button"
+                      disabled={!customDate || updateDateMutation.isPending}
+                      onClick={() =>
+                        updateDateMutation.mutate({ id: activeProfile.id, exam_date: customDate })
+                      }
+                      className="px-2.5 py-1 zsb-btn-ink text-[11.5px] inline-flex items-center gap-1"
+                    >
+                      <Check className="w-3 h-3" /> 保存
+                    </button>
+                  </div>
+                )}
+              </section>
+
+              {/* 四科晶核进度遥测 */}
+              <section className="space-y-2 border-t border-[var(--zsb-border)] pt-3.5">
+                <div className="flex items-center justify-between text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                  <span>四科晶核遥测</span>
+                  <span>河北理工 · 500分</span>
+                </div>
+                <div className="space-y-2">
+                  {subjects.map((sub) => {
+                    const pigment = getSubjectPigment(sub.code);
+                    const color = isDark ? pigment.accentDark : pigment.accent;
+                    const nodeId = (["math1", "it_intro", "politics", "english"].includes(sub.code)
+                      ? sub.code
+                      : "core") as WorkbenchNodeId;
+                    return (
+                      <div
+                        key={sub.id}
+                        className="p-2.5 rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 hover:border-[var(--zsb-accent)]/50 transition space-y-1.5"
+                      >
+                        <div className="flex items-center justify-between">
+                          <button
+                            type="button"
+                            onClick={() => setFocusedNodeId(nodeId)}
+                            className="inline-flex items-center gap-1.5 text-left"
+                            title="在 3D 星图中聚焦此学科晶核"
+                          >
+                            <span
+                              className="w-2 h-2 rounded-full"
+                              style={{ backgroundColor: color, boxShadow: `0 0 6px ${color}` }}
+                            />
+                            <span className="font-editorial text-[13px] font-semibold text-[var(--zsb-ink)]">
+                              {sub.name}
+                            </span>
+                          </button>
+                          <span className="font-mono-index text-[11px] text-[var(--zsb-text-secondary)]">
+                            {(sub.mastery_rate ?? 0) > 0 ? `${Math.round(sub.mastery_rate ?? 0)}%` : "待测"}
+                          </span>
+                        </div>
+                        <div className="h-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${Math.max(4, Math.min(100, sub.mastery_rate ?? 0))}%`, backgroundColor: color }}
+                          />
+                        </div>
+                        <div className="flex items-center justify-between text-[10.5px] font-mono-index text-[var(--zsb-text-muted)]">
+                          <span>
+                            题 {sub.question_count} · 错 {sub.wrong_count} · 卡 {sub.due_card_count}
+                          </span>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => diveTo("practice", `/practice?subject=${sub.id}`)}
+                              className="text-[var(--zsb-accent)] hover:underline"
+                            >
+                              刷题
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => diveTo("knowledge", `/knowledge?subject=${sub.id}`)}
+                              className="text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)] hover:underline"
+                            >
+                              图谱
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* M3 备考提效与志愿参考快达入口 */}
+              <section className="grid grid-cols-3 gap-1.5 border-t border-[var(--zsb-border)] pt-3.5">
+                <button
+                  type="button"
+                  onClick={() => diveTo("practice", "/plan")}
+                  className="px-2 py-2 zsb-btn-ink text-[11px] inline-flex items-center justify-center"
+                >
+                  计划冲刺
+                </button>
+                <button
+                  type="button"
+                  onClick={() => diveTo("it_intro", "/it-lab")}
+                  className="px-2 py-2 zsb-btn-soft text-[11px] inline-flex items-center justify-center"
+                >
+                  信息演练
+                </button>
+                <button
+                  type="button"
+                  onClick={() => diveTo("core", "/policy")}
+                  className="px-2 py-2 zsb-btn-soft text-[11px] inline-flex items-center justify-center"
+                >
+                  志愿政策
+                </button>
+              </section>
+
+              {/* 今日到期背卡预览 */}
+              <section className="space-y-2 border-t border-[var(--zsb-border)] pt-3.5">
+                <div className="flex items-center justify-between text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                  <span className="inline-flex items-center gap-1">
+                    <Brain className="w-3.5 h-3.5 text-[var(--zsb-iris)]" />
+                    待背记忆卡
+                  </span>
+                  <span className="text-[var(--zsb-iris)] font-semibold">{dueCards.length} 张到期</span>
+                </div>
+                {dueCards.length === 0 ? (
+                  <div className="text-[12px] text-[var(--zsb-text-muted)] py-2">今日到期卡片已全部清空</div>
+                ) : (
+                  <div className="space-y-1.5">
+                    {dueCards.slice(0, 3).map((c) => (
+                      <button
+                        key={c.id}
+                        type="button"
+                        onClick={() => diveTo("flashcards", `/flashcards?subject=${c.subject_id}`)}
+                        className="block w-full text-left px-2.5 py-1.5 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/50 text-[12px] text-[var(--zsb-ink-soft)] truncate hover:border-[var(--zsb-iris)]/60 transition"
+                      >
+                        {c.front_md.replace(/\{\{c\d+::(.*?)\}\}/g, "【___】")}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </section>
+            </div>
+          </motion.aside>
+        )}
+      </AnimatePresence>
+
+      {/* 底部单行超薄透明状态遥测条（彻底取代旧大块 Dock，不遮挡 3D 空间） */}
+      <div className="pointer-events-auto fixed bottom-3.5 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1.5rem)]">
+        <div className="zsb-spatial-hud px-3 py-1.5 flex items-center gap-2.5 md:gap-3.5 text-[11.5px] whitespace-nowrap overflow-x-auto">
+          <span className="hidden lg:inline-flex items-center gap-1.5 font-mono-index text-[10.5px] text-[var(--zsb-text-muted)]">
+            <Compass className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+            拖拽旋转 · 滚轮缩放 · 点晶核放大进入
+          </span>
+
+          <span className="hidden lg:inline h-3.5 w-px bg-[var(--zsb-border)]" aria-hidden="true" />
+
+          <div className="flex items-center gap-2.5 font-mono-index text-[11px]">
+            <span className="text-[var(--zsb-text-secondary)]">
+              题库 <strong className="text-[var(--zsb-ink)]">{totalQuestions}</strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => diveTo("flashcards", "/flashcards")}
+              className="inline-flex items-center gap-1 text-[var(--zsb-iris)] hover:underline"
+            >
+              <Brain className="w-3 h-3" /> 待背 {totalDue}
+            </button>
+            <button
+              type="button"
+              onClick={() => diveTo("wrong", "/wrong-book")}
+              className="inline-flex items-center gap-1 text-[var(--zsb-coral)] hover:underline"
+            >
+              <Flame className="w-3 h-3" /> 错题 {totalWrong}
+            </button>
+          </div>
+
+          <span className="h-3.5 w-px bg-[var(--zsb-border)]" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={() => diveTo("practice", resumeRoute)}
+            className="px-2.5 py-1 zsb-btn-ink text-[11.5px] inline-flex items-center gap-1"
+          >
+            {state?.last_route && state.last_route !== "/" ? "继续断点" : "开始刷题"}
+            <ArrowRight className="w-3 h-3" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => diveTo("knowledge", "/knowledge")}
+            className="hidden sm:inline-flex px-2 py-1 rounded-[5px] text-[11px] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] items-center gap-1"
+            title="潜入 3D 知识图谱"
+          >
+            <Network className="w-3 h-3 text-[var(--zsb-accent)]" /> 图谱
+          </button>
+
+          <div className="flex items-center gap-0.5 pl-0.5 border-l border-[var(--zsb-border)]">
+            <button
+              type="button"
+              onClick={toggleAutoRotate}
+              title={autoRotate ? "暂停 3D 自动巡航" : "开启 3D 自动巡航"}
+              className={`p-1.5 rounded-[5px] transition ${
+                autoRotate
+                  ? "text-[var(--zsb-accent)] bg-[var(--zsb-accent-soft)]"
+                  : "text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)]"
+              }`}
+            >
+              <Orbit className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={requestResetCamera}
+              title="重置 3D 视角回正"
+              className="p-1.5 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] transition"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

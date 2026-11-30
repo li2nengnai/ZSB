@@ -1,0 +1,90 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Query
+from sqlalchemy import func, select
+from sqlalchemy.exc import IntegrityError
+
+from app.models import Question
+from app.schemas.common import PageResult, QType
+from app.schemas.question import QuestionCreateIn, QuestionFullOut, QuestionUpdateIn
+from app.security import AppError
+from app.services.core import (
+    DB, ERROR_RESPONSES, begin_write, check_node, check_subject, commit, new_uid, require, update_fields,
+)
+from app.services.grading import CORE_FIELDS, add_version, content_hash, snapshot, validate_answer
+
+router = APIRouter(prefix="/questions", tags=["questions"], responses=ERROR_RESPONSES)
+
+
+class QuestionPage(PageResult):
+    items: list[QuestionFullOut]
+
+
+@router.get("", response_model=QuestionPage)
+async def list_questions(
+    db: DB,
+    subject_id: int | None = None,
+    node_id: int | None = None,
+    q_type: QType | None = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=200)] = 20,
+):
+    query = select(Question)
+    if subject_id is not None:
+        query = query.where(Question.subject_id == subject_id)
+    if node_id is not None:
+        query = query.where(Question.node_id == node_id)
+    if q_type is not None:
+        query = query.where(Question.q_type == q_type)
+    total = await db.scalar(select(func.count()).select_from(query.subquery()))
+    items = (await db.scalars(query.order_by(Question.id).offset((page - 1) * page_size).limit(page_size))).all()
+    return {"total": total, "page": page, "page_size": page_size, "items": items}
+
+
+@router.post("", response_model=QuestionFullOut, status_code=201)
+async def create_question(payload: QuestionCreateIn, db: DB):
+    values = payload.model_dump()
+    validate_answer(payload.q_type, payload.answer_json, values["scoring_points_json"])
+    await check_subject(db, payload.subject_id, payload.node_id)
+    values["uid"] = new_uid(payload.uid)
+    question = Question(**values, current_version=1, content_hash=content_hash(values))
+    db.add(question)
+    try:
+        await db.flush()
+    except IntegrityError as exc:
+        await db.rollback()
+        raise AppError(409, "ERR_CONFLICT", "题目 uid 已存在") from exc
+    add_version(db, question)
+    await commit(db)
+    return question
+
+
+@router.put("/{id}", response_model=QuestionFullOut)
+async def update_question(id: int, payload: QuestionUpdateIn, db: DB):
+    await begin_write(db)
+    question = await require(db, Question, id)
+    changes = update_fields(payload, ("node_id", "options_json"))
+    if "node_id" in changes:
+        await check_node(db, question.subject_id, changes["node_id"])
+    if "stem_md" in changes and not changes["stem_md"].strip():
+        raise AppError(400, "ERR_INVALID_FIELD", "题干不能为空")
+    previous = snapshot(question)
+    changed_core = any(field in changes and changes[field] != previous[field] for field in CORE_FIELDS)
+    if changed_core:
+        updated = previous | changes
+        validate_answer(updated["q_type"], updated["answer_json"], updated["scoring_points_json"])
+        question.current_version += 1
+        question.content_hash = content_hash(updated)
+    for field, value in changes.items():
+        setattr(question, field, value)
+    if changed_core:
+        add_version(db, question)
+    await commit(db)
+    return question
+
+
+@router.delete("/{id}")
+async def delete_question(id: int, db: DB) -> dict[str, bool]:
+    await db.delete(await require(db, Question, id))
+    await commit(db)
+    return {"deleted": True}

@@ -1,0 +1,475 @@
+import { useEffect, useMemo, useState } from "react";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Brain,
+  ClipboardCheck,
+  Cpu,
+  FileUp,
+  Flame,
+  GraduationCap,
+  Moon,
+  Network,
+  PanelRight,
+  Search,
+  Sun,
+  Target,
+  Wand2,
+  X,
+} from "lucide-react";
+import { api } from "@/api/endpoints";
+import { SpatialUniverse3D } from "@/components/SpatialUniverse3D";
+import { useSpatialStore } from "@/stores/spatial";
+import { useThemeStore } from "@/stores/theme";
+import { useWorkspaceStore } from "@/stores/workspace";
+
+const MODULE_LINKS = [
+  { to: "/plan", label: "计划冲刺", short: "计划", icon: Target, dot: "#A63A2D", dotDark: "#D96B59", carrySubject: false },
+  { to: "/practice", label: "考场刷题", short: "刷题", icon: BookOpen, dot: "#226655", dotDark: "#5ED6B7", carrySubject: true },
+  { to: "/mock-exam", label: "500分模考", short: "模考", icon: ClipboardCheck, dot: "#B84933", dotDark: "#F08C75", carrySubject: false },
+  { to: "/knowledge", label: "3D 知识图谱", short: "图谱", icon: Network, dot: "#2B6E8A", dotDark: "#6EC9EA", carrySubject: true },
+  { to: "/flashcards", label: "FSRS 背卡", short: "背卡", icon: Brain, dot: "#665292", dotDark: "#BCA8E8", carrySubject: true },
+  { to: "/wrong-book", label: "错题攻克", short: "错题", icon: Flame, dot: "#C93B57", dotDark: "#F4607B", carrySubject: true },
+  { to: "/it-lab", label: "信息演练器", short: "演练", icon: Cpu, dot: "#3A6B7C", dotDark: "#7BC3D8", carrySubject: false },
+  { to: "/policy", label: "河北政策志愿", short: "志愿", icon: GraduationCap, dot: "#8F5A2B", dotDark: "#E4B26B", carrySubject: false },
+  { to: "/ai-tools", label: "AI 工坊", short: "AI", icon: Wand2, dot: "#C27A1E", dotDark: "#EFA546", carrySubject: false },
+  { to: "/import-export", label: "资料共享", short: "共享", icon: FileUp, dot: "#46736A", dotDark: "#8CC2B7", carrySubject: false },
+];
+
+/**
+ * 持久化 3D 空间工作台外壳：
+ * - 底层常驻 SpatialUniverse3D（全站共享同一套 Three.js 矿物晶雕宇宙，点击放大无缝潜入、返回丝滑拉远）
+ * - 首页隐藏底部 Dock，把 90%+ 视口交给 3D 万物工作台
+ * - 子页顶部呈现极简「← 返回 3D 星图 (ESC)」+ 空间模块快切胶囊
+ */
+export function Layout() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { mode: themeMode, setMode: setThemeMode } = useThemeStore();
+  const isDark = themeMode === "dark";
+  const { state, loaded, backendOnline, loadWorkspace, setLastRoute } = useWorkspaceStore();
+  const { briefingOpen, toggleBriefing, setBriefingOpen, setFocusedNodeId } = useSpatialStore();
+
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState("");
+  const [cmdIndex, setCmdIndex] = useState(0);
+
+  const isHome = location.pathname === "/" || location.pathname === "";
+  const currentSubjectQs = useMemo(() => {
+    const sp = new URLSearchParams(location.search);
+    const sub = sp.get("subject");
+    return sub && Number(sub) > 0 ? `?subject=${sub}` : "";
+  }, [location.search]);
+
+  useEffect(() => {
+    if (!loaded) void loadWorkspace();
+  }, [loaded, loadWorkspace]);
+
+  useEffect(() => {
+    if (loaded && location.pathname) {
+      setLastRoute(location.pathname + location.search);
+    }
+  }, [loaded, location.pathname, location.search, setLastRoute]);
+
+  useEffect(() => {
+    if (!isHome) setBriefingOpen(false);
+  }, [isHome, setBriefingOpen]);
+
+  // 全局快捷键：Ctrl+K 打开检索；子页按 ESC 丝滑拉远返回 3D 星图
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+        setCmdIndex(0);
+        return;
+      }
+      if (e.key === "Escape") {
+        if (cmdOpen) {
+          setCmdOpen(false);
+          return;
+        }
+        if (briefingOpen) {
+          setBriefingOpen(false);
+          return;
+        }
+        const activeTag = (document.activeElement?.tagName ?? "").toLowerCase();
+        if (activeTag === "input" || activeTag === "textarea" || activeTag === "select") return;
+        if (!isHome) {
+          setFocusedNodeId(null);
+          navigate("/");
+        }
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [briefingOpen, cmdOpen, isHome, navigate, setBriefingOpen, setFocusedNodeId]);
+
+  const { data: profiles = [] } = useQuery({
+    queryKey: ["exam-profiles"],
+    queryFn: api.getExamProfiles,
+    retry: false,
+  });
+
+  const { data: subjects = [] } = useQuery({
+    queryKey: ["subjects"],
+    queryFn: api.getSubjects,
+    retry: false,
+  });
+
+  const activeProfile = useMemo(() => {
+    if (!profiles.length) return null;
+    if (state?.active_profile_id) {
+      const found = profiles.find((p) => p.id === state.active_profile_id);
+      if (found) return found;
+    }
+    return profiles.find((p) => p.is_default) ?? profiles[0];
+  }, [profiles, state?.active_profile_id]);
+
+  const countdownText = useMemo(() => {
+    if (!activeProfile || activeProfile.policy_status === "historical" || !activeProfile.exam_date) {
+      return "河北理工 3 · 500分";
+    }
+    const target = new Date(`${activeProfile.exam_date}T09:00:00+08:00`);
+    const diffDays = Math.ceil((target.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+    return diffDays >= 0 ? `距 ${activeProfile.exam_year} 考期 ${diffDays} 天` : `${activeProfile.exam_year} 已考`;
+  }, [activeProfile]);
+
+  const totalDue = useMemo(() => subjects.reduce((acc, s) => acc + s.due_card_count, 0), [subjects]);
+  const totalWrong = useMemo(() => subjects.reduce((acc, s) => acc + s.wrong_count, 0), [subjects]);
+
+  const quickActions = useMemo(() => {
+    const base = [
+      { id: "nav-home", title: "3D 万物工作台", subtitle: "星图总览", to: "/" },
+      ...MODULE_LINKS.map((item) => ({
+        id: `nav-${item.to}`,
+        title: item.label,
+        subtitle: "功能模块",
+        to: item.to,
+      })),
+    ];
+    const subjectActions = subjects.flatMap((s) => [
+      { id: `p-${s.id}`, title: `刷题 · ${s.name}`, subtitle: `${s.question_count} 题`, to: `/practice?subject=${s.id}` },
+      { id: `k-${s.id}`, title: `3D 图谱 · ${s.name}`, subtitle: "考纲晶簇", to: `/knowledge?subject=${s.id}` },
+      { id: `f-${s.id}`, title: `FSRS 背卡 · ${s.name}`, subtitle: `待背 ${s.due_card_count}`, to: `/flashcards?subject=${s.id}` },
+      { id: `w-${s.id}`, title: `错题攻克 · ${s.name}`, subtitle: `错题 ${s.wrong_count}`, to: `/wrong-book?subject=${s.id}` },
+    ]);
+    const all = [...base, ...subjectActions];
+    if (!cmdQuery.trim()) return all.slice(0, 10);
+    const q = cmdQuery.trim().toLowerCase();
+    return all.filter((a) => a.title.toLowerCase().includes(q) || a.subtitle.toLowerCase().includes(q));
+  }, [subjects, cmdQuery]);
+
+  const returnToUniverse = () => {
+    setFocusedNodeId(null);
+    navigate("/");
+  };
+
+  return (
+    <div className="min-h-screen zsb-grain relative overflow-x-hidden">
+      {/* 底层持久化 3D 矿物晶雕宇宙（常驻全站） */}
+      <SpatialUniverse3D
+        subjects={subjects}
+        activeProfile={activeProfile ?? undefined}
+        dueCount={totalDue}
+      />
+
+      {/* 顶部悬浮空间 HUD */}
+      <header className="fixed top-3.5 left-4 right-4 md:left-6 md:right-6 z-30 flex items-center justify-between gap-2 pointer-events-none">
+        {/* 左侧：首页展示品牌微章；子页展示「← 返回 3D 星图」空间回退按钮 */}
+        <div className="pointer-events-auto flex items-center gap-2">
+          {isHome ? (
+            <button
+              type="button"
+              onClick={toggleBriefing}
+              className="zsb-spatial-hud px-3 py-1.5 flex items-center gap-2.5 hover:border-[var(--zsb-accent)]/50"
+              title="点击展开或收起今日简报抽屉"
+            >
+              <span className="inline-grid place-items-center w-6 h-6 rounded-[2px] bg-[var(--zsb-seal-red)] text-[#F7F4ED] dark:text-[#151310] font-editorial font-black text-[13px] border border-[var(--zsb-ink)]/20">
+                升
+              </span>
+              <div className="text-left leading-tight">
+                <div className="font-editorial text-[13.5px] font-bold text-[var(--zsb-ink)]">ZSB Studio</div>
+                <div className="font-mono-index text-[10px] text-[var(--zsb-text-secondary)]">{countdownText}</div>
+              </div>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={returnToUniverse}
+              className="zsb-spatial-hud h-[40px] sm:h-[36px] px-3 inline-flex items-center gap-2 text-[12px] font-medium text-[var(--zsb-ink)] hover:border-[var(--zsb-accent)]/60 group"
+              title="缩回 3D 万物工作台（快捷键 ESC）"
+            >
+              <ArrowLeft className="w-3.5 h-3.5 text-[var(--zsb-accent)] group-hover:-translate-x-0.5 transition-transform" />
+              <span>返回 3D 星图</span>
+              <kbd className="zsb-keycap hidden sm:inline-flex">ESC</kbd>
+            </button>
+          )}
+        </div>
+
+        {/* 中部（仅子页桌面端显示）：极简空间闭环模块快切胶囊 */}
+        {!isHome && (
+          <nav
+            aria-label="空间闭环切换"
+            className="pointer-events-auto hidden lg:flex items-center gap-0.5 zsb-spatial-hud px-1.5 py-1"
+          >
+            {MODULE_LINKS.map((item) => {
+              const Icon = item.icon;
+              const target = item.carrySubject && currentSubjectQs ? `${item.to}${currentSubjectQs}` : item.to;
+              const badge =
+                item.to === "/flashcards" && totalDue > 0
+                  ? totalDue
+                  : item.to === "/wrong-book" && totalWrong > 0
+                  ? totalWrong
+                  : null;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={target}
+                  className={({ isActive }) =>
+                    `px-2.5 py-1 rounded-[4px] text-[11.5px] inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                      isActive
+                        ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-semibold shadow-sm"
+                        : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07]"
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <Icon
+                        className="w-3.5 h-3.5 shrink-0"
+                        style={{ color: isActive ? undefined : isDark ? item.dotDark : item.dot }}
+                      />
+                      <span>{item.short}</span>
+                      {badge !== null && (
+                        <span
+                          className={`font-mono-index text-[10px] px-1 rounded-[3px] leading-tight ${
+                            isActive
+                              ? "bg-[var(--zsb-seal-red)] text-[#FAF6EE]"
+                              : "bg-[var(--zsb-coral-soft)] text-[var(--zsb-coral)]"
+                          }`}
+                        >
+                          {badge}
+                        </span>
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              );
+            })}
+          </nav>
+        )}
+
+        {/* 右侧：首页「今日简报」抽屉开关 + 索引检索 + 亮暗切换 */}
+        <div className="pointer-events-auto flex items-center gap-1.5">
+          {isHome && (
+            <button
+              type="button"
+              onClick={toggleBriefing}
+              className={`zsb-spatial-hud h-[40px] sm:h-[36px] px-3 flex items-center gap-1.5 text-[12px] font-medium transition-colors ${
+                briefingOpen
+                  ? "border-[var(--zsb-accent)] text-[var(--zsb-accent)]"
+                  : "text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
+              }`}
+              title="展开或收起右侧今日简报抽屉"
+            >
+              <PanelRight className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">今日简报</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => {
+              setCmdOpen(true);
+              setCmdIndex(0);
+            }}
+            className="zsb-spatial-hud h-[40px] sm:h-[36px] px-3 flex items-center gap-2 text-[12px] text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
+          >
+            <span
+              className={`w-1.5 h-1.5 rounded-full ${backendOnline ? "bg-[var(--zsb-accent)]" : "bg-[var(--zsb-warm)]"}`}
+              title={backendOnline ? "本地引擎在线" : "离线等待"}
+            />
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">检索</span>
+            <kbd className="zsb-keycap hidden sm:inline-flex">Ctrl K</kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setThemeMode(isDark ? "light" : "dark")}
+            title={isDark ? "切换暖纸素描亮色" : "切换深墨稿纸暗色"}
+            className="zsb-spatial-hud h-[40px] w-[40px] sm:h-[36px] sm:w-[36px] flex items-center justify-center text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)]"
+          >
+            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+        </div>
+      </header>
+
+      {/* 移动端 / 窄屏子页横向快切导航条（解决 <1024px 找不到 7 项主导航的问题） */}
+      {!isHome && (
+        <nav
+          aria-label="移动端模块切换"
+          className="lg:hidden fixed top-[58px] left-3 right-3 z-25 zsb-spatial-hud px-1.5 py-1 flex items-center gap-1 overflow-x-auto no-scrollbar"
+        >
+          {MODULE_LINKS.map((item) => {
+            const Icon = item.icon;
+            const target = item.carrySubject && currentSubjectQs ? `${item.to}${currentSubjectQs}` : item.to;
+            const badge =
+              item.to === "/flashcards" && totalDue > 0
+                ? totalDue
+                : item.to === "/wrong-book" && totalWrong > 0
+                ? totalWrong
+                : null;
+            return (
+              <NavLink
+                key={item.to}
+                to={target}
+                className={({ isActive }) =>
+                  `shrink-0 min-h-[36px] px-2.5 py-1 rounded-[4px] text-[12px] inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                    isActive
+                      ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-semibold"
+                      : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon
+                      className="w-3.5 h-3.5 shrink-0"
+                      style={{ color: isActive ? undefined : isDark ? item.dotDark : item.dot }}
+                    />
+                    <span>{item.short}</span>
+                    {badge !== null && (
+                      <span
+                        className={`font-mono-index text-[10px] px-1 rounded-[3px] leading-tight ${
+                          isActive
+                            ? "bg-[var(--zsb-seal-red)] text-[#FAF6EE]"
+                            : "bg-[var(--zsb-coral-soft)] text-[var(--zsb-coral)]"
+                        }`}
+                      >
+                        {badge}
+                      </span>
+                    )}
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+        </nav>
+      )}
+
+      {/* 主体内容：首页全屏透传事件给 3D 宇宙；子页从景深缩放自然浮现 */}
+      <main
+        className={
+          isHome
+            ? "relative z-10 min-h-screen pointer-events-none"
+            : "relative z-10 min-h-screen pt-[112px] lg:pt-16 pb-10 px-3.5 sm:px-4 md:px-7 max-w-[1440px] mx-auto"
+        }
+      >
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={location.pathname}
+            initial={isHome ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
+            animate={isHome ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+            exit={isHome ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 4 }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <Outlet />
+          </motion.div>
+        </AnimatePresence>
+      </main>
+
+      {/* Ctrl+K 全局空间检索指令面板 */}
+      <AnimatePresence>
+        {cmdOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
+            className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[4px] flex items-start justify-center pt-[13vh] px-4"
+            onClick={() => setCmdOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: -12, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.97 }}
+              transition={{ duration: 0.16 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-lg zsb-facet-panel overflow-hidden"
+            >
+              <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--zsb-border)]">
+                <Search className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
+                <input
+                  autoFocus
+                  value={cmdQuery}
+                  onChange={(e) => {
+                    setCmdQuery(e.target.value);
+                    setCmdIndex(0);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "ArrowDown") {
+                      e.preventDefault();
+                      setCmdIndex((i) => Math.min(quickActions.length - 1, i + 1));
+                    } else if (e.key === "ArrowUp") {
+                      e.preventDefault();
+                      setCmdIndex((i) => Math.max(0, i - 1));
+                    } else if (e.key === "Enter" && quickActions[cmdIndex]) {
+                      e.preventDefault();
+                      navigate(quickActions[cmdIndex].to);
+                      setCmdOpen(false);
+                      setCmdQuery("");
+                    }
+                  }}
+                  placeholder="直达 3D 节点、学科刷题、知识图谱、错题或背卡..."
+                  className="flex-1 bg-transparent text-[13.5px] text-[var(--zsb-ink)] placeholder:text-[var(--zsb-text-muted)] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setCmdOpen(false)}
+                  className="p-1 rounded text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="max-h-72 overflow-y-auto p-1.5">
+                {quickActions.length === 0 ? (
+                  <div className="py-8 text-center text-[12.5px] text-[var(--zsb-text-muted)]">无匹配节点</div>
+                ) : (
+                  quickActions.map((act, idx) => (
+                    <button
+                      key={act.id}
+                      type="button"
+                      onMouseEnter={() => setCmdIndex(idx)}
+                      onClick={() => {
+                        navigate(act.to);
+                        setCmdOpen(false);
+                        setCmdQuery("");
+                      }}
+                      className={`w-full px-3 py-2 rounded-[6px] flex items-center justify-between text-left transition ${
+                        idx === cmdIndex
+                          ? "bg-[var(--zsb-accent-soft)] text-[var(--zsb-ink)]"
+                          : "text-[var(--zsb-text-secondary)] hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
+                      }`}
+                    >
+                      <span className="text-[13px] font-medium">{act.title}</span>
+                      <span className="inline-flex items-center gap-1.5 font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
+                        {act.subtitle}
+                        <ArrowRight className="w-3 h-3 opacity-60" />
+                      </span>
+                    </button>
+                  ))
+                )}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}

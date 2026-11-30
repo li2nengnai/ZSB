@@ -1,0 +1,951 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-11-28T18:30:00+08:00",
+  "meta": {
+    "title": "政治-马克思主义原理与中国特色社会主义精选共享包",
+    "exam_year_ref": 2026,
+    "joint_group": "ligong3",
+    "license": "CC-BY-4.0",
+    "source_ref": "自编样例"
+  },
+  "subjects": [
+    {
+      "code": "politics",
+      "name": "政治",
+      "category": "common",
+      "sort_order": 1
+    }
+  ],
+  "knowledge_nodes": [
+    {
+      "uid": "node-politics-ch1",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "马克思主义哲学",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "辩证唯物论、唯物辩证法、认识论与唯物史观四大板块。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-politics-ch1-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "辩证唯物论（物质与意识）",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "物质决定意识，意识对物质具有能动的反作用。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-politics-ch1-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "唯物辩证法（联系与发展）",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "两大总特征、三大规律、五对范畴。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-politics-ch1-s3",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "认识论（实践与认识）",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "unverified",
+      "summary_md": "实践是认识的基础，真理是客观的、具体的、有条件的。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-politics-ch1-s4",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "唯物史观（社会存在与社会意识）",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "unverified",
+      "summary_md": "社会存在决定社会意识，人民群众是历史的创造者。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-politics-ch2",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "毛泽东思想和中国特色社会主义理论体系概论",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "毛中特的核心概念、历史地位与理论成果。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-politics-ch2-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch2",
+      "title": "毛泽东思想及其历史地位",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "unverified",
+      "summary_md": "活的灵魂、三大法宝与实事求是思想路线。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-politics-ch2-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch2",
+      "title": "中国特色社会主义理论体系",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "unverified",
+      "summary_md": "邓小平理论、“三个代表”重要思想、科学发展观。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-politics-ch3",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "习近平新时代中国特色社会主义思想",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "新时代坚持和发展中国特色社会主义、中国式现代化。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-politics-ch3-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch3",
+      "title": "新时代坚持和发展中国特色社会主义",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "社会主要矛盾、总体布局与战略布局。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-politics-ch3-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch3",
+      "title": "以中国式现代化全面推进中华民族伟大复兴",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "unverified",
+      "summary_md": "中国式现代化的中国特色与本质要求。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-politics-ch4",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "时事政治与形势政策",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "unverified",
+      "summary_md": "年度重大会议、政策部署与科技社会热点。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-politics-ch4-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch4",
+      "title": "重大会议与政策",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "unverified",
+      "summary_md": "新发展理念、新发展格局与高质量发展。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-politics-ch4-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch4",
+      "title": "科技与社会热点",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "unverified",
+      "summary_md": "载人航天、北斗导航等重大科技成就。",
+      "sort_order": 2
+    }
+  ],
+  "questions": [
+    {
+      "uid": "q-politics-0001",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "q_type": "single",
+      "stem_md": "哲学的基本问题是（ ）。",
+      "options_json": {
+        "A": "物质和意识的关系问题",
+        "B": "实践和认识的关系问题",
+        "C": "社会和自然的关系问题",
+        "D": "生产和消费的关系问题"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "哲学的基本问题是思维和存在的关系问题，即物质和意识的关系问题。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "哲学基本问题"
+      ]
+    },
+    {
+      "uid": "q-politics-0002",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "single",
+      "stem_md": "下列选项中，体现量变引起质变哲学道理的是（ ）。",
+      "options_json": {
+        "A": "城门失火，殃及池鱼",
+        "B": "千里之堤，溃于蚁穴",
+        "C": "塞翁失马，焉知非福",
+        "D": "刻舟求剑"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "“千里之堤，溃于蚁穴”说明量的积累达到一定程度会引起质变。A 体现联系的普遍性，C 体现矛盾双方在一定条件下相互转化，D 体现静止地看问题。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "唯物辩证法",
+        "量变质变"
+      ]
+    },
+    {
+      "uid": "q-politics-0003",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "q_type": "single",
+      "stem_md": "实践是认识的基础，主要表现在实践是认识的来源、动力、检验标准和（ ）。",
+      "options_json": {
+        "A": "目的",
+        "B": "主体",
+        "C": "客体",
+        "D": "形式"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "实践是认识的来源、动力、检验标准和目的，这是实践对认识决定作用的基本表现。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "认识论",
+        "实践"
+      ]
+    },
+    {
+      "uid": "q-politics-0004",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "q_type": "multiple",
+      "stem_md": "社会存在是指社会生活的物质方面，它包括（ ）。",
+      "options_json": {
+        "A": "地理环境",
+        "B": "人口因素",
+        "C": "物质资料生产方式",
+        "D": "社会意识"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "社会存在包括地理环境、人口因素和物质资料生产方式，其中物质资料生产方式是决定因素。社会意识属于社会存在的反映，不属于社会存在。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "唯物史观",
+        "社会存在"
+      ]
+    },
+    {
+      "uid": "q-politics-0005",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "q_type": "multiple",
+      "stem_md": "关于新时代我国社会主要矛盾，下列说法正确的有（ ）。",
+      "options_json": {
+        "A": "人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾",
+        "B": "已经转化为工人阶级和资产阶级之间的矛盾",
+        "C": "我国仍处于并将长期处于社会主义初级阶段",
+        "D": "发展不平衡不充分是矛盾的主要方面"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "C",
+          "D"
+        ]
+      },
+      "analysis_md": "新时代社会主要矛盾是人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。主要矛盾变化没有改变我国社会主义初级阶段的基本国情，发展不平衡不充分是矛盾的主要方面。B 项说法错误。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "新时代",
+        "主要矛盾"
+      ]
+    },
+    {
+      "uid": "q-politics-0006",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "q_type": "judge",
+      "stem_md": "毛泽东思想是毛泽东个人思想的总和。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "毛泽东思想是马克思列宁主义在中国的运用和发展，是被实践证明了的关于中国革命和建设的正确理论原则和经验总结，是中国共产党集体智慧的结晶，不能等同于毛泽东个人的所有思想。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "毛泽东思想"
+      ]
+    },
+    {
+      "uid": "q-politics-0007",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "q_type": "judge",
+      "stem_md": "意识是人脑对客观存在的反映，因此意识的内容是主观的。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "意识是客观存在的主观映象：意识的内容是客观的，形式是主观的。题干前半句正确，后半句结论错误。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "意识",
+        "辩证唯物论"
+      ]
+    },
+    {
+      "uid": "q-politics-0008",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "essay",
+      "stem_md": "简述矛盾普遍性与特殊性的辩证关系及其方法论意义。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "第一，矛盾的普遍性与特殊性是相互联结的。普遍性寓于特殊性之中，并通过特殊性表现出来；特殊性也离不开普遍性。第二，二者在一定条件下可以相互转化。第三，这一原理要求我们坚持具体问题具体分析，把普遍原理同具体实际相结合。",
+        "scoring_points": [
+          {
+            "keyword": "相互联结",
+            "score": 2,
+            "description": "答出普遍性与特殊性相互联结"
+          },
+          {
+            "keyword": "普遍性寓于特殊性",
+            "score": 2,
+            "description": "答出普遍性寓于特殊性之中并通过特殊性表现"
+          },
+          {
+            "keyword": "特殊性包含普遍性",
+            "score": 2,
+            "description": "答出特殊性离不开普遍性"
+          },
+          {
+            "keyword": "具体问题具体分析",
+            "score": 2,
+            "description": "答出方法论意义"
+          }
+        ]
+      },
+      "analysis_md": "先答辩证关系（相互联结、相互转化），再落到具体问题具体分析的方法论。",
+      "scoring_points_json": [
+        {
+          "keyword": "相互联结",
+          "score": 2,
+          "description": "答出普遍性与特殊性相互联结"
+        },
+        {
+          "keyword": "普遍性寓于特殊性",
+          "score": 2,
+          "description": "答出普遍性寓于特殊性之中并通过特殊性表现"
+        },
+        {
+          "keyword": "特殊性包含普遍性",
+          "score": 2,
+          "description": "答出特殊性离不开普遍性"
+        },
+        {
+          "keyword": "具体问题具体分析",
+          "score": 2,
+          "description": "答出方法论意义"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "矛盾",
+        "主观题"
+      ]
+    },
+    {
+      "uid": "q-politics-0009",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "q_type": "essay",
+      "stem_md": "论述中国式现代化的中国特色。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "中国式现代化是中国共产党领导的社会主义现代化，既有各国现代化的共同特征，更有基于自己国情的中国特色：一是人口规模巨大的现代化；二是全体人民共同富裕的现代化；三是物质文明和精神文明相协调的现代化；四是人与自然和谐共生的现代化；五是走和平发展道路的现代化。",
+        "scoring_points": [
+          {
+            "keyword": "人口规模巨大",
+            "score": 2,
+            "description": "答出人口规模巨大的现代化"
+          },
+          {
+            "keyword": "共同富裕",
+            "score": 2,
+            "description": "答出全体人民共同富裕的现代化"
+          },
+          {
+            "keyword": "物质文明和精神文明相协调",
+            "score": 2,
+            "description": "答出两个文明相协调"
+          },
+          {
+            "keyword": "人与自然和谐共生",
+            "score": 2,
+            "description": "答出人与自然和谐共生的现代化"
+          },
+          {
+            "keyword": "和平发展道路",
+            "score": 2,
+            "description": "答出走和平发展道路的现代化"
+          }
+        ]
+      },
+      "analysis_md": "按“五个特色”分点作答，每点先亮观点再简要阐释，注意与中国式现代化的本质要求区分。",
+      "scoring_points_json": [
+        {
+          "keyword": "人口规模巨大",
+          "score": 2,
+          "description": "答出人口规模巨大的现代化"
+        },
+        {
+          "keyword": "共同富裕",
+          "score": 2,
+          "description": "答出全体人民共同富裕的现代化"
+        },
+        {
+          "keyword": "物质文明和精神文明相协调",
+          "score": 2,
+          "description": "答出两个文明相协调"
+        },
+        {
+          "keyword": "人与自然和谐共生",
+          "score": 2,
+          "description": "答出人与自然和谐共生的现代化"
+        },
+        {
+          "keyword": "和平发展道路",
+          "score": 2,
+          "description": "答出走和平发展道路的现代化"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "中国式现代化",
+        "主观题"
+      ]
+    },
+    {
+      "uid": "q-politics-0010",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "q_type": "single",
+      "stem_md": "中国特色社会主义最本质的特征是（ ）。",
+      "options_json": {
+        "A": "共同富裕",
+        "B": "中国共产党领导",
+        "C": "社会主义市场经济",
+        "D": "依法治国"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "中国特色社会主义最本质的特征是中国共产党领导，中国特色社会主义制度的最大优势是中国共产党领导。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "中国特色社会主义"
+      ]
+    },
+    {
+      "uid": "q-politics-0011",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s1",
+      "q_type": "multiple",
+      "stem_md": "下列选项中，属于新发展理念内容的有（ ）。",
+      "options_json": {
+        "A": "创新",
+        "B": "协调",
+        "C": "绿色",
+        "D": "竞争"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "新发展理念包括创新、协调、绿色、开放、共享。“竞争”不属于新发展理念。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "新发展理念",
+        "时政"
+      ]
+    },
+    {
+      "uid": "q-politics-0012",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s2",
+      "q_type": "single",
+      "stem_md": "我国载人航天工程“三步走”战略中，第三步建成的空间基础设施是（ ）。",
+      "options_json": {
+        "A": "天宫一号目标飞行器",
+        "B": "天宫二号空间实验室",
+        "C": "中国空间站",
+        "D": "嫦娥五号探测器"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "载人航天工程第三步是建造空间站，2022 年中国空间站全面建成。天宫一号、天宫二号属于第二步的试验任务，嫦娥五号是探月工程任务。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "载人航天",
+        "科技成就"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "uid": "card-politics-0001",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "source_question_uid": "q-politics-0003",
+      "source_note_uid": null,
+      "card_type": "cloze",
+      "front_md": "实践是认识的{{c1::来源}}，是认识发展的{{c2::动力}}，是检验认识真理性的{{c3::唯一标准}}，也是认识的{{c4::目的}}。",
+      "back_md": "实践对认识起决定作用，四个表现要连带记忆。",
+      "mnemonic_hint": "源、动、标、的——“源动标的”",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "认识论",
+        "实践"
+      ]
+    },
+    {
+      "uid": "card-politics-0002",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "source_question_uid": "q-politics-0002",
+      "source_note_uid": null,
+      "card_type": "mnemonic",
+      "front_md": "唯物辩证法的两大总特征是什么？",
+      "back_md": "联系的观点和发展的观点。",
+      "mnemonic_hint": "“联发”——联系、发展，先看世界是不是连着的，再看世界是不是动着的。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "唯物辩证法"
+      ]
+    },
+    {
+      "uid": "card-politics-0003",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1",
+      "source_question_uid": null,
+      "source_note_uid": "note-politics-0001",
+      "card_type": "pair",
+      "front_md": "易混配对：马克思主义哲学的“最显著特征”与“最鲜明品格”分别是什么？",
+      "back_md": "最显著特征——实践性；最鲜明品格——人民性。",
+      "mnemonic_hint": "“显著靠实践，品格看人民”。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "易混",
+        "哲学特征"
+      ]
+    },
+    {
+      "uid": "card-politics-0004",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "source_question_uid": null,
+      "source_note_uid": null,
+      "card_type": "cloze",
+      "front_md": "实践是检验真理的{{c1::唯一}}标准，这是由真理的{{c2::客观性}}和实践的{{c3::直接现实性}}决定的。",
+      "back_md": "注意“唯一”二字不能丢，逻辑证明只是辅助标准。",
+      "mnemonic_hint": "唯一标准只有实践。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "真理标准"
+      ]
+    },
+    {
+      "uid": "card-politics-0005",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "source_question_uid": null,
+      "source_note_uid": "note-politics-0002",
+      "card_type": "mnemonic",
+      "front_md": "毛泽东思想活的灵魂包括哪三个基本方面？",
+      "back_md": "实事求是、群众路线、独立自主。",
+      "mnemonic_hint": "“实、群、独”——实事求是、群众路线、独立自主。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "毛泽东思想",
+        "活的灵魂"
+      ]
+    },
+    {
+      "uid": "card-politics-0006",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "source_question_uid": null,
+      "source_note_uid": "note-politics-0002",
+      "card_type": "pair",
+      "front_md": "易混配对：毛泽东思想“活的灵魂”与“三大法宝”。",
+      "back_md": "活的灵魂——实事求是、群众路线、独立自主；三大法宝——统一战线、武装斗争、党的建设。",
+      "mnemonic_hint": "灵魂“实群独”，法宝“统武党”。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "易混",
+        "毛中特"
+      ]
+    },
+    {
+      "uid": "card-politics-0007",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "source_question_uid": "q-politics-0009",
+      "source_note_uid": null,
+      "card_type": "cloze",
+      "front_md": "中国式现代化是人口规模{{c1::巨大}}的现代化，是全体人民{{c2::共同富裕}}的现代化，是物质文明和精神文明{{c3::相协调}}的现代化。",
+      "back_md": "五个特色依次为：人口规模巨大、全体人民共同富裕、两个文明相协调、人与自然和谐共生、走和平发展道路。",
+      "mnemonic_hint": "人、富、文、自然、和平——五根手指挨个点。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "中国式现代化"
+      ]
+    },
+    {
+      "uid": "card-politics-0008",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "source_question_uid": "q-politics-0005",
+      "source_note_uid": null,
+      "card_type": "mnemonic",
+      "front_md": "新时代我国社会主要矛盾是什么？",
+      "back_md": "人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。",
+      "mnemonic_hint": "“需要更美好，发展不平衡”——一头是愿望升级，一头是发展短板。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "新时代",
+        "主要矛盾"
+      ]
+    },
+    {
+      "uid": "card-politics-0009",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "source_question_uid": "q-politics-0004",
+      "source_note_uid": null,
+      "card_type": "cloze",
+      "front_md": "社会存在决定社会意识，社会意识具有{{c1::相对独立性}}，对社会存在具有{{c2::能动的反作用}}。",
+      "back_md": "社会意识可能超前或滞后于社会存在，这是“相对独立性”的典型表现。",
+      "mnemonic_hint": "存在决定意识，意识反作用存在。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "唯物史观"
+      ]
+    },
+    {
+      "uid": "card-politics-0010",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s1",
+      "source_question_uid": "q-politics-0011",
+      "source_note_uid": null,
+      "card_type": "pair",
+      "front_md": "易混配对：“新发展理念”与“新发展格局”。",
+      "back_md": "新发展理念——创新、协调、绿色、开放、共享；新发展格局——以国内大循环为主体、国内国际双循环相互促进。",
+      "mnemonic_hint": "理念是五个词，格局是“双循环”。",
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "易混",
+        "时政"
+      ]
+    }
+  ],
+  "knowledge_notes": [
+    {
+      "uid": "note-politics-0001",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1",
+      "title": "马克思主义哲学的鲜明特征（实践性、科学性、人民性、发展性）",
+      "raw_text_md": "# 马克思主义哲学的鲜明特征\n\n马克思主义哲学以实践为基础，实现了唯物论与辩证法、唯物主义自然观与历史观的统一。\n\n## 一、实践性\n\n实践性是马克思主义哲学最显著的特征。它强调理论来自实践、又反过来指导实践，坚持在实践中检验真理和发展真理。\n\n## 二、科学性\n\n马克思主义哲学是科学的世界观和方法论，它以客观事实为依据，揭示了自然界、人类社会和思维发展的一般规律。\n\n## 三、人民性\n\n人民性是马克思主义最鲜明的品格。它始终站在人民立场上，把实现人的自由全面发展作为最高价值追求。\n\n## 四、发展性\n\n与时俱进是马克思主义的理论品质。马克思主义哲学随着实践的发展而不断发展，具有开放性和时代性。\n\n## 五、记忆口诀\n\n实、科、人、发——实践打底、科学立身、人民立场、发展不停。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 68,
+          "end": 85,
+          "text": "实践性是马克思主义哲学最显著的特征",
+          "label": "最显著特征-实践性"
+        },
+        {
+          "kind": "underline",
+          "start": 86,
+          "end": 121,
+          "text": "它强调理论来自实践、又反过来指导实践，坚持在实践中检验真理和发展真理。",
+          "label": "实践观点"
+        },
+        {
+          "kind": "bracket",
+          "start": 133,
+          "end": 184,
+          "text": "马克思主义哲学是科学的世界观和方法论，它以客观事实为依据，揭示了自然界、人类社会和思维发展的一般规律。",
+          "label": "科学性核心段"
+        },
+        {
+          "kind": "box",
+          "start": 196,
+          "end": 211,
+          "text": "人民性是马克思主义最鲜明的品格",
+          "label": "最鲜明品格-人民性"
+        },
+        {
+          "kind": "underline",
+          "start": 255,
+          "end": 270,
+          "text": "与时俱进是马克思主义的理论品质",
+          "label": "理论品质-与时俱进"
+        },
+        {
+          "kind": "bracket",
+          "start": 314,
+          "end": 343,
+          "text": "实、科、人、发——实践打底、科学立身、人民立场、发展不停。",
+          "label": "首字口诀"
+        }
+      ],
+      "mnemonic_text": "实科人发：实践性、科学性、人民性、发展性——实践打底、科学立身、人民立场、发展不停。",
+      "confusable_pairs_json": [
+        {
+          "attr": "最主要最显著特征",
+          "concept": "实践性",
+          "note": "题干出现“最显著”，锁定实践性"
+        },
+        {
+          "attr": "最鲜明品格",
+          "concept": "人民性",
+          "note": "“品格”对应人民性，不要与“显著特征”互换"
+        },
+        {
+          "attr": "政治立场",
+          "concept": "人民至上",
+          "note": "人民立场、人民至上，说的是为谁立言"
+        },
+        {
+          "attr": "理论品质",
+          "concept": "与时俱进",
+          "note": "“品质”对应与时俱进，体现发展性"
+        }
+      ],
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified"
+    },
+    {
+      "uid": "note-politics-0002",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "title": "毛泽东思想活的灵魂与三大法宝速记",
+      "raw_text_md": "# 毛泽东思想活的灵魂与三大法宝\n\n## 一、活的灵魂\n\n毛泽东思想活的灵魂有三个基本方面：实事求是、群众路线、独立自主。\n\n## 二、三大法宝\n\n统一战线、武装斗争、党的建设，是中国共产党在中国革命中战胜敌人的三大法宝。\n\n## 三、记忆口诀\n\n灵魂三件套：实、群、独；法宝三件套：统、武、党。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 46,
+          "end": 60,
+          "text": "实事求是、群众路线、独立自主",
+          "label": "活的灵魂三方面"
+        },
+        {
+          "kind": "underline",
+          "start": 74,
+          "end": 88,
+          "text": "统一战线、武装斗争、党的建设",
+          "label": "三大法宝"
+        },
+        {
+          "kind": "bracket",
+          "start": 124,
+          "end": 148,
+          "text": "灵魂三件套：实、群、独；法宝三件套：统、武、党。",
+          "label": "口诀"
+        }
+      ],
+      "mnemonic_text": "灵魂“实群独”，法宝“统武党”。",
+      "confusable_pairs_json": [
+        {
+          "attr": "活的灵魂",
+          "concept": "实事求是、群众路线、独立自主",
+          "note": "三个方面都属于毛泽东思想活的灵魂"
+        },
+        {
+          "attr": "三大法宝",
+          "concept": "统一战线、武装斗争、党的建设",
+          "note": "中国革命战胜敌人的三大法宝"
+        }
+      ],
+      "source_ref": "自编样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified"
+    }
+  ],
+  "knowledge_edges": [
+    {
+      "uid": "edge-politics-0001",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1",
+      "target_node_uid": "node-politics-ch1-s1",
+      "relation_type": "contains",
+      "label": "第一章第一节"
+    },
+    {
+      "uid": "edge-politics-0002",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1",
+      "target_node_uid": "node-politics-ch1-s2",
+      "relation_type": "contains",
+      "label": "第一章第二节"
+    },
+    {
+      "uid": "edge-politics-0003",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1",
+      "target_node_uid": "node-politics-ch1-s3",
+      "relation_type": "contains",
+      "label": "第一章第三节"
+    },
+    {
+      "uid": "edge-politics-0004",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1",
+      "target_node_uid": "node-politics-ch1-s4",
+      "relation_type": "contains",
+      "label": "第一章第四节"
+    },
+    {
+      "uid": "edge-politics-0005",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch2",
+      "target_node_uid": "node-politics-ch2-s1",
+      "relation_type": "contains",
+      "label": "第二章第一节"
+    },
+    {
+      "uid": "edge-politics-0006",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch3",
+      "target_node_uid": "node-politics-ch3-s2",
+      "relation_type": "contains",
+      "label": "第三章第二节"
+    },
+    {
+      "uid": "edge-politics-0007",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s1",
+      "target_node_uid": "node-politics-ch1-s3",
+      "relation_type": "relates",
+      "label": "物质与意识—实践与认识"
+    },
+    {
+      "uid": "edge-politics-0008",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch2-s1",
+      "target_node_uid": "node-politics-ch3-s1",
+      "relation_type": "relates",
+      "label": "实事求是—新时代坚持和发展"
+    },
+    {
+      "uid": "edge-politics-0009",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch3-s1",
+      "target_node_uid": "node-politics-ch3-s2",
+      "relation_type": "causes",
+      "label": "主要矛盾决定中心任务"
+    }
+  ]
+}

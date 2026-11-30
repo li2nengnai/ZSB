@@ -1,0 +1,1922 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-11-30T11:05:00+08:00",
+  "meta": {
+    "title": "河北理工3-2026 全真模拟考扩充题库包（M2）",
+    "exam_year_ref": 2026,
+    "joint_group": "ligong3",
+    "license": "CC-BY-4.0",
+    "source_ref": "自编模拟样例"
+  },
+  "subjects": [
+    {
+      "code": "politics",
+      "name": "政治",
+      "category": "common",
+      "sort_order": 1
+    },
+    {
+      "code": "english",
+      "name": "英语",
+      "category": "common",
+      "sort_order": 2
+    },
+    {
+      "code": "math1",
+      "name": "高等数学（一）",
+      "category": "professional",
+      "sort_order": 3
+    },
+    {
+      "code": "it_intro",
+      "name": "信息技术概论",
+      "category": "professional",
+      "sort_order": 4
+    }
+  ],
+  "knowledge_nodes": [
+    {
+      "uid": "node-m2-politics-root",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "政治·M2 全真模拟考纲",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "政治 M2 全真模拟考知识点索引。",
+      "sort_order": 0
+    },
+    {
+      "uid": "node-m2-politics-ch1",
+      "subject_code": "politics",
+      "parent_uid": "node-m2-politics-root",
+      "title": "马克思主义基本原理",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-m2-politics-ch2",
+      "subject_code": "politics",
+      "parent_uid": "node-m2-politics-root",
+      "title": "毛泽东思想和中国特色社会主义理论体系概论",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-m2-politics-ch3",
+      "subject_code": "politics",
+      "parent_uid": "node-m2-politics-root",
+      "title": "习近平新时代中国特色社会主义思想",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-m2-politics-ch4",
+      "subject_code": "politics",
+      "parent_uid": "node-m2-politics-root",
+      "title": "思想道德、法治与时事政治",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-m2-english-root",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "英语·M2 全真模拟考纲",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "英语 M2 全真模拟考知识点索引。",
+      "sort_order": 0
+    },
+    {
+      "uid": "node-m2-english-ch1",
+      "subject_code": "english",
+      "parent_uid": "node-m2-english-root",
+      "title": "核心词汇与语法",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-m2-english-ch2",
+      "subject_code": "english",
+      "parent_uid": "node-m2-english-root",
+      "title": "阅读理解",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-m2-english-ch3",
+      "subject_code": "english",
+      "parent_uid": "node-m2-english-root",
+      "title": "完形填空与语篇",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-m2-english-ch4",
+      "subject_code": "english",
+      "parent_uid": "node-m2-english-root",
+      "title": "翻译与写作",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-m2-math1-root",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "高等数学（一）·M2 全真模拟考纲",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "高等数学（一） M2 全真模拟考知识点索引。",
+      "sort_order": 0
+    },
+    {
+      "uid": "node-m2-math1-ch1",
+      "subject_code": "math1",
+      "parent_uid": "node-m2-math1-root",
+      "title": "函数与极限",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-m2-math1-ch2",
+      "subject_code": "math1",
+      "parent_uid": "node-m2-math1-root",
+      "title": "导数与微分",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-m2-math1-ch3",
+      "subject_code": "math1",
+      "parent_uid": "node-m2-math1-root",
+      "title": "积分学",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-m2-math1-ch4",
+      "subject_code": "math1",
+      "parent_uid": "node-m2-math1-root",
+      "title": "常微分方程",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-m2-math1-ch5",
+      "subject_code": "math1",
+      "parent_uid": "node-m2-math1-root",
+      "title": "向量与空间解析几何",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-m2-math1-ch6",
+      "subject_code": "math1",
+      "parent_uid": "node-m2-math1-root",
+      "title": "多元函数微积分",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-m2-math1-ch7",
+      "subject_code": "math1",
+      "parent_uid": "node-m2-math1-root",
+      "title": "无穷级数",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-m2-it_intro-root",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "信息技术概论·M2 全真模拟考纲",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "信息技术概论 M2 全真模拟考知识点索引。",
+      "sort_order": 0
+    },
+    {
+      "uid": "node-m2-it_intro-ch1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-m2-it_intro-root",
+      "title": "计算机基础知识",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-m2-it_intro-ch2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-m2-it_intro-root",
+      "title": "计算机硬件与操作系统",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-m2-it_intro-ch3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-m2-it_intro-root",
+      "title": "计算机网络",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-m2-it_intro-ch4",
+      "subject_code": "it_intro",
+      "parent_uid": "node-m2-it_intro-root",
+      "title": "数据库与 SQL",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-m2-it_intro-ch5",
+      "subject_code": "it_intro",
+      "parent_uid": "node-m2-it_intro-root",
+      "title": "数据结构与算法",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "",
+      "sort_order": 5
+    }
+  ],
+  "questions": [
+    {
+      "uid": "q-m2-politics-001",
+      "subject_code": "politics",
+      "node_uid": "node-m2-politics-ch1",
+      "q_type": "single",
+      "stem_md": "哲学的基本问题是（ ）。",
+      "options_json": {
+        "A": "物质和意识的关系问题",
+        "B": "实践和认识的关系问题",
+        "C": "社会存在和社会意识的关系问题",
+        "D": "生产力和生产关系的关系问题"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "哲学基本问题是思维和存在、物质和意识的关系问题，它包括物质与意识何者为第一性以及二者有无同一性两个方面。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "哲学基本问题",
+        "唯物论"
+      ]
+    },
+    {
+      "uid": "q-m2-politics-002",
+      "subject_code": "politics",
+      "node_uid": "node-m2-politics-ch1",
+      "q_type": "single",
+      "stem_md": "唯物辩证法的实质和核心是（ ）。",
+      "options_json": {
+        "A": "质量互变规律",
+        "B": "对立统一规律",
+        "C": "否定之否定规律",
+        "D": "联系和发展的观点"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "对立统一规律揭示了事物发展的源泉和动力，是唯物辩证法的实质和核心；质量互变规律揭示发展的状态，否定之否定规律揭示发展的方向。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "唯物辩证法",
+        "对立统一"
+      ]
+    },
+    {
+      "uid": "q-m2-politics-003",
+      "subject_code": "politics",
+      "node_uid": "node-m2-politics-ch3",
+      "q_type": "single",
+      "stem_md": "中国特色社会主义最本质的特征是（ ）。",
+      "options_json": {
+        "A": "人民当家作主",
+        "B": "中国共产党领导",
+        "C": "共同富裕",
+        "D": "依法治国"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "中国共产党领导是中国特色社会主义最本质的特征，是中国特色社会主义制度的最大优势。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "习思想",
+        "党的领导"
+      ]
+    },
+    {
+      "uid": "q-m2-politics-004",
+      "subject_code": "politics",
+      "node_uid": "node-m2-politics-ch1",
+      "q_type": "multiple",
+      "stem_md": "实践的基本形式包括（ ）。",
+      "options_json": {
+        "A": "物质生产实践",
+        "B": "社会政治实践",
+        "C": "科学文化实践",
+        "D": "纯粹的思维推理"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "实践的基本形式包括物质生产实践、社会政治实践和科学文化实践；纯粹的思维推理属于认识活动，不是实践形式。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "实践",
+        "认识论"
+      ]
+    },
+    {
+      "uid": "q-m2-politics-005",
+      "subject_code": "politics",
+      "node_uid": "node-m2-politics-ch3",
+      "q_type": "multiple",
+      "stem_md": "习近平新时代中国特色社会主义思想的世界观和方法论集中体现为“六个必须坚持”，下列属于其中的有（ ）。",
+      "options_json": {
+        "A": "必须坚持人民至上",
+        "B": "必须坚持自信自立",
+        "C": "必须坚持守正创新",
+        "D": "必须坚持照搬照抄"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "“六个必须坚持”包括：必须坚持人民至上、自信自立、守正创新、问题导向、系统观念、胸怀天下。“照搬照抄”与之相悖。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "六个必须坚持",
+        "习思想"
+      ]
+    },
+    {
+      "uid": "q-m2-politics-006",
+      "subject_code": "politics",
+      "node_uid": "node-m2-politics-ch1",
+      "q_type": "judge",
+      "stem_md": "矛盾的普遍性寓于特殊性之中，并通过特殊性表现出来。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "矛盾普遍性与特殊性相互联结：普遍性寓于特殊性之中，并通过特殊性表现出来；特殊性也离不开普遍性。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "矛盾",
+        "普遍性",
+        "特殊性"
+      ]
+    },
+    {
+      "uid": "q-m2-politics-007",
+      "subject_code": "politics",
+      "node_uid": "node-m2-politics-ch1",
+      "q_type": "judge",
+      "stem_md": "实践是检验认识真理性的唯一标准，因此逻辑证明在认识过程中没有任何作用。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "实践是检验真理的唯一标准，但逻辑证明是探索真理、论证真理的重要手段，二者相辅相成，不能因强调实践标准而否定逻辑证明的作用。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "真理标准",
+        "实践",
+        "逻辑证明"
+      ]
+    },
+    {
+      "uid": "q-m2-politics-008",
+      "subject_code": "politics",
+      "node_uid": "node-m2-politics-ch1",
+      "q_type": "fill",
+      "stem_md": "中国共产党的根本宗旨是____。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "全心全意为人民服务",
+              "为人民服务"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "中国共产党的根本宗旨是全心全意为人民服务，这是由党的性质决定的。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "党的宗旨",
+        "毛概"
+      ]
+    },
+    {
+      "uid": "q-m2-politics-009",
+      "subject_code": "politics",
+      "node_uid": "node-m2-politics-ch4",
+      "q_type": "fill",
+      "stem_md": "社会主义核心价值观在国家层面的价值目标是富强、民主、____、和谐。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "文明"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "社会主义核心价值观：国家层面为富强、民主、文明、和谐；社会层面为自由、平等、公正、法治；个人层面为爱国、敬业、诚信、友善。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "社会主义核心价值观",
+        "思想道德"
+      ]
+    },
+    {
+      "uid": "q-m2-politics-010",
+      "subject_code": "politics",
+      "node_uid": "node-m2-politics-ch1",
+      "q_type": "essay",
+      "stem_md": "简述实践与认识的辩证关系，并说明这一原理对备考学习的启示。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "第一，实践是认识的基础：实践是认识的来源，是认识发展的动力，是检验认识真理性的唯一标准，也是认识的目的。第二，认识对实践具有反作用，正确的认识能够指导实践取得成功，错误的认识会把实践引向失败。第三，实践、认识、再实践、再认识，循环往复以至无穷，认识运动不断向前发展。启示：备考中要坚持理论联系实际，通过做题检验和巩固知识，重视错题总结，用科学的学习方法指导复习，在实践中不断提升认识水平。",
+        "scoring_points": [
+          {
+            "keyword": "实践是认识的来源",
+            "score": 2,
+            "description": "答出实践是认识的来源"
+          },
+          {
+            "keyword": "实践是认识发展的动力",
+            "score": 2,
+            "description": "答出实践是认识发展的动力和检验真理的标准"
+          },
+          {
+            "keyword": "认识对实践具有反作用",
+            "score": 2,
+            "description": "答出正确认识对实践的指导作用"
+          },
+          {
+            "keyword": "循环往复",
+            "score": 2,
+            "description": "答出认识运动循环往复、不断深化"
+          },
+          {
+            "keyword": "理论联系实际",
+            "score": 2,
+            "description": "结合备考说明理论联系实际、做题检验等启示"
+          }
+        ]
+      },
+      "analysis_md": "先答实践对认识的决定作用（来源、动力、标准、目的），再答认识的反作用，最后落到备考启示。",
+      "scoring_points_json": [
+        {
+          "keyword": "实践是认识的来源",
+          "score": 2,
+          "description": "答出实践是认识的来源"
+        },
+        {
+          "keyword": "实践是认识发展的动力",
+          "score": 2,
+          "description": "答出实践是认识发展的动力和检验真理的标准"
+        },
+        {
+          "keyword": "认识对实践具有反作用",
+          "score": 2,
+          "description": "答出正确认识对实践的指导作用"
+        },
+        {
+          "keyword": "循环往复",
+          "score": 2,
+          "description": "答出认识运动循环往复、不断深化"
+        },
+        {
+          "keyword": "理论联系实际",
+          "score": 2,
+          "description": "结合备考说明理论联系实际、做题检验等启示"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "实践与认识",
+        "主观题",
+        "备考启示"
+      ]
+    },
+    {
+      "uid": "q-m2-politics-011",
+      "subject_code": "politics",
+      "node_uid": "node-m2-politics-ch1",
+      "q_type": "essay",
+      "stem_md": "简述量变与质变的辩证关系及其方法论意义。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "第一，量变是质变的必要准备，没有一定的量变积累就不会发生质变。第二，质变是量变的必然结果，量变积累到一定程度必然引起质变。第三，量变和质变相互渗透：量变中包含着部分质变，质变中又包含着新的量变；质变为新的量变开辟道路，事物发展是量变与质变的统一。方法论意义：既要重视量的积累，为质变创造条件，又要善于抓住时机促成质变；同时要坚持适度原则，防止不利的质变发生。",
+        "scoring_points": [
+          {
+            "keyword": "量变是质变的必要准备",
+            "score": 3,
+            "description": "答出量变是质变的必要准备"
+          },
+          {
+            "keyword": "质变是量变的必然结果",
+            "score": 3,
+            "description": "答出质变是量变的必然结果"
+          },
+          {
+            "keyword": "相互渗透",
+            "score": 2,
+            "description": "答出量变与质变相互渗透、质变为新量变开辟道路"
+          },
+          {
+            "keyword": "适度原则",
+            "score": 2,
+            "description": "答出重视积累、抓住时机和适度原则等方法论意义"
+          }
+        ]
+      },
+      "analysis_md": "按“必要准备—必然结果—相互渗透—方法论”四层作答，注意方法论要落到重视积累与适度原则。",
+      "scoring_points_json": [
+        {
+          "keyword": "量变是质变的必要准备",
+          "score": 3,
+          "description": "答出量变是质变的必要准备"
+        },
+        {
+          "keyword": "质变是量变的必然结果",
+          "score": 3,
+          "description": "答出质变是量变的必然结果"
+        },
+        {
+          "keyword": "相互渗透",
+          "score": 2,
+          "description": "答出量变与质变相互渗透、质变为新量变开辟道路"
+        },
+        {
+          "keyword": "适度原则",
+          "score": 2,
+          "description": "答出重视积累、抓住时机和适度原则等方法论意义"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "量变质变",
+        "主观题",
+        "方法论"
+      ]
+    },
+    {
+      "uid": "q-m2-english-001",
+      "subject_code": "english",
+      "node_uid": "node-m2-english-ch2",
+      "q_type": "single",
+      "stem_md": "Many companies now allow employees to work from home several days a week. Supporters say remote work saves commuting time and gives workers more control over their schedules. Critics, however, worry that it may weaken teamwork and make it harder for new employees to learn from experienced colleagues. Most researchers agree that the best arrangement is usually a hybrid one, combining office days with remote days.\n\nWhat is the main idea of the passage?",
+      "options_json": {
+        "A": "Remote work has no disadvantages.",
+        "B": "Companies should stop remote work.",
+        "C": "Remote work has advantages and disadvantages, and hybrid arrangements are often best.",
+        "D": "New employees prefer working from home."
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "文章先列出远程办公的优点，再列出缺点，最后指出混合办公通常是最佳安排，因此 C 项最能概括全文。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "阅读理解",
+        "主旨题",
+        "remote work"
+      ]
+    },
+    {
+      "uid": "q-m2-english-002",
+      "subject_code": "english",
+      "node_uid": "node-m2-english-ch2",
+      "q_type": "single",
+      "stem_md": "According to the passage, one concern about remote work is that it may ____.",
+      "options_json": {
+        "A": "increase commuting time",
+        "B": "weaken teamwork",
+        "C": "reduce workers' control over schedules",
+        "D": "raise office rents"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "原文明确指出 Critics worry that it may weaken teamwork，因此答案为 B。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "阅读理解",
+        "细节题",
+        "remote work"
+      ]
+    },
+    {
+      "uid": "q-m2-english-003",
+      "subject_code": "english",
+      "node_uid": "node-m2-english-ch1",
+      "q_type": "single",
+      "stem_md": "By the time we arrived at the hall, the lecture ____.",
+      "options_json": {
+        "A": "has started",
+        "B": "had started",
+        "C": "starts",
+        "D": "would start"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "by the time 引导的从句用一般过去时，主句动作发生在“到达”之前，应用过去完成时 had started。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "语法",
+        "过去完成时",
+        "时态"
+      ]
+    },
+    {
+      "uid": "q-m2-english-004",
+      "subject_code": "english",
+      "node_uid": "node-m2-english-ch1",
+      "q_type": "multiple",
+      "stem_md": "Which of the following sentences are grammatically correct?",
+      "options_json": {
+        "A": "Neither of the answers is correct.",
+        "B": "Each of the students have a dictionary.",
+        "C": "The news are very surprising.",
+        "D": "Physics is my favorite subject."
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "D"
+        ]
+      },
+      "analysis_md": "A 项 Neither of... 作主语用单数 is，正确；D 项 Physics 虽以 -s 结尾但为单数学科名，用 is，正确。B 项 Each... 应用 has；C 项 news 为不可数名词，应用 is。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "语法",
+        "主谓一致"
+      ]
+    },
+    {
+      "uid": "q-m2-english-005",
+      "subject_code": "english",
+      "node_uid": "node-m2-english-ch1",
+      "q_type": "multiple",
+      "stem_md": "Which of the following words are closest in meaning to “significant”?",
+      "options_json": {
+        "A": "important",
+        "B": "minor",
+        "C": "crucial",
+        "D": "trivial"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "C"
+        ]
+      },
+      "analysis_md": "significant 意为“重要的、显著的”，与 important、crucial 意思相近；minor（次要的）和 trivial（琐碎的）是反义。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "词汇",
+        "近义词",
+        "significant"
+      ]
+    },
+    {
+      "uid": "q-m2-english-006",
+      "subject_code": "english",
+      "node_uid": "node-m2-english-ch1",
+      "q_type": "judge",
+      "stem_md": "The word “advice” is an uncountable noun, so “an advice” is incorrect.",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "advice 是不可数名词，不能说 an advice 或 advices，表示“一条建议”应说 a piece of advice。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "词汇",
+        "不可数名词",
+        "advice"
+      ]
+    },
+    {
+      "uid": "q-m2-english-007",
+      "subject_code": "english",
+      "node_uid": "node-m2-english-ch1",
+      "q_type": "fill",
+      "stem_md": "He suggested that we ____ (start) the work early tomorrow morning.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "start",
+              "should start"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "suggest 表示“建议”时，其后宾语从句用虚拟语气 (should) + 动词原形，故填 start 或 should start。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "语法",
+        "虚拟语气",
+        "suggest"
+      ]
+    },
+    {
+      "uid": "q-m2-english-008",
+      "subject_code": "english",
+      "node_uid": "node-m2-english-ch1",
+      "q_type": "fill",
+      "stem_md": "Not only ____ he sing well, but he also dances beautifully.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "does"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "Not only 置于句首时主句部分倒装，借助助动词 does，后接动词原形 sing。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "语法",
+        "倒装句",
+        "not only"
+      ]
+    },
+    {
+      "uid": "q-m2-english-009",
+      "subject_code": "english",
+      "node_uid": "node-m2-english-ch1",
+      "q_type": "fill",
+      "stem_md": "The ____ (differ) between the two plans is obvious.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "difference"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "定冠词 The 后需要名词作主语，differ 的名词形式为 difference。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "词汇",
+        "词性转换",
+        "difference"
+      ]
+    },
+    {
+      "uid": "q-m2-english-010",
+      "subject_code": "english",
+      "node_uid": "node-m2-english-ch4",
+      "q_type": "essay",
+      "stem_md": "你的朋友李华正在为专升本考试焦虑。请用英文给他写一封约 100 词的备考建议信，至少给出两条具体建议。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "Dear Li Hua,\n\nI heard that you are feeling anxious about the college upgrade exam. Please don't worry too much—everyone feels nervous before an important test. Here are two suggestions that may help. First, make a realistic study plan and review a little every day instead of cramming at the last minute. Second, do practice papers regularly and review your mistakes carefully, because they show you where to improve. Besides, take short breaks and get enough sleep. I believe you will do well. Cheer up!\n\nYours,\nZhang Ming",
+        "scoring_points": [
+          {
+            "keyword": "书信格式",
+            "score": 2,
+            "description": "包含称呼、正文、结尾署名等书信格式"
+          },
+          {
+            "keyword": "安慰",
+            "score": 2,
+            "description": "表达理解与安慰，点明写信目的"
+          },
+          {
+            "keyword": "两条建议",
+            "score": 3,
+            "description": "给出至少两条具体、可操作的备考建议"
+          },
+          {
+            "keyword": "语言连贯",
+            "score": 3,
+            "description": "语言基本准确、衔接自然、词数符合要求"
+          }
+        ]
+      },
+      "analysis_md": "按“安慰—建议—鼓励”三段式展开，建议要具体（计划、刷题、错题、作息），注意书信格式。",
+      "scoring_points_json": [
+        {
+          "keyword": "书信格式",
+          "score": 2,
+          "description": "包含称呼、正文、结尾署名等书信格式"
+        },
+        {
+          "keyword": "安慰",
+          "score": 2,
+          "description": "表达理解与安慰，点明写信目的"
+        },
+        {
+          "keyword": "两条建议",
+          "score": 3,
+          "description": "给出至少两条具体、可操作的备考建议"
+        },
+        {
+          "keyword": "语言连贯",
+          "score": 3,
+          "description": "语言基本准确、衔接自然、词数符合要求"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "应用文",
+        "建议信",
+        "写作"
+      ]
+    },
+    {
+      "uid": "q-m2-english-011",
+      "subject_code": "english",
+      "node_uid": "node-m2-english-ch4",
+      "q_type": "essay",
+      "stem_md": "请以 “The Importance of Lifelong Learning” 为题，写一篇约 120 词的英语短文。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "The Importance of Lifelong Learning\n\nIn a world that changes rapidly, lifelong learning has become more important than ever. Knowledge and technology are updated constantly, and what we learned at school may soon become outdated. Therefore, we need to keep learning throughout our lives.\n\nLifelong learning brings us many benefits. First, it helps us stay competitive in the job market. Second, it keeps our minds active and enables us to understand the world better. Moreover, learning new skills can bring us joy and confidence.\n\nIn conclusion, lifelong learning is not only a way to survive in modern society but also a path to a richer life. We should form the habit of learning something new every day.",
+        "scoring_points": [
+          {
+            "keyword": "点明主题",
+            "score": 2,
+            "description": "开篇点明终身学习的重要性"
+          },
+          {
+            "keyword": "理由或例证",
+            "score": 3,
+            "description": "给出至少两个有说服力的理由或例证"
+          },
+          {
+            "keyword": "结构清晰",
+            "score": 2,
+            "description": "具备引言、主体、结论，层次分明"
+          },
+          {
+            "keyword": "语言准确",
+            "score": 3,
+            "description": "语法基本正确、词汇与句式有一定变化"
+          }
+        ]
+      },
+      "analysis_md": "议论文结构：引言点题—主体两条理由—结论呼吁；注意使用 First、Moreover、In conclusion 等衔接词。",
+      "scoring_points_json": [
+        {
+          "keyword": "点明主题",
+          "score": 2,
+          "description": "开篇点明终身学习的重要性"
+        },
+        {
+          "keyword": "理由或例证",
+          "score": 3,
+          "description": "给出至少两个有说服力的理由或例证"
+        },
+        {
+          "keyword": "结构清晰",
+          "score": 2,
+          "description": "具备引言、主体、结论，层次分明"
+        },
+        {
+          "keyword": "语言准确",
+          "score": 3,
+          "description": "语法基本正确、词汇与句式有一定变化"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "议论文",
+        "写作",
+        "终身学习"
+      ]
+    },
+    {
+      "uid": "q-m2-math1-001",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch1",
+      "q_type": "single",
+      "stem_md": "极限 $\\lim\\limits_{x \\to 0} \\frac{\\sin 3x}{x}$ 的值为（ ）。",
+      "options_json": {
+        "A": "1",
+        "B": "3",
+        "C": "$\\frac{1}{3}$",
+        "D": "0"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "由第一重要极限，$\\lim\\limits_{x \\to 0}\\frac{\\sin 3x}{x}=3\\lim\\limits_{x \\to 0}\\frac{\\sin 3x}{3x}=3$。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "重要极限",
+        "等价无穷小"
+      ]
+    },
+    {
+      "uid": "q-m2-math1-002",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch2",
+      "q_type": "single",
+      "stem_md": "设 $y=x^2 e^x$，则 $y'(0)=$（ ）。",
+      "options_json": {
+        "A": "0",
+        "B": "1",
+        "C": "2",
+        "D": "$e$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "$y'=2xe^x+x^2e^x$，代入 $x=0$ 得 $y'(0)=0$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "导数",
+        "乘积法则"
+      ]
+    },
+    {
+      "uid": "q-m2-math1-003",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch3",
+      "q_type": "single",
+      "stem_md": "$\\int_0^1 (2x+1)\\,dx=$（ ）。",
+      "options_json": {
+        "A": "1",
+        "B": "2",
+        "C": "$\\frac{3}{2}$",
+        "D": "$\\frac{5}{2}$"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "$\\int_0^1(2x+1)\\,dx=\\left.x^2+x\\right|_0^1=2$。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "定积分",
+        "牛顿-莱布尼茨"
+      ]
+    },
+    {
+      "uid": "q-m2-math1-004",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch2",
+      "q_type": "multiple",
+      "stem_md": "下列求导结果正确的有（ ）。",
+      "options_json": {
+        "A": "$(\\arcsin x)'=\\frac{1}{\\sqrt{1-x^2}}$",
+        "B": "$(\\arctan x)'=\\frac{1}{1+x^2}$",
+        "C": "$(\\cos x)'=\\sin x$",
+        "D": "$(a^x)'=a^x\\ln a$"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "D"
+        ]
+      },
+      "analysis_md": "$(\\arcsin x)'=\\frac{1}{\\sqrt{1-x^2}}$，$(\\arctan x)'=\\frac{1}{1+x^2}$，$(a^x)'=a^x\\ln a$ 均正确；$(\\cos x)'=-\\sin x$，故 C 错误。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "导数",
+        "基本公式",
+        "反三角函数"
+      ]
+    },
+    {
+      "uid": "q-m2-math1-005",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch2",
+      "q_type": "judge",
+      "stem_md": "若函数 $f(x)$ 在点 $x_0$ 处可导，则 $f(x)$ 在点 $x_0$ 处必连续。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "可导必连续，连续不一定可导（如 $y=|x|$ 在 $x=0$ 处连续但不可导）。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "可导",
+        "连续",
+        "关系"
+      ]
+    },
+    {
+      "uid": "q-m2-math1-006",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch1",
+      "q_type": "fill",
+      "stem_md": "$\\lim\\limits_{x \\to 0} \\frac{\\ln(1+2x)}{x}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "2"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "由等价无穷小 $\\ln(1+2x)\\sim 2x$，故极限为 $2$。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "等价无穷小",
+        "对数",
+        "极限"
+      ]
+    },
+    {
+      "uid": "q-m2-math1-007",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch3",
+      "q_type": "fill",
+      "stem_md": "$\\int \\frac{dx}{1+x^2}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "\\arctan x+C",
+              "arctan x + C",
+              "arctan(x)+C",
+              "arctanx+C"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "基本积分公式：$\\int\\frac{dx}{1+x^2}=\\arctan x+C$，不要漏写积分常数。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "不定积分",
+        "arctan",
+        "基本积分表"
+      ]
+    },
+    {
+      "uid": "q-m2-math1-008",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch1",
+      "q_type": "calc",
+      "stem_md": "求极限 $\\lim\\limits_{x \\to 0} \\frac{e^x-1-x}{x^2}$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：由麦克劳林展开 $e^x=1+x+\\frac{x^2}{2!}+o(x^2)$，代入得\n\n$e^x-1-x=\\frac{x^2}{2}+o(x^2)$。\n\n因此\n\n$\\lim\\limits_{x \\to 0}\\frac{e^x-1-x}{x^2}=\\lim\\limits_{x \\to 0}\\frac{\\frac{x^2}{2}+o(x^2)}{x^2}=\\frac{1}{2}$。",
+        "scoring_points": [
+          {
+            "keyword": "泰勒展开",
+            "score": 4,
+            "description": "写出 e^x 展开到 x^2 项并正确代入"
+          },
+          {
+            "keyword": "化简",
+            "score": 3,
+            "description": "将分子化为 x^2/2 + o(x^2)"
+          },
+          {
+            "keyword": "结果",
+            "score": 3,
+            "description": "得出极限值 1/2"
+          }
+        ]
+      },
+      "analysis_md": "0/0 型，用洛必达需两次；用泰勒展开一步到位，注意展开到与分母同阶。",
+      "scoring_points_json": [
+        {
+          "keyword": "泰勒展开",
+          "score": 4,
+          "description": "写出 e^x 展开到 x^2 项并正确代入"
+        },
+        {
+          "keyword": "化简",
+          "score": 3,
+          "description": "将分子化为 x^2/2 + o(x^2)"
+        },
+        {
+          "keyword": "结果",
+          "score": 3,
+          "description": "得出极限值 1/2"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "极限",
+        "泰勒展开",
+        "计算题"
+      ]
+    },
+    {
+      "uid": "q-m2-math1-009",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch3",
+      "q_type": "calc",
+      "stem_md": "求不定积分 $\\int x e^x \\, dx$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：使用分部积分，令 $u=x$，$dv=e^x dx$，则 $du=dx$，$v=e^x$。\n\n$\\int x e^x dx=x e^x-\\int e^x dx=x e^x-e^x+C=(x-1)e^x+C$。",
+        "scoring_points": [
+          {
+            "keyword": "分部积分",
+            "score": 3,
+            "description": "正确设 u=x、dv=e^x dx"
+          },
+          {
+            "keyword": "代入公式",
+            "score": 4,
+            "description": "套用 ∫u dv=uv-∫v du 并完成积分"
+          },
+          {
+            "keyword": "积分常数",
+            "score": 3,
+            "description": "结果正确且补写积分常数 C"
+          }
+        ]
+      },
+      "analysis_md": "幂函数乘指数函数，按“反对幂指三”取 u=x，分部积分一次即可。",
+      "scoring_points_json": [
+        {
+          "keyword": "分部积分",
+          "score": 3,
+          "description": "正确设 u=x、dv=e^x dx"
+        },
+        {
+          "keyword": "代入公式",
+          "score": 4,
+          "description": "套用 ∫u dv=uv-∫v du 并完成积分"
+        },
+        {
+          "keyword": "积分常数",
+          "score": 3,
+          "description": "结果正确且补写积分常数 C"
+        }
+      ],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "不定积分",
+        "分部积分",
+        "计算题"
+      ]
+    },
+    {
+      "uid": "q-m2-math1-010",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch4",
+      "q_type": "calc",
+      "stem_md": "求微分方程 $y'-2y=4x$ 满足初始条件 $y(0)=1$ 的特解。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：方程为一阶线性非齐次方程，$P(x)=-2$，$Q(x)=4x$。\n\n通解为 $y=e^{2x}\\left(\\int 4xe^{-2x}dx+C\\right)$。\n\n而 $\\int 4xe^{-2x}dx=-2xe^{-2x}-e^{-2x}$，故 $y=Ce^{2x}-2x-1$。\n\n代入 $y(0)=1$：$C-1=1$，得 $C=2$。\n\n所以特解为 $y=2e^{2x}-2x-1$。",
+        "scoring_points": [
+          {
+            "keyword": "通解",
+            "score": 4,
+            "description": "识别一阶线性方程并求出通解 y=Ce^{2x}-2x-1"
+          },
+          {
+            "keyword": "初始条件",
+            "score": 3,
+            "description": "代入 y(0)=1 求出 C=2"
+          },
+          {
+            "keyword": "特解",
+            "score": 3,
+            "description": "写出最终特解 y=2e^{2x}-2x-1"
+          }
+        ]
+      },
+      "analysis_md": "先套一阶线性通解公式，再用初始条件定常数；也可用待定系数法设特解 y*=ax+b。",
+      "scoring_points_json": [
+        {
+          "keyword": "通解",
+          "score": 4,
+          "description": "识别一阶线性方程并求出通解 y=Ce^{2x}-2x-1"
+        },
+        {
+          "keyword": "初始条件",
+          "score": 3,
+          "description": "代入 y(0)=1 求出 C=2"
+        },
+        {
+          "keyword": "特解",
+          "score": 3,
+          "description": "写出最终特解 y=2e^{2x}-2x-1"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "微分方程",
+        "一阶线性",
+        "计算题"
+      ]
+    },
+    {
+      "uid": "q-m2-math1-011",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch2",
+      "q_type": "essay",
+      "stem_md": "叙述拉格朗日中值定理，并说明其几何意义。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "拉格朗日中值定理：若函数 $f(x)$ 在闭区间 $[a,b]$ 上连续，在开区间 $(a,b)$ 内可导，则在 $(a,b)$ 内至少存在一点 $\\xi$，使得\n\n$f(b)-f(a)=f'(\\xi)(b-a)$。\n\n几何意义：在曲线 $y=f(x)$ 上至少存在一点 $P(\\xi,f(\\xi))$，该点处的切线平行于连接曲线两端点 $A(a,f(a))$、$B(b,f(b))$ 的弦 $AB$。",
+        "scoring_points": [
+          {
+            "keyword": "连续条件",
+            "score": 3,
+            "description": "写出闭区间连续、开区间可导的条件"
+          },
+          {
+            "keyword": "定理结论",
+            "score": 4,
+            "description": "写出存在 ξ 使 f(b)-f(a)=f'(ξ)(b-a)"
+          },
+          {
+            "keyword": "几何意义",
+            "score": 3,
+            "description": "说明曲线存在一点切线平行于两端点连线"
+          }
+        ]
+      },
+      "analysis_md": "先写两个条件，再写结论等式，最后用“切线平行于弦”解释几何意义。",
+      "scoring_points_json": [
+        {
+          "keyword": "连续条件",
+          "score": 3,
+          "description": "写出闭区间连续、开区间可导的条件"
+        },
+        {
+          "keyword": "定理结论",
+          "score": 4,
+          "description": "写出存在 ξ 使 f(b)-f(a)=f'(ξ)(b-a)"
+        },
+        {
+          "keyword": "几何意义",
+          "score": 3,
+          "description": "说明曲线存在一点切线平行于两端点连线"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "拉格朗日中值定理",
+        "微分中值定理",
+        "主观题"
+      ]
+    },
+    {
+      "uid": "q-m2-it_intro-001",
+      "subject_code": "it_intro",
+      "node_uid": "node-m2-it_intro-ch1",
+      "q_type": "single",
+      "stem_md": "二进制数 $10110110$ 对应的十进制数是（ ）。",
+      "options_json": {
+        "A": "170",
+        "B": "180",
+        "C": "182",
+        "D": "184"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "按权展开：$1\\times128+0\\times64+1\\times32+1\\times16+0\\times8+1\\times4+1\\times2+0\\times1=182$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "进制转换",
+        "二进制",
+        "计算机基础"
+      ]
+    },
+    {
+      "uid": "q-m2-it_intro-002",
+      "subject_code": "it_intro",
+      "node_uid": "node-m2-it_intro-ch3",
+      "q_type": "single",
+      "stem_md": "在 OSI 参考模型中，负责端到端可靠传输的是（ ）。",
+      "options_json": {
+        "A": "网络层",
+        "B": "传输层",
+        "C": "会话层",
+        "D": "数据链路层"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "传输层负责端到端的可靠传输，TCP 就工作在该层；网络层负责分组路由与转发。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "OSI",
+        "传输层",
+        "计算机网络"
+      ]
+    },
+    {
+      "uid": "q-m2-it_intro-003",
+      "subject_code": "it_intro",
+      "node_uid": "node-m2-it_intro-ch4",
+      "q_type": "single",
+      "stem_md": "SQL 中用于对查询结果进行分组的是（ ）。",
+      "options_json": {
+        "A": "ORDER BY",
+        "B": "GROUP BY",
+        "C": "HAVING",
+        "D": "DISTINCT"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "GROUP BY 用于分组；ORDER BY 用于排序，HAVING 用于对分组结果过滤，DISTINCT 用于去重。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "SQL",
+        "GROUP BY",
+        "数据库"
+      ]
+    },
+    {
+      "uid": "q-m2-it_intro-004",
+      "subject_code": "it_intro",
+      "node_uid": "node-m2-it_intro-ch2",
+      "q_type": "multiple",
+      "stem_md": "下列属于操作系统基本功能的有（ ）。",
+      "options_json": {
+        "A": "进程管理",
+        "B": "存储管理",
+        "C": "文件管理",
+        "D": "把高级语言源程序编译为机器码"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "操作系统的基本功能包括进程管理、存储管理、文件管理和设备管理；把高级语言源程序编译为机器码是编译程序的功能。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "操作系统",
+        "功能"
+      ]
+    },
+    {
+      "uid": "q-m2-it_intro-005",
+      "subject_code": "it_intro",
+      "node_uid": "node-m2-it_intro-ch3",
+      "q_type": "multiple",
+      "stem_md": "关于 TCP 与 UDP，下列说法正确的有（ ）。",
+      "options_json": {
+        "A": "TCP 是面向连接的协议",
+        "B": "UDP 是无连接的协议",
+        "C": "TCP 提供可靠传输",
+        "D": "UDP 保证数据报按序到达"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "TCP 面向连接、提供可靠传输；UDP 无连接、不保证可靠性和按序到达，故 D 错误。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "TCP",
+        "UDP",
+        "传输层"
+      ]
+    },
+    {
+      "uid": "q-m2-it_intro-006",
+      "subject_code": "it_intro",
+      "node_uid": "node-m2-it_intro-ch1",
+      "q_type": "judge",
+      "stem_md": "在 8 位补码表示中，$-1$ 的补码是 $11111111$。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "$-1$ 的原码为 $10000001$，反码为 $11111110$，补码为 $11111111$；也可由 $-1+2^8=255$ 直接得到。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "补码",
+        "机器数",
+        "计算机基础"
+      ]
+    },
+    {
+      "uid": "q-m2-it_intro-007",
+      "subject_code": "it_intro",
+      "node_uid": "node-m2-it_intro-ch1",
+      "q_type": "fill",
+      "stem_md": "十进制数 255 转换为十六进制数是 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "FF",
+              "ff",
+              "0xFF",
+              "0xff"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$255=15\\times16+15$，十五对应十六进制的 F，故结果为 FF。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "进制转换",
+        "十六进制"
+      ]
+    },
+    {
+      "uid": "q-m2-it_intro-008",
+      "subject_code": "it_intro",
+      "node_uid": "node-m2-it_intro-ch4",
+      "q_type": "fill",
+      "stem_md": "关系数据库第二范式（2NF）要求消除非主属性对候选键的 ______ 依赖。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "部分函数",
+              "部分"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "2NF 在 1NF 基础上要求消除非主属性对候选键的部分函数依赖；3NF 进一步消除传递函数依赖。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "数据库范式",
+        "2NF",
+        "函数依赖"
+      ]
+    },
+    {
+      "uid": "q-m2-it_intro-009",
+      "subject_code": "it_intro",
+      "node_uid": "node-m2-it_intro-ch3",
+      "q_type": "calc",
+      "stem_md": "将 $192.168.10.0/24$ 划分为 4 个等长子网，请写出子网掩码、每个子网的可用主机数，并给出第一个子网的可用地址范围。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：划分为 4 个子网需借用 2 位主机位，$2^2=4$，故前缀长度变为 $24+2=26$，子网掩码为 $255.255.255.192$。\n\n每个子网有 $2^{32-26}=64$ 个地址，去掉网络地址和广播地址，可用主机数为 $64-2=62$ 台。\n\n第一个子网为 $192.168.10.0/26$，网络地址 $192.168.10.0$，广播地址 $192.168.10.63$，可用地址范围为 $192.168.10.1$～$192.168.10.62$。",
+        "scoring_points": [
+          {
+            "keyword": "子网掩码",
+            "score": 4,
+            "description": "得出 /26 与 255.255.255.192"
+          },
+          {
+            "keyword": "可用主机数",
+            "score": 3,
+            "description": "算出每子网 64 个地址、可用 62 台"
+          },
+          {
+            "keyword": "地址范围",
+            "score": 3,
+            "description": "写出第一个子网 192.168.10.1～192.168.10.62"
+          }
+        ]
+      },
+      "analysis_md": "借 2 位主机位得 /26；地址数 2^6=64，可用 62；第一个子网网络地址 .0、广播地址 .63。",
+      "scoring_points_json": [
+        {
+          "keyword": "子网掩码",
+          "score": 4,
+          "description": "得出 /26 与 255.255.255.192"
+        },
+        {
+          "keyword": "可用主机数",
+          "score": 3,
+          "description": "算出每子网 64 个地址、可用 62 台"
+        },
+        {
+          "keyword": "地址范围",
+          "score": 3,
+          "description": "写出第一个子网 192.168.10.1～192.168.10.62"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "子网划分",
+        "IP地址",
+        "计算题"
+      ]
+    },
+    {
+      "uid": "q-m2-it_intro-010",
+      "subject_code": "it_intro",
+      "node_uid": "node-m2-it_intro-ch1",
+      "q_type": "calc",
+      "stem_md": "一个 48 KB 的文件通过 4 Mbps 的链路传输，忽略协议开销，约需多少秒？（保留三位小数）",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：$48\\text{ KB}=48\\times1024\\times8=393216\\text{ bit}$。\n\n传输时间 $t=\\frac{393216}{4\\times10^6}=0.098304\\text{ s}\\approx0.098\\text{ s}$。\n\n答：约需 $0.098$ 秒。",
+        "scoring_points": [
+          {
+            "keyword": "单位换算",
+            "score": 4,
+            "description": "把 48KB 正确换算为 393216 bit"
+          },
+          {
+            "keyword": "公式",
+            "score": 3,
+            "description": "使用 t=数据量/带宽 计算"
+          },
+          {
+            "keyword": "结果",
+            "score": 3,
+            "description": "得出约 0.098 秒并保留三位小数"
+          }
+        ]
+      },
+      "analysis_md": "注意 1 Byte=8 bit、1 KB=1024 Byte；4 Mbps=4×10^6 bit/s。",
+      "scoring_points_json": [
+        {
+          "keyword": "单位换算",
+          "score": 4,
+          "description": "把 48KB 正确换算为 393216 bit"
+        },
+        {
+          "keyword": "公式",
+          "score": 3,
+          "description": "使用 t=数据量/带宽 计算"
+        },
+        {
+          "keyword": "结果",
+          "score": 3,
+          "description": "得出约 0.098 秒并保留三位小数"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "传输时间",
+        "带宽",
+        "计算题"
+      ]
+    },
+    {
+      "uid": "q-m2-it_intro-011",
+      "subject_code": "it_intro",
+      "node_uid": "node-m2-it_intro-ch4",
+      "q_type": "essay",
+      "stem_md": "简述数据库事务的 ACID 特性，并说明各自的作用。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "ACID 是数据库事务的四个基本特性。第一，原子性（Atomicity）：事务中的操作要么全部执行成功，要么全部回滚，保证事务不可分割。第二，一致性（Consistency）：事务执行前后数据库都必须处于一致状态，满足完整性约束。第三，隔离性（Isolation）：并发执行的事务之间相互隔离，一个事务的中间状态对其他事务不可见。第四，持久性（Durability）：事务一旦提交，其对数据库的修改就是永久的，即使系统故障也不会丢失。",
+        "scoring_points": [
+          {
+            "keyword": "原子性",
+            "score": 2,
+            "description": "答出原子性及全部成功或全部回滚"
+          },
+          {
+            "keyword": "一致性",
+            "score": 2,
+            "description": "答出事务前后数据库保持一致状态"
+          },
+          {
+            "keyword": "隔离性",
+            "score": 2,
+            "description": "答出并发事务相互隔离"
+          },
+          {
+            "keyword": "持久性",
+            "score": 2,
+            "description": "答出提交后的修改永久保存"
+          },
+          {
+            "keyword": "作用说明",
+            "score": 2,
+            "description": "结合完整性约束或故障恢复说明其作用"
+          }
+        ]
+      },
+      "analysis_md": "按 A、C、I、D 顺序各答一句定义，最后点明事务机制对数据可靠性的保障作用。",
+      "scoring_points_json": [
+        {
+          "keyword": "原子性",
+          "score": 2,
+          "description": "答出原子性及全部成功或全部回滚"
+        },
+        {
+          "keyword": "一致性",
+          "score": 2,
+          "description": "答出事务前后数据库保持一致状态"
+        },
+        {
+          "keyword": "隔离性",
+          "score": 2,
+          "description": "答出并发事务相互隔离"
+        },
+        {
+          "keyword": "持久性",
+          "score": 2,
+          "description": "答出提交后的修改永久保存"
+        },
+        {
+          "keyword": "作用说明",
+          "score": 2,
+          "description": "结合完整性约束或故障恢复说明其作用"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "自编模拟样例",
+      "license": "CC-BY-4.0",
+      "verification_status": "unverified",
+      "tags": [
+        "数据库事务",
+        "ACID",
+        "主观题"
+      ]
+    }
+  ],
+  "flashcards": [],
+  "knowledge_notes": [],
+  "knowledge_edges": [
+    {
+      "uid": "edge-m2-politics-01",
+      "subject_code": "politics",
+      "source_node_uid": "node-m2-politics-ch1",
+      "target_node_uid": "node-m2-politics-ch2",
+      "relation_type": "relates",
+      "label": "先修与后续章节关联"
+    },
+    {
+      "uid": "edge-m2-english-01",
+      "subject_code": "english",
+      "source_node_uid": "node-m2-english-ch1",
+      "target_node_uid": "node-m2-english-ch2",
+      "relation_type": "relates",
+      "label": "先修与后续章节关联"
+    },
+    {
+      "uid": "edge-m2-math1-01",
+      "subject_code": "math1",
+      "source_node_uid": "node-m2-math1-ch1",
+      "target_node_uid": "node-m2-math1-ch2",
+      "relation_type": "relates",
+      "label": "先修与后续章节关联"
+    },
+    {
+      "uid": "edge-m2-it_intro-01",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-m2-it_intro-ch1",
+      "target_node_uid": "node-m2-it_intro-ch2",
+      "relation_type": "relates",
+      "label": "先修与后续章节关联"
+    }
+  ]
+}
