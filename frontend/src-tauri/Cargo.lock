@@ -5440,7 +5440,7 @@ dependencies = [
 
 [[package]]
 name = "zsb-studio"
-version = "0.8.0"
+version = "0.8.2"
 dependencies = [
  "reqwest 0.12.28",
  "rfd",

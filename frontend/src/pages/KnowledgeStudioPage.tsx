@@ -697,7 +697,7 @@ export function KnowledgeStudioPage() {
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ type: "spring", stiffness: 460, damping: 34 }}
-                  className="rounded-[6px] bg-white/90 dark:bg-white/[0.045] border border-[rgba(22,22,24,0.10)] dark:border-white/[0.08] p-4 space-y-3 shadow-[0_6px_18px_-12px_rgba(16,17,20,0.12)]"
+                  className="rounded-[1px] bg-[var(--zsb-surface-soft)]/50 border border-[var(--zsb-border-strong)] p-4 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
@@ -1010,7 +1010,7 @@ export function KnowledgeStudioPage() {
 
                         {/* 速记口诀温润琥珀卡 */}
                         {activeNote.mnemonic_text && (
-                          <div className="rounded-[18px] bg-[#FDF4E4] dark:bg-[#2F2418] border border-[#F0DCBA] dark:border-amber-500/25 px-4 py-3 flex items-start gap-2.5 text-[13px] text-[#7D4D12] dark:text-[#F5CC8B]">
+                          <div className="rounded-[1px] bg-[#FDF4E4]/45 dark:bg-[#2F2418]/55 border border-[#C6904B]/45 dark:border-amber-500/30 px-4 py-3 flex items-start gap-2.5 text-[13px] text-[#7D4D12] dark:text-[#F5CC8B]">
                             <Sparkles className="w-4 h-4 text-[#D18626] shrink-0 mt-0.5" />
                             <span className="leading-relaxed">
                               <strong className="font-semibold text-[#9A5E14] dark:text-[#F7D7A2]">
@@ -1022,7 +1022,7 @@ export function KnowledgeStudioPage() {
                         )}
 
                         {/* 实体暖白考卷纸感勾画阅读区 */}
-                        <div className="rounded-[22px] zsb-paper-grid border border-[rgba(48,38,28,0.08)] dark:border-white/[0.08] p-5 space-y-3 shadow-[0_2px_10px_rgba(42,33,24,0.04)_inset]">
+                        <div className="rounded-[1px] zsb-paper-grid border border-[var(--zsb-border-strong)] p-5 space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[rgba(48,38,28,0.08)] dark:border-white/[0.08]">
                             <h3 className="text-[16px] font-semibold text-[#171615] dark:text-[#F7F4EF]">
                               {activeNote.title}
@@ -1575,7 +1575,7 @@ export function KnowledgeStudioPage() {
                           return (
                             <div
                               key={edge.id}
-                              className="flex items-center justify-between gap-2 rounded-[16px] bg-white/80 dark:bg-white/[0.045] border border-white/90 dark:border-white/[0.07] px-3.5 py-2.5 text-[12px]"
+                              className="flex items-center justify-between gap-2 rounded-[1px] bg-[var(--zsb-surface-soft)]/40 border border-[var(--zsb-border)] px-3.5 py-2.5 text-[12px]"
                             >
                               <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                                 <button

@@ -420,7 +420,7 @@ try {
   const releaseUrl = "https://github.com/test/zsb/releases/tag/v9.0.0";
   const assetUrl = "https://github.com/test/zsb/releases/download/v9.0.0/";
   const release = { tag_name: "v9.0.0", published_at: "2026-01-01T00:00:00Z", body: "离线更新", html_url: releaseUrl,
-    assets: [{ name: IOS_IPA_FILENAME, browser_download_url: assetUrl + IOS_IPA_FILENAME, size: 2048 },
+    assets: [{ name: IOS_IPA_FILENAME, browser_download_url: assetUrl + IOS_IPA_FILENAME, digest: `sha256:${sha}`, size: 2048 },
       { name: UPDATE_MANIFEST_FILENAME, browser_download_url: assetUrl + UPDATE_MANIFEST_FILENAME }] };
   await check("GitHub Release 解析版本、更新说明和 IPA 下载直链", () => {
     const result = parseGitHubReleasePayload(release);
@@ -431,12 +431,10 @@ try {
     assert.equal(parseGitHubReleasePayload(release, "9.0.0").status, "up_to_date");
     assert.equal(parseGitHubReleasePayload({ tag_name: "nightly" }).status, "error");
   });
-  await check("更新清单补充 IPA SHA-256", async () => {
+  await check("GitHub Release 资产 digest 提供 IPA SHA-256（免 CORS 二次请求）", async () => {
     const result = await checkForAppUpdate({ fetcher: async (url) => {
       if (url === GITHUB_LATEST_RELEASE_API) return Response.json(release);
-      assert.equal(url, assetUrl + UPDATE_MANIFEST_FILENAME);
-      return Response.json({ version: "9.0.0", tag: "v9.0.0", download_url: assetUrl + IOS_IPA_FILENAME,
-        ipa_sha256: sha, ipa_size_bytes: 2048 });
+      return new Response(null, { status: 404 });
     } });
     assert.equal(result.ipaSha256, sha);
     assert.equal(result.ipaSizeBytes, 2048);

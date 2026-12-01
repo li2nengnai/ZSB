@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -82,14 +82,35 @@ export function UpdateCheckerPanel() {
   const [otaInstalling, setOtaInstalling] = useState(false);
   const [otaProgress, setOtaProgress] = useState<OtaProgress | null>(null);
   const [otaError, setOtaError] = useState<string | null>(null);
+  const autoCheckedRef = useRef(false);
 
   useEffect(() => {
     let active = true;
     void getOtaStatus()
       .then((status) => {
-        if (active) setOtaStatus(status);
+        if (!active) return;
+        setOtaStatus(status);
+        if (!autoCheckedRef.current) {
+          autoCheckedRef.current = true;
+          setChecking(true);
+          void checkForAppUpdate({
+            currentVersion: APP_VERSION,
+            nativeVersion: status?.native_version,
+          })
+            .then((res) => {
+              if (active) setResult(res);
+            })
+            .finally(() => {
+              if (active) setChecking(false);
+            });
+        }
       })
       .catch(() => undefined);
+    if (typeof window !== "undefined" && window.location.hash === "#app-update-panel") {
+      window.setTimeout(() => {
+        document.getElementById("app-update-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 120);
+    }
     return () => {
       active = false;
     };

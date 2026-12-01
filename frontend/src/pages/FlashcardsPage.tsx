@@ -299,20 +299,20 @@ export function FlashcardsPage() {
               ))}
             </select>
 
-            <div className="grid grid-cols-3 gap-2 text-center">
-              <div className="rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 py-2 px-1.5">
+            <div className="grid grid-cols-3 divide-x divide-dashed divide-[var(--zsb-border-strong)] border-y border-[var(--zsb-border-strong)] text-center py-2">
+              <div className="px-1.5">
                 <div className="text-[10px] font-mono-index text-[var(--zsb-text-muted)]">待复习</div>
-                <div className="font-mono-index text-[18px] font-bold text-[var(--zsb-iris)]">
+                <div className="font-mono-index text-[18px] font-bold text-[var(--zsb-accent)]">
                   {dueCards.length}
                 </div>
               </div>
-              <div className="rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 py-2 px-1.5">
+              <div className="px-1.5">
                 <div className="text-[10px] font-mono-index text-[var(--zsb-text-muted)]">当前状态</div>
                 <div className="font-mono-index text-[13px] font-semibold text-[var(--zsb-ink)] mt-1">
                   {currentCard?.fsrs_state?.state ?? "idle"}
                 </div>
               </div>
-              <div className="rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 py-2 px-1.5">
+              <div className="px-1.5">
                 <div className="text-[10px] font-mono-index text-[var(--zsb-text-muted)]">已复习</div>
                 <div className="font-mono-index text-[18px] font-bold text-[var(--zsb-ink)]">
                   {currentCard?.fsrs_state?.reps ?? 0}
@@ -326,12 +326,13 @@ export function FlashcardsPage() {
                 <button
                   type="button"
                   onClick={() => setSubjectId(undefined)}
-                  className={`px-2.5 py-1 rounded-[6px] border transition ${
+                  className={`px-2.5 py-1 rounded-[1px] border font-mono-index transition inline-flex items-center gap-1.5 ${
                     subjectId === undefined
-                      ? "bg-[var(--zsb-iris)]/15 border-[var(--zsb-iris)]/55 text-[var(--zsb-ink)] font-semibold"
-                      : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+                      ? "bg-[var(--zsb-accent)]/8 border-[var(--zsb-accent)]/65 text-[var(--zsb-ink)] font-semibold"
+                      : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)] hover:border-[var(--zsb-ink)]/55 hover:text-[var(--zsb-ink)]"
                   }`}
                 >
+                  {subjectId === undefined && <span className="w-1.5 h-1.5 rounded-full bg-[var(--zsb-seal-red)]" />}
                   全部 ({dueCards.length})
                 </button>
                 {subjects.map((s) => (
@@ -339,12 +340,13 @@ export function FlashcardsPage() {
                     key={s.id}
                     type="button"
                     onClick={() => setSubjectId(s.id)}
-                    className={`px-2.5 py-1 rounded-[6px] border transition ${
+                    className={`px-2.5 py-1 rounded-[1px] border font-mono-index transition inline-flex items-center gap-1.5 ${
                       subjectId === s.id
-                        ? "bg-[var(--zsb-iris)]/15 border-[var(--zsb-iris)]/55 text-[var(--zsb-ink)] font-semibold"
-                        : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+                        ? "bg-[var(--zsb-accent)]/8 border-[var(--zsb-accent)]/65 text-[var(--zsb-ink)] font-semibold"
+                        : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)] hover:border-[var(--zsb-ink)]/55 hover:text-[var(--zsb-ink)]"
                     }`}
                   >
+                    {subjectId === s.id && <span className="w-1.5 h-1.5 rounded-full bg-[var(--zsb-seal-red)]" />}
                     {s.name} · {s.due_card_count}
                   </button>
                 ))}

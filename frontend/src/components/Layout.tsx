@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpCircle,
   BookOpen,
   Brain,
   ClipboardCheck,
@@ -31,7 +32,9 @@ import {
 } from "@/api/client";
 import { api } from "@/api/endpoints";
 import { SpatialUniverse3D } from "@/components/SpatialUniverse3D";
-import { APP_TAG } from "@/lib/appVersion";
+import { checkForAppUpdate } from "@/lib/appUpdater";
+import { APP_TAG, APP_VERSION } from "@/lib/appVersion";
+import { getOtaStatus } from "@/lib/otaUpdater";
 import { hasTauriBridge, takePendingOpenFiles } from "@/lib/tauriWechatBridge";
 import type { PendingOpenFilePayload } from "@/lib/wechatImport/types";
 import { usePomodoroStore } from "@/stores/pomodoro";
@@ -108,6 +111,40 @@ export function Layout() {
   const pomoClock = `${String(Math.floor(pomoRemaining / 60)).padStart(2, "0")}:${String(
     pomoRemaining % 60
   ).padStart(2, "0")}`;
+
+  const [availableUpdate, setAvailableUpdate] = useState<{
+    tag: string;
+    otaReady: boolean;
+  } | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        try {
+          const otaStatus = await getOtaStatus().catch(() => null);
+          const res = await checkForAppUpdate({
+            currentVersion: APP_VERSION,
+            nativeVersion: otaStatus?.native_version,
+            timeoutMs: 6500,
+          });
+          if (!active) return;
+          if (res.status === "update_available" && res.latestTag) {
+            setAvailableUpdate({
+              tag: res.latestTag,
+              otaReady: Boolean(otaStatus?.supported && res.otaCompatible && res.otaBundleUrl),
+            });
+          }
+        } catch {
+          // 静默检查失败不影响正常使用
+        }
+      })();
+    }, 1800);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
 
   // 接收 iOS「微信用其他应用打开」或冷启动待导入文件队列，自动跳入微信导入台
   useEffect(() => {
@@ -358,6 +395,20 @@ export function Layout() {
           </div>
 
           <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {availableUpdate && (
+              <button
+                type="button"
+                onClick={() => navigate("/import-export?tab=sync#app-update-panel")}
+                className="zsb-spatial-hud h-[36px] px-2.5 flex items-center gap-1.5 text-[11.5px] font-mono-index text-[var(--zsb-accent)] border-[var(--zsb-accent)]/55 hover:border-[var(--zsb-accent)] shrink-0"
+                title={`发现新版本 ${availableUpdate.tag}，点击前往${availableUpdate.otaReady ? "一键热更新" : "更新详情"}`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--zsb-accent)] animate-pulse shrink-0" />
+                <ArrowUpCircle className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden min-[380px]:inline">
+                  {availableUpdate.otaReady ? `${availableUpdate.tag} 热更` : availableUpdate.tag}
+                </span>
+              </button>
+            )}
             {showMiniPomo && (
               <button
                 type="button"
@@ -449,6 +500,20 @@ export function Layout() {
             </div>
 
             <div className="flex items-center gap-1.5 shrink-0">
+              {availableUpdate && (
+                <button
+                  type="button"
+                  onClick={() => navigate("/import-export?tab=sync#app-update-panel")}
+                  className="zsb-spatial-hud h-[34px] sm:h-[36px] px-2 sm:px-2.5 inline-flex items-center gap-1.5 text-[11.5px] font-mono-index text-[var(--zsb-accent)] border-[var(--zsb-accent)]/55 hover:border-[var(--zsb-accent)] shrink-0"
+                  title={`发现新版本 ${availableUpdate.tag}，点击前往${availableUpdate.otaReady ? "一键热更新" : "更新详情"}`}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--zsb-accent)] animate-pulse shrink-0" />
+                  <ArrowUpCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span className="hidden sm:inline">
+                    {availableUpdate.otaReady ? `${availableUpdate.tag} 热更` : availableUpdate.tag}
+                  </span>
+                </button>
+              )}
               {showMiniPomo && (
                 <div className="zsb-spatial-hud h-[34px] sm:h-[36px] px-2 inline-flex items-center gap-1.5 text-[11.5px] font-mono-index text-[var(--zsb-coral)]">
                   <button

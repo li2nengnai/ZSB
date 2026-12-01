@@ -1,0 +1,317 @@
+name: Publish Web OTA Bundle
+
+# 极速 Web OTA 发布（独立于原生构建）：
+#   1. 构建 frontend/dist -> ZSB-Studio-web-ota.zip + ota-manifest.json
+#   2. 推送产物到独立 ota-dist 孤儿分支（jsDelivr / raw.githubusercontent.com 可 CORS 直取）
+#   3. 同步到对应 GitHub Release，作为资产验签备份
+# 不修改 main 分支，也不触发任何原生（iOS / Windows）构建。
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "可选发布标签（例如 v0.8.1）；留空则读取 frontend/src-tauri/tauri.conf.json 的 version 拼成 v<version>"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  # 串行化发布：latest/ 指针与 Release 资产绝不能被并发的 run 交叉覆盖。
+  group: web-ota-dist-publish
+  cancel-in-progress: false
+
+jobs:
+  publish-web-ota:
+    name: Publish Web OTA bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "true"
+      OTA_DIST_BRANCH: ota-dist
+      OTA_BUNDLE_FILENAME: ZSB-Studio-web-ota.zip
+      OTA_MANIFEST_FILENAME: ota-manifest.json
+      OTA_DEFAULT_MIN_NATIVE_VERSION: "0.8.0"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Resolve release tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            SOURCE="push tag"
+          elif [[ -n "${INPUT_TAG:-}" ]]; then
+            TAG="${INPUT_TAG}"
+            SOURCE="workflow_dispatch input"
+          else
+            TAG="v$(python3 -c 'import json; print(json.load(open("frontend/src-tauri/tauri.conf.json", encoding="utf-8"))["version"])')"
+            SOURCE="frontend/src-tauri/tauri.conf.json"
+          fi
+          TAG="$(printf '%s' "${TAG}" | tr -d '[:space:]')"
+          if ! [[ "${TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Unsupported release tag '${TAG}' (source: ${SOURCE}); expected vMAJOR.MINOR.PATCH"
+            exit 1
+          fi
+          echo "OTA_RELEASE_TAG=${TAG}" >> "${GITHUB_ENV}"
+          echo "OTA_RELEASE_VERSION=${TAG#v}" >> "${GITHUB_ENV}"
+          echo "Release tag resolved: ${TAG} (source: ${SOURCE})"
+
+      - name: Check out the release tag and verify version consistency
+        run: |
+          set -euo pipefail
+          TAG="${OTA_RELEASE_TAG}"
+          if ! git fetch --no-tags --depth=1 origin "refs/tags/${TAG}"; then
+            echo "::error::Tag ${TAG} does not exist on ${GITHUB_REPOSITORY}; push the tag first (a manual run never invents one)."
+            exit 1
+          fi
+          git checkout -q --detach FETCH_HEAD
+          CONFIG_VERSION="$(python3 -c 'import json; print(json.load(open("frontend/src-tauri/tauri.conf.json", encoding="utf-8"))["version"])')"
+          if [[ "${CONFIG_VERSION}" != "${OTA_RELEASE_VERSION}" ]]; then
+            echo "::error::Tag ${TAG} does not match frontend/src-tauri/tauri.conf.json version '${CONFIG_VERSION}'. Bump the app version before tagging."
+            exit 1
+          fi
+          echo "Verified ${TAG} == frontend/src-tauri/tauri.conf.json version ${CONFIG_VERSION}"
+          echo "Checked out commit $(git rev-parse --short HEAD)"
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Build frontend production bundle
+        run: npm --prefix frontend run build
+
+      - name: Build Web OTA bundle
+        run: |
+          set -euo pipefail
+          python3 -c 'import sys; assert sys.version_info[:2] >= (3, 11), sys.version'
+
+          MIN_NATIVE="$(awk -F'"' '/^export const MIN_NATIVE_VERSION/ { print $2; exit }' frontend/src/lib/appVersion.ts)"
+          MIN_NATIVE="${MIN_NATIVE:-${OTA_DEFAULT_MIN_NATIVE_VERSION}}"
+          if ! [[ "${MIN_NATIVE}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid MIN_NATIVE_VERSION '${MIN_NATIVE}' in frontend/src/lib/appVersion.ts"
+            exit 1
+          fi
+
+          OUT_DIR="${RUNNER_TEMP}/ota-out"
+          rm -rf "${OUT_DIR}"
+          python3 scripts/build_web_ota_bundle.py \
+            --dist frontend/dist \
+            --out-dir "${OUT_DIR}" \
+            --version "${OTA_RELEASE_VERSION}" \
+            --tag "${OTA_RELEASE_TAG}" \
+            --min-native-version "${MIN_NATIVE}" \
+            --repo "${GITHUB_REPOSITORY}"
+
+          test -s "${OUT_DIR}/${OTA_BUNDLE_FILENAME}"
+          test -s "${OUT_DIR}/${OTA_MANIFEST_FILENAME}"
+          echo "OTA_OUT_DIR=${OUT_DIR}" >> "${GITHUB_ENV}"
+          echo "OTA_MIN_NATIVE_VERSION=${MIN_NATIVE}" >> "${GITHUB_ENV}"
+
+      - name: Verify OTA updater contract (release gate)
+        env:
+          PYTHON: python3
+        run: |
+          set -euo pipefail
+          if [[ ! -f scripts/verify_ota_updater.mjs ]]; then
+            echo "::warning::scripts/verify_ota_updater.mjs not found; skipping the OTA updater self-check gate."
+            exit 0
+          fi
+          node scripts/verify_ota_updater.mjs frontend/dist
+
+      - name: Publish OTA assets to the GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="${OTA_RELEASE_TAG}"
+          OUT="${OTA_OUT_DIR}"
+          BUNDLE="${OUT}/${OTA_BUNDLE_FILENAME}"
+          MANIFEST="${OUT}/${OTA_MANIFEST_FILENAME}"
+          test -s "${BUNDLE}"
+          test -s "${MANIFEST}"
+          BUNDLE_SHA256="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["bundle_sha256"])' "${MANIFEST}")"
+
+          for attempt in 1 2 3; do
+            if gh release view "${TAG}" >/dev/null 2>&1; then
+              break
+            fi
+            echo "Release ${TAG} not found; creating it on the existing tag"
+            gh release create "${TAG}" \
+              --title "ZSB Studio ${TAG}" \
+              --notes "Web Bundle OTA 热更新产物：ota-manifest.json 与 ZSB-Studio-web-ota.zip。" || true
+            sleep 2
+          done
+          if ! gh release view "${TAG}" >/dev/null 2>&1; then
+            echo "::error::Release ${TAG} is still missing after three attempts"
+            exit 1
+          fi
+
+          verify_release_assets() {
+            local dir="${RUNNER_TEMP}/ota-release-verify"
+            rm -rf "${dir}"
+            mkdir -p "${dir}"
+            if ! gh release download "${TAG}" \
+              --pattern "${OTA_BUNDLE_FILENAME}" \
+              --pattern "${OTA_MANIFEST_FILENAME}" \
+              --dir "${dir}" --clobber; then
+              echo "::warning::Could not download the published OTA assets for verification"
+              return 1
+            fi
+            if ! cmp -s "${dir}/${OTA_MANIFEST_FILENAME}" "${MANIFEST}"; then
+              echo "::warning::Published ota-manifest.json differs from the built manifest"
+              return 1
+            fi
+            if ! sha256sum "${dir}/${OTA_BUNDLE_FILENAME}" | cut -d' ' -f1 | grep -qx "${BUNDLE_SHA256}"; then
+              echo "::warning::Published OTA bundle SHA-256 differs from the built bundle"
+              return 1
+            fi
+            return 0
+          }
+
+          for attempt in 1 2 3; do
+            if gh release upload "${TAG}" "${BUNDLE}" "${MANIFEST}" --clobber && verify_release_assets; then
+              echo "Release assets verified: ${OTA_BUNDLE_FILENAME} sha256=${BUNDLE_SHA256}"
+              break
+            fi
+            if [[ "${attempt}" -eq 3 ]]; then
+              echo "::error::Release ${TAG} assets stayed inconsistent with the built bundle after three attempts; refusing to publish the OTA pointer."
+              exit 1
+            fi
+            echo "Retrying release upload (attempt $((attempt + 1)))"
+            sleep $((attempt * 5))
+          done
+          echo "OTA_RELEASE_URL=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${TAG}" >> "${GITHUB_ENV}"
+
+      - name: Publish OTA bundle to the ota-dist branch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${OTA_RELEASE_TAG}"
+          BRANCH="${OTA_DIST_BRANCH}"
+          OUT="${OTA_OUT_DIR}"
+          WORK="${RUNNER_TEMP}/ota-dist-work"
+          REPO_URL="https://github.com/${GITHUB_REPOSITORY}.git"
+          AUTH_URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+
+          # 在独立的临时仓库里操作，绝不碰工作区里的 main 分支。
+          rm -rf "${WORK}"
+          mkdir -p "${WORK}"
+          cd "${WORK}"
+          git init -q .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "${REPO_URL}"
+
+          echo "::group::Bootstrap ${BRANCH}"
+          if git fetch --depth=1 origin "refs/heads/${BRANCH}"; then
+            git checkout -q -B "${BRANCH}" FETCH_HEAD
+            echo "Tracking existing ${BRANCH} branch at $(git log --oneline -1)"
+          else
+            git checkout -q --orphan "${BRANCH}"
+            echo "Created an empty orphan ${BRANCH} branch"
+          fi
+          echo "::endgroup::"
+
+          mkdir -p "${TAG}" latest
+          cp "${OUT}/${OTA_MANIFEST_FILENAME}" "${TAG}/${OTA_MANIFEST_FILENAME}"
+          cp "${OUT}/${OTA_BUNDLE_FILENAME}" "${TAG}/${OTA_BUNDLE_FILENAME}"
+
+          # latest/ 只前进不后退：手工重跑旧 tag 不能把线上指针打回旧版本。
+          PUBLISH_LATEST="yes"
+          if [[ -f "latest/${OTA_MANIFEST_FILENAME}" ]]; then
+            PREV_TAG="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["tag"])' "latest/${OTA_MANIFEST_FILENAME}" 2>/dev/null || true)"
+            if [[ -n "${PREV_TAG}" ]]; then
+              NEWEST_TAG="$(printf '%s\n%s\n' "${PREV_TAG}" "${TAG}" | sort -V | tail -n 1)"
+              if [[ "${NEWEST_TAG}" != "${TAG}" ]]; then
+                PUBLISH_LATEST="no"
+                echo "::warning::latest/ already points at ${PREV_TAG}; keeping it because ${TAG} is older"
+              fi
+            fi
+          fi
+          if [[ "${PUBLISH_LATEST}" == "yes" ]]; then
+            cp "${OUT}/${OTA_MANIFEST_FILENAME}" "latest/${OTA_MANIFEST_FILENAME}"
+            cp "${OUT}/${OTA_BUNDLE_FILENAME}" "latest/${OTA_BUNDLE_FILENAME}"
+          fi
+          echo "OTA_LATEST_UPDATED=${PUBLISH_LATEST}" >> "${GITHUB_ENV}"
+
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to publish: ${BRANCH} already carries these exact bytes"
+            echo "OTA_DIST_RESULT=unchanged" >> "${GITHUB_ENV}"
+            exit 0
+          fi
+          git commit -q -m "ota: publish ${TAG}"
+
+          for attempt in 1 2 3; do
+            if git push "${AUTH_URL}" "HEAD:refs/heads/${BRANCH}"; then
+              echo "Pushed ${TAG} to origin/${BRANCH}"
+              echo "OTA_DIST_RESULT=pushed" >> "${GITHUB_ENV}"
+              exit 0
+            fi
+            if [[ "${attempt}" -eq 3 ]]; then
+              echo "::error::Failed to push ${BRANCH} after three attempts"
+              exit 1
+            fi
+            echo "Push rejected; rebasing onto the remote branch (attempt $((attempt + 1)))"
+            sleep $((attempt * 3))
+            if git fetch --depth=1 origin "refs/heads/${BRANCH}"; then
+              if ! git rebase -X ours FETCH_HEAD; then
+                git rebase --abort || true
+                echo "::error::Could not rebase the OTA commit onto the remote ${BRANCH}"
+                exit 1
+              fi
+            fi
+          done
+
+      - name: Write publish summary
+        run: |
+          set -euo pipefail
+          MANIFEST="${OTA_OUT_DIR}/${OTA_MANIFEST_FILENAME}"
+          SHA256="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["bundle_sha256"])' "${MANIFEST}")"
+          SIZE_BYTES="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1], encoding="utf-8"))["bundle_size_bytes"])' "${MANIFEST}")"
+          JSDELIVR_BASE="https://cdn.jsdelivr.net/gh/${GITHUB_REPOSITORY}@${OTA_DIST_BRANCH}"
+          RAW_BASE="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${OTA_DIST_BRANCH}"
+          {
+            echo "### Web OTA 极速发布：\`${OTA_RELEASE_TAG}\`"
+            echo ""
+            echo "- 版本：\`${OTA_RELEASE_VERSION}\`"
+            echo "- 最低原生版本：\`${OTA_MIN_NATIVE_VERSION}\`"
+            echo "- 包大小：\`${SIZE_BYTES}\` bytes"
+            echo "- SHA-256：\`${SHA256}\`"
+            echo "- ota-dist：\`${OTA_DIST_BRANCH}\`（${OTA_DIST_RESULT:-skipped}，latest 更新：${OTA_LATEST_UPDATED:-unknown}）"
+            echo "- Release：${OTA_RELEASE_URL:-${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${OTA_RELEASE_TAG}}"
+            echo ""
+            echo "版本化拉取："
+            echo ""
+            echo "- \`${JSDELIVR_BASE}/${OTA_RELEASE_TAG}/${OTA_MANIFEST_FILENAME}\`"
+            echo "- \`${RAW_BASE}/${OTA_RELEASE_TAG}/${OTA_MANIFEST_FILENAME}\`"
+            echo ""
+            echo "最新指针："
+            echo ""
+            echo "- \`${JSDELIVR_BASE}/latest/${OTA_MANIFEST_FILENAME}\`"
+            echo "- \`${RAW_BASE}/latest/${OTA_MANIFEST_FILENAME}\`"
+          } >> "${GITHUB_STEP_SUMMARY}"

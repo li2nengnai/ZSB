@@ -149,38 +149,20 @@
   background-repeat: repeat, no-repeat, no-repeat;
 }
 
-/* 手稿笔记式面板（宣纸底 + 墨线框 + 内规矩细线，零 SVG 位移滤镜确保 iOS 满帧） */
+/* 首页 3D 同源：宣纸工程钢笔线稿面板（彻底去白卡片化 — 通透宣纸 + 四角测绘准星 + 45° 铅笔斜排线影） */
 @layer components {
   .zsb-facet-panel {
     position: relative;
-    background: rgba(248, 243, 232, 0.96);
-    border: 1px solid rgba(44, 34, 26, 0.36);
-    border-radius: 2px;
-    box-shadow: 2px 2px 0 rgba(44, 34, 26, 0.08);
-    transition: border-color 180ms ease, box-shadow 180ms ease;
-  }
-
-  .zsb-facet-panel::before {
-    content: "";
-    pointer-events: none;
-    position: absolute;
-    inset: 2px;
-    border: 0.5px solid rgba(44, 34, 26, 0.14);
-    border-radius: 1px;
-  }
-
-  .zsb-spatial-hud {
-    position: relative;
-    background-color: rgba(242, 235, 221, 0.74);
+    background-color: rgba(242, 235, 221, 0.42);
     background-image:
-      linear-gradient(to right, rgba(44, 34, 26, 0.62) 5px, transparent 5px),
-      linear-gradient(to bottom, rgba(44, 34, 26, 0.62) 5px, transparent 5px),
-      linear-gradient(to left, rgba(44, 34, 26, 0.62) 5px, transparent 5px),
-      linear-gradient(to bottom, rgba(44, 34, 26, 0.62) 5px, transparent 5px),
-      linear-gradient(to right, rgba(44, 34, 26, 0.62) 5px, transparent 5px),
-      linear-gradient(to top, rgba(44, 34, 26, 0.62) 5px, transparent 5px),
-      linear-gradient(to left, rgba(44, 34, 26, 0.62) 5px, transparent 5px),
-      linear-gradient(to top, rgba(44, 34, 26, 0.62) 5px, transparent 5px),
+      linear-gradient(to right, rgba(44, 34, 26, 0.72) 8px, transparent 8px),
+      linear-gradient(to bottom, rgba(44, 34, 26, 0.72) 8px, transparent 8px),
+      linear-gradient(to left, rgba(44, 34, 26, 0.72) 8px, transparent 8px),
+      linear-gradient(to bottom, rgba(44, 34, 26, 0.72) 8px, transparent 8px),
+      linear-gradient(to right, rgba(44, 34, 26, 0.72) 8px, transparent 8px),
+      linear-gradient(to top, rgba(44, 34, 26, 0.72) 8px, transparent 8px),
+      linear-gradient(to left, rgba(44, 34, 26, 0.72) 8px, transparent 8px),
+      linear-gradient(to top, rgba(44, 34, 26, 0.72) 8px, transparent 8px),
       var(--zsb-paper-tile-light, none);
     background-position:
       top left, top left,
@@ -189,72 +171,114 @@
       bottom right, bottom right,
       0 0;
     background-size:
-      5px 1px, 1px 5px,
-      5px 1px, 1px 5px,
-      5px 1px, 1px 5px,
-      5px 1px, 1px 5px,
+      8px 1px, 1px 8px,
+      8px 1px, 1px 8px,
+      8px 1px, 1px 8px,
+      8px 1px, 1px 8px,
       256px 256px;
     background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
-    border: 1px solid rgba(44, 34, 26, 0.28);
-    border-radius: 2px;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(44, 34, 26, 0.30);
+    border-radius: 1px;
     box-shadow:
-      inset 0 0 0 2px rgba(248, 243, 232, 0.45),
-      inset 0 0 0 2.5px rgba(44, 34, 26, 0.09),
-      1.5px 1.5px 0 rgba(44, 34, 26, 0.07);
-    transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+      inset 0 0 0 3px rgba(242, 235, 221, 0.20),
+      inset 0 0 0 3.5px rgba(44, 34, 26, 0.09);
+    transition: border-color 180ms ease, background-color 180ms ease;
+  }
+
+  .zsb-facet-panel::before {
+    content: none;
+  }
+
+  .zsb-spatial-hud {
+    position: relative;
+    background-color: rgba(242, 235, 221, 0.56);
+    background-image:
+      linear-gradient(to right, rgba(44, 34, 26, 0.68) 6px, transparent 6px),
+      linear-gradient(to bottom, rgba(44, 34, 26, 0.68) 6px, transparent 6px),
+      linear-gradient(to left, rgba(44, 34, 26, 0.68) 6px, transparent 6px),
+      linear-gradient(to bottom, rgba(44, 34, 26, 0.68) 6px, transparent 6px),
+      linear-gradient(to right, rgba(44, 34, 26, 0.68) 6px, transparent 6px),
+      linear-gradient(to top, rgba(44, 34, 26, 0.68) 6px, transparent 6px),
+      linear-gradient(to left, rgba(44, 34, 26, 0.68) 6px, transparent 6px),
+      linear-gradient(to top, rgba(44, 34, 26, 0.68) 6px, transparent 6px),
+      var(--zsb-paper-tile-light, none);
+    background-position:
+      top left, top left,
+      top right, top right,
+      bottom left, bottom left,
+      bottom right, bottom right,
+      0 0;
+    background-size:
+      6px 1px, 1px 6px,
+      6px 1px, 1px 6px,
+      6px 1px, 1px 6px,
+      6px 1px, 1px 6px,
+      256px 256px;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border: 1px solid rgba(44, 34, 26, 0.30);
+    border-radius: 1px;
+    box-shadow:
+      inset 0 0 0 2px rgba(242, 235, 221, 0.25),
+      inset 0 0 0 2.5px rgba(44, 34, 26, 0.08);
+    transition: border-color 160ms ease, background-color 160ms ease;
   }
 
   .zsb-spatial-hud:hover {
-    background-color: rgba(247, 241, 229, 0.86);
-    border-color: rgba(44, 34, 26, 0.52);
-    box-shadow:
-      inset 0 0 0 2px rgba(248, 243, 232, 0.52),
-      inset 0 0 0 2.5px rgba(166, 58, 45, 0.16),
-      2px 2px 0 rgba(44, 34, 26, 0.10);
+    background-color: rgba(245, 239, 226, 0.78);
+    border-color: rgba(44, 34, 26, 0.56);
   }
 
   .zsb-crystal-stage {
     position: relative;
     background:
-      linear-gradient(rgba(44, 34, 26, 0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(44, 34, 26, 0.04) 1px, transparent 1px),
-      rgba(245, 239, 226, 0.92);
-    background-size: 24px 24px, 24px 24px, 100% 100%;
-    border: 1px solid rgba(44, 34, 26, 0.34);
-    border-radius: 2px;
+      linear-gradient(rgba(44, 34, 26, 0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(44, 34, 26, 0.045) 1px, transparent 1px),
+      transparent;
+    background-size: 22px 22px, 22px 22px, 100% 100%;
+    border: 1px dashed rgba(44, 34, 26, 0.24);
+    border-radius: 1px;
   }
 
   .zsb-sketch-island {
     position: relative;
-    background: rgba(248, 243, 232, 0.96);
-    border: 1px solid rgba(44, 34, 26, 0.36);
-    border-radius: 2px;
-    box-shadow: 2px 2px 0 rgba(44, 34, 26, 0.08);
+    background-color: rgba(242, 235, 221, 0.42);
+    border: 1px solid rgba(44, 34, 26, 0.30);
+    border-radius: 1px;
     transition: border-color 180ms ease;
   }
 }
 
 .zsb-facet-panel:hover,
 .zsb-sketch-island:hover {
-  border-color: rgba(44, 34, 26, 0.65);
+  border-color: rgba(44, 34, 26, 0.56);
 }
 
 .dark .zsb-facet-panel,
 .dark .zsb-sketch-island {
-  background: rgba(25, 27, 29, 0.95);
-  border-color: rgba(232, 225, 212, 0.28);
-  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
-}
-
-.dark .zsb-facet-panel::before {
-  border-color: rgba(232, 225, 212, 0.16);
+  background-color: rgba(24, 22, 19, 0.54);
+  background-image:
+    linear-gradient(to right, rgba(232, 225, 212, 0.56) 8px, transparent 8px),
+    linear-gradient(to bottom, rgba(232, 225, 212, 0.56) 8px, transparent 8px),
+    linear-gradient(to left, rgba(232, 225, 212, 0.56) 8px, transparent 8px),
+    linear-gradient(to bottom, rgba(232, 225, 212, 0.56) 8px, transparent 8px),
+    linear-gradient(to right, rgba(232, 225, 212, 0.56) 8px, transparent 8px),
+    linear-gradient(to top, rgba(232, 225, 212, 0.56) 8px, transparent 8px),
+    linear-gradient(to left, rgba(232, 225, 212, 0.56) 8px, transparent 8px),
+    linear-gradient(to top, rgba(232, 225, 212, 0.56) 8px, transparent 8px),
+    var(--zsb-paper-tile-dark, none);
+  border-color: rgba(232, 225, 212, 0.24);
+  box-shadow:
+    inset 0 0 0 3px rgba(21, 19, 16, 0.25),
+    inset 0 0 0 3.5px rgba(232, 225, 212, 0.08);
 }
 
 .dark .zsb-facet-panel:hover,
 .dark .zsb-sketch-island:hover {
-  border-color: rgba(232, 225, 212, 0.52);
+  border-color: rgba(232, 225, 212, 0.48);
 }
 
 .dark .zsb-spatial-hud {
@@ -326,33 +350,40 @@
   animation: zsbOpticalScan 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
-/* 精密晶面测绘考卷（通透磨砂矿石纸面 + 精密顶部高光，告别厚重纸叠影） */
+/* 精密晶面测绘考卷（与首页 3D 钢笔宣纸同源：通透线稿面 + 四角准星，告别白底圆角卡片） */
 .zsb-exam-sheet {
   position: relative;
-  background: linear-gradient(
-    158deg,
-    rgba(253, 250, 244, 0.90) 0%,
-    rgba(247, 242, 233, 0.84) 100%
-  );
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(42, 34, 24, 0.17);
-  border-radius: 10px;
+  background-color: rgba(244, 238, 224, 0.52);
+  background-image:
+    linear-gradient(to right, rgba(44, 34, 26, 0.68) 8px, transparent 8px),
+    linear-gradient(to bottom, rgba(44, 34, 26, 0.68) 8px, transparent 8px),
+    linear-gradient(to left, rgba(44, 34, 26, 0.68) 8px, transparent 8px),
+    linear-gradient(to top, rgba(44, 34, 26, 0.68) 8px, transparent 8px),
+    var(--zsb-paper-tile-light, none);
+  background-position: top left, top left, bottom right, bottom right, 0 0;
+  background-size: 8px 1px, 1px 8px, 8px 1px, 1px 8px, 256px 256px;
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  border: 1px solid rgba(44, 34, 26, 0.30);
+  border-radius: 1px;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 18px 44px -20px rgba(24, 20, 14, 0.22);
+    inset 0 0 0 3px rgba(244, 238, 224, 0.20),
+    inset 0 0 0 3.5px rgba(44, 34, 26, 0.08);
 }
 
 .dark .zsb-exam-sheet {
-  background: linear-gradient(
-    158deg,
-    rgba(27, 28, 33, 0.86) 0%,
-    rgba(19, 20, 24, 0.90) 100%
-  );
-  border-color: rgba(235, 228, 216, 0.15);
+  background-color: rgba(24, 22, 19, 0.58);
+  background-image:
+    linear-gradient(to right, rgba(232, 225, 212, 0.54) 8px, transparent 8px),
+    linear-gradient(to bottom, rgba(232, 225, 212, 0.54) 8px, transparent 8px),
+    linear-gradient(to left, rgba(232, 225, 212, 0.54) 8px, transparent 8px),
+    linear-gradient(to top, rgba(232, 225, 212, 0.54) 8px, transparent 8px),
+    var(--zsb-paper-tile-dark, none);
+  border-color: rgba(232, 225, 212, 0.24);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.08),
-    0 24px 50px -20px rgba(0, 0, 0, 0.84);
+    inset 0 0 0 3px rgba(21, 19, 16, 0.24),
+    inset 0 0 0 3.5px rgba(232, 225, 212, 0.08);
 }
 
 /* ===== 灵动不规则几何线条动效（有机呼吸漂移，绝非死板直线或机甲扫描线） ===== */
@@ -390,208 +421,228 @@
   animation: zsbFoilSweep 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-/* 全站通用精装手稿纸卡：与首页 3D 钢笔测绘同源（方角规矩角标 + 棉纸底纹），同时保持长时阅读护眼层次 */
+/* 全站通用工程钢笔宣纸线稿面：彻底告别白卡片贴片，与首页 3D 模型完全同源 */
 @layer components {
   .zsb-card {
     position: relative;
-    background-color: var(--zsb-surface);
+    background-color: rgba(242, 235, 221, 0.36);
     background-image:
-      linear-gradient(to right, rgba(44, 34, 26, 0.48) 7px, transparent 7px),
-      linear-gradient(to bottom, rgba(44, 34, 26, 0.48) 7px, transparent 7px),
-      linear-gradient(to left, rgba(44, 34, 26, 0.48) 7px, transparent 7px),
-      linear-gradient(to top, rgba(44, 34, 26, 0.48) 7px, transparent 7px),
-      var(--zsb-paper-tile-light, none),
-      linear-gradient(168deg, rgba(252, 248, 240, 0.78) 0%, rgba(241, 233, 218, 0.52) 100%);
-    background-position: top left, top left, bottom right, bottom right, 0 0, 0 0;
-    background-size: 7px 1px, 1px 7px, 7px 1px, 1px 7px, 256px 256px, 100% 100%;
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
-    border: 1px solid rgba(42, 34, 24, 0.26);
-    border-radius: 3px;
+      linear-gradient(to right, rgba(44, 34, 26, 0.70) 8px, transparent 8px),
+      linear-gradient(to bottom, rgba(44, 34, 26, 0.70) 8px, transparent 8px),
+      linear-gradient(to left, rgba(44, 34, 26, 0.70) 8px, transparent 8px),
+      linear-gradient(to top, rgba(44, 34, 26, 0.70) 8px, transparent 8px),
+      var(--zsb-paper-tile-light, none);
+    background-position: top left, top left, bottom right, bottom right, 0 0;
+    background-size: 8px 1px, 1px 8px, 8px 1px, 1px 8px, 256px 256px;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(44, 34, 26, 0.28);
+    border-radius: 1px;
     box-shadow:
-      inset 0 1px 0 rgba(255, 254, 250, 0.72),
-      2px 2px 0 rgba(42, 34, 24, 0.08);
-    transition: border-color 180ms ease, box-shadow 180ms ease;
+      inset 0 0 0 3px rgba(242, 235, 221, 0.18),
+      inset 0 0 0 3.5px rgba(44, 34, 26, 0.07);
+    transition: border-color 180ms ease, background-color 180ms ease;
   }
 
   .zsb-card:hover {
-    border-color: rgba(42, 34, 24, 0.44);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 254, 250, 0.82),
-      2.5px 2.5px 0 rgba(42, 34, 24, 0.13);
+    background-color: rgba(245, 239, 226, 0.50);
+    border-color: rgba(44, 34, 26, 0.52);
   }
 
   .dark .zsb-card {
+    background-color: rgba(24, 22, 19, 0.52);
     background-image:
-      linear-gradient(to right, rgba(232, 225, 212, 0.42) 7px, transparent 7px),
-      linear-gradient(to bottom, rgba(232, 225, 212, 0.42) 7px, transparent 7px),
-      linear-gradient(to left, rgba(232, 225, 212, 0.42) 7px, transparent 7px),
-      linear-gradient(to top, rgba(232, 225, 212, 0.42) 7px, transparent 7px),
-      var(--zsb-paper-tile-dark, none),
-      linear-gradient(168deg, rgba(35, 31, 27, 0.94) 0%, rgba(25, 22, 19, 0.96) 100%);
-    background-position: top left, top left, bottom right, bottom right, 0 0, 0 0;
-    background-size: 7px 1px, 1px 7px, 7px 1px, 1px 7px, 256px 256px, 100% 100%;
-    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat, no-repeat;
-    border-color: rgba(238, 228, 210, 0.22);
+      linear-gradient(to right, rgba(232, 225, 212, 0.54) 8px, transparent 8px),
+      linear-gradient(to bottom, rgba(232, 225, 212, 0.54) 8px, transparent 8px),
+      linear-gradient(to left, rgba(232, 225, 212, 0.54) 8px, transparent 8px),
+      linear-gradient(to top, rgba(232, 225, 212, 0.54) 8px, transparent 8px),
+      var(--zsb-paper-tile-dark, none);
+    background-position: top left, top left, bottom right, bottom right, 0 0;
+    background-size: 8px 1px, 1px 8px, 8px 1px, 1px 8px, 256px 256px;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+    border-color: rgba(232, 225, 212, 0.22);
     box-shadow:
-      inset 0 1px 0 rgba(255, 246, 232, 0.05),
-      2px 2px 0 rgba(0, 0, 0, 0.48);
+      inset 0 0 0 3px rgba(21, 19, 16, 0.22),
+      inset 0 0 0 3.5px rgba(232, 225, 212, 0.07);
   }
 
   .dark .zsb-card:hover {
-    border-color: rgba(238, 228, 210, 0.40);
+    background-color: rgba(29, 26, 22, 0.64);
+    border-color: rgba(232, 225, 212, 0.44);
   }
 
   .zsb-prism-card {
     position: relative;
     overflow: hidden;
-    background-color: var(--zsb-surface);
+    background-color: rgba(242, 235, 221, 0.40);
     background-image:
-      var(--zsb-paper-tile-light, none),
-      radial-gradient(340px 220px at 96% 4%, rgba(166, 58, 45, 0.045) 0%, transparent 72%),
-      linear-gradient(175deg, rgba(253, 249, 241, 0.90) 0%, rgba(243, 235, 220, 0.84) 100%);
-    background-size: 256px 256px, 100% 100%, 100% 100%;
-    border: 1px solid rgba(42, 34, 24, 0.34);
-    border-radius: 3px;
+      linear-gradient(to right, rgba(44, 34, 26, 0.72) 8px, transparent 8px),
+      linear-gradient(to bottom, rgba(44, 34, 26, 0.72) 8px, transparent 8px),
+      linear-gradient(to left, rgba(44, 34, 26, 0.72) 8px, transparent 8px),
+      linear-gradient(to top, rgba(44, 34, 26, 0.72) 8px, transparent 8px),
+      repeating-linear-gradient(-45deg, rgba(44, 34, 26, 0.022) 0 1px, transparent 1px 8px),
+      var(--zsb-paper-tile-light, none);
+    background-position: top left, top left, bottom right, bottom right, 0 0, 0 0;
+    background-size: 8px 1px, 1px 8px, 8px 1px, 1px 8px, 100% 100%, 256px 256px;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(44, 34, 26, 0.32);
+    border-radius: 1px;
     box-shadow:
-      inset 0 0 0 2px rgba(248, 243, 232, 0.55),
-      inset 0 0 0 2.5px rgba(44, 34, 26, 0.10),
-      2.5px 2.5px 0 rgba(42, 34, 24, 0.11);
+      inset 0 0 0 3px rgba(242, 235, 221, 0.18),
+      inset 0 0 0 3.5px rgba(44, 34, 26, 0.09);
   }
 
   .dark .zsb-prism-card {
+    background-color: rgba(24, 22, 19, 0.56);
     background-image:
-      var(--zsb-paper-tile-dark, none),
-      radial-gradient(340px 220px at 96% 4%, rgba(217, 107, 89, 0.055) 0%, transparent 72%),
-      linear-gradient(175deg, rgba(35, 31, 27, 0.96) 0%, rgba(24, 21, 18, 0.97) 100%);
-    background-size: 256px 256px, 100% 100%, 100% 100%;
-    border-color: rgba(238, 228, 210, 0.28);
+      linear-gradient(to right, rgba(232, 225, 212, 0.56) 8px, transparent 8px),
+      linear-gradient(to bottom, rgba(232, 225, 212, 0.56) 8px, transparent 8px),
+      linear-gradient(to left, rgba(232, 225, 212, 0.56) 8px, transparent 8px),
+      linear-gradient(to top, rgba(232, 225, 212, 0.56) 8px, transparent 8px),
+      repeating-linear-gradient(-45deg, rgba(232, 225, 212, 0.024) 0 1px, transparent 1px 8px),
+      var(--zsb-paper-tile-dark, none);
+    background-position: top left, top left, bottom right, bottom right, 0 0, 0 0;
+    background-size: 8px 1px, 1px 8px, 8px 1px, 1px 8px, 100% 100%, 256px 256px;
+    background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+    border-color: rgba(232, 225, 212, 0.26);
     box-shadow:
-      inset 0 0 0 2px rgba(21, 19, 16, 0.5),
-      inset 0 0 0 2.5px rgba(232, 225, 212, 0.10),
-      2.5px 2.5px 0 rgba(0, 0, 0, 0.55);
+      inset 0 0 0 3px rgba(21, 19, 16, 0.24),
+      inset 0 0 0 3.5px rgba(232, 225, 212, 0.09);
   }
 
   .zsb-clay-pill {
-    background: rgba(234, 226, 210, 0.72);
+    background: rgba(242, 235, 221, 0.24);
     color: var(--zsb-ink-soft);
-    border: 1px solid rgba(42, 34, 24, 0.24);
-    border-radius: 2px;
-    transition: background-color 160ms ease, box-shadow 180ms ease, color 150ms ease, border-color 160ms ease;
+    border: 1px solid rgba(44, 34, 26, 0.28);
+    border-radius: 1px;
+    transition: background-color 160ms ease, color 150ms ease, border-color 160ms ease;
   }
 
   .zsb-clay-pill:hover {
-    background: var(--zsb-surface);
+    background: rgba(166, 58, 45, 0.06);
     color: var(--zsb-ink);
     border-color: var(--zsb-accent);
-    box-shadow: 1.5px 1.5px 0 rgba(166, 58, 45, 0.14);
   }
 
   .zsb-elevated-pill {
-    background: rgba(246, 240, 228, 0.86);
+    background: rgba(242, 235, 221, 0.48);
     color: var(--zsb-ink);
-    border: 1px solid var(--zsb-border-strong);
-    border-radius: 2px;
-    box-shadow: 1.5px 1.5px 0 rgba(42, 34, 24, 0.10);
+    border: 1px solid rgba(44, 34, 26, 0.34);
+    border-radius: 1px;
   }
 
   .dark .zsb-elevated-pill {
-    background: rgba(31, 27, 23, 0.88);
-    box-shadow: 1.5px 1.5px 0 rgba(0, 0, 0, 0.52);
+    background: rgba(26, 23, 20, 0.62);
+    border-color: rgba(232, 225, 212, 0.26);
   }
 
   .zsb-popover {
-    background: var(--zsb-surface);
-    border: 1px solid var(--zsb-border-strong);
-    border-radius: 3px;
+    background-color: rgba(244, 238, 225, 0.94);
+    background-image: var(--zsb-paper-tile-light, none);
+    background-size: 256px 256px;
+    border: 1px solid rgba(44, 34, 26, 0.38);
+    border-radius: 1px;
     box-shadow:
-      inset 0 0 0 2px rgba(248, 243, 232, 0.5),
-      inset 0 0 0 2.5px rgba(44, 34, 26, 0.10),
-      3px 3px 0 rgba(42, 34, 24, 0.14),
-      0 18px 38px -16px rgba(32, 24, 16, 0.26);
+      inset 0 0 0 2px rgba(248, 243, 232, 0.45),
+      inset 0 0 0 2.5px rgba(44, 34, 26, 0.11),
+      0 14px 32px -14px rgba(32, 24, 16, 0.24);
   }
 
   .dark .zsb-popover {
+    background-color: rgba(23, 21, 18, 0.95);
+    background-image: var(--zsb-paper-tile-dark, none);
+    border-color: rgba(232, 225, 212, 0.28);
     box-shadow:
-      inset 0 0 0 2px rgba(21, 19, 16, 0.5),
-      inset 0 0 0 2.5px rgba(232, 225, 212, 0.10),
-      3px 3px 0 rgba(0, 0, 0, 0.62),
-      0 22px 48px -16px rgba(0, 0, 0, 0.84);
+      inset 0 0 0 2px rgba(21, 19, 16, 0.45),
+      inset 0 0 0 2.5px rgba(232, 225, 212, 0.11),
+      0 18px 40px -14px rgba(0, 0, 0, 0.80);
   }
 }
 
-/* 主操作按钮：朱砂小方印（亮色朱砂红 / 暗色明朱砂，篆刻双线方印感） */
+/* 主操作按钮：朱砂钢笔印线稿条（告别刺眼实心红砖块 — 淡朱砂斜排线底 + 双线印框 + 深朱砂字） */
 .zsb-btn-ink {
-  background: #b53b2e;
-  color: #fbf8f1;
-  border: 1px solid #8a291f;
-  border-radius: 2px;
+  background-color: rgba(181, 59, 46, 0.075);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(181, 59, 46, 0.055) 0 1px,
+    transparent 1px 6px
+  );
+  color: #8f271d;
+  border: 1px solid rgba(166, 58, 45, 0.68);
+  border-radius: 1px;
   font-size: 13px;
   font-weight: 600;
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 248, 238, 0.22),
-    1.5px 1.5px 0 rgba(44, 34, 26, 0.18);
-  transition: background-color 150ms ease, transform 120ms ease, box-shadow 150ms ease;
+  box-shadow: inset 0 0 0 2px rgba(244, 238, 225, 0.45), inset 0 0 0 2.5px rgba(166, 58, 45, 0.24);
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 120ms ease;
 }
 
 .zsb-btn-ink:hover {
-  background: #c54436;
-  transform: translateY(-0.5px);
-  box-shadow:
-    inset 0 0 0 1px rgba(255, 248, 238, 0.30),
-    2.5px 2.5px 0 rgba(44, 34, 26, 0.22);
+  background-color: rgba(181, 59, 46, 0.145);
+  border-color: #9e2d22;
+  color: #701a12;
+  box-shadow: inset 0 0 0 2px rgba(244, 238, 225, 0.36), inset 0 0 0 2.5px rgba(166, 58, 45, 0.42);
 }
 
 .zsb-btn-ink:active {
-  transform: translate(1px, 1px);
-  box-shadow: 0.5px 0.5px 0 rgba(44, 34, 26, 0.18);
+  transform: translateY(0.5px);
 }
 
 .dark .zsb-btn-ink {
-  background: #d95d4e;
-  color: #151310;
-  border-color: #f07d6f;
-  font-weight: 700;
-  box-shadow:
-    inset 0 0 0 1px rgba(21, 19, 16, 0.22),
-    1.5px 1.5px 0 rgba(0, 0, 0, 0.55);
+  background-color: rgba(217, 93, 78, 0.12);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(217, 93, 78, 0.08) 0 1px,
+    transparent 1px 6px
+  );
+  color: #f4d6cf;
+  border-color: rgba(224, 108, 92, 0.65);
+  font-weight: 600;
+  box-shadow: inset 0 0 0 2px rgba(21, 19, 16, 0.45), inset 0 0 0 2.5px rgba(224, 108, 92, 0.26);
 }
 
 .dark .zsb-btn-ink:hover {
-  background: #e87264;
-  color: #0e0c0a;
+  background-color: rgba(217, 93, 78, 0.22);
+  border-color: #f08a7d;
+  color: #fff3f0;
 }
 
-/* 次级手稿墨线按钮（半透宣纸底 + 细炭墨线框） */
+/* 次级按钮：通透宣纸炭墨细线框 */
 .zsb-btn-soft {
-  background: rgba(244, 238, 224, 0.78);
+  background: rgba(242, 235, 221, 0.22);
   color: #2c221a;
-  border: 1px solid rgba(44, 34, 26, 0.30);
-  border-radius: 2px;
+  border: 1px solid rgba(44, 34, 26, 0.34);
+  border-radius: 1px;
   font-size: 13px;
   font-weight: 500;
-  box-shadow: 1px 1px 0 rgba(44, 34, 26, 0.07);
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
 .zsb-btn-soft:hover {
-  background: rgba(181, 59, 46, 0.08);
-  border-color: rgba(44, 34, 26, 0.62);
+  background-color: rgba(44, 34, 26, 0.06);
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(44, 34, 26, 0.035) 0 1px,
+    transparent 1px 6px
+  );
+  border-color: rgba(44, 34, 26, 0.66);
 }
 
 .zsb-btn-soft:active {
-  transform: translate(1px, 1px);
+  transform: translateY(0.5px);
 }
 
 .dark .zsb-btn-soft {
-  background: rgba(28, 25, 22, 0.80);
+  background: rgba(24, 22, 19, 0.36);
   color: #e8e1d4;
-  border-color: rgba(232, 225, 212, 0.26);
-  box-shadow: 1px 1px 0 rgba(0, 0, 0, 0.45);
+  border-color: rgba(232, 225, 212, 0.28);
 }
 
 .dark .zsb-btn-soft:hover {
-  background: rgba(217, 93, 78, 0.14);
-  border-color: rgba(232, 225, 212, 0.54);
+  background-color: rgba(232, 225, 212, 0.08);
+  border-color: rgba(232, 225, 212, 0.56);
 }
 
 /* 键帽 */
@@ -620,16 +671,16 @@
   box-shadow: 0 1px 0 rgba(0, 0, 0, 0.65);
 }
 
-/* 暖调稿纸微点网格（考卷与草稿板） */
+/* 暖调稿纸微点网格（通透宣纸底 + 细铅笔点阵） */
 .zsb-paper-grid {
-  background-color: var(--zsb-surface);
-  background-image: radial-gradient(rgba(42, 34, 24, 0.12) 1px, transparent 1px);
+  background-color: rgba(242, 235, 221, 0.28);
+  background-image: radial-gradient(rgba(44, 34, 26, 0.14) 1px, transparent 1px);
   background-size: 20px 20px;
 }
 
 .dark .zsb-paper-grid {
-  background-color: #1d1916;
-  background-image: radial-gradient(rgba(238, 228, 210, 0.085) 1px, transparent 1px);
+  background-color: rgba(24, 22, 19, 0.38);
+  background-image: radial-gradient(rgba(232, 225, 212, 0.095) 1px, transparent 1px);
 }
 
 @keyframes zsbWave {
@@ -692,33 +743,35 @@
   cursor: pointer;
 }
 
-/* 暖调手稿表单输入 */
+/* 宣纸测绘图纸表单输入（通透底 + 细炭墨线框 + 加重书写底线） */
 .zsb-input {
-  background: #fbf7ee;
+  background: rgba(242, 235, 221, 0.26);
   color: var(--zsb-ink);
-  border: 1px solid var(--zsb-border-strong);
-  border-radius: 2px;
+  border: 1px solid rgba(44, 34, 26, 0.28);
+  border-bottom-color: rgba(44, 34, 26, 0.50);
+  border-radius: 1px;
   font-size: 13px;
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 
 .zsb-input:focus {
   outline: none;
-  background: #fffdf8;
+  background: rgba(248, 243, 232, 0.56);
   border-color: var(--zsb-accent);
-  box-shadow: 0 0 0 3px var(--zsb-accent-soft);
+  box-shadow: none;
 }
 
 .dark .zsb-input {
-  background: #1b1714;
+  background: rgba(24, 22, 19, 0.42);
   color: var(--zsb-ink);
-  border-color: var(--zsb-border);
+  border-color: rgba(232, 225, 212, 0.22);
+  border-bottom-color: rgba(232, 225, 212, 0.42);
 }
 
 .dark .zsb-input:focus {
-  background: #231f1b;
+  background: rgba(31, 28, 24, 0.68);
   border-color: var(--zsb-accent);
-  box-shadow: 0 0 0 3px var(--zsb-accent-soft);
+  box-shadow: none;
 }
 
 /* 3D 图谱画布微点底纹 */
@@ -793,19 +846,21 @@
   }
 }
 
-/* 子页一体化宣纸眉线吸顶导航条：古籍双细线装帧眉线，根治 iOS 横屏状态栏穿帮 */
+/* 子页一体化宣纸眉线吸顶导航条：通透宣纸双细线装帧眉线 */
 .zsb-sticky-subbar {
-  background-color: rgba(236, 228, 212, 0.92);
+  background-color: rgba(238, 231, 216, 0.78);
   background-image: var(--zsb-paper-tile-light, none);
   background-size: 256px 256px;
-  border-bottom: 1px solid rgba(44, 34, 26, 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(44, 34, 26, 0.30);
   box-shadow: inset 0 -3px 0 -2px rgba(44, 34, 26, 0.14);
 }
 
 .dark .zsb-sticky-subbar {
-  background-color: rgba(21, 19, 16, 0.94);
+  background-color: rgba(21, 19, 16, 0.82);
   background-image: var(--zsb-paper-tile-dark, none);
-  border-bottom-color: rgba(232, 225, 212, 0.22);
+  border-bottom-color: rgba(232, 225, 212, 0.24);
   box-shadow: inset 0 -3px 0 -2px rgba(232, 225, 212, 0.10);
 }
 

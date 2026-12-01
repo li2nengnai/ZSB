@@ -19,7 +19,8 @@ export interface OtaProgress {
 
 type Invoke = <T>(command: string, args?: Record<string, unknown>) => Promise<T>;
 type OtaUpdateInfo = Pick<UpdateCheckResult,
-  "latestVersion" | "otaBundleUrl" | "otaSha256" | "otaSizeBytes" | "otaCompatible">;
+  "latestVersion" | "otaBundleUrl" | "otaSha256" | "otaSizeBytes" | "otaCompatible">
+  & { otaMirrorUrls?: string[] };
 
 const CHUNK_BYTES = 256 * 1024;
 
@@ -126,6 +127,20 @@ async function downloadBundle(url: string, size: number, report: (percent: numbe
   return bundle;
 }
 
+async function downloadFromMirrors(
+  urls: string[], size: number, report: (percent: number) => void,
+): Promise<Uint8Array<ArrayBuffer>> {
+  let lastError: unknown;
+  for (const url of new Set(urls)) {
+    try {
+      return await downloadBundle(url, size, report);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+  throw new Error("OTA 所有镜像下载失败，请检查网络后重试", { cause: lastError });
+}
+
 function toBase64(bytes: Uint8Array): string {
   const parts: string[] = [];
   for (let offset = 0; offset < bytes.length; offset += 8192) {
@@ -142,7 +157,9 @@ export async function installOtaUpdate(info: OtaUpdateInfo, onProgress?: (progre
     throw new Error("OTA 安装包信息无效或底座版本不兼容");
   }
   if (!globalThis.crypto?.subtle) throw new Error("当前 WebView 不支持 Web Crypto 校验");
-  const bundle = await downloadBundle(url, size, (percent) => onProgress?.({ phase: "download", percent }));
+  const bundle = await downloadFromMirrors(
+    [url, ...(info.otaMirrorUrls ?? [])], size, (percent) => onProgress?.({ phase: "download", percent }),
+  );
 
   onProgress?.({ phase: "verify", percent: 0 });
   const digest = await crypto.subtle.digest("SHA-256", bundle);
