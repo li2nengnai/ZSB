@@ -1,6 +1,6 @@
 [package]
 name = "zsb-studio"
-version = "0.2.0"
+version = "0.3.0"
 description = "ZSB Studio — 河北专升本 500 分离线备考工作台"
 authors = ["ZSB Studio"]
 edition = "2021"

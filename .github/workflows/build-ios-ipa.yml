@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       version_tag:
-        description: "可选版本标签（例如 v0.2.0），仅用于构建记录；留空则记录触发 ref"
+        description: "可选版本标签（例如 v0.3.0），用于构建记录与 update-manifest；留空则使用触发 ref 或 tauri.conf.json 版本"
         required: false
         type: string
   push:
@@ -12,7 +12,7 @@ on:
       - "v*.*.*"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ios-unsigned-ipa-${{ github.ref }}
@@ -239,6 +239,70 @@ jobs:
             echo "该 IPA 未签名，需使用 AltStore / SideStore / Sideloadly 以免费 Apple ID 自签安装，签名 7 天后需续签。"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Generate update-manifest.json
+        env:
+          INPUT_VERSION_TAG: ${{ inputs.version_tag }}
+        run: |
+          set -euo pipefail
+          IPA_PATH="dist/ZSB-Studio-ios-unsigned.ipa"
+          test -s "$IPA_PATH"
+          test -s "dist/ZSB-Studio-ios-unsigned.ipa.sha256"
+
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${INPUT_VERSION_TAG:-${GITHUB_REF_NAME}}"
+          fi
+          if ! printf '%s' "$TAG" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$'; then
+            APP_VERSION="$(python3 -c 'import json; print(json.load(open("frontend/src-tauri/tauri.conf.json", encoding="utf-8"))["version"])')"
+            TAG="v${APP_VERSION}"
+          fi
+          case "$TAG" in
+            v*) ;;
+            *) TAG="v${TAG}" ;;
+          esac
+          VERSION="${TAG#v}"
+
+          export TAG VERSION
+          export PUBLISHED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          export IPA_SHA256="$(cut -d' ' -f1 dist/ZSB-Studio-ios-unsigned.ipa.sha256)"
+          export IPA_SIZE_BYTES="$(stat -f%z "$IPA_PATH")"
+          export DOWNLOAD_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/${TAG}/ZSB-Studio-ios-unsigned.ipa"
+          export RELEASE_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/tag/${TAG}"
+
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+
+          manifest = {
+              "version": os.environ["VERSION"],
+              "tag": os.environ["TAG"],
+              "published_at": os.environ["PUBLISHED_AT"],
+              "ipa_filename": "ZSB-Studio-ios-unsigned.ipa",
+              "ipa_sha256": os.environ["IPA_SHA256"],
+              "ipa_size_bytes": int(os.environ["IPA_SIZE_BYTES"]),
+              "download_url": os.environ["DOWNLOAD_URL"],
+              "release_url": os.environ["RELEASE_URL"],
+              "notes": "纯本地独立运行 + 一键检查更新",
+          }
+          expected = {
+              "version", "tag", "published_at", "ipa_filename", "ipa_sha256",
+              "ipa_size_bytes", "download_url", "release_url", "notes",
+          }
+          assert set(manifest) == expected, f"unexpected manifest keys: {set(manifest) ^ expected}"
+          assert re.fullmatch(r"[0-9a-f]{64}", manifest["ipa_sha256"]), "ipa_sha256 must be 64 lowercase hex chars"
+          assert manifest["ipa_size_bytes"] > 0, "ipa_size_bytes must be positive"
+          with open("dist/update-manifest.json", "w", encoding="utf-8") as handle:
+              json.dump(manifest, handle, ensure_ascii=False, indent=2)
+              handle.write("\n")
+          print(json.dumps(manifest, ensure_ascii=False, indent=2))
+          PY
+
+          echo "IOS_BUILD_TAG=${TAG}" >> "$GITHUB_ENV"
+          echo "IOS_BUILD_VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "IOS_IPA_SHA256=${IPA_SHA256}" >> "$GITHUB_ENV"
+
       - name: Upload unsigned IPA and checksum
         uses: actions/upload-artifact@v4
         with:
@@ -246,5 +310,35 @@ jobs:
           path: |
             dist/ZSB-Studio-ios-unsigned.ipa
             dist/ZSB-Studio-ios-unsigned.ipa.sha256
+            dist/update-manifest.json
           retention-days: 30
           if-no-files-found: error
+
+      - name: Publish GitHub Release for version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          IPA="dist/ZSB-Studio-ios-unsigned.ipa"
+          CHECKSUM="dist/ZSB-Studio-ios-unsigned.ipa.sha256"
+          MANIFEST="dist/update-manifest.json"
+          test -s "$IPA"
+          test -s "$CHECKSUM"
+          test -s "$MANIFEST"
+
+          ASSETS=("$IPA" "$CHECKSUM" "$MANIFEST")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; uploading assets with --clobber"
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+          else
+            echo "Creating release $TAG"
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --title "ZSB Studio ${TAG}" \
+              --notes "纯本地独立运行 + 一键检查更新（未签名 IPA，需使用 AltStore / SideStore / Sideloadly 自签安装）"
+          fi
+
+          gh release view "$TAG" --json tagName,url,assets
+

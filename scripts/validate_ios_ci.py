@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the M3-C iOS unsigned-IPA CI pipeline and its prerequisites.
+"""Validate the M4 iOS unsigned-IPA CI pipeline, release publishing, and prerequisites.
 
 This validator intentionally uses only the Python standard library.  It does
 not require PyYAML, so it also works in the project's minimal CI images.
@@ -66,7 +66,7 @@ def validate_workflow(errors: list[str]) -> None:
         "v*.*.*",
         "runs-on: macos-latest",
         "permissions:",
-        "contents: read",
+        "contents: write",
         "actions/checkout@v4",
         "actions/setup-node@v4",
         "node-version: 20",
@@ -74,6 +74,9 @@ def validate_workflow(errors: list[str]) -> None:
         "dtolnay/rust-toolchain@stable",
         "aarch64-apple-ios",
         "tauri/custom-protocol",
+        "tauri ios dev --host",
+        "NSAllowsLocalNetworking",
+        "NSLocalNetworkUsageDescription",
         "npm ci",
         "npm run build",
         "npx tauri ios init --ci",
@@ -87,6 +90,23 @@ def validate_workflow(errors: list[str]) -> None:
         "shasum -a 256",
         "actions/upload-artifact@v4",
         "retention-days: 30",
+        "Generate update-manifest.json",
+        "Publish GitHub Release for version tags",
+        "dist/update-manifest.json",
+        "update-manifest.json",
+        "ipa_filename",
+        "ipa_sha256",
+        "ipa_size_bytes",
+        "download_url",
+        "release_url",
+        "published_at",
+        "startsWith(github.ref, 'refs/tags/v')",
+        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        "gh release view",
+        "gh release upload",
+        "gh release create",
+        "--clobber",
+        "ZSB-Studio-ios-unsigned.ipa.sha256",
     ]
     require_tokens(WORKFLOW_REL, text, required, errors)
 
@@ -102,6 +122,108 @@ def validate_workflow(errors: list[str]) -> None:
     for pattern, description in structure_markers:
         if not re.search(pattern, text):
             errors.append(f"{WORKFLOW_REL}: cannot find {description}")
+
+
+def _step_block(text: str, name: str) -> str | None:
+    """Return one YAML step block, from its '- name:' line to the next step."""
+    marker = f"- name: {name}"
+    start = text.find(marker)
+    if start < 0:
+        return None
+    tail = text[start + len(marker):]
+    match = re.search(r"(?m)^      - (?:name|uses):", tail)
+    end = start + len(marker) + (match.start() if match else len(tail))
+    return text[start:end]
+
+
+def validate_release_pipeline(errors: list[str]) -> None:
+    text = read_text(WORKFLOW_REL, errors)
+    if text is None:
+        return
+
+    if not re.search(r"(?m)^permissions:\s*\n\s{2}contents:\s+write\s*$", text):
+        errors.append(f"{WORKFLOW_REL}: permissions must grant contents: write")
+    if re.search(r"(?m)^\s+contents:\s+read\s*$", text):
+        errors.append(f"{WORKFLOW_REL}: stale contents: read permission remains")
+
+    manifest_step = _step_block(text, "Generate update-manifest.json")
+    publish_step = _step_block(text, "Publish GitHub Release for version tags")
+    if manifest_step is None:
+        errors.append(f"{WORKFLOW_REL}: missing 'Generate update-manifest.json' step")
+    if publish_step is None:
+        errors.append(f"{WORKFLOW_REL}: missing 'Publish GitHub Release for version tags' step")
+    if manifest_step is None or publish_step is None:
+        return
+
+    manifest_at = text.find("- name: Generate update-manifest.json")
+    publish_at = text.find("- name: Publish GitHub Release for version tags")
+    if manifest_at > publish_at:
+        errors.append(f"{WORKFLOW_REL}: update-manifest must be generated before publishing")
+
+    manifest_keys = [
+        "version",
+        "tag",
+        "published_at",
+        "ipa_filename",
+        "ipa_sha256",
+        "ipa_size_bytes",
+        "download_url",
+        "release_url",
+        "notes",
+    ]
+    missing_keys = [
+        key
+        for key in manifest_keys
+        if not re.search(rf'(?m)^\s+"{re.escape(key)}":', manifest_step)
+    ]
+    if missing_keys:
+        errors.append(
+            f"{WORKFLOW_REL}: update-manifest step is missing key(s): {', '.join(missing_keys)}"
+        )
+    for token in (
+        "json.dump",
+        "dist/update-manifest.json",
+        "ipa_size_bytes",
+        "stat -f%z",
+        "date -u",
+        "/releases/download/",
+        "/releases/tag/",
+    ):
+        if token not in manifest_step:
+            errors.append(f"{WORKFLOW_REL}: update-manifest step is missing {token!r}")
+
+    for token in (
+        "if: startsWith(github.ref, 'refs/tags/v')",
+        "GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}",
+        "gh release view",
+        "gh release upload",
+        "--clobber",
+        "gh release create",
+        "ZSB-Studio-ios-unsigned.ipa",
+        "ZSB-Studio-ios-unsigned.ipa.sha256",
+        "dist/update-manifest.json",
+    ):
+        if token not in publish_step:
+            errors.append(f"{WORKFLOW_REL}: release step is missing {token!r}")
+
+    if "uses:" in publish_step:
+        errors.append(f"{WORKFLOW_REL}: release step must use gh CLI, not a third-party action")
+    for forbidden in (
+        "softprops/action-gh-release",
+        "actions/create-release",
+        "actions/upload-release-asset",
+    ):
+        if forbidden in text:
+            errors.append(f"{WORKFLOW_REL}: third-party release action is not allowed: {forbidden}")
+
+    release_errors = [
+        error
+        for error in errors
+        if error.startswith(WORKFLOW_REL)
+        and ("release" in error or "update-manifest" in error or "permissions" in error)
+    ]
+    if not release_errors:
+        print(f"[PASS] {WORKFLOW_REL}: update manifest + tag-driven GitHub Release gates found")
 
 
 def validate_tauri_config(errors: list[str]) -> None:
@@ -192,8 +314,9 @@ def validate_docs(errors: list[str]) -> None:
 def main() -> int:
     errors: list[str] = []
 
-    print("Validating M3-C iOS CI prerequisites...")
+    print("Validating M4 iOS CI prerequisites and release publishing...")
     validate_workflow(errors)
+    validate_release_pipeline(errors)
     validate_tauri_config(errors)
     validate_lib_rs(errors)
     validate_docs(errors)

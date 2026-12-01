@@ -1,0 +1,195 @@
+import { ApiClientError } from "../../api/client";
+import type {
+  AdmissionSchoolOut, AdmissionTargetOut, DailyPlanOut, ExamPaperOut, ExamProfile,
+  ExamSessionOut, Flashcard, FocusSessionOut, FsrsState, KnowledgeEdge, KnowledgeNodeTree,
+  KnowledgeNote, MajorMappingOut, PracticeMode, PracticeSubmitResponse, QuestionFull,
+  ScoreLineRecordOut, SubjectSummary, WorkspaceState, WrongBookItem,
+} from "../../api/types";
+import bundledSeed from "../../data/offlineSeedBundle.json";
+import { newFsrsState } from "./fsrs5";
+
+export const OFFLINE_DB_KEY = "zsb.standalone.db.v1";
+
+export interface StorageLike {
+  getItem(key: string): string | null;
+  setItem(key: string, value: string): void;
+}
+
+export type Subject = Omit<SubjectSummary, "question_count" | "wrong_count" | "due_card_count" | "mastery_rate" | "mastery_status">;
+export type KnowledgeNode = Omit<KnowledgeNodeTree, "attempt_count" | "mastery_rate" | "status" | "children">;
+export type WrongEntry = Omit<WrongBookItem, "question"> & { updated_at: string };
+export type AdmissionTarget = Pick<AdmissionTargetOut,
+  "id" | "school_id" | "school_name" | "undergrad_major" | "joint_group" | "candidate_category"
+  | "target_score" | "priority_tier" | "note"> & { updated_at: string };
+export type DailyPlan = Pick<DailyPlanOut, "plan_date" | "target_questions" | "target_flashcards"
+  | "target_focus_minutes" | "note"> & { exam_year: number; updated_at: string };
+export type StoredExamSession = Omit<ExamSessionOut, "sections"> & {
+  sections: Array<ExamSessionOut["sections"][number] & { attempt_ids: number[] }>;
+};
+export type Attempt = Pick<PracticeSubmitResponse, "question_id" | "question_version"
+  | "grading_status" | "score_obtained" | "max_score"> & {
+    id: number;
+    mode: PracticeMode;
+    client_submission_id: string;
+    user_answer_json: Record<string, unknown>;
+    time_spent_sec: number;
+    created_at: string;
+  };
+
+export interface OfflineDatabase {
+  schema_version: 1;
+  exam_profiles: ExamProfile[];
+  subjects: Subject[];
+  knowledge_nodes: KnowledgeNode[];
+  knowledge_edges: KnowledgeEdge[];
+  questions: QuestionFull[];
+  flashcards: Flashcard[];
+  knowledge_notes: KnowledgeNote[];
+  major_mappings: MajorMappingOut[];
+  schools: AdmissionSchoolOut[];
+  score_lines: ScoreLineRecordOut[];
+  workspace_state: WorkspaceState;
+  attempt_logs: Attempt[];
+  wrong_book: WrongEntry[];
+  fsrs_review_logs: {
+    id: number; card_id: number; client_review_id: string; rating: number;
+    prev_state_json: FsrsState; next_state_json: FsrsState; reviewed_at: string;
+  }[];
+  fsrs_updated_at: Record<number, string>;
+  exam_papers: ExamPaperOut[];
+  exam_sessions: StoredExamSession[];
+  daily_study_plans: DailyPlan[];
+  focus_sessions: FocusSessionOut[];
+  admission_targets: AdmissionTarget[];
+}
+
+type SeedQuestion = Pick<QuestionFull, "id" | "uid" | "subject_id" | "stem_md" | "answer_json"> &
+  Partial<Omit<QuestionFull, "q_type">> & {
+    q_type: QuestionFull["q_type"] | "single_choice" | "multiple_choice" | "fill_blank" | "short_answer";
+    version?: number; source_type?: string;
+  };
+type SeedCard = Partial<Omit<Flashcard, "card_type">> &
+  Pick<Flashcard, "id" | "uid" | "subject_id" | "front_md" | "back_md"> & { card_type: Flashcard["card_type"] | "concept" };
+type SeedScoreLine = Omit<ScoreLineRecordOut, "full_score" | "line_type" | "candidate_category" | "school_type"> & {
+  full_score?: number; max_score?: number; school_type: ScoreLineRecordOut["school_type"] | "";
+  line_type: ScoreLineRecordOut["line_type"] | "control" | "filing" | "admission";
+  candidate_category: ScoreLineRecordOut["candidate_category"] | "normal";
+};
+
+export interface OfflineSeedBundle {
+  exam_profiles?: (Omit<ExamProfile, "source_ref"> & { source_ref?: string })[];
+  subjects?: Subject[];
+  knowledge_nodes?: KnowledgeNode[];
+  knowledge_edges?: (Omit<KnowledgeEdge, "uid" | "relation_type"> & {
+    uid?: string; relation_type: KnowledgeEdge["relation_type"] | "prerequisite";
+  })[];
+  questions?: SeedQuestion[];
+  flashcards?: SeedCard[];
+  notes?: (Pick<KnowledgeNote, "id" | "uid" | "subject_id" | "title" | "raw_text_md"> & Partial<KnowledgeNote>)[];
+  major_mappings?: MajorMappingOut[];
+  schools?: (Pick<AdmissionSchoolOut, "id" | "uid" | "name" | "school_type" | "city"> & Partial<AdmissionSchoolOut>)[];
+  score_lines?: SeedScoreLine[];
+}
+
+export interface OfflineStorageOptions {
+  storage?: StorageLike;
+  seedBundle?: OfflineSeedBundle;
+  now?: () => Date;
+}
+
+const memory = new Map<string, string>();
+const memoryStorage: StorageLike = {
+  getItem: (key) => memory.get(key) ?? null,
+  setItem: (key, value) => { memory.set(key, value); },
+};
+const defaultSeed = bundledSeed as OfflineSeedBundle;
+const questionAliases = { single_choice: "single", multiple_choice: "multiple", fill_blank: "fill", short_answer: "essay" } as const;
+const lineAliases = { control: "provincial_control", filing: "filing_min", admission: "admission_min" } as const;
+
+function activeStorage(storage?: StorageLike): StorageLike {
+  return storage ?? (typeof window === "undefined" ? memoryStorage : window.localStorage);
+}
+
+function seedDatabase(seed: OfflineSeedBundle, now: Date): OfflineDatabase {
+  const stamp = now.toISOString();
+  const follows = { source_ref: "", license: "" };
+  return {
+    schema_version: 1,
+    exam_profiles: (seed.exam_profiles ?? []).map((profile) => ({ ...profile, source_ref: profile.source_ref ?? "" })),
+    subjects: seed.subjects ?? [],
+    knowledge_nodes: seed.knowledge_nodes ?? [],
+    knowledge_edges: (seed.knowledge_edges ?? []).map((edge) => ({
+      ...edge, uid: edge.uid ?? `seed-edge-${edge.id}`,
+      relation_type: edge.relation_type === "prerequisite" ? "relates" : edge.relation_type,
+    })),
+    questions: (seed.questions ?? []).map((question) => ({
+      ...follows, node_id: null, options_json: null, difficulty: 3, verification_status: "unverified",
+      tags_json: [], analysis_md: "", scoring_points_json: [], created_at: stamp, updated_at: stamp,
+      ...question, q_type: Object.prototype.hasOwnProperty.call(questionAliases, question.q_type)
+        ? questionAliases[question.q_type as keyof typeof questionAliases] : question.q_type as QuestionFull["q_type"],
+      current_version: question.current_version ?? question.version ?? 1,
+    })),
+    flashcards: (seed.flashcards ?? []).map((card) => ({
+      ...follows, node_id: null, source_question_id: null, source_note_id: null, mnemonic_hint: "", tags_json: [],
+      fsrs_state: newFsrsState(now), ...card, card_type: card.card_type === "concept" ? "basic" : card.card_type,
+    })),
+    knowledge_notes: (seed.notes ?? []).map((note) => ({
+      ...follows, node_id: null, annotations_json: [], mnemonic_text: "", confusable_pairs_json: [],
+      verification_status: "unverified", updated_at: stamp, ...note,
+    })),
+    major_mappings: seed.major_mappings ?? [],
+    schools: (seed.schools ?? []).map((school) => ({
+      school_code: "", tuition_min: null, tuition_max: null, joint_groups_json: [], majors_json: [],
+      official_url: "", source_ref: "", verification_status: "unverified", note: "", latest_lines: [], ...school,
+    })),
+    score_lines: (seed.score_lines ?? []).map((line) => ({
+      ...line, school_name: line.school_name || null, school_type: line.school_type || null,
+      full_score: line.full_score ?? line.max_score ?? 500,
+      line_type: Object.prototype.hasOwnProperty.call(lineAliases, line.line_type)
+        ? lineAliases[line.line_type as keyof typeof lineAliases] : line.line_type as ScoreLineRecordOut["line_type"],
+      candidate_category: line.candidate_category === "normal" ? "ordinary" : line.candidate_category,
+    })),
+    workspace_state: {
+      active_profile_id: seed.exam_profiles?.find((profile) => profile.is_default)?.id ?? null,
+      last_route: "/", practice_cursors_json: {}, graph_camera_state_json: {}, study_mask_state_json: {},
+      timezone: "Asia/Shanghai", day_rollover_hour: 4, updated_at: stamp,
+    },
+    attempt_logs: [], wrong_book: [], fsrs_review_logs: [], fsrs_updated_at: {},
+    exam_papers: [], exam_sessions: [], daily_study_plans: [], focus_sessions: [], admission_targets: [],
+  };
+}
+
+export function loadOfflineDb(options: OfflineStorageOptions = {}): OfflineDatabase {
+  try {
+    const saved = activeStorage(options.storage).getItem(OFFLINE_DB_KEY);
+    if (saved === null) return resetOfflineDb(options);
+    const value: OfflineDatabase = JSON.parse(saved);
+    if (value?.schema_version === 1) return value;
+  } catch (error) {
+    if (error instanceof ApiClientError) throw error;
+    throw new ApiClientError(500, "ERR_OFFLINE_STORAGE", "无法读取本地数据库");
+  }
+  throw new ApiClientError(500, "ERR_OFFLINE_STORAGE", "本地数据库版本无效");
+}
+
+export function saveOfflineDb(db: OfflineDatabase, options: OfflineStorageOptions = {}): void {
+  try {
+    activeStorage(options.storage).setItem(OFFLINE_DB_KEY, JSON.stringify(db));
+  } catch {
+    throw new ApiClientError(500, "ERR_OFFLINE_STORAGE", "无法保存本地数据库，请检查设备存储空间");
+  }
+}
+
+export function resetOfflineDb(options: OfflineStorageOptions = {}): OfflineDatabase {
+  const seed: OfflineSeedBundle = JSON.parse(JSON.stringify(options.seedBundle ?? defaultSeed));
+  const db = seedDatabase(seed, options.now?.() ?? new Date());
+  saveOfflineDb(db, options);
+  return db;
+}
+
+export function getOfflineStorageStats(options: OfflineStorageOptions = {}) {
+  const db = loadOfflineDb(options);
+  const counts = Object.fromEntries(Object.entries(db).flatMap(([key, value]) =>
+    Array.isArray(value) ? [[key, value.length]] : []));
+  return { key: OFFLINE_DB_KEY, bytes: new TextEncoder().encode(JSON.stringify(db)).length, counts };
+}

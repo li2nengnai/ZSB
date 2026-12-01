@@ -1,4 +1,5 @@
-import { API_ORIGIN, apiFetch, ApiClientError } from "./client";
+import { API_ORIGIN, apiFetch, ApiClientError, isStandaloneOfflineMode } from "./client";
+import { offlineApi } from "@/lib/offlineEngine";
 import type {
   AdmissionSchoolOut,
   AdmissionTargetCreateIn,
@@ -91,7 +92,7 @@ async function uploadForm<T>(url: string, formData: FormData): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export const api = {
+const httpApi = {
   // Policy & Subjects
   getHealth: () => apiFetch<{ status: string; version: string }>(`${BASE}/health`),
   getExamProfiles: () => apiFetch<ExamProfile[]>(`${BASE}/exam-profiles`),
@@ -524,3 +525,12 @@ export const api = {
     });
   },
 };
+
+export const api: typeof httpApi = new Proxy(httpApi, {
+  get(target, prop, receiver) {
+    if (isStandaloneOfflineMode() && prop in offlineApi) {
+      return Reflect.get(offlineApi, prop, offlineApi);
+    }
+    return Reflect.get(target, prop, receiver);
+  },
+});

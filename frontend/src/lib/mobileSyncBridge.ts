@@ -1,4 +1,6 @@
 import { api } from "@/api/endpoints";
+import { isStandaloneOfflineMode } from "@/api/client";
+import { applySyncedChangesToOfflineDb } from "@/lib/offlineEngine";
 import type { SyncChangesPayload, SyncPlatform, SyncPullOut } from "@/api/types";
 
 const CONFIG_KEY = "zsb.lan_sync.peer_config.v1";
@@ -242,6 +244,13 @@ export async function pullAndCacheIncrementalSync(
 
   localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snapshot));
   void mirrorToTauriSqlite("sync_snapshot", snapshot);
+  if (isStandaloneOfflineMode()) {
+    try {
+      applySyncedChangesToOfflineDb(pull.payload);
+    } catch {
+      // keep snapshot even if offline merge encounters partial data
+    }
+  }
 
   const nextConfig: PeerSyncConfig = {
     ...cfg,

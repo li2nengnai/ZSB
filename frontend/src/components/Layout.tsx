@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUpCircle,
   BookOpen,
   Brain,
   ClipboardCheck,
@@ -21,8 +22,10 @@ import {
   Wand2,
   X,
 } from "lucide-react";
+import { isStandaloneOfflineMode } from "@/api/client";
 import { api } from "@/api/endpoints";
 import { SpatialUniverse3D } from "@/components/SpatialUniverse3D";
+import { APP_TAG } from "@/lib/appVersion";
 import { useSpatialStore } from "@/stores/spatial";
 import { useThemeStore } from "@/stores/theme";
 import { useWorkspaceStore } from "@/stores/workspace";
@@ -178,8 +181,11 @@ export function Layout() {
         dueCount={totalDue}
       />
 
-      {/* 顶部悬浮空间 HUD */}
-      <header className="fixed top-3.5 left-4 right-4 md:left-6 md:right-6 z-30 flex items-center justify-between gap-2 pointer-events-none">
+      {/* 顶部悬浮空间 HUD（适配 iPhone 刘海/灵动岛安全区） */}
+      <header
+        className="fixed left-4 right-4 md:left-6 md:right-6 z-30 flex items-center justify-between gap-2 pointer-events-none"
+        style={{ top: "max(0.875rem, env(safe-area-inset-top))" }}
+      >
         {/* 左侧：首页展示品牌微章；子页展示「← 返回 3D 星图」空间回退按钮 */}
         <div className="pointer-events-auto flex items-center gap-2">
           {isHome ? (
@@ -284,6 +290,16 @@ export function Layout() {
 
           <button
             type="button"
+            onClick={() => navigate("/import-export#app-update-panel")}
+            className="zsb-spatial-hud h-[40px] sm:h-[36px] px-2.5 flex items-center gap-1.5 text-[11.5px] font-mono-index text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-accent)]"
+            title={isStandaloneOfflineMode() ? `纯本地独立运行 · ${APP_TAG}（点击检查更新）` : `${APP_TAG} · 检查更新`}
+          >
+            <ArrowUpCircle className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+            <span>{APP_TAG}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => {
               setCmdOpen(true);
               setCmdIndex(0);
@@ -291,8 +307,20 @@ export function Layout() {
             className="zsb-spatial-hud h-[40px] sm:h-[36px] px-3 flex items-center gap-2 text-[12px] text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
           >
             <span
-              className={`w-1.5 h-1.5 rounded-full ${backendOnline ? "bg-[var(--zsb-accent)]" : "bg-[var(--zsb-warm)]"}`}
-              title={backendOnline ? "本地引擎在线" : "离线等待"}
+              className={`w-1.5 h-1.5 rounded-full ${
+                isStandaloneOfflineMode()
+                  ? "bg-[var(--zsb-sage)]"
+                  : backendOnline
+                  ? "bg-[var(--zsb-accent)]"
+                  : "bg-[var(--zsb-warm)]"
+              }`}
+              title={
+                isStandaloneOfflineMode()
+                  ? "纯本地独立运行"
+                  : backendOnline
+                  ? "本地引擎在线"
+                  : "离线等待"
+              }
             />
             <Search className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">检索</span>
@@ -310,11 +338,12 @@ export function Layout() {
         </div>
       </header>
 
-      {/* 移动端 / 窄屏子页横向快切导航条（解决 <1024px 找不到 7 项主导航的问题） */}
+      {/* 移动端 / 窄屏子页横向快切导航条（解决 <1024px 找不到主导航的问题，兼容安全区） */}
       {!isHome && (
         <nav
           aria-label="移动端模块切换"
-          className="lg:hidden fixed top-[58px] left-3 right-3 z-25 zsb-spatial-hud px-1.5 py-1 flex items-center gap-1 overflow-x-auto no-scrollbar"
+          className="lg:hidden fixed left-3 right-3 z-25 zsb-spatial-hud px-1.5 py-1 flex items-center gap-1 overflow-x-auto no-scrollbar"
+          style={{ top: "calc(max(0.875rem, env(safe-area-inset-top)) + 46px)" }}
         >
           {MODULE_LINKS.map((item) => {
             const Icon = item.icon;
@@ -368,7 +397,7 @@ export function Layout() {
         className={
           isHome
             ? "relative z-10 min-h-screen pointer-events-none"
-            : "relative z-10 min-h-screen pt-[112px] lg:pt-16 pb-10 px-3.5 sm:px-4 md:px-7 max-w-[1440px] mx-auto"
+            : "relative z-10 min-h-screen pt-[calc(112px+env(safe-area-inset-top))] lg:pt-16 pb-[calc(2.5rem+env(safe-area-inset-bottom))] px-3.5 sm:px-4 md:px-7 max-w-[1440px] mx-auto"
         }
       >
         <AnimatePresence mode="wait">

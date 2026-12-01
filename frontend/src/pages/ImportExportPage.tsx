@@ -13,12 +13,15 @@ import {
   Sparkles,
   Wand2,
 } from "lucide-react";
+import { isStandaloneOfflineMode } from "@/api/client";
 import { api } from "@/api/endpoints";
 import type { AiParseDocOut, ImportConfirmResponse, ImportPreviewResponse } from "@/api/types";
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { LanSyncPanel } from "@/components/LanSyncPanel";
 import { StudyFlowBar } from "@/components/StudyFlowBar";
+import { UpdateCheckerPanel } from "@/components/UpdateCheckerPanel";
 import type { CrystalPalette } from "@/lib/crystalThree";
+import { exportOfflinePackageJson } from "@/lib/offlineEngine";
 import { useSpatialStore } from "@/stores/spatial";
 
 const CAPSULE_PALETTE: CrystalPalette = {
@@ -143,6 +146,24 @@ export function ImportExportPage() {
     setPulseTick((n) => n + 1);
     triggerPulse("export");
     const codes = exportSubjects.length > 0 ? exportSubjects : subjects.map((s) => s.code);
+    if (isStandaloneOfflineMode()) {
+      const json = exportOfflinePackageJson({
+        subject_codes: codes,
+        include_questions: incQuestions,
+        include_flashcards: incFlashcards,
+        include_notes_content: incNotesContent,
+      });
+      const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = `zsb-studio-offline-${new Date().toISOString().slice(0, 10)}.zsb.json`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+      return;
+    }
     const url = api.getExportPackageUrl({
       subject_codes: codes,
       include_questions: incQuestions,
@@ -158,8 +179,11 @@ export function ImportExportPage() {
     <div className="space-y-5">
       <StudyFlowBar
         current="import-export"
-        hint="两阶段校验原子拆封导入 · 隐私隔离晶体胶囊封存导出 · iOS 局域网配对同步"
+        hint="纯本地独立运行 · GitHub Release 一键检查更新 · 晶体胶囊导入导出 · iOS 局域网同步"
       />
+
+      {/* M4：纯本地独立运行状态 & GitHub Release 一键检查更新 */}
+      <UpdateCheckerPanel />
 
       {/* 顶部 3D 晶体胶囊观测台 */}
       <div className="zsb-facet-panel p-4 md:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
