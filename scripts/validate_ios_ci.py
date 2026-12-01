@@ -77,7 +77,7 @@ def validate_workflow(errors: list[str]) -> None:
         "npm run build",
         "npx tauri ios init --ci",
         "xcodebuild",
-        "-configuration Release",
+        "-configuration",
         "-sdk iphoneos",
         "CODE_SIGNING_ALLOWED=NO",
         "CODE_SIGNING_REQUIRED=NO",

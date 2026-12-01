@@ -67,36 +67,87 @@ jobs:
           test -d src-tauri/gen/apple
           ls -d src-tauri/gen/apple/*.xcodeproj 2>/dev/null || true
 
-      - name: Build unsigned Release .app with xcodebuild
+      - name: Build Rust iOS staticlib and unsigned Release .app with xcodebuild
         working-directory: frontend
         env:
           DERIVED_DATA: ${{ runner.temp }}/zsb-ios-derived-data
+          IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+          TAURI_ENV_TARGET_TRIPLE: aarch64-apple-ios
         run: |
           set -euo pipefail
           PROJECT_DIR="src-tauri/gen/apple"
+
+          echo "=== Inspect generated Tauri iOS project.yml ==="
+          if [ -f "$PROJECT_DIR/project.yml" ]; then
+            cat "$PROJECT_DIR/project.yml"
+          fi
+
+          echo "=== Compile Rust iOS arm64 release staticlib ==="
+          cargo build \
+            --manifest-path src-tauri/Cargo.toml \
+            --target aarch64-apple-ios \
+            --release \
+            --lib
+
+          STATIC_LIB="$(ls src-tauri/target/aarch64-apple-ios/release/lib*.a 2>/dev/null | head -n 1 || true)"
+          if [ -z "$STATIC_LIB" ] || [ ! -f "$STATIC_LIB" ]; then
+            echo "::error::Compiled Rust staticlib not found under src-tauri/target/aarch64-apple-ios/release"
+            ls -la src-tauri/target/aarch64-apple-ios/release || true
+            exit 1
+          fi
+          echo "Built Rust staticlib: $STATIC_LIB"
+
+          # Sync frontend assets and stage staticlib where Tauri's Xcode project expects libapp.a
+          mkdir -p "$PROJECT_DIR/Externals/arm64/release" "$PROJECT_DIR/Externals/arm64/Release" "$PROJECT_DIR/assets"
+          cp "$STATIC_LIB" "$PROJECT_DIR/Externals/arm64/release/libapp.a"
+          cp "$STATIC_LIB" "$PROJECT_DIR/Externals/arm64/Release/libapp.a"
+          cp "$STATIC_LIB" "$PROJECT_DIR/Externals/arm64/release/$(basename "$STATIC_LIB")"
+          cp -R dist/. "$PROJECT_DIR/assets/"
+
+          # Replace Tauri's xcode-script phase (which requires a running CLI options server)
+          # with a no-op because Rust staticlib and frontend assets are already built above.
+          if [ -f "$PROJECT_DIR/project.yml" ]; then
+            python3 - "$PROJECT_DIR/project.yml" <<'PY'
+          import re, sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          text = p.read_text(encoding="utf-8")
+          patched = re.sub(
+              r'^([ \t]*)[^\n]*tauri[^\n]*xcode-script[^\n]*',
+              r'\1echo "Skipping tauri xcode-script: Rust staticlib prebuilt"',
+              text,
+              flags=re.MULTILINE,
+          )
+          p.write_text(patched, encoding="utf-8")
+          PY
+            (cd "$PROJECT_DIR" && xcodegen generate --spec project.yml)
+          fi
+
           PROJECT_FILE="$(ls -d "$PROJECT_DIR"/*.xcodeproj 2>/dev/null | head -n 1 || true)"
           if [ -z "$PROJECT_FILE" ]; then
             echo "::error::No generated Xcode project found in $PROJECT_DIR"
             exit 1
           fi
 
-          # The generated Tauri iOS project is a .xcodeproj (XcodeGen), not a workspace.
-          SCHEME="$(xcodebuild -project "$PROJECT_FILE" -list -json 2>/dev/null | python3 -c 'import json,sys; data=json.load(sys.stdin); schemes=data.get("project", {}).get("schemes", []); print(schemes[0] if schemes else "")' || true)"
+          META_JSON="$(xcodebuild -project "$PROJECT_FILE" -list -json 2>/dev/null || echo '{}')"
+          SCHEME="$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); s=d.get("project",{}).get("schemes",[]); print(s[0] if s else "")' "$META_JSON")"
+          CONFIG_NAME="$(python3 -c 'import json,sys; d=json.loads(sys.argv[1]); c=d.get("project",{}).get("configurations",[]); print("release" if "release" in c else ("Release" if "Release" in c else (c[0] if c else "release")))' "$META_JSON")"
           if [ -z "$SCHEME" ]; then
             SCHEME="$(basename "$PROJECT_FILE" .xcodeproj)_iOS"
-            echo "::warning::Could not read a scheme from xcodebuild -list; falling back to $SCHEME"
           fi
           echo "Using Xcode project: $PROJECT_FILE"
           echo "Using scheme: $SCHEME"
+          echo "Using configuration: $CONFIG_NAME"
 
           rm -rf "$DERIVED_DATA"
           xcodebuild \
             -project "$PROJECT_FILE" \
             -scheme "$SCHEME" \
-            -configuration Release \
+            -configuration "$CONFIG_NAME" \
             -sdk iphoneos \
             -destination "generic/platform=iOS" \
             -derivedDataPath "$DERIVED_DATA" \
+            ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
@@ -106,10 +157,10 @@ jobs:
             ONLY_ACTIVE_ARCH=NO \
             build
 
-          APP_PATH="$(ls -d "$DERIVED_DATA/Build/Products/Release-iphoneos"/*.app 2>/dev/null | head -n 1 || true)"
+          APP_PATH="$(find "$DERIVED_DATA/Build/Products" -maxdepth 2 -type d -name '*.app' | head -n 1 || true)"
           if [ -z "$APP_PATH" ] || [ ! -d "$APP_PATH" ]; then
-            echo "::error::Unsigned .app was not produced under $DERIVED_DATA/Build/Products/Release-iphoneos"
-            find "$DERIVED_DATA/Build/Products" -name '*.app' -print 2>/dev/null || true
+            echo "::error::Unsigned .app was not produced under $DERIVED_DATA/Build/Products"
+            find "$DERIVED_DATA/Build/Products" -maxdepth 3 -print 2>/dev/null || true
             exit 1
           fi
           echo "Built app: $APP_PATH"
