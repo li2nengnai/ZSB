@@ -16,7 +16,7 @@ GradingStatus = Literal["correct", "partial", "wrong", "pending_review"]
 PracticeMode = Literal["practice", "chapter", "random", "memorize", "exam", "review", "sprint"]
 MasteryStatus = Literal["unmastered", "reviewing", "mastered"]
 VerificationStatus = Literal["verified", "unverified"]
-CardType = Literal["basic", "cloze", "mnemonic", "vocab", "pair"]
+CardType = Literal["basic", "cloze", "mnemonic", "vocab", "pair", "qa"]
 AnnotationKind = Literal["box", "underline", "bracket"]
 EdgeRelationType = Literal["contains", "contrasts", "causes", "mnemonic_group", "relates"]
 

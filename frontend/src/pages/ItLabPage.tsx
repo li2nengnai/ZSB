@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ArrowLeftRight,
   Binary,
+  Brain,
   CheckCircle2,
   Cpu,
   Network,
@@ -11,7 +13,7 @@ import {
   ToggleLeft,
   XCircle,
 } from "lucide-react";
-import { StudyFlowBar } from "@/components/StudyFlowBar";
+import { api } from "@/api/endpoints";
 import {
   generateItLabQuestion,
   gradeItLabAnswer,
@@ -72,7 +74,34 @@ function BitRow({ label, bits, accent }: { label: string; bits: string | null; a
 }
 
 export function ItLabPage() {
+  const qc = useQueryClient();
   const [topic, setTopic] = useState<ItLabTopic>("radix");
+  const [mobilePane, setMobilePane] = useState<"demo" | "drill">("demo");
+  const [cardToast, setCardToast] = useState<string | null>(null);
+
+  const { data: subjects = [] } = useQuery({
+    queryKey: ["subjects"],
+    queryFn: api.getSubjects,
+    retry: false,
+  });
+
+  const saveCardMutation = useMutation({
+    mutationFn: () => {
+      const itSub = subjects.find((s) => s.code === "it_intro") ?? subjects[0];
+      if (!itSub || !gradeResult) throw new Error("科目尚未就绪");
+      return api.createFlashcard({
+        subject_id: itSub.id,
+        card_type: "basic",
+        front_md: `[信息演练 · ${question.title}]\n\n${question.prompt}`,
+        back_md: `**标准答案**：${gradeResult.expectedDisplay}\n\n${gradeResult.steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}`,
+      });
+    },
+    onSuccess: () => {
+      setCardToast("已存为 FSRS 背卡，可在背卡页复习");
+      void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
+      void qc.invalidateQueries({ queryKey: ["subjects"] });
+    },
+  });
 
   // 1. 进制转换交互态
   const [radixValue, setRadixValue] = useState("197");
@@ -163,14 +192,9 @@ export function ItLabPage() {
   const drillAcc = drillStats.total > 0 ? Math.round((drillStats.correct / drillStats.total) * 100) : null;
 
   return (
-    <div className="space-y-5">
-      <StudyFlowBar
-        current="it-lab"
-        hint="河北专升本《信息技术概论》高频计算题离线实验室 · 实时推导与随机判分"
-      />
-
+    <div className="space-y-4">
       {/* 顶部专题切换 */}
-      <section className="zsb-facet-panel p-4 sm:p-5 space-y-3.5">
+      <section className="zsb-facet-panel p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="space-y-0.5">
             <h1 className="font-editorial font-bold text-[20px] text-[var(--zsb-ink)] flex items-center gap-2">
@@ -224,10 +248,36 @@ export function ItLabPage() {
         </div>
       </section>
 
+      {/* 手机端两段切换：演示推导 / 出题闯关 */}
+      <div className="lg:hidden inline-flex w-full rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/80 p-1 text-[12.5px]">
+        <button
+          type="button"
+          onClick={() => setMobilePane("demo")}
+          className={`flex-1 py-2 rounded-[5px] font-medium transition ${
+            mobilePane === "demo"
+              ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+              : "text-[var(--zsb-text-secondary)]"
+          }`}
+        >
+          分步推导演示
+        </button>
+        <button
+          type="button"
+          onClick={() => setMobilePane("drill")}
+          className={`flex-1 py-2 rounded-[5px] font-medium transition ${
+            mobilePane === "drill"
+              ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+              : "text-[var(--zsb-text-secondary)]"
+          }`}
+        >
+          出题闯关 ({drillStats.total})
+        </button>
+      </div>
+
       {/* 主工作区：左推导台 + 右闯关台 */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* ==================== 左侧：交互分步推导器 ==================== */}
-        <section className="lg:col-span-7 zsb-facet-panel p-5 space-y-4">
+        <section className={`${mobilePane === "demo" ? "block" : "hidden lg:block"} lg:col-span-7 zsb-facet-panel p-5 space-y-4`}>
           <div className="flex items-center justify-between">
             <h2 className="font-editorial font-bold text-[16.5px] text-[var(--zsb-ink)]">
               实时演示与分步推导
@@ -574,7 +624,7 @@ export function ItLabPage() {
         </section>
 
         {/* ==================== 右侧：实时随机出题与判分 ==================== */}
-        <section className="lg:col-span-5 zsb-facet-panel p-5 space-y-4">
+        <section className={`${mobilePane === "drill" ? "block" : "hidden lg:block"} lg:col-span-5 zsb-facet-panel p-5 space-y-4`}>
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-editorial font-bold text-[16.5px] text-[var(--zsb-ink)] flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[var(--zsb-accent)]" />
@@ -619,6 +669,36 @@ export function ItLabPage() {
             </button>
           </div>
 
+          {/* 触屏快捷点击键盘（进制/补码/子网/布尔免切输入法） */}
+          <div className="flex flex-wrap gap-1.5">
+            {(topic === "boolean"
+              ? ["0", "1", "TRUE", "FALSE"]
+              : topic === "subnet"
+              ? ["0", "1", "2", "5", "8", "9", ".", "/"]
+              : ["0", "1", "A", "B", "C", "D", "E", "F", "-"]
+            ).map((key) => (
+              <button
+                key={key}
+                type="button"
+                onClick={() =>
+                  setAnswerInput((prev) =>
+                    topic === "boolean" ? key : `${prev}${key}`
+                  )
+                }
+                className="min-w-[34px] px-2.5 py-1.5 rounded-[5px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[12px] font-mono-index font-semibold text-[var(--zsb-ink)] hover:border-[var(--zsb-accent)]"
+              >
+                {key}
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => setAnswerInput((prev) => prev.slice(0, -1))}
+              className="px-2.5 py-1.5 rounded-[5px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)] text-[12px] text-[var(--zsb-text-secondary)]"
+            >
+              退格
+            </button>
+          </div>
+
           {gradeResult && (
             <div
               className={`p-4 rounded-[4px] border space-y-3 ${
@@ -654,6 +734,19 @@ export function ItLabPage() {
                     </li>
                   ))}
                 </ol>
+              </div>
+
+              <div className="pt-2 border-t border-[var(--zsb-border)] flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  disabled={saveCardMutation.isPending}
+                  onClick={() => saveCardMutation.mutate()}
+                  className="px-3 py-1.5 zsb-btn-soft text-[11.5px] inline-flex items-center gap-1.5"
+                >
+                  <Brain className="w-3.5 h-3.5 text-[var(--zsb-iris)]" />
+                  存为 FSRS 背卡
+                </button>
+                {cardToast && <span className="text-[11.5px] text-[var(--zsb-accent)]">{cardToast}</span>}
               </div>
             </div>
           )}

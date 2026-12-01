@@ -7,7 +7,7 @@ Checks ``frontend/src/data/offlineSeedBundle.json`` against section 2 of
 * exact top-level / per-entity field sets;
 * manifest statistics equal the real array lengths;
 * the four subjects are present in the locked order;
-* 21 major mappings / 18 schools / 75 score lines are complete;
+* admission policy rows match the source seed;
 * every numeric id is continuous from 1 and every uid is unique;
 * every foreign key resolves (0 dangling references).
 
@@ -19,6 +19,9 @@ from __future__ import annotations
 import json
 import sys
 from pathlib import Path
+
+from build_offline_seed_bundle import build_major_mappings, build_schools, build_score_lines
+from validate_policy_reference import SEED_PATH as POLICY_PATH, read_policy
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE_PATH = ROOT / "frontend" / "src" / "data" / "offlineSeedBundle.json"
@@ -295,12 +298,21 @@ def main() -> int:
         if not rows:
             errors.append(f"{label}: must not be empty")
 
-    if len(majors) != 21:
-        errors.append(f"major_mappings: expected 21 rows, got {len(majors)}")
-    if len(schools) != 18:
-        errors.append(f"schools: expected 18 rows, got {len(schools)}")
-    if len(score_lines) != 75:
-        errors.append(f"score_lines: expected 75 rows, got {len(score_lines)}")
+    try:
+        policy = read_policy(POLICY_PATH)
+    except (OSError, ValueError) as exc:
+        errors.append(f"{POLICY_PATH.name}: cannot read policy seed ({exc})")
+    else:
+        source_majors = build_major_mappings(policy, errors)
+        source_schools, source_schools_by_uid = build_schools(policy, errors)
+        source_score_lines = build_score_lines(policy, source_schools_by_uid, errors)
+        for name, actual, expected in (
+            ("major_mappings", majors, source_majors),
+            ("schools", schools, source_schools),
+            ("score_lines", score_lines, source_score_lines),
+        ):
+            if actual != expected:
+                errors.append(f"{name}: bundle differs from {POLICY_PATH.name}")
 
     subjects_by_id = {row.get("id"): row for row in subjects}
     nodes_by_id = {row.get("id"): row for row in nodes}
@@ -487,7 +499,8 @@ def main() -> int:
         + ", ".join(f"{key}={stats[key]}" for key in MANIFEST_FIELDS)
     )
     print("[PASS] subjects: 4 in fixed order (politics=1, english=2, math1=3, it_intro=4)")
-    print("[PASS] admission policy: 21 major mappings / 18 schools / 75 score lines")
+    print(f"[PASS] admission policy: {len(majors)} major mappings / "
+          f"{len(schools)} schools / {len(score_lines)} score lines")
     print(f"[PASS] foreign keys: {fk_checks} checked, {dangling} dangling")
     total_uids = sum(len(rows) for rows in (nodes, questions, flashcards, notes, majors, schools, score_lines))
     print(f"[PASS] uids: {total_uids} rows checked, 0 duplicates")

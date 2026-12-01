@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion, useDragControls, useMotionValue } from "framer-motion";
 import {
@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  Clock,
   Eye,
   Grid2X2,
   GripVertical,
@@ -19,6 +20,9 @@ import {
   RotateCcw,
   ShieldCheck,
   Sigma,
+  SlidersHorizontal,
+  Wand2,
+  X,
   XCircle,
 } from "lucide-react";
 import { api } from "@/api/endpoints";
@@ -36,7 +40,6 @@ import { MathFormulaModal } from "@/components/MathFormulaModal";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { ScratchpadCanvas } from "@/components/ScratchpadCanvas";
 import { InkVerdictStamp } from "@/components/SketchCraft";
-import { StudyFlowBar } from "@/components/StudyFlowBar";
 import type { CrystalPalette } from "@/lib/crystalThree";
 import { useSpatialStore } from "@/stores/spatial";
 import { useWorkspaceStore } from "@/stores/workspace";
@@ -97,6 +100,7 @@ function formatReadableAnswer(ans: Record<string, unknown>): string {
 }
 
 export function PracticePage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const qc = useQueryClient();
   const triggerPulse = useSpatialStore((s) => s.triggerPulse);
@@ -116,6 +120,10 @@ export function PracticePage() {
   );
   const [nodeId, setNodeId] = useState<number | null>(null);
   const [onlyWrong, setOnlyWrong] = useState(searchParams.get("only_wrong") === "1");
+  const [qTypeFilter, setQTypeFilter] = useState<string>("");
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [mobileDrawerTab, setMobileDrawerTab] = useState<"sheet" | "scratchpad" | null>(null);
+  const [elapsedSec, setElapsedSec] = useState(0);
   const [sideTab, setSideTab] = useState<"sheet" | "scratchpad">("sheet");
   const [dockFolded, setDockFolded] = useState(false);
   const dragControls = useDragControls();
@@ -149,7 +157,11 @@ export function PracticePage() {
     enabled: subjectId > 0,
   });
 
-  const questions = session?.questions ?? [];
+  const rawQuestions = session?.questions ?? [];
+  const questions = useMemo(
+    () => (qTypeFilter ? rawQuestions.filter((q) => q.q_type === qTypeFilter) : rawQuestions),
+    [rawQuestions, qTypeFilter]
+  );
   const savedCursor = state?.practice_cursors_json?.[String(subjectId)];
   const [currentIndex, setCurrentIndex] = useState(0);
   // 本轮答题卡状态记录
@@ -280,20 +292,61 @@ export function PracticePage() {
     });
   };
 
+  const optionEntries = useMemo(
+    () =>
+      currentQuestion?.options_json
+        ? Object.entries(currentQuestion.options_json).sort(([a], [b]) => a.localeCompare(b))
+        : [],
+    [currentQuestion?.options_json]
+  );
+
+  useEffect(() => {
+    setElapsedSec(0);
+    if (!currentQuestion || result || mode === "memorize") return;
+    const timer = window.setInterval(() => setElapsedSec((s) => s + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [currentQuestion?.id, result, mode]);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-      if (e.key === "ArrowLeft" && currentIndex > 0) setCurrentIndex((i) => i - 1);
-      if (e.key === "ArrowRight" && currentIndex < questions.length - 1) setCurrentIndex((i) => i + 1);
+      if (e.key === "ArrowLeft" && currentIndex > 0) {
+        setCurrentIndex((i) => i - 1);
+        return;
+      }
+      if (e.key === "ArrowRight" && currentIndex < questions.length - 1) {
+        setCurrentIndex((i) => i + 1);
+        return;
+      }
+      if (!currentQuestion || mode === "memorize") return;
+      if (e.key === "Enter") {
+        e.preventDefault();
+        if (result) {
+          if (currentIndex < questions.length - 1) setCurrentIndex((i) => i + 1);
+        } else if (!submitMutation.isPending) {
+          handleSubmit();
+        }
+        return;
+      }
+      if (result) return;
+      const upper = e.key.toUpperCase();
+      const idxMap: Record<string, number> = { A: 0, B: 1, C: 2, D: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+      if (upper in idxMap) {
+        const optIdx = idxMap[upper];
+        if (currentQuestion.q_type === "single" && optionEntries[optIdx]) {
+          setSingleVal(optionEntries[optIdx][0]);
+        } else if (currentQuestion.q_type === "multiple" && optionEntries[optIdx]) {
+          const k = optionEntries[optIdx][0];
+          setMultiVal((prev) => (prev.includes(k) ? prev.filter((x) => x !== k) : [...prev, k]));
+        } else if (currentQuestion.q_type === "judge" && (optIdx === 0 || optIdx === 1)) {
+          setJudgeVal(optIdx === 0);
+        }
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [currentIndex, questions.length]);
-
-  const optionEntries = currentQuestion?.options_json
-    ? Object.entries(currentQuestion.options_json).sort(([a], [b]) => a.localeCompare(b))
-    : [];
+  }, [currentIndex, questions.length, currentQuestion, mode, result, optionEntries, submitMutation.isPending]);
 
   const correctOptionSet = useMemo(() => {
     if (!result?.correct_answer || !("correct" in result.correct_answer)) return new Set<string>();
@@ -306,39 +359,66 @@ export function PracticePage() {
   const answeredCount = Object.keys(sessionMarks).length;
   const correctCount = Object.values(sessionMarks).filter((s) => s === "correct").length;
   const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : null;
-  const currentSubjectName = subjects.find((s) => s.id === subjectId)?.name ?? null;
+  const elapsedClock = `${String(Math.floor(elapsedSec / 60)).padStart(2, "0")}:${String(elapsedSec % 60).padStart(2, "0")}`;
 
   return (
-    <div className="space-y-4">
-      <StudyFlowBar
-        current="practice"
-        subjectId={subjectId}
-        subjectName={currentSubjectName}
-        hint="做完错题可直接转背卡或跳图谱溯源"
-      />
-      {/* 顶部建筑矢量箭头进度轨（替代普通圆角进度条） */}
+    <div className="space-y-3.5 pb-16 lg:pb-0">
+      {/* 顶部进度轨 + 单题计时 */}
       {questions.length > 0 && (
         <div className="flex items-center gap-3 px-0.5">
-          <span className="font-mono-index text-[10.5px] text-[#6B6C72] dark:text-[#9899A1] shrink-0">
-            Q {String(currentIndex + 1).padStart(2, "0")}/{String(questions.length).padStart(2, "0")}
+          <span className="font-mono-index text-[11px] text-[var(--zsb-text-muted)] shrink-0">
+            {String(currentIndex + 1).padStart(2, "0")}/{String(questions.length).padStart(2, "0")}
           </span>
           <VectorProgressLine
             percent={((currentIndex + 1) / questions.length) * 100}
             color="#2A836E"
             className="flex-1"
           />
+          {mode !== "memorize" && (
+            <span className="font-mono-index text-[11px] text-[var(--zsb-text-secondary)] inline-flex items-center gap-1 shrink-0">
+              <Clock className="w-3 h-3 text-[var(--zsb-accent)]" />
+              {elapsedClock}
+            </span>
+          )}
         </div>
       )}
 
-      {/* 顶部极简筛选与模式胶囊栏 */}
-      <div className="flex flex-wrap items-center gap-2.5">
+      {/* 顶部极简筛选栏：手机端折叠为单行「科目 + 筛选」，桌面端平铺 */}
+      <div className="flex items-center justify-between gap-2 lg:hidden">
         <select
           value={subjectId}
           onChange={(e) => {
             setSubjectId(Number(e.target.value));
             setNodeId(null);
           }}
-          className="zsb-elevated-pill px-4 py-2 text-[12.5px] font-semibold focus:outline-none"
+          className="zsb-input flex-1 px-3 py-1.5 text-[13px] font-semibold"
+        >
+          {subjects.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          onClick={() => setMobileFilterOpen((v) => !v)}
+          className={`zsb-btn-soft px-3 py-1.5 text-[12px] inline-flex items-center gap-1.5 shrink-0 ${
+            mobileFilterOpen ? "border-[var(--zsb-accent)] text-[var(--zsb-accent)]" : ""
+          }`}
+        >
+          <SlidersHorizontal className="w-3.5 h-3.5" />
+          筛选
+        </button>
+      </div>
+
+      <div className={`${mobileFilterOpen ? "flex" : "hidden lg:flex"} flex-wrap items-center gap-2`}>
+        <select
+          value={subjectId}
+          onChange={(e) => {
+            setSubjectId(Number(e.target.value));
+            setNodeId(null);
+          }}
+          className="hidden lg:block zsb-elevated-pill px-3.5 py-1.5 text-[12.5px] font-semibold focus:outline-none"
         >
           {subjects.map((s) => (
             <option key={s.id} value={s.id}>
@@ -350,12 +430,25 @@ export function PracticePage() {
         <select
           value={nodeId ?? ""}
           onChange={(e) => setNodeId(e.target.value ? Number(e.target.value) : null)}
-          className="zsb-clay-pill px-4 py-2 text-[12px] max-w-[200px] focus:outline-none"
+          className="zsb-clay-pill px-3 py-1.5 text-[12px] max-w-[180px] focus:outline-none"
         >
-          <option value="">全部考纲章节</option>
+          <option value="">全部章节</option>
           {flatNodes.map((n) => (
             <option key={n.id} value={n.id}>
               {n.label}
+            </option>
+          ))}
+        </select>
+
+        <select
+          value={qTypeFilter}
+          onChange={(e) => setQTypeFilter(e.target.value)}
+          className="zsb-clay-pill px-3 py-1.5 text-[12px] focus:outline-none"
+        >
+          <option value="">全部题型</option>
+          {Object.entries(QTYPE_LABEL).map(([k, lbl]) => (
+            <option key={k} value={k}>
+              {lbl}
             </option>
           ))}
         </select>
@@ -800,6 +893,19 @@ export function PracticePage() {
                             </div>
                           )}
                           {result.analysis_md && <SafeMarkdown content={result.analysis_md} className="text-sm" />}
+                          <div className="pt-2 flex justify-end">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                void navigator.clipboard?.writeText(currentQuestion.stem_md).catch(() => {});
+                                navigate("/ai-tools?tab=grading");
+                              }}
+                              className="px-3 py-1.5 zsb-btn-soft text-[11.5px] inline-flex items-center gap-1.5"
+                            >
+                              <Wand2 className="w-3.5 h-3.5 text-[var(--zsb-warm)]" />
+                              AI 追问解析
+                            </button>
+                          </div>
                         </div>
                       </motion.div>
                     )}
@@ -855,7 +961,7 @@ export function PracticePage() {
         </div>
 
         {/* 右侧：可抓手自由拖拽 + 归位 + 折叠为侧边书签的答题卡 / 演算草稿板浮岛 */}
-        <aside className={`${dockFolded ? "lg:col-span-1 flex lg:justify-end" : "lg:col-span-4"} space-y-4 lg:sticky lg:top-20`}>
+        <aside className={`hidden lg:block ${dockFolded ? "lg:col-span-1 lg:flex lg:justify-end" : "lg:col-span-4"} space-y-4 lg:sticky lg:top-20`}>
           {dockFolded ? (
             <button
               type="button"
@@ -1022,6 +1128,124 @@ export function PracticePage() {
           )}
         </aside>
       </div>
+
+      {/* 手机端底部固定拇指操作栏（上一题 / 提交或下一题 / 答题卡 / 草稿） */}
+      {currentQuestion && (
+        <div
+          className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[var(--zsb-border)] bg-[var(--zsb-surface)]/95 backdrop-blur-md px-3 pt-2"
+          style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
+        >
+          <div className="grid grid-cols-4 gap-1.5">
+            <button
+              type="button"
+              disabled={currentIndex === 0}
+              onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
+              className="zsb-btn-soft py-2 text-[12px] inline-flex items-center justify-center gap-1 disabled:opacity-40"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" /> 上题
+            </button>
+            {mode !== "memorize" && !result ? (
+              <button
+                type="button"
+                disabled={submitMutation.isPending}
+                onClick={handleSubmit}
+                className="zsb-btn-ink py-2 text-[12px] font-semibold"
+              >
+                提交
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={currentIndex >= questions.length - 1}
+                onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
+                className="zsb-btn-ink py-2 text-[12px] font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-40"
+              >
+                下题 <ChevronRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setMobileDrawerTab((t) => (t === "sheet" ? null : "sheet"))}
+              className="zsb-btn-soft py-2 text-[12px] inline-flex items-center justify-center gap-1"
+            >
+              <Grid2X2 className="w-3.5 h-3.5" /> 题卡
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileDrawerTab((t) => (t === "scratchpad" ? null : "scratchpad"))}
+              className="zsb-btn-soft py-2 text-[12px] inline-flex items-center justify-center gap-1"
+            >
+              <PenTool className="w-3.5 h-3.5" /> 草稿
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 手机端答题卡 / 草稿板底部抽屉 */}
+      <AnimatePresence>
+        {mobileDrawerTab && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setMobileDrawerTab(null)}
+            className="lg:hidden fixed inset-0 z-40 bg-black/40 flex items-end"
+          >
+            <motion.div
+              initial={{ y: 40 }}
+              animate={{ y: 0 }}
+              exit={{ y: 40 }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full zsb-facet-panel rounded-b-none p-4 space-y-3 max-h-[72vh] overflow-y-auto"
+              style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-editorial text-[14.5px] font-bold text-[var(--zsb-ink)]">
+                  {mobileDrawerTab === "sheet" ? `答题卡 (${answeredCount}/${questions.length})` : "演算草稿板"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerTab(null)}
+                  className="p-1 text-[var(--zsb-text-muted)]"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              {mobileDrawerTab === "sheet" ? (
+                <div className="grid grid-cols-6 gap-1.5">
+                  {questions.map((q, idx) => {
+                    const mark = sessionMarks[q.id];
+                    const isCur = idx === currentIndex;
+                    return (
+                      <button
+                        key={q.id}
+                        type="button"
+                        onClick={() => {
+                          setCurrentIndex(idx);
+                          setMobileDrawerTab(null);
+                        }}
+                        className={`h-9 rounded-[5px] border text-[12px] font-mono-index font-semibold ${
+                          isCur
+                            ? "bg-[var(--zsb-accent)] text-[#FAF6EE] border-transparent"
+                            : mark === "correct"
+                            ? "bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] border-[var(--zsb-accent)]/40"
+                            : mark === "wrong"
+                            ? "bg-[var(--zsb-coral-soft)] text-[var(--zsb-coral)] border-[var(--zsb-coral)]/40"
+                            : "bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)] border-[var(--zsb-border)]"
+                        }`}
+                      >
+                        {idx + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <ScratchpadCanvas />
+              )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <MathFormulaModal open={formulaOpen} onClose={() => setFormulaOpen(false)} />
     </div>

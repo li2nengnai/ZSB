@@ -4,13 +4,14 @@ from fastapi import APIRouter, Query
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
-from app.models import Question
+from app.models import AttemptLog, Question, WrongBook
 from app.schemas.common import PageResult, QType
-from app.schemas.question import QuestionCreateIn, QuestionFullOut, QuestionUpdateIn
+from app.schemas.question import QuestionCreateIn, QuestionFilterMode, QuestionFullOut, QuestionUpdateIn
 from app.security import AppError
 from app.services.core import (
     DB, ERROR_RESPONSES, begin_write, check_node, check_subject, commit, new_uid, require, update_fields,
 )
+from app.services.fsrs import USER
 from app.services.grading import CORE_FIELDS, add_version, content_hash, snapshot, validate_answer
 
 router = APIRouter(prefix="/questions", tags=["questions"], responses=ERROR_RESPONSES)
@@ -26,6 +27,9 @@ async def list_questions(
     subject_id: int | None = None,
     node_id: int | None = None,
     q_type: QType | None = None,
+    filter_mode: QuestionFilterMode | None = None,
+    only_wrong: bool = False,
+    random: bool = False,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=200)] = 20,
 ):
@@ -36,8 +40,18 @@ async def list_questions(
         query = query.where(Question.node_id == node_id)
     if q_type is not None:
         query = query.where(Question.q_type == q_type)
+    mode = filter_mode or ("wrong" if only_wrong else "all")
+    if mode == "wrong":
+        query = query.where(select(WrongBook.id).where(
+            WrongBook.question_id == Question.id, WrongBook.user_id == USER,
+        ).exists())
+    elif mode == "unanswered":
+        query = query.where(~select(AttemptLog.id).where(
+            AttemptLog.question_id == Question.id, AttemptLog.user_id == USER,
+        ).exists())
     total = await db.scalar(select(func.count()).select_from(query.subquery()))
-    items = (await db.scalars(query.order_by(Question.id).offset((page - 1) * page_size).limit(page_size))).all()
+    order = func.random() if random else Question.id
+    items = (await db.scalars(query.order_by(order).offset((page - 1) * page_size).limit(page_size))).all()
     return {"total": total, "page": page, "page_size": page_size, "items": items}
 
 

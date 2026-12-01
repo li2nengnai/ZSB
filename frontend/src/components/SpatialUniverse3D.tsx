@@ -745,6 +745,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       smoothPushX: number;
       smoothPushY: number;
       lastOrderY: number;
+      lastDomX: number;
+      lastDomY: number;
+      hasDomPos: boolean;
     }
 
     const nodeRuntimes: NodeRuntime[] = [];
@@ -776,6 +779,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         smoothPushX: 0,
         smoothPushY: 0,
         lastOrderY: idx,
+        lastDomX: 0,
+        lastDomY: 0,
+        hasDomPos: false,
       };
       nodeRuntimes.push(rt);
       runtimeById.set(spec.id, rt);
@@ -1605,7 +1611,8 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       }
 
       const isFastOrbit = draggingOrbit || Math.abs(velTheta) > 0.0025 || Math.abs(velPhi) > 0.0025;
-      const pushLerp = Math.min(1, dt * (isFastOrbit ? 6.5 : 12));
+      const pushLerp = Math.min(1, dt * (isFastOrbit ? 6.5 : 10));
+      const deadbandPx = compact ? 1.4 : 0.85;
       for (const item of projectedLabels) {
         const targetPushX = item.x - item.rawX;
         const targetPushY = item.y - item.rawY;
@@ -1614,10 +1621,19 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         const finalX = Math.max(item.padX, Math.min(width - item.padX, item.rawX + item.rt.smoothPushX));
         const finalY = Math.max(topBound, Math.min(item.maxY, item.rawY + item.rt.smoothPushY));
         item.rt.lastOrderY = finalY;
-        // 整像素对齐且移除每帧连续小数 scale()，彻底消除 WebKit / DirectWrite 字形重栅格化微颤
-        const px = Math.round(finalX);
-        const py = Math.round(finalY);
-        item.el.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, 0)`;
+        // 整像素左上角对齐（取消 translate(-50%) 奇数宽度 .5px 亚像素偏移）+ 滞后死区过滤，彻底消除 iOS 字幕颤栗
+        const targetLeft = Math.round(finalX - item.w * 0.5);
+        const targetTop = Math.round(finalY);
+        const movedEnough =
+          !item.rt.hasDomPos ||
+          Math.abs(targetLeft - item.rt.lastDomX) >= deadbandPx ||
+          Math.abs(targetTop - item.rt.lastDomY) >= deadbandPx;
+        if (movedEnough) {
+          item.rt.lastDomX = targetLeft;
+          item.rt.lastDomY = targetTop;
+          item.rt.hasDomPos = true;
+          item.el.style.transform = `translate3d(${targetLeft}px, ${targetTop}px, 0)`;
+        }
         item.el.style.opacity = item.opacity.toFixed(2);
         item.el.style.zIndex = String(item.isHot ? 30 : Math.round((1 - item.depth) * 20) + 5);
         item.el.style.pointerEvents = "auto";

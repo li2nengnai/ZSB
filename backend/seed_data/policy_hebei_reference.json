@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "region": "hebei",
-  "generated_note": "河北专升本政策与历年三类分数线离线参考样本",
+  "generated_note": "河北专升本政策与志愿参考数据。公开参考数据，报考以河北省教育考试院当年公告为准。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。退役大学生士兵按当年免试及专业综合（职业适应性）考核规则执行，见院校招生章程。",
   "major_mappings": [
     {
       "uid": "hb-mm-2026-cs-01",
@@ -16,9 +16,9 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "计算机类专科核心对照方向；可兼报软件工程、网络工程等相近专业。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-se-02",
@@ -33,9 +33,9 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "软件技术专科对应软件工程；报考时以当年专业对照目录为准。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-ds-03",
@@ -50,9 +50,9 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "大数据技术专科对应数据科学与大数据技术方向。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-iot-04",
@@ -67,9 +67,9 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "物联网应用技术专科对应物联网工程方向。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-net-05",
@@ -84,9 +84,9 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "网络技术专科对应网络工程；亦可关注计算机科学与技术。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-ai-06",
@@ -101,9 +101,9 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "人工智能技术应用专科对应人工智能本科方向。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-dm-07",
@@ -118,15 +118,15 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "数字媒体技术专科对应数字媒体技术本科方向。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-sec-08",
       "junior_major_code": "510207",
       "junior_major_name": "信息安全技术应用",
-      "undergrad_major_name": "信息安全",
+      "undergrad_major_name": "网络空间安全",
       "joint_group": "ligong3",
       "exam_subjects": [
         "政治",
@@ -135,9 +135,9 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "信息安全技术应用专科对应信息安全本科方向。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-cloud-09",
@@ -152,16 +152,16 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "云计算技术应用按计算机类相近专业对照计算机科学与技术。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-eie-10",
-      "junior_major_code": "510103",
+      "junior_major_code": "510101",
       "junior_major_name": "电子信息工程技术",
       "undergrad_major_name": "电子信息工程",
-      "joint_group": "ligong3",
+      "joint_group": "ligong4",
       "exam_subjects": [
         "政治",
         "英语",
@@ -169,16 +169,16 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "电子信息工程技术专科对应电子信息工程方向。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-comm-11",
       "junior_major_code": "510301",
       "junior_major_name": "现代通信技术",
       "undergrad_major_name": "通信工程",
-      "joint_group": "ligong3",
+      "joint_group": "ligong4",
       "exam_subjects": [
         "政治",
         "英语",
@@ -186,16 +186,16 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "现代通信技术专科对应通信工程方向。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-ea-12",
       "junior_major_code": "460306",
       "junior_major_name": "电气自动化技术",
       "undergrad_major_name": "电气工程及其自动化",
-      "joint_group": "ligong3",
+      "joint_group": "ligong4",
       "exam_subjects": [
         "政治",
         "英语",
@@ -203,15 +203,32 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "电气自动化技术专科对应电气工程及其自动化方向。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-ic-13",
       "junior_major_code": "460303",
       "junior_major_name": "智能控制技术",
       "undergrad_major_name": "自动化",
+      "joint_group": "ligong4",
+      "exam_subjects": [
+        "政治",
+        "英语",
+        "高等数学（一）",
+        "信息技术概论"
+      ],
+      "policy_year": 2026,
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
+    },
+    {
+      "uid": "hb-mm-2026-mechatronics-cs",
+      "junior_major_code": "460301",
+      "junior_major_name": "机电一体化技术",
+      "undergrad_major_name": "计算机科学与技术",
       "joint_group": "ligong3",
       "exam_subjects": [
         "政治",
@@ -220,32 +237,66 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "智能控制技术专科对应自动化本科方向。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
-      "uid": "hb-mm-2026-robot-14",
+      "uid": "hb-mm-2026-iot-se",
+      "junior_major_code": "510102",
+      "junior_major_name": "物联网应用技术",
+      "undergrad_major_name": "软件工程",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "政治",
+        "英语",
+        "高等数学（一）",
+        "信息技术概论"
+      ],
+      "policy_year": 2026,
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
+    },
+    {
+      "uid": "hb-mm-2026-app-ai",
+      "junior_major_code": "510201",
+      "junior_major_name": "计算机应用技术",
+      "undergrad_major_name": "人工智能",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "政治",
+        "英语",
+        "高等数学（一）",
+        "信息技术概论"
+      ],
+      "policy_year": 2026,
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
+    },
+    {
+      "uid": "hb-mm-2026-mechatronics-ee",
+      "junior_major_code": "460301",
+      "junior_major_name": "机电一体化技术",
+      "undergrad_major_name": "电气工程及其自动化",
+      "joint_group": "ligong4",
+      "exam_subjects": [
+        "政治",
+        "英语",
+        "高等数学（一）",
+        "信息技术概论"
+      ],
+      "policy_year": 2026,
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
+    },
+    {
+      "uid": "hb-mm-2026-robot-auto",
       "junior_major_code": "460305",
       "junior_major_name": "工业机器人技术",
-      "undergrad_major_name": "机器人工程",
-      "joint_group": "ligong3",
-      "exam_subjects": [
-        "政治",
-        "英语",
-        "高等数学（一）",
-        "信息技术概论"
-      ],
-      "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "工业机器人技术专科对应机器人工程方向。"
-    },
-    {
-      "uid": "hb-mm-2026-civil-15",
-      "junior_major_code": "440301",
-      "junior_major_name": "建筑工程技术",
-      "undergrad_major_name": "土木工程",
+      "undergrad_major_name": "自动化",
       "joint_group": "ligong4",
       "exam_subjects": [
         "政治",
@@ -254,15 +305,15 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "建筑工程技术专科对应土木工程；理工4联考组样例。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
-      "uid": "hb-mm-2026-cost-16",
-      "junior_major_code": "440501",
-      "junior_major_name": "工程造价",
-      "undergrad_major_name": "工程造价",
+      "uid": "hb-mm-2026-power-ee",
+      "junior_major_code": "430108",
+      "junior_major_name": "供用电技术",
+      "undergrad_major_name": "电气工程及其自动化",
       "joint_group": "ligong4",
       "exam_subjects": [
         "政治",
@@ -271,15 +322,15 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "工程造价专科对应工程造价本科；理工4联考组样例。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
-      "uid": "hb-mm-2026-mech-17",
-      "junior_major_code": "460104",
-      "junior_major_name": "机械制造及自动化",
-      "undergrad_major_name": "机械设计制造及其自动化",
+      "uid": "hb-mm-2026-ea-voc-ee",
+      "junior_major_code": "460306",
+      "junior_major_name": "电气自动化技术",
+      "undergrad_major_name": "电气工程及自动化",
       "joint_group": "ligong4",
       "exam_subjects": [
         "政治",
@@ -288,9 +339,26 @@
         "信息技术概论"
       ],
       "policy_year": 2026,
-      "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "机械制造及自动化专科对应机械设计制造及其自动化；理工4联考组样例。"
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
+    },
+    {
+      "uid": "hb-mm-2026-ic-voc-auto",
+      "junior_major_code": "460303",
+      "junior_major_name": "智能控制技术",
+      "undergrad_major_name": "自动化技术与应用",
+      "joint_group": "ligong4",
+      "exam_subjects": [
+        "政治",
+        "英语",
+        "高等数学（一）",
+        "信息技术概论"
+      ],
+      "policy_year": 2026,
+      "source_ref": "河北省教育考试院《2026年普通专升本招生计划及专业对照目录》 https://www.hebeea.edu.cn/c/2026-02-13/491914.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "按招生专业对照目录归类。具体可报专业和招生计划以当年公告为准。"
     },
     {
       "uid": "hb-mm-2026-ec-18",
@@ -359,6 +427,346 @@
       "source_ref": "河北省教育厅普通专升本专业对照参考目录（内置参考样本，报考前请以当年官方公告复核）",
       "verification_status": "sample_reference",
       "note": "现代物流管理专科对应物流管理；经管1联考组样例。"
+    },
+    {
+      "uid": "hb-mm-2025-cs-01",
+      "junior_major_code": "510201",
+      "junior_major_name": "计算机应用技术",
+      "undergrad_major_name": "计算机科学与技术",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "C语言程序设计",
+        "微机原理与接口"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-se-02",
+      "junior_major_code": "510203",
+      "junior_major_name": "软件技术",
+      "undergrad_major_name": "软件工程",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "C语言程序设计",
+        "微机原理与接口"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-ds-03",
+      "junior_major_code": "510205",
+      "junior_major_name": "大数据技术",
+      "undergrad_major_name": "数据科学与大数据技术",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "C语言程序设计",
+        "微机原理与接口"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-iot-04",
+      "junior_major_code": "510102",
+      "junior_major_name": "物联网应用技术",
+      "undergrad_major_name": "物联网工程",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "C语言程序设计",
+        "微机原理与接口"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-net-05",
+      "junior_major_code": "510202",
+      "junior_major_name": "计算机网络技术",
+      "undergrad_major_name": "网络工程",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "C语言程序设计",
+        "微机原理与接口"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-ai-06",
+      "junior_major_code": "510209",
+      "junior_major_name": "人工智能技术应用",
+      "undergrad_major_name": "人工智能",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "C语言程序设计",
+        "微机原理与接口"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-dm-07",
+      "junior_major_code": "510204",
+      "junior_major_name": "数字媒体技术",
+      "undergrad_major_name": "数字媒体技术",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "C语言程序设计",
+        "微机原理与接口"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-sec-08",
+      "junior_major_code": "510207",
+      "junior_major_name": "信息安全技术应用",
+      "undergrad_major_name": "网络空间安全",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "C语言程序设计",
+        "微机原理与接口"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-cloud-09",
+      "junior_major_code": "510206",
+      "junior_major_name": "云计算技术应用",
+      "undergrad_major_name": "计算机科学与技术",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "C语言程序设计",
+        "微机原理与接口"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-eie-10",
+      "junior_major_code": "510101",
+      "junior_major_name": "电子信息工程技术",
+      "undergrad_major_name": "电子信息工程",
+      "joint_group": "ligong4",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "电路",
+        "模拟电子技术"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-comm-11",
+      "junior_major_code": "510301",
+      "junior_major_name": "现代通信技术",
+      "undergrad_major_name": "通信工程",
+      "joint_group": "ligong4",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "电路",
+        "模拟电子技术"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-ea-12",
+      "junior_major_code": "460306",
+      "junior_major_name": "电气自动化技术",
+      "undergrad_major_name": "电气工程及其自动化",
+      "joint_group": "ligong4",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "电路",
+        "模拟电子技术"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-ic-13",
+      "junior_major_code": "460303",
+      "junior_major_name": "智能控制技术",
+      "undergrad_major_name": "自动化",
+      "joint_group": "ligong4",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "电路",
+        "模拟电子技术"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-mechatronics-cs",
+      "junior_major_code": "460301",
+      "junior_major_name": "机电一体化技术",
+      "undergrad_major_name": "计算机科学与技术",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "C语言程序设计",
+        "微机原理与接口"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-iot-se",
+      "junior_major_code": "510102",
+      "junior_major_name": "物联网应用技术",
+      "undergrad_major_name": "软件工程",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "C语言程序设计",
+        "微机原理与接口"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-app-ai",
+      "junior_major_code": "510201",
+      "junior_major_name": "计算机应用技术",
+      "undergrad_major_name": "人工智能",
+      "joint_group": "ligong3",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "C语言程序设计",
+        "微机原理与接口"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-mechatronics-ee",
+      "junior_major_code": "460301",
+      "junior_major_name": "机电一体化技术",
+      "undergrad_major_name": "电气工程及其自动化",
+      "joint_group": "ligong4",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "电路",
+        "模拟电子技术"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-robot-auto",
+      "junior_major_code": "460305",
+      "junior_major_name": "工业机器人技术",
+      "undergrad_major_name": "自动化",
+      "joint_group": "ligong4",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "电路",
+        "模拟电子技术"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-ea-voc-ee",
+      "junior_major_code": "460306",
+      "junior_major_name": "电气自动化技术",
+      "undergrad_major_name": "电气工程及自动化",
+      "joint_group": "ligong4",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "电路",
+        "模拟电子技术"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
+    },
+    {
+      "uid": "hb-mm-2025-ic-voc-auto",
+      "junior_major_code": "460303",
+      "junior_major_name": "智能控制技术",
+      "undergrad_major_name": "自动化技术与应用",
+      "joint_group": "ligong4",
+      "exam_subjects": [
+        "高等数学（一）",
+        "英语",
+        "电路",
+        "模拟电子技术"
+      ],
+      "policy_year": 2025,
+      "source_ref": "河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf；2025 年报考问答 https://gaokao.chsi.com.cn/gkxx/gzzk/gzsb/202502/20250221/2293352877.html ；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。专本配对为相同或相近方向参考，以当年报考条件为准。"
     }
   ],
   "schools": [
@@ -554,17 +962,19 @@
       "tuition_max": 4900,
       "joint_groups": [
         "ligong3",
-        "jingguan1"
+        "jingguan1",
+        "ligong4"
       ],
       "majors": [
         "计算机科学与技术",
         "软件工程",
-        "市场营销"
+        "市场营销",
+        "电气工程及其自动化"
       ],
       "official_url": "https://www.lfnu.edu.cn/",
-      "source_ref": "河北专升本招生院校参考名录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北专升本招生院校参考名录（内置参考样本，报考前请以当年官方公告复核） 补充专业见廊坊师范学院 2026 年普通专升本招生章程 https://www.lfnu.edu.cn/zsk/col/1387947784458/2026/02/14/1771060799079.html。公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "公办本科院校；师范类地方院校。"
+      "note": "公办本科院校；师范类地方院校。 目录兼收历史参考，招生专业按对应年份核对。"
     },
     {
       "uid": "hb-sch-hebeinu",
@@ -604,12 +1014,14 @@
         "计算机科学与技术",
         "数字媒体技术",
         "电子商务",
-        "市场营销"
+        "市场营销",
+        "网络工程",
+        "物联网工程"
       ],
       "official_url": "https://www.hebic.cn/",
-      "source_ref": "河北专升本招生院校参考名录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北专升本招生院校参考名录（内置参考样本，报考前请以当年官方公告复核） 补充专业见河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf。公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "民办本科院校；传媒与数字媒体类参考院校。"
+      "note": "民办本科院校；传媒与数字媒体类参考院校。 目录兼收历史参考，招生专业按对应年份核对。"
     },
     {
       "uid": "hb-sch-hebuet",
@@ -626,12 +1038,14 @@
       "majors": [
         "计算机科学与技术",
         "软件工程",
-        "土木工程"
+        "土木工程",
+        "电子信息工程",
+        "通信工程"
       ],
       "official_url": "https://www.hebuet.edu.cn/",
-      "source_ref": "河北专升本招生院校参考名录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北专升本招生院校参考名录（内置参考样本，报考前请以当年官方公告复核） 补充专业见河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf。公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "民办本科院校；工程技术类参考院校。"
+      "note": "民办本科院校；工程技术类参考院校。 目录兼收历史参考，招生专业按对应年份核对。"
     },
     {
       "uid": "hb-sch-yit",
@@ -643,17 +1057,19 @@
       "tuition_max": 26000,
       "joint_groups": [
         "ligong3",
-        "jingguan1"
+        "jingguan1",
+        "ligong4"
       ],
       "majors": [
         "计算机科学与技术",
         "软件工程",
-        "会计学"
+        "会计学",
+        "自动化"
       ],
       "official_url": "https://www.yit.edu.cn/",
-      "source_ref": "河北专升本招生院校参考名录（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北专升本招生院校参考名录（内置参考样本，报考前请以当年官方公告复核） 补充专业见河北省教育考试院《2025年普通专升本招生计划（普通考生类）》 https://www.tmi.edu.cn/uploads/2025/02/210958582594.pdf。公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "民办本科院校；京津冀应用型本科。"
+      "note": "民办本科院校；京津冀应用型本科。 目录兼收历史参考，招生专业按对应年份核对。"
     },
     {
       "uid": "hb-sch-hbkj",
@@ -764,6 +1180,89 @@
       "source_ref": "河北专升本招生院校参考名录（内置参考样本，报考前请以当年官方公告复核）",
       "verification_status": "sample_reference",
       "note": "独立学院；工科类参考院校。"
+    },
+    {
+      "uid": "hb-sch-czjtu",
+      "school_code": "14202",
+      "name": "沧州交通学院",
+      "city": "沧州",
+      "school_type": "private",
+      "tuition_min": 21000,
+      "tuition_max": 21000,
+      "joint_groups": [
+        "ligong3",
+        "ligong4"
+      ],
+      "majors": [
+        "软件工程",
+        "物联网工程",
+        "电气工程及其自动化",
+        "自动化"
+      ],
+      "official_url": "https://zsb.czjtu.edu.cn/info/1177/5958.htm",
+      "source_ref": "沧州交通学院 2026 年普通专升本招生章程 https://zsb.czjtu.edu.cn/info/1177/5958.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025、2026 年两组均有招生。学费取 2026 年章程所列的这四个专业。"
+    },
+    {
+      "uid": "hb-sch-hbwe",
+      "school_code": "10085",
+      "name": "河北水利电力学院",
+      "city": "沧州",
+      "school_type": "public",
+      "tuition_min": 4900,
+      "tuition_max": 4900,
+      "joint_groups": [
+        "ligong3",
+        "ligong4"
+      ],
+      "majors": [
+        "软件工程",
+        "电气工程及其自动化",
+        "自动化"
+      ],
+      "official_url": "https://www.hbwe.edu.cn/xxgkw/info/1421/2950.htm",
+      "source_ref": "河北水利电力学院 2025 年普通专升本招生章程 https://www.hbwe.edu.cn/xxgkw/info/1421/2950.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "所列专业为 2025 年招生记录，查阅 2026 年计划时以该年章程为准。"
+    },
+    {
+      "uid": "hb-sch-hebiace",
+      "school_code": "10084",
+      "name": "河北建筑工程学院",
+      "city": "张家口",
+      "school_type": "public",
+      "tuition_min": 4900,
+      "tuition_max": 4900,
+      "joint_groups": [
+        "ligong3"
+      ],
+      "majors": [
+        "物联网工程"
+      ],
+      "official_url": "https://zs.hebiace.edu.cn/info/1033/1561.htm",
+      "source_ref": "河北建筑工程学院 2026 年普通专升本招生章程 https://zs.hebiace.edu.cn/info/1033/1561.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025、2026 年均有物联网工程招生。"
+    },
+    {
+      "uid": "hb-sch-tstc",
+      "school_code": "10099",
+      "name": "唐山师范学院",
+      "city": "唐山",
+      "school_type": "public",
+      "tuition_min": 4900,
+      "tuition_max": 4900,
+      "joint_groups": [
+        "ligong3"
+      ],
+      "majors": [
+        "计算机科学与技术"
+      ],
+      "official_url": "https://bkzs.tstc.edu.cn/info/1012/1219.htm",
+      "source_ref": "唐山师范学院 2026 年普通专升本招生章程 https://bkzs.tstc.edu.cn/info/1012/1219.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "2025、2026 年均有计算机科学与技术招生。"
     }
   ],
   "score_lines": [
@@ -910,12 +1409,12 @@
       "school_uid": null,
       "candidate_category": "ordinary",
       "line_type": "provincial_control",
-      "score": 200,
+      "score": 216,
       "full_score": 500,
       "plan_count": null,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院 2025 年录取控制分数线（河北水利电力学院转载） https://zsb.hbwe.edu.cn/info/1007/5551.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "理工3联考组 普通考生 省控线参考样本。"
+      "note": "2025 年联考专业录取控制分数线。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。退役大学生士兵按当年免试及专业综合（职业适应性）考核规则执行，见院校招生章程。"
     },
     {
       "uid": "hb-line-2025-ligong3-ctrl-sp",
@@ -925,27 +1424,12 @@
       "school_uid": null,
       "candidate_category": "special_poor",
       "line_type": "provincial_control",
-      "score": 180,
+      "score": 214,
       "full_score": 500,
       "plan_count": null,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院 2025 年录取控制分数线（河北水利电力学院转载） https://zsb.hbwe.edu.cn/info/1007/5551.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "理工3联考组 原建档立卡贫困家庭毕业生专项 省控线参考样本。"
-    },
-    {
-      "uid": "hb-line-2025-ligong3-ctrl-rs",
-      "year": 2025,
-      "joint_group": "ligong3",
-      "undergrad_major": "联考组通用",
-      "school_uid": null,
-      "candidate_category": "retired_soldier",
-      "line_type": "provincial_control",
-      "score": 160,
-      "full_score": 500,
-      "plan_count": null,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 退役大学生士兵专项 省控线参考样本。"
+      "note": "2025 年联考专业录取控制分数线。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。退役大学生士兵按当年免试及专业综合（职业适应性）考核规则执行，见院校招生章程。"
     },
     {
       "uid": "hb-line-2025-ligong4-ctrl-ord",
@@ -955,12 +1439,12 @@
       "school_uid": null,
       "candidate_category": "ordinary",
       "line_type": "provincial_control",
-      "score": 195,
+      "score": 201,
       "full_score": 500,
       "plan_count": null,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院 2025 年录取控制分数线（河北水利电力学院转载） https://zsb.hbwe.edu.cn/info/1007/5551.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "理工4联考组 普通考生 省控线参考样本。"
+      "note": "2025 年联考专业录取控制分数线。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。退役大学生士兵按当年免试及专业综合（职业适应性）考核规则执行，见院校招生章程。"
     },
     {
       "uid": "hb-line-2025-ligong4-ctrl-sp",
@@ -970,27 +1454,12 @@
       "school_uid": null,
       "candidate_category": "special_poor",
       "line_type": "provincial_control",
-      "score": 175,
+      "score": 199,
       "full_score": 500,
       "plan_count": null,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院 2025 年录取控制分数线（河北水利电力学院转载） https://zsb.hbwe.edu.cn/info/1007/5551.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "理工4联考组 原建档立卡贫困家庭毕业生专项 省控线参考样本。"
-    },
-    {
-      "uid": "hb-line-2025-ligong4-ctrl-rs",
-      "year": 2025,
-      "joint_group": "ligong4",
-      "undergrad_major": "联考组通用",
-      "school_uid": null,
-      "candidate_category": "retired_soldier",
-      "line_type": "provincial_control",
-      "score": 155,
-      "full_score": 500,
-      "plan_count": null,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工4联考组 退役大学生士兵专项 省控线参考样本。"
+      "note": "2025 年联考专业录取控制分数线。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。退役大学生士兵按当年免试及专业综合（职业适应性）考核规则执行，见院校招生章程。"
     },
     {
       "uid": "hb-line-2025-jingguan1-ctrl-ord",
@@ -1045,12 +1514,12 @@
       "school_uid": null,
       "candidate_category": "ordinary",
       "line_type": "provincial_control",
-      "score": 215,
+      "score": 303,
       "full_score": 500,
       "plan_count": null,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院 2026 年各联考专业录取控制分数线（公告转载） https://news.huanbohainews.com.cn/2026-05/20/content_50525457.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "理工3联考组 普通考生 省控线参考样本。"
+      "note": "2026 年联考专业录取控制分数线。退役大学生士兵按当年免试及专业综合（职业适应性）考核规则执行，见院校招生章程。"
     },
     {
       "uid": "hb-line-2026-ligong3-ctrl-sp",
@@ -1060,27 +1529,12 @@
       "school_uid": null,
       "candidate_category": "special_poor",
       "line_type": "provincial_control",
-      "score": 195,
+      "score": 300,
       "full_score": 500,
       "plan_count": null,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院 2026 年各联考专业录取控制分数线（公告转载） https://news.huanbohainews.com.cn/2026-05/20/content_50525457.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "理工3联考组 原建档立卡贫困家庭毕业生专项 省控线参考样本。"
-    },
-    {
-      "uid": "hb-line-2026-ligong3-ctrl-rs",
-      "year": 2026,
-      "joint_group": "ligong3",
-      "undergrad_major": "联考组通用",
-      "school_uid": null,
-      "candidate_category": "retired_soldier",
-      "line_type": "provincial_control",
-      "score": 175,
-      "full_score": 500,
-      "plan_count": null,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 退役大学生士兵专项 省控线参考样本。"
+      "note": "2026 年联考专业录取控制分数线。退役大学生士兵按当年免试及专业综合（职业适应性）考核规则执行，见院校招生章程。"
     },
     {
       "uid": "hb-line-2026-ligong4-ctrl-ord",
@@ -1090,12 +1544,12 @@
       "school_uid": null,
       "candidate_category": "ordinary",
       "line_type": "provincial_control",
-      "score": 205,
+      "score": 268,
       "full_score": 500,
       "plan_count": null,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院 2026 年各联考专业录取控制分数线（公告转载） https://news.huanbohainews.com.cn/2026-05/20/content_50525457.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "理工4联考组 普通考生 省控线参考样本。"
+      "note": "2026 年联考专业录取控制分数线。退役大学生士兵按当年免试及专业综合（职业适应性）考核规则执行，见院校招生章程。"
     },
     {
       "uid": "hb-line-2026-ligong4-ctrl-sp",
@@ -1105,27 +1559,12 @@
       "school_uid": null,
       "candidate_category": "special_poor",
       "line_type": "provincial_control",
-      "score": 185,
+      "score": 238,
       "full_score": 500,
       "plan_count": null,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
+      "source_ref": "河北省教育考试院 2026 年各联考专业录取控制分数线（公告转载） https://news.huanbohainews.com.cn/2026-05/20/content_50525457.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
       "verification_status": "sample_reference",
-      "note": "理工4联考组 原建档立卡贫困家庭毕业生专项 省控线参考样本。"
-    },
-    {
-      "uid": "hb-line-2026-ligong4-ctrl-rs",
-      "year": 2026,
-      "joint_group": "ligong4",
-      "undergrad_major": "联考组通用",
-      "school_uid": null,
-      "candidate_category": "retired_soldier",
-      "line_type": "provincial_control",
-      "score": 165,
-      "full_score": 500,
-      "plan_count": null,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工4联考组 退役大学生士兵专项 省控线参考样本。"
+      "note": "2026 年联考专业录取控制分数线。退役大学生士兵按当年免试及专业综合（职业适应性）考核规则执行，见院校招生章程。"
     },
     {
       "uid": "hb-line-2026-jingguan1-ctrl-ord",
@@ -1203,66 +1642,6 @@
       "note": "理工3联考组 计算机科学与技术 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
     },
     {
-      "uid": "hb-line-2025-hebust-cs-filing",
-      "year": 2025,
-      "joint_group": "ligong3",
-      "undergrad_major": "计算机科学与技术",
-      "school_uid": "hb-sch-hebust",
-      "candidate_category": "ordinary",
-      "line_type": "filing_min",
-      "score": 345,
-      "full_score": 500,
-      "plan_count": 80,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 计算机科学与技术 投档最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2025-hebust-cs-admission",
-      "year": 2025,
-      "joint_group": "ligong3",
-      "undergrad_major": "计算机科学与技术",
-      "school_uid": "hb-sch-hebust",
-      "candidate_category": "ordinary",
-      "line_type": "admission_min",
-      "score": 358,
-      "full_score": 500,
-      "plan_count": 80,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 计算机科学与技术 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2026-hebust-cs-filing",
-      "year": 2026,
-      "joint_group": "ligong3",
-      "undergrad_major": "计算机科学与技术",
-      "school_uid": "hb-sch-hebust",
-      "candidate_category": "ordinary",
-      "line_type": "filing_min",
-      "score": 360,
-      "full_score": 500,
-      "plan_count": 80,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 计算机科学与技术 投档最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2026-hebust-cs-admission",
-      "year": 2026,
-      "joint_group": "ligong3",
-      "undergrad_major": "计算机科学与技术",
-      "school_uid": "hb-sch-hebust",
-      "candidate_category": "ordinary",
-      "line_type": "admission_min",
-      "score": 373,
-      "full_score": 500,
-      "plan_count": 80,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 计算机科学与技术 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
       "uid": "hb-line-2024-stdu-se-filing",
       "year": 2024,
       "joint_group": "ligong3",
@@ -1286,66 +1665,6 @@
       "candidate_category": "ordinary",
       "line_type": "admission_min",
       "score": 331,
-      "full_score": 500,
-      "plan_count": 70,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 软件工程 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2025-stdu-se-filing",
-      "year": 2025,
-      "joint_group": "ligong3",
-      "undergrad_major": "软件工程",
-      "school_uid": "hb-sch-stdu",
-      "candidate_category": "ordinary",
-      "line_type": "filing_min",
-      "score": 335,
-      "full_score": 500,
-      "plan_count": 70,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 软件工程 投档最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2025-stdu-se-admission",
-      "year": 2025,
-      "joint_group": "ligong3",
-      "undergrad_major": "软件工程",
-      "school_uid": "hb-sch-stdu",
-      "candidate_category": "ordinary",
-      "line_type": "admission_min",
-      "score": 347,
-      "full_score": 500,
-      "plan_count": 70,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 软件工程 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2026-stdu-se-filing",
-      "year": 2026,
-      "joint_group": "ligong3",
-      "undergrad_major": "软件工程",
-      "school_uid": "hb-sch-stdu",
-      "candidate_category": "ordinary",
-      "line_type": "filing_min",
-      "score": 350,
-      "full_score": 500,
-      "plan_count": 70,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 软件工程 投档最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2026-stdu-se-admission",
-      "year": 2026,
-      "joint_group": "ligong3",
-      "undergrad_major": "软件工程",
-      "school_uid": "hb-sch-stdu",
-      "candidate_category": "ordinary",
-      "line_type": "admission_min",
-      "score": 362,
       "full_score": 500,
       "plan_count": 70,
       "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
@@ -1383,66 +1702,6 @@
       "note": "理工3联考组 计算机科学与技术 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
     },
     {
-      "uid": "hb-line-2025-hebust-lg-cs-filing",
-      "year": 2025,
-      "joint_group": "ligong3",
-      "undergrad_major": "计算机科学与技术",
-      "school_uid": "hb-sch-hebust-lg",
-      "candidate_category": "ordinary",
-      "line_type": "filing_min",
-      "score": 265,
-      "full_score": 500,
-      "plan_count": 60,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 计算机科学与技术 投档最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2025-hebust-lg-cs-admission",
-      "year": 2025,
-      "joint_group": "ligong3",
-      "undergrad_major": "计算机科学与技术",
-      "school_uid": "hb-sch-hebust-lg",
-      "candidate_category": "ordinary",
-      "line_type": "admission_min",
-      "score": 275,
-      "full_score": 500,
-      "plan_count": 60,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 计算机科学与技术 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2026-hebust-lg-cs-filing",
-      "year": 2026,
-      "joint_group": "ligong3",
-      "undergrad_major": "计算机科学与技术",
-      "school_uid": "hb-sch-hebust-lg",
-      "candidate_category": "ordinary",
-      "line_type": "filing_min",
-      "score": 275,
-      "full_score": 500,
-      "plan_count": 60,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 计算机科学与技术 投档最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2026-hebust-lg-cs-admission",
-      "year": 2026,
-      "joint_group": "ligong3",
-      "undergrad_major": "计算机科学与技术",
-      "school_uid": "hb-sch-hebust-lg",
-      "candidate_category": "ordinary",
-      "line_type": "admission_min",
-      "score": 286,
-      "full_score": 500,
-      "plan_count": 60,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 计算机科学与技术 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
       "uid": "hb-line-2024-hebic-cs-filing",
       "year": 2024,
       "joint_group": "ligong3",
@@ -1466,66 +1725,6 @@
       "candidate_category": "ordinary",
       "line_type": "admission_min",
       "score": 218,
-      "full_score": 500,
-      "plan_count": 45,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 计算机科学与技术 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2025-hebic-cs-filing",
-      "year": 2025,
-      "joint_group": "ligong3",
-      "undergrad_major": "计算机科学与技术",
-      "school_uid": "hb-sch-hebic",
-      "candidate_category": "ordinary",
-      "line_type": "filing_min",
-      "score": 220,
-      "full_score": 500,
-      "plan_count": 45,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 计算机科学与技术 投档最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2025-hebic-cs-admission",
-      "year": 2025,
-      "joint_group": "ligong3",
-      "undergrad_major": "计算机科学与技术",
-      "school_uid": "hb-sch-hebic",
-      "candidate_category": "ordinary",
-      "line_type": "admission_min",
-      "score": 229,
-      "full_score": 500,
-      "plan_count": 45,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 计算机科学与技术 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2026-hebic-cs-filing",
-      "year": 2026,
-      "joint_group": "ligong3",
-      "undergrad_major": "计算机科学与技术",
-      "school_uid": "hb-sch-hebic",
-      "candidate_category": "ordinary",
-      "line_type": "filing_min",
-      "score": 230,
-      "full_score": 500,
-      "plan_count": 45,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工3联考组 计算机科学与技术 投档最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2026-hebic-cs-admission",
-      "year": 2026,
-      "joint_group": "ligong3",
-      "undergrad_major": "计算机科学与技术",
-      "school_uid": "hb-sch-hebic",
-      "candidate_category": "ordinary",
-      "line_type": "admission_min",
-      "score": 240,
       "full_score": 500,
       "plan_count": 45,
       "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
@@ -1563,66 +1762,6 @@
       "note": "理工4联考组 土木工程 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
     },
     {
-      "uid": "hb-line-2025-hebau-civil-filing",
-      "year": 2025,
-      "joint_group": "ligong4",
-      "undergrad_major": "土木工程",
-      "school_uid": "hb-sch-hebau",
-      "candidate_category": "ordinary",
-      "line_type": "filing_min",
-      "score": 312,
-      "full_score": 500,
-      "plan_count": 65,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工4联考组 土木工程 投档最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2025-hebau-civil-admission",
-      "year": 2025,
-      "joint_group": "ligong4",
-      "undergrad_major": "土木工程",
-      "school_uid": "hb-sch-hebau",
-      "candidate_category": "ordinary",
-      "line_type": "admission_min",
-      "score": 323,
-      "full_score": 500,
-      "plan_count": 65,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工4联考组 土木工程 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2026-hebau-civil-filing",
-      "year": 2026,
-      "joint_group": "ligong4",
-      "undergrad_major": "土木工程",
-      "school_uid": "hb-sch-hebau",
-      "candidate_category": "ordinary",
-      "line_type": "filing_min",
-      "score": 325,
-      "full_score": 500,
-      "plan_count": 65,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工4联考组 土木工程 投档最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2026-hebau-civil-admission",
-      "year": 2026,
-      "joint_group": "ligong4",
-      "undergrad_major": "土木工程",
-      "school_uid": "hb-sch-hebau",
-      "candidate_category": "ordinary",
-      "line_type": "admission_min",
-      "score": 337,
-      "full_score": 500,
-      "plan_count": 65,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工4联考组 土木工程 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
       "uid": "hb-line-2024-ncst-qg-civil-filing",
       "year": 2024,
       "joint_group": "ligong4",
@@ -1646,66 +1785,6 @@
       "candidate_category": "ordinary",
       "line_type": "admission_min",
       "score": 238,
-      "full_score": 500,
-      "plan_count": 50,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工4联考组 土木工程 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2025-ncst-qg-civil-filing",
-      "year": 2025,
-      "joint_group": "ligong4",
-      "undergrad_major": "土木工程",
-      "school_uid": "hb-sch-ncst-qg",
-      "candidate_category": "ordinary",
-      "line_type": "filing_min",
-      "score": 240,
-      "full_score": 500,
-      "plan_count": 50,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工4联考组 土木工程 投档最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2025-ncst-qg-civil-admission",
-      "year": 2025,
-      "joint_group": "ligong4",
-      "undergrad_major": "土木工程",
-      "school_uid": "hb-sch-ncst-qg",
-      "candidate_category": "ordinary",
-      "line_type": "admission_min",
-      "score": 249,
-      "full_score": 500,
-      "plan_count": 50,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工4联考组 土木工程 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2026-ncst-qg-civil-filing",
-      "year": 2026,
-      "joint_group": "ligong4",
-      "undergrad_major": "土木工程",
-      "school_uid": "hb-sch-ncst-qg",
-      "candidate_category": "ordinary",
-      "line_type": "filing_min",
-      "score": 250,
-      "full_score": 500,
-      "plan_count": 50,
-      "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
-      "verification_status": "sample_reference",
-      "note": "理工4联考组 土木工程 投档最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
-    },
-    {
-      "uid": "hb-line-2026-ncst-qg-civil-admission",
-      "year": 2026,
-      "joint_group": "ligong4",
-      "undergrad_major": "土木工程",
-      "school_uid": "hb-sch-ncst-qg",
-      "candidate_category": "ordinary",
-      "line_type": "admission_min",
-      "score": 260,
       "full_score": 500,
       "plan_count": 50,
       "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
@@ -1891,6 +1970,711 @@
       "source_ref": "河北省教育考试院及院校历年专升本分数线参考（内置参考样本，报考前请以当年官方公告复核）",
       "verification_status": "sample_reference",
       "note": "经管1联考组 电子商务 录取最低分参考样本；同分排序及征集志愿口径以当年官方公告为准。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-czjtu-se-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "软件工程",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 363,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-czjtu-se-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "软件工程",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 343,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2026-ligong3-czjtu-se-ord-filing-min",
+      "year": 2026,
+      "joint_group": "ligong3",
+      "undergrad_major": "软件工程",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 373,
+      "full_score": 500,
+      "plan_count": 230,
+      "source_ref": "河北省教育考试院 2026 年一志愿平行投档情况统计（转载） https://www.zjbks.com/news/2026/9323.html；计划见沧州交通学院 2026 年普通专升本招生章程 https://zsb.czjtu.edu.cn/info/1177/5958.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-czjtu-iot-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "物联网工程",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 348,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-czjtu-iot-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "物联网工程",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 329,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-hbwe-se-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "软件工程",
+      "school_uid": "hb-sch-hbwe",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 401,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-hbwe-se-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "软件工程",
+      "school_uid": "hb-sch-hbwe",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 377,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-hebiace-iot-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "物联网工程",
+      "school_uid": "hb-sch-hebiace",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 397,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-hebtu-cs-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-hebtu",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 413,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-hebtu-cs-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-hebtu",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 404,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2026-ligong3-hebtu-cs-ord-filing-min",
+      "year": 2026,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-hebtu",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 419,
+      "full_score": 500,
+      "plan_count": 140,
+      "source_ref": "河北省教育考试院 2026 年一志愿平行投档情况统计（转载） https://www.zjbks.com/news/2026/9323.html；计划见河北师范大学 2026 年普通专升本招生简章 https://zsjyc.hebtu.edu.cn/zsw/a/2026/02/18/17CEC8307F6F4F1B9A73848FD99E290F.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-tstc-cs-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-tstc",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 404,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-tstc-cs-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-tstc",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 385,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2026-ligong3-tstc-cs-ord-filing-min",
+      "year": 2026,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-tstc",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 411,
+      "full_score": 500,
+      "plan_count": 47,
+      "source_ref": "河北省教育考试院 2026 年一志愿平行投档情况统计（转载） https://www.zjbks.com/news/2026/9323.html；计划见唐山师范学院 2026 年普通专升本招生章程 https://bkzs.tstc.edu.cn/info/1012/1219.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-hebic-cs-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-hebic",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 379,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-hebic-cs-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-hebic",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 355,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-yit-cs-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-yit",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 296,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-yit-cs-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-yit",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 267,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2026-ligong3-yit-cs-ord-filing-min",
+      "year": 2026,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-yit",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 352,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2026 年一志愿平行投档情况统计（转载） https://www.zjbks.com/news/2026/9323.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-ncst-qg-cs-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-ncst-qg",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 242,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-ncst-qg-cs-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-ncst-qg",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 221,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2026-ligong3-ncst-qg-cs-ord-filing-min",
+      "year": 2026,
+      "joint_group": "ligong3",
+      "undergrad_major": "计算机科学与技术",
+      "school_uid": "hb-sch-ncst-qg",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 342,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2026 年一志愿平行投档情况统计（转载） https://www.zjbks.com/news/2026/9323.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-czjtu-ee-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "电气工程及其自动化",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 343,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-czjtu-ee-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "电气工程及其自动化",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 349,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2026-ligong4-czjtu-ee-ord-filing-min",
+      "year": 2026,
+      "joint_group": "ligong4",
+      "undergrad_major": "电气工程及其自动化",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 362,
+      "full_score": 500,
+      "plan_count": 250,
+      "source_ref": "河北省教育考试院 2026 年一志愿平行投档情况统计（转载） https://www.zjbks.com/news/2026/9323.html；计划见沧州交通学院 2026 年普通专升本招生章程 https://zsb.czjtu.edu.cn/info/1177/5958.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-czjtu-auto-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "自动化",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 301,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-czjtu-auto-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "自动化",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 319,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2026-ligong4-czjtu-auto-ord-filing-min",
+      "year": 2026,
+      "joint_group": "ligong4",
+      "undergrad_major": "自动化",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 319,
+      "full_score": 500,
+      "plan_count": 270,
+      "source_ref": "河北省教育考试院 2026 年一志愿平行投档情况统计（转载） https://www.zjbks.com/news/2026/9323.html；计划见沧州交通学院 2026 年普通专升本招生章程 https://zsb.czjtu.edu.cn/info/1177/5958.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-hbwe-ee-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "电气工程及其自动化",
+      "school_uid": "hb-sch-hbwe",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 432,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-hbwe-ee-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "电气工程及其自动化",
+      "school_uid": "hb-sch-hbwe",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 410,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-hbwe-auto-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "自动化",
+      "school_uid": "hb-sch-hbwe",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 407,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-hbwe-auto-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "自动化",
+      "school_uid": "hb-sch-hbwe",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 397,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-lfnu-ee-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "电气工程及其自动化",
+      "school_uid": "hb-sch-lfnu",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 399,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-lfnu-ee-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "电气工程及其自动化",
+      "school_uid": "hb-sch-lfnu",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 385,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2026-ligong4-lfnu-ee-ord-filing-min",
+      "year": 2026,
+      "joint_group": "ligong4",
+      "undergrad_major": "电气工程及其自动化",
+      "school_uid": "hb-sch-lfnu",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 411,
+      "full_score": 500,
+      "plan_count": 40,
+      "source_ref": "河北省教育考试院 2026 年一志愿平行投档情况统计（转载） https://www.zjbks.com/news/2026/9323.html；计划见廊坊师范学院 2026 年普通专升本招生章程 https://www.lfnu.edu.cn/zsk/col/1387947784458/2026/02/14/1771060799079.html；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-hebuet-eie-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "电子信息工程",
+      "school_uid": "hb-sch-hebuet",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 258,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-hebuet-eie-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "电子信息工程",
+      "school_uid": "hb-sch-hebuet",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 301,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-hebuet-comm-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "通信工程",
+      "school_uid": "hb-sch-hebuet",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 226,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-hebuet-comm-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "通信工程",
+      "school_uid": "hb-sch-hebuet",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 287,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-yit-auto-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "自动化",
+      "school_uid": "hb-sch-yit",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 269,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-yit-auto-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "自动化",
+      "school_uid": "hb-sch-yit",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 298,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-hbkj-ee-ord-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "电气工程及其自动化",
+      "school_uid": "hb-sch-hbkj",
+      "candidate_category": "ordinary",
+      "line_type": "filing_min",
+      "score": 201,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094802_54750.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-hbkj-ee-poor-filing-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "电气工程及其自动化",
+      "school_uid": "hb-sch-hbkj",
+      "candidate_category": "special_poor",
+      "line_type": "filing_min",
+      "score": 249,
+      "full_score": 500,
+      "plan_count": null,
+      "source_ref": "河北省教育考试院 2025 年一志愿平行投档情况统计（转载） https://imgbdb3.bendibao.com/lfbdb/edu/20265/19/2026519094815_21348.pdf；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "一志愿平行投档最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-czjtu-se-ord-admission-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "软件工程",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "ordinary",
+      "line_type": "admission_min",
+      "score": 363,
+      "full_score": 500,
+      "plan_count": 210,
+      "source_ref": "沧州交通学院历年普通专升本录取分数及招生计划 https://zsb.czjtu.edu.cn/info/1177/5959.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "院校公布的录取最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong3-czjtu-iot-ord-admission-min",
+      "year": 2025,
+      "joint_group": "ligong3",
+      "undergrad_major": "物联网工程",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "ordinary",
+      "line_type": "admission_min",
+      "score": 348,
+      "full_score": 500,
+      "plan_count": 230,
+      "source_ref": "沧州交通学院历年普通专升本录取分数及招生计划 https://zsb.czjtu.edu.cn/info/1177/5959.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "院校公布的录取最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-czjtu-ee-ord-admission-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "电气工程及其自动化",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "ordinary",
+      "line_type": "admission_min",
+      "score": 343,
+      "full_score": 500,
+      "plan_count": 210,
+      "source_ref": "沧州交通学院历年普通专升本录取分数及招生计划 https://zsb.czjtu.edu.cn/info/1177/5959.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "院校公布的录取最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
+    },
+    {
+      "uid": "hb-line-2025-ligong4-czjtu-auto-ord-admission-min",
+      "year": 2025,
+      "joint_group": "ligong4",
+      "undergrad_major": "自动化",
+      "school_uid": "hb-sch-czjtu",
+      "candidate_category": "ordinary",
+      "line_type": "admission_min",
+      "score": 301,
+      "full_score": 500,
+      "plan_count": 260,
+      "source_ref": "沧州交通学院历年普通专升本录取分数及招生计划 https://zsb.czjtu.edu.cn/info/1177/5959.htm；公开参考数据，报考以河北省教育考试院当年公告为准。",
+      "verification_status": "sample_reference",
+      "note": "院校公布的录取最低分。2025 年沿用当年联考专业口径，理工 3/4 标签仅用于跨年查阅。"
     }
   ]
 }

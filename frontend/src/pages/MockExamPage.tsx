@@ -42,7 +42,6 @@ import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { ScratchpadCanvas } from "@/components/ScratchpadCanvas";
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { InkVerdictStamp } from "@/components/SketchCraft";
-import { StudyFlowBar } from "@/components/StudyFlowBar";
 import type { CrystalPalette } from "@/lib/crystalThree";
 
 const COMPASS_PALETTE: CrystalPalette = {
@@ -246,6 +245,16 @@ export function MockExamPage() {
   const showToast = useCallback((type: "ok" | "warn" | "err", text: string) => {
     setNotice({ type, text });
   }, []);
+
+  const batchWrongMutation = useMutation({
+    mutationFn: (questionIds: number[]) => api.batchAddWrongBook({ question_ids: questionIds }),
+    onSuccess: (res) => {
+      showToast("ok", `已将本次 ${res.total} 道错题批量收录至错题本（新增 ${res.added_count} / 更新 ${res.updated_count}）`);
+      void qc.invalidateQueries({ queryKey: ["wrong-book"] });
+      void qc.invalidateQueries({ queryKey: ["subjects"] });
+    },
+    onError: (err) => showToast("err", getErrorMessage(err)),
+  });
 
   // 1. 生成试卷
   const generatePaperMutation = useMutation({
@@ -489,12 +498,6 @@ export function MockExamPage() {
 
   return (
     <div className="space-y-4">
-      {view !== "exam" && (
-        <StudyFlowBar
-          current="mock-exam"
-          hint="交卷复盘后可一键跳转薄弱学科刷题或错题攻克"
-        />
-      )}
       {/* 顶部全局提示条 */}
       <AnimatePresence>
         {notice && (
@@ -1269,19 +1272,35 @@ export function MockExamPage() {
                       未交卷科目答案严格屏蔽；已交卷科目的主观题可直接在下方对照参考答案与采分点完成自评复核。
                     </p>
                     <div className="flex flex-wrap gap-2 pt-1">
+                      {(() => {
+                        const wrongQids = Array.from(
+                          new Set(
+                            report.sections.flatMap((sec) =>
+                              (sec.items ?? [])
+                                .filter((it) => it.grading_status === "wrong" || it.grading_status === "partial")
+                                .map((it) => it.question_id)
+                            )
+                          )
+                        );
+                        return wrongQids.length > 0 ? (
+                          <button
+                            type="button"
+                            disabled={batchWrongMutation.isPending}
+                            onClick={() => batchWrongMutation.mutate(wrongQids)}
+                            className="px-3.5 py-1.5 zsb-btn-ink text-[12px] disabled:opacity-45"
+                          >
+                            {batchWrongMutation.isPending
+                              ? "收录中..."
+                              : `一键将本次 ${wrongQids.length} 道错题入错题本`}
+                          </button>
+                        ) : null;
+                      })()}
                       <button
                         type="button"
                         onClick={() => navigate("/wrong-book")}
-                        className="px-3 py-1 zsb-btn-soft text-[11.5px]"
+                        className="px-3 py-1.5 zsb-btn-soft text-[12px]"
                       >
-                        去错题本攻克错题
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => navigate("/practice")}
-                        className="px-3 py-1 zsb-btn-soft text-[11.5px]"
-                      >
-                        专项刷题补弱
+                        去错题本重练
                       </button>
                     </div>
                   </div>

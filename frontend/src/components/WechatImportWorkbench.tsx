@@ -31,6 +31,7 @@ import {
   hasTauriBridge,
   openWechatApp,
   payloadToFile,
+  pickWechatFilesDesktop,
   readLocalImportFile,
   readLocalImportFilesBatch,
   scanLocalWechatFiles,
@@ -245,6 +246,20 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
   const handleOpenWechat = async () => {
     setErrorMsg(null);
     setWechatJumpHint(null);
+    if (canScanPcWechat) {
+      try {
+        const picked = await pickWechatFilesDesktop();
+        if (picked.length > 0) {
+          enqueuePendingFiles(picked);
+          setTab("file");
+          setWechatJumpHint(`已从微信目录选取 ${picked.length} 份资料，正在自动解析…`);
+          return;
+        }
+        return;
+      } catch {
+        // 回退到直接打开微信客户端
+      }
+    }
     const res = await openWechatApp();
     if (!res.ok) {
       setErrorMsg(res.error || "未能直接打开微信，请确认本机已安装微信或手动切换到微信");
@@ -510,55 +525,71 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
 
   return (
     <section id="wechat-import-panel" className="zsb-facet-panel p-4 sm:p-5 md:p-6 space-y-4">
-      {/* 头部标题与 AI 增强配置入口 */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono-index text-[10px] px-2 py-0.5 bg-[var(--zsb-sage)]/15 text-[var(--zsb-sage)] border border-[var(--zsb-sage)]/35 font-semibold">
-              WECHAT DIRECT INGEST · 离线规则优先
-            </span>
-            <span className="font-mono-index text-[10px] text-[var(--zsb-text-muted)]">
-              聊天记录 · 微信收藏 · PDF / Word / 图片
-            </span>
+      {/* 头部标题与固定「去微信选文件 / 从本地直选」主入口 */}
+      <div className="space-y-3">
+        <div className="flex items-start justify-between gap-2">
+          <div className="space-y-0.5 min-w-0">
+            <h2 className="font-editorial text-[17.5px] sm:text-[19px] font-bold text-[var(--zsb-ink)] flex items-center gap-2">
+              <MessageSquareText className="w-4 h-4 text-[var(--zsb-sage)] shrink-0" />
+              微信资料导入
+            </h2>
+            <p className="text-[12px] text-[var(--zsb-text-secondary)]">
+              离线优先解析聊天记录、PDF、Word、图片与共享包
+            </p>
           </div>
-          <h2 className="font-editorial text-[17.5px] sm:text-[19px] font-bold text-[var(--zsb-ink)] flex items-center gap-2">
-            <MessageSquareText className="w-4 h-4 text-[var(--zsb-sage)] shrink-0" />
-            微信资料全通路导入台
-          </h2>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => navigate("/ai-tools")}
+              className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1"
+              title="配置或管理 AI 号池"
+            >
+              <Sparkles className={`w-3.5 h-3.5 ${poolActive ? "text-[var(--zsb-sage)]" : "text-[var(--zsb-warm)]"}`} />
+              <span className="hidden sm:inline">{poolActive ? "号池已就绪" : "AI 号池"}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setAiPanelOpen((v) => !v)}
+              className={`zsb-btn-soft p-1.5 sm:px-2.5 sm:py-1.5 text-[11.5px] inline-flex items-center gap-1 ${
+                aiCfg.api_key.trim() ? "border-[var(--zsb-accent)]/60 text-[var(--zsb-accent)]" : ""
+              }`}
+              title="自带单 Key 设置"
+            >
+              <Settings2 className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">单 Key</span>
+            </button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {poolActive ? (
-            <button
-              type="button"
-              onClick={() => navigate("/ai-tools")}
-              className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5 border-[var(--zsb-sage)]/55 text-[var(--zsb-sage)] font-medium"
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>统一号池已就绪 · 管理</span>
-            </button>
-          ) : (
-            <button
-              type="button"
-              onClick={() => navigate("/ai-tools")}
-              className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5"
-            >
-              <Sparkles className="w-3.5 h-3.5 text-[var(--zsb-warm)]" />
-              <span>配置桌面号池</span>
-            </button>
-          )}
-
+        {/* 首屏核心双主操作：去微信选文件 + 从本地/相册直选 */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => setAiPanelOpen((v) => !v)}
-            className={`zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5 ${
-              aiCfg.api_key.trim() ? "border-[var(--zsb-accent)]/60 text-[var(--zsb-accent)]" : ""
-            }`}
+            onClick={() => void handleOpenWechat()}
+            className="zsb-btn-ink px-4 py-2.5 text-[13px] font-semibold inline-flex items-center justify-center gap-2"
           >
-            <Settings2 className="w-3.5 h-3.5" />
-            <span>{aiCfg.api_key.trim() ? "单 Key 备用已设" : "自带单 Key 设置"}</span>
+            <ExternalLink className="w-4 h-4 shrink-0" />
+            <span>{isIosRuntime ? "去微信选文件（选完点 ZSB 返回）" : canScanPcWechat ? "直接选微信接收文件" : "一键打开微信"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setTab("file");
+              window.setTimeout(() => fileInputRef.current?.click(), 40);
+            }}
+            className="zsb-btn-soft px-4 py-2.5 text-[13px] font-semibold inline-flex items-center justify-center gap-2"
+          >
+            <Upload className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
+            <span>{isIosRuntime ? "从手机文件 / 相册直选" : "选择本地文件 / 截图"}</span>
           </button>
         </div>
+
+        {isIosRuntime && (
+          <div className="px-3 py-2 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 text-[11.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
+            回传步骤：微信内点开资料 → 右上角 <strong className="text-[var(--zsb-ink)]">…</strong> → <strong className="text-[var(--zsb-ink)]">用其他应用打开</strong> → 选 <strong className="text-[var(--zsb-accent)]">ZSB Studio</strong>，切回后自动解析。
+          </div>
+        )}
       </div>
 
       {/* 可选 BYOK AI 增强配置抽屉（零硬编码密钥，仅存本机） */}

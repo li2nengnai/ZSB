@@ -24,8 +24,8 @@ import {
 import { ApiClientError } from "@/api/client";
 import { api } from "@/api/endpoints";
 import type { FocusMode, FocusSessionOut } from "@/api/types";
-import { StudyFlowBar } from "@/components/StudyFlowBar";
 import { renderCheckinCardDataUrl } from "@/lib/checkinCard";
+import { usePomodoroStore } from "@/stores/pomodoro";
 
 type ActiveTab = "plan" | "stats" | "sprint";
 
@@ -253,11 +253,14 @@ export function PlanFocusPage() {
     };
   }, [running, remainingSec]);
 
+  const globalPomo = usePomodoroStore();
+
   const selectMode = (nextMode: FocusMode) => {
     if (running) return;
     setFocusMode(nextMode);
     const mins = nextMode === "custom" ? Math.max(1, Math.min(180, customMinutes)) : PRESET_MINUTES[nextMode];
     setRemainingSec(mins * 60);
+    globalPomo.reset(mins * 60);
     endTimeMsRef.current = null;
     startedAtIsoRef.current = null;
     sessionIdRef.current = makeSessionId();
@@ -266,6 +269,7 @@ export function PlanFocusPage() {
   const toggleTimer = () => {
     if (running) {
       setRunning(false);
+      globalPomo.pause();
       endTimeMsRef.current = null;
       return;
     }
@@ -274,10 +278,12 @@ export function PlanFocusPage() {
     }
     endTimeMsRef.current = Date.now() + remainingSec * 1000;
     setRunning(true);
+    globalPomo.start(remainingSec, "番茄专注");
   };
 
   const resetTimer = () => {
     setRunning(false);
+    globalPomo.reset(totalSec);
     endTimeMsRef.current = null;
     startedAtIsoRef.current = null;
     sessionIdRef.current = makeSessionId();
@@ -324,11 +330,7 @@ export function PlanFocusPage() {
   }, [focusStats]);
 
   return (
-    <div className="space-y-5">
-      <StudyFlowBar
-        current="plan"
-        hint="以考期倒计时驱动每日刷题与背卡配额 · 离线番茄专注与 30 天冲刺急救"
-      />
+    <div className="space-y-4">
 
       {backendPending && (
         <div className="zsb-facet-panel px-4 py-2.5 border-l-2 border-l-[var(--zsb-warm)] text-[12px] text-[var(--zsb-ink-soft)] flex flex-wrap items-center justify-between gap-2">

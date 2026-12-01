@@ -228,6 +228,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/wrong-book/batch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Batch Add Wrong */
+        post: operations["batch_add_wrong_api_v1_wrong_book_batch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/wrong-book/{id}": {
         parameters: {
             query?: never;
@@ -277,6 +294,24 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/flashcards/{card_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Card */
+        delete: operations["delete_card_api_v1_flashcards__card_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Card */
+        patch: operations["update_card_api_v1_flashcards__card_id__patch"];
         trace?: never;
     };
     "/api/v1/flashcards/{card_id}/review": {
@@ -2222,7 +2257,7 @@ export interface components {
              * @default basic
              * @enum {string}
              */
-            card_type: "basic" | "cloze" | "mnemonic" | "vocab" | "pair";
+            card_type: "basic" | "cloze" | "mnemonic" | "vocab" | "pair" | "qa";
             /** Front Md */
             front_md: string;
             /** Back Md */
@@ -2245,6 +2280,16 @@ export interface components {
             /** Tags Json */
             tags_json?: string[];
         };
+        /** FlashcardDeleteOut */
+        FlashcardDeleteOut: {
+            /**
+             * Ok
+             * @constant
+             */
+            ok: true;
+            /** Id */
+            id: number;
+        };
         /** FlashcardOut */
         FlashcardOut: {
             /** Id */
@@ -2263,7 +2308,7 @@ export interface components {
              * Card Type
              * @enum {string}
              */
-            card_type: "basic" | "cloze" | "mnemonic" | "vocab" | "pair";
+            card_type: "basic" | "cloze" | "mnemonic" | "vocab" | "pair" | "qa";
             /** Front Md */
             front_md: string;
             /** Back Md */
@@ -2277,6 +2322,21 @@ export interface components {
             /** Tags Json */
             tags_json: string[];
             fsrs_state?: components["schemas"]["FsrsStateOut"] | null;
+            /** Interval Preview */
+            interval_preview?: {
+                [key: string]: string;
+            };
+        };
+        /** FlashcardPatchIn */
+        FlashcardPatchIn: {
+            /** Front Md */
+            front_md?: string | null;
+            /** Back Md */
+            back_md?: string | null;
+            /** Mnemonic Hint */
+            mnemonic_hint?: string | null;
+            /** Card Type */
+            card_type?: ("basic" | "cloze" | "qa") | null;
         };
         /** FocusDayTrendOut */
         FocusDayTrendOut: {
@@ -3899,6 +3959,22 @@ export interface components {
             /** Day Rollover Hour */
             day_rollover_hour?: number | null;
         };
+        /** WrongBookBatchIn */
+        WrongBookBatchIn: {
+            /** Question Ids */
+            question_ids: number[];
+            /** Error Tag */
+            error_tag?: ("concept" | "calculation" | "reading" | "careless" | "other") | null;
+        };
+        /** WrongBookBatchOut */
+        WrongBookBatchOut: {
+            /** Added Count */
+            added_count: number;
+            /** Updated Count */
+            updated_count: number;
+            /** Total */
+            total: number;
+        };
         /** WrongBookCreateIn */
         WrongBookCreateIn: {
             /** Question Id */
@@ -3922,6 +3998,8 @@ export interface components {
              * @enum {string}
              */
             mastery_status: "unmastered" | "reviewing" | "mastered";
+            /** Error Tag */
+            error_tag: ("concept" | "calculation" | "reading" | "careless" | "other") | null;
             /** User Note Md */
             user_note_md: string;
             /**
@@ -3937,6 +4015,8 @@ export interface components {
             mastery_status?: ("unmastered" | "reviewing" | "mastered") | null;
             /** User Note Md */
             user_note_md?: string | null;
+            /** Error Tag */
+            error_tag?: ("concept" | "calculation" | "reading" | "careless" | "other") | null;
         };
         /** ZsbPackageEdge */
         ZsbPackageEdge: {
@@ -3977,7 +4057,7 @@ export interface components {
              * @default basic
              * @enum {string}
              */
-            card_type: "basic" | "cloze" | "mnemonic" | "vocab" | "pair";
+            card_type: "basic" | "cloze" | "mnemonic" | "vocab" | "pair" | "qa";
             /** Front Md */
             front_md: string;
             /** Back Md */
@@ -4683,6 +4763,9 @@ export interface operations {
                 subject_id?: number | null;
                 node_id?: number | null;
                 q_type?: ("single" | "multiple" | "judge" | "fill" | "essay" | "calc") | null;
+                filter_mode?: ("all" | "unanswered" | "wrong") | null;
+                only_wrong?: boolean;
+                random?: boolean;
                 page?: number;
                 page_size?: number;
             };
@@ -5235,6 +5318,8 @@ export interface operations {
                 subject_id?: number | null;
                 node_id?: number | null;
                 mastery_status?: ("unmastered" | "reviewing" | "mastered") | null;
+                error_tag?: ("concept" | "calculation" | "reading" | "careless" | "other") | null;
+                sort_by?: "wrong_count" | "last_wrong_at";
             };
             header?: never;
             path?: never;
@@ -5327,6 +5412,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WrongBookItemOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    batch_add_wrong_api_v1_wrong_book_batch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WrongBookBatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WrongBookBatchOut"];
                 };
             };
             /** @description Bad Request */
@@ -5557,6 +5720,162 @@ export interface operations {
         responses: {
             /** @description Successful Response */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlashcardOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_card_api_v1_flashcards__card_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlashcardDeleteOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_card_api_v1_flashcards__card_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                card_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FlashcardPatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };

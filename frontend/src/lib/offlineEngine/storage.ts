@@ -17,7 +17,8 @@ export interface StorageLike {
 
 export type Subject = Omit<SubjectSummary, "question_count" | "wrong_count" | "due_card_count" | "mastery_rate" | "mastery_status">;
 export type KnowledgeNode = Omit<KnowledgeNodeTree, "attempt_count" | "mastery_rate" | "status" | "children">;
-export type WrongEntry = Omit<WrongBookItem, "question"> & { updated_at: string };
+export type WrongEntry = Omit<WrongBookItem, "question" | "error_tag"> &
+  Partial<Pick<WrongBookItem, "error_tag">> & { updated_at: string };
 export type AdmissionTarget = Pick<AdmissionTargetOut,
   "id" | "school_id" | "school_name" | "undergrad_major" | "joint_group" | "candidate_category"
   | "target_score" | "priority_tier" | "note"> & { updated_at: string };

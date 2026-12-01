@@ -342,6 +342,37 @@ fn collect_candidate_roots(
     roots
 }
 
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+#[tauri::command]
+async fn pick_wechat_files(app: tauri::AppHandle) -> Result<Vec<PendingOpenFilePayload>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut dialog = rfd::FileDialog::new()
+            .set_title("选择微信文件")
+            .add_filter("可导入的文件", ALLOWED_EXTS);
+        if let Some((root, _)) = collect_candidate_roots(&app, None)
+            .into_iter()
+            .find(|(path, _)| path.is_dir())
+        {
+            dialog = dialog.set_directory(root);
+        }
+        dialog
+            .pick_files()
+            .unwrap_or_default()
+            .iter()
+            .take(MAX_IMPORT_BATCH_FILES)
+            .filter_map(|path| read_allowed_file_payload(path).ok())
+            .collect()
+    })
+    .await
+    .map_err(|error| format!("无法打开微信文件选择器: {error}"))
+}
+
+#[cfg(any(target_os = "ios", target_os = "android"))]
+#[tauri::command]
+fn pick_wechat_files() -> Vec<PendingOpenFilePayload> {
+    Vec::new()
+}
+
 #[tauri::command]
 fn get_desktop_wechat_roots(app: tauri::AppHandle) -> Vec<DesktopWechatRootInfo> {
     #[cfg(mobile)]
@@ -839,6 +870,7 @@ pub fn run() {
             .invoke_handler(tauri::generate_handler![
                 take_pending_open_files,
                 scan_wechat_files,
+                pick_wechat_files,
                 read_local_import_file,
                 get_desktop_wechat_roots,
                 read_local_import_files_batch,
@@ -886,6 +918,7 @@ pub fn run() {
             .invoke_handler(tauri::generate_handler![
                 take_pending_open_files,
                 scan_wechat_files,
+                pick_wechat_files,
                 read_local_import_file,
                 get_desktop_wechat_roots,
                 read_local_import_files_batch,

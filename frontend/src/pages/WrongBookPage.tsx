@@ -1,15 +1,36 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Brain, CheckSquare, Flame, Network, Play, Printer, Save, Square, Wand2 } from "lucide-react";
+import {
+  Brain,
+  CheckSquare,
+  ChevronDown,
+  Flame,
+  Play,
+  Printer,
+  Save,
+  Square,
+} from "lucide-react";
 import { api } from "@/api/endpoints";
-import type { KnowledgeNodeTree, MasteryStatus } from "@/api/types";
+import type {
+  KnowledgeNodeTree,
+  MasteryStatus,
+  WrongBookErrorTag,
+  WrongBookSort,
+} from "@/api/types";
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
-import { StudyFlowBar } from "@/components/StudyFlowBar";
 import { WrongBookPrintSheet, formatAnswerBrief } from "@/components/WrongBookPrintSheet";
 import type { CrystalPalette } from "@/lib/crystalThree";
 import { useSpatialStore } from "@/stores/spatial";
+
+const ERROR_TAG_OPTIONS: Array<{ value: WrongBookErrorTag; label: string }> = [
+  { value: "concept", label: "概念不清" },
+  { value: "calculation", label: "计算失误" },
+  { value: "reading", label: "审题偏差" },
+  { value: "careless", label: "粗心大意" },
+  { value: "other", label: "其他" },
+];
 
 const RUBY_PALETTE: CrystalPalette = {
   shellLight: 0xf4d2d9,
@@ -98,6 +119,9 @@ export function WrongBookPage() {
     return raw ? Number(raw) : undefined;
   });
   const [statusFilter, setStatusFilter] = useState<MasteryStatus | "">("");
+  const [errorTagFilter, setErrorTagFilter] = useState<WrongBookErrorTag | "">("");
+  const [sortBy, setSortBy] = useState<WrongBookSort>("last_wrong_at");
+  const [showMobileHeatmap, setShowMobileHeatmap] = useState(false);
   const [noteDrafts, setNoteDrafts] = useState<Record<number, string>>({});
   const [toast, setToast] = useState<string | null>(null);
   const [pulseTick, setPulseTick] = useState(0);
@@ -116,7 +140,6 @@ export function WrongBookPage() {
   });
 
   const activeHeatmapSubject = subjectId ?? subjects[0]?.id;
-  const activeSubjectName = subjects.find((s) => s.id === activeHeatmapSubject)?.name ?? null;
 
   const { data: heatmap = [] } = useQuery({
     queryKey: ["heatmap", activeHeatmapSubject],
@@ -125,11 +148,13 @@ export function WrongBookPage() {
   });
 
   const { data: items = [], isLoading } = useQuery({
-    queryKey: ["wrong-book", subjectId, statusFilter],
+    queryKey: ["wrong-book", subjectId, statusFilter, errorTagFilter, sortBy],
     queryFn: () =>
       api.getWrongBook({
         subject_id: subjectId,
         mastery_status: statusFilter || undefined,
+        error_tag: errorTagFilter || undefined,
+        sort_by: sortBy,
       }),
   });
 
@@ -169,8 +194,13 @@ export function WrongBookPage() {
   }, [subjectId, subjectMap]);
 
   const patchMutation = useMutation({
-    mutationFn: ({ id, body }: { id: number; body: { mastery_status?: MasteryStatus; user_note_md?: string } }) =>
-      api.patchWrongBook(id, body),
+    mutationFn: ({
+      id,
+      body,
+    }: {
+      id: number;
+      body: { mastery_status?: MasteryStatus; user_note_md?: string; error_tag?: WrongBookErrorTag | null };
+    }) => api.patchWrongBook(id, body),
     onSuccess: (_res, vars) => {
       setPulseTick((n) => n + 1);
       triggerPulse(vars.body.mastery_status === "mastered" ? "correct" : "wrong");
@@ -201,28 +231,21 @@ export function WrongBookPage() {
   });
 
   return (
-    <div className="space-y-5">
-      <StudyFlowBar
-        current="wrong-book"
-        subjectId={activeHeatmapSubject}
-        subjectName={activeSubjectName}
-        hint="拖拽旋转裂变红晶观测薄弱脉冲 · 点击节点直达 3D 图谱"
-      />
-
-      {/* 顶部双栏：左侧 3D 裂变红晶遥测台 + 右侧考纲薄弱晶簇热力矩阵 */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <aside className="lg:col-span-4 zsb-facet-panel p-4 space-y-3.5">
-          <CrystalSpecimenStage
-            morphology="fracture"
-            palette={RUBY_PALETTE}
-            pulseTick={pulseTick}
-            alertRipple={items.length > 0}
-            caption={items.length > 0 ? `薄弱预警 · ${items.length} 条待攻克` : "红晶静默 · 0 条错题"}
-            className="h-44 w-full"
-          />
+    <div className="space-y-4">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <aside className="lg:col-span-4 zsb-facet-panel p-4 space-y-3">
+          <div className="hidden lg:block">
+            <CrystalSpecimenStage
+              morphology="fracture"
+              palette={RUBY_PALETTE}
+              pulseTick={pulseTick}
+              alertRipple={items.length > 0}
+              caption={items.length > 0 ? `薄弱预警 · ${items.length} 条待攻克` : "0 条错题"}
+              className="h-40 w-full"
+            />
+          </div>
 
           <div className="space-y-2">
-            <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">学科与掌握度滤波</div>
             <div className="flex flex-wrap gap-1.5 text-[11.5px]">
               <button
                 type="button"
@@ -251,52 +274,82 @@ export function WrongBookPage() {
               ))}
             </div>
 
-            <select
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as MasteryStatus | "")}
-              className="w-full zsb-input px-3 py-1.5 text-[12px]"
-            >
-              <option value="">全部掌握状态</option>
-              <option value="unmastered">未掌握</option>
-              <option value="reviewing">复习中</option>
-              <option value="mastered">已掌握</option>
-            </select>
+            <div className="grid grid-cols-3 gap-1.5">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as MasteryStatus | "")}
+                className="zsb-input px-2 py-1.5 text-[12px]"
+              >
+                <option value="">全部状态</option>
+                <option value="unmastered">未掌握</option>
+                <option value="reviewing">复习中</option>
+                <option value="mastered">已掌握</option>
+              </select>
+
+              <select
+                value={errorTagFilter}
+                onChange={(e) => setErrorTagFilter(e.target.value as WrongBookErrorTag | "")}
+                className="zsb-input px-2 py-1.5 text-[12px]"
+              >
+                <option value="">全部错因</option>
+                {ERROR_TAG_OPTIONS.map((t) => (
+                  <option key={t.value} value={t.value}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as WrongBookSort)}
+                className="zsb-input px-2 py-1.5 text-[12px]"
+              >
+                <option value="last_wrong_at">最近出错</option>
+                <option value="wrong_count">错题次数</option>
+              </select>
+            </div>
           </div>
 
-          {activeHeatmapSubject && (
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <button
-                type="button"
-                onClick={() => navigate(`/practice?subject=${activeHeatmapSubject}&only_wrong=1`)}
-                className="py-2 px-3 text-[12px] zsb-btn-ink inline-flex items-center justify-center gap-1.5"
-              >
-                <Play className="w-3.5 h-3.5" /> 专项重刷
-              </button>
-              <button
-                type="button"
-                onClick={() => navigate("/ai-tools")}
-                className="py-2 px-3 text-[12px] zsb-btn-soft inline-flex items-center justify-center gap-1.5"
-              >
-                <Wand2 className="w-3.5 h-3.5 text-[var(--zsb-warm)]" /> AI 深剖
-              </button>
-            </div>
-          )}
+          <div className="grid grid-cols-2 gap-2 pt-0.5">
+            <button
+              type="button"
+              onClick={() =>
+                navigate(
+                  activeHeatmapSubject
+                    ? `/practice?subject=${activeHeatmapSubject}&only_wrong=1`
+                    : "/practice?only_wrong=1"
+                )
+              }
+              className="py-2 px-3 text-[12px] zsb-btn-ink inline-flex items-center justify-center gap-1.5"
+            >
+              <Play className="w-3.5 h-3.5" /> 专项重练
+            </button>
+            <button
+              type="button"
+              disabled={items.length === 0}
+              onClick={() => setPrintOpen(true)}
+              className="py-2 px-3 text-[12px] zsb-btn-soft inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
+            >
+              <Printer className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+              {visibleSelectedSet.size > 0 ? `打印 (${visibleSelectedSet.size})` : "打印试卷"}
+            </button>
+          </div>
 
           <button
             type="button"
-            disabled={items.length === 0}
-            onClick={() => setPrintOpen(true)}
-            className="w-full py-2 px-3 text-[12px] zsb-btn-soft inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
+            onClick={() => setShowMobileHeatmap((v) => !v)}
+            className="lg:hidden w-full py-1.5 text-[11.5px] text-[var(--zsb-text-secondary)] inline-flex items-center justify-center gap-1"
           >
-            <Printer className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
-            {visibleSelectedSet.size > 0
-              ? `导出打印试卷（已选 ${visibleSelectedSet.size} 题）`
-              : `导出可打印 PDF 试卷（${items.length} 题）`}
+            <span>{showMobileHeatmap ? "收起考纲热力图" : "查看考纲热力图"}</span>
+            <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showMobileHeatmap ? "rotate-180" : ""}`} />
           </button>
         </aside>
 
-        {/* 考纲薄弱晶簇热力矩阵 */}
-        <section className="lg:col-span-8 zsb-facet-panel p-5 space-y-4">
+        <section
+          className={`${
+            showMobileHeatmap ? "block" : "hidden lg:block"
+          } lg:col-span-8 zsb-facet-panel p-5 space-y-4`}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-editorial font-bold text-[16.5px] text-[var(--zsb-ink)] flex items-center gap-2">
               <Flame className="w-4 h-4 text-[var(--zsb-coral)]" />
@@ -433,15 +486,28 @@ export function WrongBookPage() {
                         onClick={() => toCardMutation.mutate(item)}
                         className="px-2.5 py-1 zsb-btn-soft text-[11px] inline-flex items-center gap-1"
                       >
-                        <Brain className="w-3 h-3 text-[var(--zsb-iris)]" /> 转 3D 背卡
+                        <Brain className="w-3 h-3 text-[var(--zsb-iris)]" /> 存为背卡
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/knowledge?subject=${item.question.subject_id}`)}
-                        className="px-2.5 py-1 zsb-btn-soft text-[11px] inline-flex items-center gap-1"
+                      <select
+                        value={item.error_tag ?? ""}
+                        onChange={(e) =>
+                          patchMutation.mutate({
+                            id: item.id,
+                            body: {
+                              error_tag: (e.target.value || null) as WrongBookErrorTag | null,
+                            },
+                          })
+                        }
+                        className="zsb-input px-2 py-1 text-[11.5px]"
+                        title="标注错因"
                       >
-                        <Network className="w-3 h-3 text-[var(--zsb-accent)]" /> 3D 图谱定位
-                      </button>
+                        <option value="">标错因</option>
+                        {ERROR_TAG_OPTIONS.map((t) => (
+                          <option key={t.value} value={t.value}>
+                            {t.label}
+                          </option>
+                        ))}
+                      </select>
                       <select
                         value={item.mastery_status}
                         onChange={(e) =>
@@ -450,7 +516,7 @@ export function WrongBookPage() {
                             body: { mastery_status: e.target.value as MasteryStatus },
                           })
                         }
-                        className="zsb-input px-2.5 py-1 font-medium text-[11.5px]"
+                        className="zsb-input px-2 py-1 font-medium text-[11.5px]"
                       >
                         <option value="unmastered">未掌握</option>
                         <option value="reviewing">复习中</option>

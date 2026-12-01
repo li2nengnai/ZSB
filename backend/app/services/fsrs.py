@@ -123,3 +123,20 @@ def advance(state: FsrsState, rating: int, now: datetime) -> None:
         state.state = "review"
         state.scheduled_days = min(36500, max(1, int(stability + 0.5)))
         state.due_at = now + timedelta(days=state.scheduled_days)
+
+
+def preview_intervals(state: FsrsState | None) -> dict[str, str]:
+    now = utc_now()
+    values = state_output(state).model_dump() if state is not None else {
+        "state": "new", "stability": 0, "difficulty": 0, "reps": 0, "lapses": 0,
+    }
+    intervals = {}
+    for rating in (1, 2, 3, 4):
+        candidate = FsrsState(**values)
+        advance(candidate, rating, now)
+        if candidate.scheduled_days:
+            intervals[str(rating)] = f"{candidate.scheduled_days}天"
+        else:
+            minutes = int((candidate.due_at - now).total_seconds() // 60)
+            intervals[str(rating)] = f"{minutes}分钟"
+    return intervals

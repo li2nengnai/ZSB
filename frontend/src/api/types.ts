@@ -5,7 +5,10 @@ export type GradingStatus = "correct" | "partial" | "wrong" | "pending_review";
 export type PracticeMode = "practice" | "chapter" | "random" | "memorize" | "exam" | "review" | "sprint";
 export type MasteryStatus = "unmastered" | "reviewing" | "mastered";
 export type VerificationStatus = "verified" | "unverified";
-export type CardType = "basic" | "cloze" | "mnemonic" | "vocab" | "pair";
+export type CardType = "basic" | "cloze" | "mnemonic" | "vocab" | "pair" | "qa";
+export type QuestionFilterMode = "all" | "unanswered" | "wrong";
+export type WrongBookErrorTag = "concept" | "calculation" | "reading" | "careless" | "other";
+export type WrongBookSort = "wrong_count" | "last_wrong_at";
 export type AnnotationKind = "box" | "underline" | "bracket";
 export type EdgeRelationType = "contains" | "contrasts" | "causes" | "mnemonic_group" | "relates";
 
@@ -90,6 +93,24 @@ export interface QuestionFull extends QuestionBlind {
   updated_at: string;
 }
 
+export interface QuestionListParams {
+  subject_id?: number;
+  node_id?: number;
+  q_type?: QType;
+  filter_mode?: QuestionFilterMode;
+  only_wrong?: boolean;
+  random?: boolean;
+  page?: number;
+  page_size?: number;
+}
+
+export interface QuestionPage {
+  total: number;
+  page: number;
+  page_size: number;
+  items: QuestionFull[];
+}
+
 export interface PracticeSessionResponse {
   mode: PracticeMode;
   total: number;
@@ -115,9 +136,35 @@ export interface WrongBookItem {
   question_id: number;
   wrong_count: number;
   mastery_status: MasteryStatus;
+  error_tag: WrongBookErrorTag | null;
   user_note_md: string;
   last_wrong_at: string;
   question: QuestionFull;
+}
+
+export interface WrongBookListParams {
+  subject_id?: number;
+  node_id?: number;
+  mastery_status?: MasteryStatus;
+  error_tag?: WrongBookErrorTag;
+  sort_by?: WrongBookSort;
+}
+
+export interface WrongBookPatchIn {
+  mastery_status?: MasteryStatus;
+  user_note_md?: string;
+  error_tag?: WrongBookErrorTag | null;
+}
+
+export interface WrongBookBatchIn {
+  question_ids: number[];
+  error_tag?: WrongBookErrorTag;
+}
+
+export interface WrongBookBatchOut {
+  added_count: number;
+  updated_count: number;
+  total: number;
 }
 
 export interface FsrsState {
@@ -147,6 +194,16 @@ export interface Flashcard {
   license: string;
   tags_json: string[];
   fsrs_state: FsrsState | null;
+  interval_preview?: FsrsIntervalPreview;
+}
+
+export type FsrsIntervalPreview = Record<"1" | "2" | "3" | "4", string>;
+
+export interface FlashcardPatchIn {
+  front_md?: string;
+  back_md?: string;
+  mnemonic_hint?: string | null;
+  card_type?: "basic" | "cloze" | "qa";
 }
 
 export interface FsrsReviewResponse {

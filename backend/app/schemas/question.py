@@ -11,6 +11,10 @@ from app.schemas.common import (
     VerificationStatus,
 )
 
+WrongBookErrorTag = Literal["concept", "calculation", "reading", "careless", "other"]
+WrongBookSort = Literal["wrong_count", "last_wrong_at"]
+QuestionFilterMode = Literal["all", "unanswered", "wrong"]
+
 
 class ScoringPoint(BaseModel):
     keyword: str
@@ -125,6 +129,7 @@ class WrongBookItemOut(OrmBase):
     question_id: int
     wrong_count: int
     mastery_status: MasteryStatus
+    error_tag: WrongBookErrorTag | None
     user_note_md: str
     last_wrong_at: datetime
     question: QuestionFullOut
@@ -138,3 +143,15 @@ class WrongBookCreateIn(BaseModel):
 class WrongBookPatchIn(BaseModel):
     mastery_status: MasteryStatus | None = None
     user_note_md: str | None = None
+    error_tag: WrongBookErrorTag | None = None
+
+
+class WrongBookBatchIn(BaseModel):
+    question_ids: list[int]
+    error_tag: WrongBookErrorTag | None = None
+
+
+class WrongBookBatchOut(BaseModel):
+    added_count: int
+    updated_count: int
+    total: int

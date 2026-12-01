@@ -642,6 +642,47 @@
             }
           },
           {
+            "name": "filter_mode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "all",
+                    "unanswered",
+                    "wrong"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Filter Mode"
+            }
+          },
+          {
+            "name": "only_wrong",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Only Wrong"
+            }
+          },
+          {
+            "name": "random",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Random"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "required": false,
@@ -1368,6 +1409,43 @@
               ],
               "title": "Mastery Status"
             }
+          },
+          {
+            "name": "error_tag",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "concept",
+                    "calculation",
+                    "reading",
+                    "careless",
+                    "other"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Error Tag"
+            }
+          },
+          {
+            "name": "sort_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "wrong_count",
+                "last_wrong_at"
+              ],
+              "type": "string",
+              "default": "last_wrong_at",
+              "title": "Sort By"
+            }
           }
         ],
         "responses": {
@@ -1523,6 +1601,97 @@
               }
             },
             "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/wrong-book/batch": {
+      "post": {
+        "tags": [
+          "wrong-book"
+        ],
+        "summary": "Batch Add Wrong",
+        "operationId": "batch_add_wrong_api_v1_wrong_book_batch_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WrongBookBatchIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WrongBookBatchOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
           },
           "422": {
             "description": "Validation Error",
@@ -1831,6 +2000,198 @@
                 }
               }
             }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/flashcards/{card_id}": {
+      "patch": {
+        "tags": [
+          "flashcards"
+        ],
+        "summary": "Update Card",
+        "operationId": "update_card_api_v1_flashcards__card_id__patch",
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlashcardPatchIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlashcardOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "flashcards"
+        ],
+        "summary": "Delete Card",
+        "operationId": "delete_card_api_v1_flashcards__card_id__delete",
+        "parameters": [
+          {
+            "name": "card_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Card Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlashcardDeleteOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
           },
           "422": {
             "description": "Validation Error",
@@ -10983,7 +11344,8 @@
               "cloze",
               "mnemonic",
               "vocab",
-              "pair"
+              "pair",
+              "qa"
             ],
             "title": "Card Type",
             "default": "basic"
@@ -11028,6 +11390,25 @@
           "back_md"
         ],
         "title": "FlashcardCreateIn"
+      },
+      "FlashcardDeleteOut": {
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "const": true,
+            "title": "Ok"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "ok",
+          "id"
+        ],
+        "title": "FlashcardDeleteOut"
       },
       "FlashcardOut": {
         "properties": {
@@ -11083,7 +11464,8 @@
               "cloze",
               "mnemonic",
               "vocab",
-              "pair"
+              "pair",
+              "qa"
             ],
             "title": "Card Type"
           },
@@ -11123,6 +11505,13 @@
                 "type": "null"
               }
             ]
+          },
+          "interval_preview": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Interval Preview"
           }
         },
         "type": "object",
@@ -11142,6 +11531,63 @@
           "tags_json"
         ],
         "title": "FlashcardOut"
+      },
+      "FlashcardPatchIn": {
+        "properties": {
+          "front_md": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Front Md"
+          },
+          "back_md": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Back Md"
+          },
+          "mnemonic_hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mnemonic Hint"
+          },
+          "card_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "basic",
+                  "cloze",
+                  "qa"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Card Type"
+          }
+        },
+        "type": "object",
+        "title": "FlashcardPatchIn"
       },
       "FocusDayTrendOut": {
         "properties": {
@@ -15155,6 +15601,63 @@
         "type": "object",
         "title": "WorkspaceStateUpdateIn"
       },
+      "WrongBookBatchIn": {
+        "properties": {
+          "question_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Question Ids"
+          },
+          "error_tag": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "concept",
+                  "calculation",
+                  "reading",
+                  "careless",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Tag"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question_ids"
+        ],
+        "title": "WrongBookBatchIn"
+      },
+      "WrongBookBatchOut": {
+        "properties": {
+          "added_count": {
+            "type": "integer",
+            "title": "Added Count"
+          },
+          "updated_count": {
+            "type": "integer",
+            "title": "Updated Count"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          }
+        },
+        "type": "object",
+        "required": [
+          "added_count",
+          "updated_count",
+          "total"
+        ],
+        "title": "WrongBookBatchOut"
+      },
       "WrongBookCreateIn": {
         "properties": {
           "question_id": {
@@ -15196,6 +15699,24 @@
             ],
             "title": "Mastery Status"
           },
+          "error_tag": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "concept",
+                  "calculation",
+                  "reading",
+                  "careless",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Tag"
+          },
           "user_note_md": {
             "type": "string",
             "title": "User Note Md"
@@ -15215,6 +15736,7 @@
           "question_id",
           "wrong_count",
           "mastery_status",
+          "error_tag",
           "user_note_md",
           "last_wrong_at",
           "question"
@@ -15249,6 +15771,24 @@
               }
             ],
             "title": "User Note Md"
+          },
+          "error_tag": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "concept",
+                  "calculation",
+                  "reading",
+                  "careless",
+                  "other"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Tag"
           }
         },
         "type": "object",
@@ -15353,7 +15893,8 @@
               "cloze",
               "mnemonic",
               "vocab",
-              "pair"
+              "pair",
+              "qa"
             ],
             "title": "Card Type",
             "default": "basic"

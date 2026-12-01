@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -24,7 +24,6 @@ import {
   ScanText,
   Server,
   ShieldAlert,
-  ShieldCheck,
   Sparkles,
   Trash2,
   Wifi,
@@ -54,7 +53,6 @@ import type {
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { EditorialRule } from "@/components/ArchitecturalChrome";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
-import { StudyFlowBar } from "@/components/StudyFlowBar";
 import {
   getAiPoolCooldownSnapshot,
   hasActiveAiPool,
@@ -157,10 +155,15 @@ const PROTOCOL_LABELS: Record<AiPoolProtocol, string> = {
 };
 
 export function AiToolsPage() {
-  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const qc = useQueryClient();
   const triggerPulse = useSpatialStore((s) => s.triggerPulse);
-  const [tab, setTab] = useState<AiTab>("providers");
+  const initialAiTab = (searchParams.get("tab") as AiTab | null) ?? "ocr_question";
+  const [tab, setTab] = useState<AiTab>(
+    ["providers", "ocr_question", "ocr_annotations", "grading"].includes(initialAiTab)
+      ? initialAiTab
+      : "ocr_question"
+  );
   const [relayPulse, setRelayPulse] = useState(0);
   const [notice, setNotice] = useState<{ type: "ok" | "warn" | "err"; text: string } | null>(null);
 
@@ -741,10 +744,6 @@ export function AiToolsPage() {
 
   return (
     <div className="space-y-4">
-      <StudyFlowBar
-        current="ai-tools"
-        hint="截图录题与批改结果可直通题库导入、错题攻克与刷题巩固"
-      />
       {/* 全局反馈条 */}
       <AnimatePresence>
         {notice && (
@@ -775,98 +774,81 @@ export function AiToolsPage() {
         )}
       </AnimatePresence>
 
-      {/* 顶部 3D 光学信号路由观测台与分段 Tab */}
-      <section className="zsb-facet-panel p-4 md:p-5 space-y-4">
+      {/* 顶部高频工具分段 + 右上角独立号池配置切换（彻底分层，减少眼花缭乱） */}
+      <section className="zsb-facet-panel p-4 md:p-5 space-y-3.5">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-          <div className="lg:col-span-4">
+          <div className="hidden lg:block lg:col-span-4">
             <CrystalSpecimenStage
               morphology="relay"
               palette={RELAY_PALETTE}
               pulseTick={relayPulse}
-              caption="三向 AI 信号中继棱晶 · 拖拽旋转"
-              className="h-44 w-full"
+              caption="AI 信号中继棱晶 · 拖拽旋转"
+              className="h-40 w-full"
             />
           </div>
 
-          <div className="lg:col-span-8 space-y-3.5">
+          <div className="lg:col-span-8 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-index font-semibold text-[var(--zsb-warm)]">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>OPTICAL SIGNAL ROUTING · LOCAL-FIRST AI STUDIO</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => navigate("/import-export")}
-                  className="px-3 py-1 zsb-btn-soft text-[11.5px]"
-                >
-                  晶体胶囊导入 →
-                </button>
-                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-index px-2.5 py-1 rounded-[5px] bg-[var(--zsb-surface)]/65 border border-[var(--zsb-border)] text-[var(--zsb-ink-soft)]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
-                  <span>
-                    号池 {enabledPoolNodesCount} 节点 · {standaloneOffline ? "桌面原生直连" : `后端 ${providers.length} 渠道`}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <h1 className="font-editorial text-[22px] font-bold text-[var(--zsb-ink)]">
-                AI 光学信号路由工坊
+              <h1 className="font-editorial text-[20px] font-bold text-[var(--zsb-ink)] flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[var(--zsb-warm)]" />
+                AI 学习工坊
               </h1>
-              <p className="text-[12.5px] text-[var(--zsb-text-secondary)] mt-1">
-                统一接入本地反代、Workbuddy / BuddyPool 云号池与 Ollama；支持多 Key 轮询、429/5xx 自动熔断切换，电脑独立安装包与本地后端双模共用。
-              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setTab((prev) => (prev === "providers" ? "ocr_question" : "providers"));
+                  setRelayPulse((n) => n + 1);
+                }}
+                className={`px-3 py-1.5 text-[12px] inline-flex items-center gap-1.5 ${
+                  tab === "providers" ? "zsb-btn-ink" : "zsb-btn-soft"
+                }`}
+              >
+                <Route className="w-3.5 h-3.5" />
+                <span>
+                  {tab === "providers"
+                    ? "返回日常 AI 工具"
+                    : `号池配置 (${enabledPoolNodesCount || providers.length})`}
+                </span>
+              </button>
             </div>
 
-            {/* 光学拓扑流指示条 */}
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
-              <span className="px-2 py-0.5 rounded-[4px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/60">
-                01 截图 / 书页 / 作文输入
-              </span>
-              <span className="text-[var(--zsb-warm)]">━━▶</span>
-              <span className="px-2 py-0.5 rounded-[4px] border border-[var(--zsb-warm)]/40 bg-[var(--zsb-warm)]/10 text-[var(--zsb-warm)] font-semibold">
-                02 棱晶多渠道路由
-              </span>
-              <span className="text-[var(--zsb-accent)]">━━▶</span>
-              <span className="px-2 py-0.5 rounded-[4px] border border-[var(--zsb-accent)]/35 bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)]">
-                03 结构化题库 / 背卡 / 批改
-              </span>
-            </div>
+            <p className="text-[12.5px] text-[var(--zsb-text-secondary)]">
+              支持手机拍照/相册或桌面截图录题、书页勾画识别与政治/英语主观题批改，结果可直通题库与背卡。
+            </p>
 
-            {/* 4 个功能分段切换 */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 p-1 rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 text-[12px]">
-              {(
-                [
-                  ["providers", "桌面号池与路由", Route],
-                  ["ocr_question", "Ctrl+V 截图录题", ScanText],
-                  ["ocr_annotations", "书页勾画审校", BookMarked],
-                  ["grading", "政治 / 英语批改", PencilLine],
-                ] as const
-              ).map(([id, label, Icon]) => {
-                const active = tab === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      setTab(id);
-                      setRelayPulse((n) => n + 1);
-                      triggerPulse("ai");
-                    }}
-                    className={`py-2 px-2.5 rounded-[5px] inline-flex items-center justify-center gap-1.5 font-medium transition-all ${
-                      active
-                        ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] shadow-xs font-semibold border border-[var(--zsb-warm)]/40"
-                        : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)] border border-transparent"
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {/* 首屏只露 3 个日常高频工具，号池配置已独立收至右上角 */}
+            {tab !== "providers" && (
+              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/75 text-[12px]">
+                {(
+                  [
+                    ["ocr_question", "拍题录题", ScanText],
+                    ["ocr_annotations", "书页识图", BookMarked],
+                    ["grading", "主观题批改", PencilLine],
+                  ] as const
+                ).map(([id, label, Icon]) => {
+                  const active = tab === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => {
+                        setTab(id);
+                        setRelayPulse((n) => n + 1);
+                        triggerPulse("ai");
+                      }}
+                      className={`py-2 px-2 rounded-[5px] inline-flex items-center justify-center gap-1.5 font-medium transition-all ${
+                        active
+                          ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] shadow-xs font-semibold border border-[var(--zsb-warm)]/40"
+                          : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)] border border-transparent"
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </div>
       </section>

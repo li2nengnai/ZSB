@@ -25,7 +25,7 @@ class Flashcard(Base, TimestampMixin):
     )
     card_type: Mapped[str] = mapped_column(
         String(32), nullable=False, default="basic"
-    )  # basic / cloze / mnemonic / vocab / pair
+    )  # basic / cloze / mnemonic / vocab / pair / qa
     front_md: Mapped[str] = mapped_column(Text, nullable=False)
     back_md: Mapped[str] = mapped_column(Text, nullable=False)
     mnemonic_hint: Mapped[str] = mapped_column(Text, nullable=False, default="")

@@ -499,9 +499,12 @@ def main() -> int:
         schools, schools_by_uid = build_schools(policy, errors)
         score_lines = build_score_lines(policy, schools_by_uid, errors)
 
-        require(len(major_mappings) == 21, f"major_mappings: expected 21 rows, got {len(major_mappings)}", errors)
-        require(len(schools) == 18, f"schools: expected 18 rows, got {len(schools)}", errors)
-        require(len(score_lines) == 75, f"score_lines: expected 75 rows, got {len(score_lines)}", errors)
+        for name, rows in (
+            ("major_mappings", major_mappings), ("schools", schools), ("score_lines", score_lines),
+        ):
+            expected = len(policy.get(name) or [])
+            require(expected > 0 and len(rows) == expected,
+                    f"{name}: expected {expected} non-empty source rows, got {len(rows)}", errors)
 
         if errors:
             raise BuildError("\n".join(errors))

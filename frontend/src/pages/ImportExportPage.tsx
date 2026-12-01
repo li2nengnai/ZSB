@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -8,7 +8,9 @@ import {
   CheckCircle2,
   Download,
   FileUp,
+  MessageSquareText,
   Network,
+  RefreshCw,
   ShieldCheck,
   Sparkles,
   Wand2,
@@ -18,12 +20,13 @@ import { api } from "@/api/endpoints";
 import type { AiParseDocOut, ImportConfirmResponse, ImportPreviewResponse } from "@/api/types";
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { LanSyncPanel } from "@/components/LanSyncPanel";
-import { StudyFlowBar } from "@/components/StudyFlowBar";
 import { UpdateCheckerPanel } from "@/components/UpdateCheckerPanel";
 import { WechatImportWorkbench } from "@/components/WechatImportWorkbench";
 import type { CrystalPalette } from "@/lib/crystalThree";
 import { exportOfflinePackageJson } from "@/lib/offlineEngine";
 import { useSpatialStore } from "@/stores/spatial";
+
+type SharePageTab = "wechat" | "capsule" | "sync";
 
 const CAPSULE_PALETTE: CrystalPalette = {
   shellLight: 0xdbe5e2,
@@ -38,8 +41,36 @@ const CAPSULE_PALETTE: CrystalPalette = {
 
 export function ImportExportPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams, setSearchParams] = useSearchParams();
   const qc = useQueryClient();
   const triggerPulse = useSpatialStore((s) => s.triggerPulse);
+
+  const resolveInitialTab = (): SharePageTab => {
+    if (location.hash === "#app-update-panel") return "sync";
+    const t = searchParams.get("tab");
+    if (t === "capsule" || t === "sync") return t;
+    return "wechat";
+  };
+  const [pageTab, setPageTab] = useState<SharePageTab>(resolveInitialTab);
+
+  useEffect(() => {
+    if (location.hash === "#app-update-panel") {
+      setPageTab("sync");
+      return;
+    }
+    const t = searchParams.get("tab");
+    if (t === "wechat" || t === "capsule" || t === "sync") {
+      setPageTab(t);
+    }
+  }, [location.hash, searchParams]);
+
+  const switchPageTab = (next: SharePageTab) => {
+    setPageTab(next);
+    const nextParams = new URLSearchParams(searchParams);
+    nextParams.set("tab", next);
+    setSearchParams(nextParams, { replace: true });
+  };
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -177,64 +208,64 @@ export function ImportExportPage() {
   const isScanning = previewMutation.isPending || aiParseDocMutation.isPending || confirmMutation.isPending;
 
   return (
-    <div className="space-y-5">
-      <StudyFlowBar
-        current="import-export"
-        hint="纯本地独立运行 · GitHub Release 一键检查更新 · 晶体胶囊导入导出 · iOS 局域网同步"
-      />
-
-      {/* M4：纯本地独立运行状态 & GitHub Release 一键检查更新 */}
-      <UpdateCheckerPanel />
-
-      {/* M5：微信资料全通路导入台（聊天记录 / 微信收藏 / iOS 用其他应用打开 / 电脑微信目录） */}
-      <WechatImportWorkbench onImportSuccess={() => setPulseTick((n) => n + 1)} />
-
-      {/* 顶部 3D 晶体胶囊观测台 */}
-      <div className="zsb-facet-panel p-4 md:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-        <div className="lg:col-span-4">
-          <CrystalSpecimenStage
-            morphology="capsule"
-            palette={CAPSULE_PALETTE}
-            pulseTick={pulseTick}
-            alertRipple={isScanning || dragActive}
-            caption={isScanning ? "光学校验扫描中…" : "双晶体封装胶囊 · 拖拽旋转"}
-            className="h-44 w-full"
-          />
-        </div>
-        <div className="lg:col-span-8 space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono-index text-[10.5px] px-2 py-0.5 rounded-[4px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-semibold">
-              CRYSTAL CAPSULE PROTOCOL · UID 去重
-            </span>
-            <span className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)]">
-              单事务原子回滚 · 零个人隐私外泄
-            </span>
-          </div>
-          <h1 className="font-editorial text-[20px] font-bold text-[var(--zsb-ink)]">
-            学习资料晶体胶囊：无损拆封导入与同学互助封存
-          </h1>
-          <p className="text-[12.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
-            支持 <code className="font-mono-index text-[11px] px-1 py-0.5 rounded bg-[var(--zsb-surface-soft)]">.zsb.json</code> 全景共享包、固定模板 <code className="font-mono-index text-[11px] px-1 py-0.5 rounded bg-[var(--zsb-surface-soft)]">.md / .xlsx / .pdf</code>，以及 AI 非标准文档智能抽取。导入前先预览核对差异，确认后单事务写入本地 SQLite。
-          </p>
-          <div className="grid grid-cols-3 gap-2.5 pt-1 text-[11.5px] font-mono-index">
-            <div className="rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 px-3 py-2">
-              <div className="text-[var(--zsb-text-muted)] text-[10px]">文本/JSON/Excel</div>
-              <div className="text-[var(--zsb-ink)] font-semibold mt-0.5">≤ 10 MB</div>
-            </div>
-            <div className="rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 px-3 py-2">
-              <div className="text-[var(--zsb-text-muted)] text-[10px]">PDF 文档上限</div>
-              <div className="text-[var(--zsb-ink)] font-semibold mt-0.5">≤ 20 MB</div>
-            </div>
-            <div className="rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 px-3 py-2">
-              <div className="text-[var(--zsb-text-muted)] text-[10px]">单批记录上限</div>
-              <div className="text-[var(--zsb-ink)] font-semibold mt-0.5">≤ 5,000 条</div>
-            </div>
-          </div>
-        </div>
+    <div className="space-y-4">
+      {/* 顶部清晰 3 Tab：微信导入（默认首屏置顶） / 资料包与备份 / 设备同步与更新 */}
+      <div className="inline-flex w-full sm:w-auto rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/80 p-1 text-[12.5px]">
+        {(
+          [
+            ["wechat", "微信导入", MessageSquareText],
+            ["capsule", "资料包与备份", FileUp],
+            ["sync", "设备同步与更新", RefreshCw],
+          ] as const
+        ).map(([key, label, Icon]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => switchPageTab(key)}
+            className={`flex-1 sm:flex-none px-3.5 py-2 rounded-[5px] font-medium transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
+              pageTab === key
+                ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+                : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+            }`}
+          >
+            <Icon className="w-3.5 h-3.5 shrink-0" />
+            <span>{label}</span>
+          </button>
+        ))}
       </div>
 
-      {/* 下方对称双晶面舱：左拆封导入 / 右封存导出 */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      {/* Tab 1（默认）：微信资料导入台，置顶直达 */}
+      {pageTab === "wechat" && (
+        <WechatImportWorkbench onImportSuccess={() => setPulseTick((n) => n + 1)} />
+      )}
+
+      {/* Tab 2：资料包与离线胶囊导入导出 */}
+      {pageTab === "capsule" && (
+        <div className="space-y-4">
+          {/* 一步式双端向导 + 桌面端 3D 晶体胶囊舞台 */}
+          <div className="zsb-facet-panel p-4 md:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div className="hidden lg:block lg:col-span-4">
+              <CrystalSpecimenStage
+                morphology="capsule"
+                palette={CAPSULE_PALETTE}
+                pulseTick={pulseTick}
+                alertRipple={isScanning || dragActive}
+                caption={isScanning ? "校验扫描中…" : "资料封装胶囊 · 拖拽旋转"}
+                className="h-44 w-full"
+              />
+            </div>
+            <div className="lg:col-span-8 space-y-2.5">
+              <h2 className="font-editorial text-[18px] font-bold text-[var(--zsb-ink)]">
+                学习资料包导入与离线胶囊备份
+              </h2>
+              <p className="text-[12.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
+                电脑导给手机：在右侧勾选科目导出 <code className="font-mono-index text-[11px] px-1 py-0.5 rounded bg-[var(--zsb-surface-soft)]">.zsb.json</code> → 发到微信文件传输助手 → 手机用 ZSB 打开即自动导入。手机导给电脑同理。
+              </p>
+            </div>
+          </div>
+
+          {/* 下方对称双栏：左导入 / 右导出 */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* 左侧：两阶段拆封导入舱 */}
         <section className="zsb-facet-panel p-5 md:p-6 space-y-4">
           <div className="flex items-center justify-between">
@@ -567,14 +598,21 @@ export function ImportExportPage() {
               className="w-full py-2 text-[12px] zsb-btn-soft inline-flex items-center justify-center gap-1.5"
             >
               <Wand2 className="w-3.5 h-3.5 text-[var(--zsb-warm)]" />
-              需要拍照识题或主观批改？跃迁至 AI 光学工坊
+              去 AI 工坊拍照录题或批改
             </button>
           </div>
         </section>
-      </div>
+          </div>
+        </div>
+      )}
 
-      {/* M3-C：iOS / 局域网配对与一键增量同步工作台 */}
-      <LanSyncPanel />
+      {/* Tab 3：局域网设备同步 + 软件更新（原顶部 UpdateCheckerPanel 已下移至此） */}
+      {pageTab === "sync" && (
+        <div className="space-y-4">
+          <LanSyncPanel />
+          <UpdateCheckerPanel />
+        </div>
+      )}
     </div>
   );
 }

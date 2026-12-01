@@ -48,6 +48,7 @@ import type {
   ExamSessionCreateIn,
   ExamSessionOut,
   Flashcard,
+  FlashcardPatchIn,
   FocusSessionCreateIn,
   FocusSessionOut,
   FocusStatsOut,
@@ -60,10 +61,11 @@ import type {
   KnowledgeNodeTree,
   KnowledgeNote,
   MajorMappingOut,
-  MasteryStatus,
   PracticeMode,
   PracticeSessionResponse,
   PracticeSubmitResponse,
+  QuestionListParams,
+  QuestionPage,
   CandidateCategory,
   SchoolType,
   ScoreLineCreateIn,
@@ -81,10 +83,23 @@ import type {
   SyncPushOut,
   SyncStatusOut,
   WorkspaceState,
+  WrongBookBatchIn,
+  WrongBookBatchOut,
   WrongBookItem,
+  WrongBookListParams,
+  WrongBookPatchIn,
 } from "./types";
 
 const BASE = `${API_ORIGIN}/api/v1`;
+
+function withQuery(url: string, params?: QuestionListParams | WrongBookListParams) {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params ?? {})) {
+    if (value !== undefined) search.set(key, String(value));
+  }
+  const query = search.toString();
+  return query ? `${url}?${query}` : url;
+}
 
 async function uploadForm<T>(url: string, formData: FormData): Promise<T> {
   const res = await fetch(url, { method: "POST", body: formData });
@@ -125,6 +140,8 @@ const httpApi = {
     }),
 
   // Practice & Grading
+  listQuestions: (params?: QuestionListParams) =>
+    apiFetch<QuestionPage>(withQuery(`${BASE}/questions`, params)),
   createPracticeSession: (body: {
     subject_id: number;
     node_id?: number | null;
@@ -158,19 +175,19 @@ const httpApi = {
     }),
 
   // Wrong Book & Heatmap
-  getWrongBook: (params?: { subject_id?: number; mastery_status?: MasteryStatus }) => {
-    const q = new URLSearchParams();
-    if (params?.subject_id) q.set("subject_id", String(params.subject_id));
-    if (params?.mastery_status) q.set("mastery_status", params.mastery_status);
-    const qs = q.toString();
-    return apiFetch<WrongBookItem[]>(`${BASE}/wrong-book${qs ? `?${qs}` : ""}`);
-  },
+  getWrongBook: (params?: WrongBookListParams) =>
+    apiFetch<WrongBookItem[]>(withQuery(`${BASE}/wrong-book`, params)),
   addWrongBook: (body: { question_id: number; user_note_md?: string }) =>
     apiFetch<WrongBookItem>(`${BASE}/wrong-book`, {
       method: "POST",
       body: JSON.stringify(body),
     }),
-  patchWrongBook: (id: number, body: { mastery_status?: MasteryStatus; user_note_md?: string }) =>
+  batchAddWrongBook: (body: WrongBookBatchIn) =>
+    apiFetch<WrongBookBatchOut>(`${BASE}/wrong-book/batch`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+  patchWrongBook: (id: number, body: WrongBookPatchIn) =>
     apiFetch<WrongBookItem>(`${BASE}/wrong-book/${id}`, {
       method: "PATCH",
       body: JSON.stringify(body),
@@ -204,6 +221,13 @@ const httpApi = {
       method: "POST",
       body: JSON.stringify(body),
     }),
+  updateFlashcard: (cardId: number, body: FlashcardPatchIn) =>
+    apiFetch<Flashcard>(`${BASE}/flashcards/${cardId}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+  deleteFlashcard: (cardId: number) =>
+    apiFetch<{ ok: true; id: number }>(`${BASE}/flashcards/${cardId}`, { method: "DELETE" }),
 
   // 3D Knowledge Graph & Annotation Notes
   getKnowledgeGraph: (subjectId: number) =>

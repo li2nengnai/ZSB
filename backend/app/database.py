@@ -39,3 +39,6 @@ async def init_db() -> None:
 
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        columns = await conn.exec_driver_sql("PRAGMA table_info(wrong_book)")
+        if "error_tag" not in {column.name for column in columns}:
+            await conn.exec_driver_sql("ALTER TABLE wrong_book ADD COLUMN error_tag VARCHAR(32) DEFAULT NULL")

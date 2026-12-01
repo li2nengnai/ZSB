@@ -37,7 +37,7 @@ import type {
 } from "@/api/types";
 import { KnowledgeGraph3D } from "@/components/KnowledgeGraph3D";
 import { MagneticButton } from "@/components/MagneticButton";
-import { StudyFlowBar } from "@/components/StudyFlowBar";
+import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { useWorkspaceStore } from "@/stores/workspace";
 
 interface TextSegment {
@@ -129,8 +129,10 @@ export function KnowledgeStudioPage() {
     Number(searchParams.get("subject")) || subjects[0]?.id || 0
   );
 
-  // 允许右侧研习抽屉收起，配合左侧栏彻底收起实现 100% 宽幕 Obsidian 图谱模式
-  const [inspectorOpen, setInspectorOpen] = useState(true);
+  // 默认主屏留给图谱，点击节点自动展开研习抽屉；同时支持一键切到「全文通读」直接看整体正文知识点
+  const [inspectorOpen, setInspectorOpen] = useState(false);
+  const [studioMode, setStudioMode] = useState<"graph" | "reader">("graph");
+  const [editToolsOpen, setEditToolsOpen] = useState(false);
 
   useEffect(() => {
     const urlSub = Number(searchParams.get("subject"));
@@ -477,14 +479,8 @@ export function KnowledgeStudioPage() {
 
   return (
     <div className="space-y-4">
-      <StudyFlowBar
-        current="knowledge"
-        subjectId={subjectId}
-        subjectName={subjects.find((s) => s.id === subjectId)?.name ?? null}
-        hint="选中考点后可直接刷题、背卡或把勾画讲义一键转为记忆卡"
-      />
-      {/* 顶部极简科目胶囊 + 聚焦面包屑 + 宽幕模式切换 + 磁吸新建钮 */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* 顶部极简科目胶囊 + 图谱/全文通读切换 + 新建笔记 */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
         <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
           {subjects.map((s) => {
             const active = subjectId === s.id;
@@ -542,41 +538,114 @@ export function KnowledgeStudioPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* 右侧工作台收起/展开开关（配合左侧栏收起可实现纯粹 Obsidian 全屏画布） */}
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.94 }}
-            onClick={() => setInspectorOpen((v) => !v)}
-            className="hidden xl:inline-flex items-center gap-1.5 px-3.5 py-2 text-[12px] zsb-btn-soft"
-          >
-            {inspectorOpen ? (
-              <>
-                <PanelRightClose className="w-3.5 h-3.5" />
-                宽幕图谱
-              </>
-            ) : (
-              <>
-                <PanelRightOpen className="w-3.5 h-3.5 text-[#2A836E] dark:text-[#5CD4B6]" />
-                展开研习栏
-              </>
-            )}
-          </motion.button>
+          <div className="inline-flex rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/80 p-0.5 text-[12px]">
+            <button
+              type="button"
+              onClick={() => setStudioMode("graph")}
+              className={`px-3 py-1.5 rounded-[5px] font-medium transition ${
+                studioMode === "graph"
+                  ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+                  : "text-[var(--zsb-text-secondary)]"
+              }`}
+            >
+              3D 图谱
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setStudioMode("reader");
+                setSelectedNodeId(null);
+              }}
+              className={`px-3 py-1.5 rounded-[5px] font-medium transition ${
+                studioMode === "reader"
+                  ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+                  : "text-[var(--zsb-text-secondary)]"
+              }`}
+            >
+              全文通读
+            </button>
+          </div>
+
+          {studioMode === "graph" && (
+            <motion.button
+              type="button"
+              whileTap={{ scale: 0.94 }}
+              onClick={() => setInspectorOpen((v) => !v)}
+              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] zsb-btn-soft"
+            >
+              {inspectorOpen ? (
+                <>
+                  <PanelRightClose className="w-3.5 h-3.5" />
+                  收起笔记
+                </>
+              ) : (
+                <>
+                  <PanelRightOpen className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                  展开笔记
+                </>
+              )}
+            </motion.button>
+          )}
 
           <MagneticButton
             onClick={() => {
               loadNoteIntoEditor(null);
+              setStudioMode("graph");
               setInspectorOpen(true);
+              setEditToolsOpen(true);
               setTab("editor");
             }}
-            className="px-4 py-2 text-[12px]"
+            className="px-3.5 py-1.5 text-[12px]"
           >
             <Plus className="w-3.5 h-3.5" />
-            新建勾画整理稿
+            新建笔记
           </MagneticButton>
         </div>
       </div>
 
-      {/* 主工作区：左侧 Obsidian 3D 知识图谱 + 右侧精装书页与双向链接检视台 */}
+      {/* 模式 A：全文通读视图（不点节点也能直接浏览全部正文知识点） */}
+      {studioMode === "reader" ? (
+        <div className="space-y-4">
+          {notes.length === 0 ? (
+            <div className="zsb-facet-panel p-10 text-center text-[13px] text-[var(--zsb-text-secondary)]">
+              当前科目暂无整理稿，可点击右上角「新建笔记」或从微信导入资料。
+            </div>
+          ) : (
+            notes.map((note) => (
+              <article key={note.id} className="zsb-facet-panel p-5 md:p-6 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--zsb-border)]">
+                  <h2 className="font-editorial text-[17px] font-bold text-[var(--zsb-ink)]">
+                    {note.title}
+                  </h2>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/practice?subject=${subjectId}`)}
+                      className="px-2.5 py-1 zsb-btn-soft text-[11.5px]"
+                    >
+                      去刷本科题
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveNoteId(note.id);
+                        setStudioMode("graph");
+                        setInspectorOpen(true);
+                        setTab("study");
+                      }}
+                      className="px-2.5 py-1 zsb-btn-ink text-[11.5px]"
+                    >
+                      遮罩背诵
+                    </button>
+                  </div>
+                </div>
+                <SafeMarkdown content={note.raw_text_md} className="text-[14.5px] leading-relaxed" />
+              </article>
+            ))
+          )}
+        </div>
+      ) : (
+      /* 模式 B：3D 知识图谱 + 点击节点展开研习抽屉 */
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <motion.div
           layout
@@ -713,45 +782,67 @@ export function KnowledgeStudioPage() {
                 </motion.div>
               )}
 
-              {/* 4 维工作台标签栏（Framer Motion 弹簧胶囊滑块） */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-[rgba(22,22,24,0.08)] dark:border-white/[0.08]">
-                <div className="relative isolate inline-flex flex-wrap rounded-[5px] bg-[#ECECE7] dark:bg-[#1E2025] p-1 gap-0.5">
-                  {(
-                    [
-                      ["study", "渐进遮罩 & 听背"],
-                      ["pairs", "易混速配"],
-                      ["editor", "荧光笔划重点"],
-                      ["edges", "图谱连线"],
-                    ] as const
-                  ).map(([t, label]) => {
-                    const active = tab === t;
-                    return (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={() => {
-                          if (t === "editor" && activeNote && editId !== activeNote.id) {
-                            loadNoteIntoEditor(activeNote);
-                          }
-                          setTab(t);
-                        }}
-                        className={`relative px-3 py-1.5 rounded-[4px] text-[11.5px] font-semibold transition-colors ${
-                          active
-                            ? "text-[#161618] dark:text-[#F2F2EE]"
-                            : "text-[#6B6C72] dark:text-[#9899A1] hover:text-[#161618] dark:hover:text-white"
-                        }`}
-                      >
-                        {active && (
-                          <motion.div
-                            layoutId="studio-tab-pill"
-                            transition={{ type: "spring", stiffness: 520, damping: 35 }}
-                            className="absolute inset-0 z-0 rounded-[4px] bg-white dark:bg-[#2B2D35] shadow-[0_2px_6px_rgba(16,17,20,0.10)]"
-                          />
-                        )}
-                        <span className="relative z-10">{label}</span>
-                      </button>
-                    );
-                  })}
+              {/* 精简标签栏：日常只露「阅读背诵 + 易混速配」，编辑与连线收进「编辑模式」开关 */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[var(--zsb-border)]">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="relative isolate inline-flex flex-wrap rounded-[5px] bg-[var(--zsb-surface-soft)] p-1 gap-0.5 border border-[var(--zsb-border)]">
+                    {(
+                      (editToolsOpen
+                        ? [
+                            ["study", "阅读背诵"],
+                            ["pairs", "易混速配"],
+                            ["editor", "编辑重点"],
+                            ["edges", "图谱连线"],
+                          ]
+                        : [
+                            ["study", "阅读背诵"],
+                            ["pairs", "易混速配"],
+                          ]) as ReadonlyArray<readonly ["study" | "pairs" | "editor" | "edges", string]>
+                    ).map(([t, label]) => {
+                      const active = tab === t;
+                      return (
+                        <button
+                          key={t}
+                          type="button"
+                          onClick={() => {
+                            if (t === "editor" && activeNote && editId !== activeNote.id) {
+                              loadNoteIntoEditor(activeNote);
+                            }
+                            setTab(t);
+                          }}
+                          className={`relative px-3 py-1.5 rounded-[4px] text-[11.5px] font-semibold transition-colors ${
+                            active
+                              ? "text-[var(--zsb-ink)]"
+                              : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+                          }`}
+                        >
+                          {active && (
+                            <motion.div
+                              layoutId="studio-tab-pill"
+                              transition={{ type: "spring", stiffness: 520, damping: 35 }}
+                              className="absolute inset-0 z-0 rounded-[4px] bg-[var(--zsb-surface)] shadow-xs"
+                            />
+                          )}
+                          <span className="relative z-10">{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const next = !editToolsOpen;
+                      setEditToolsOpen(next);
+                      if (!next && (tab === "editor" || tab === "edges")) setTab("study");
+                    }}
+                    className={`px-2.5 py-1.5 rounded-[5px] text-[11.5px] border transition ${
+                      editToolsOpen
+                        ? "border-[var(--zsb-accent)] text-[var(--zsb-accent)] bg-[var(--zsb-accent-soft)] font-semibold"
+                        : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+                    }`}
+                  >
+                    {editToolsOpen ? "退出编辑" : "编辑模式"}
+                  </button>
                 </div>
 
                 {notes.length > 0 && tab !== "edges" && (
@@ -1489,6 +1580,7 @@ export function KnowledgeStudioPage() {
           )}
         </AnimatePresence>
       </div>
+      )}
 
       {/* 底部居中自动淡隐灵动提示胶囊 */}
       <AnimatePresence>

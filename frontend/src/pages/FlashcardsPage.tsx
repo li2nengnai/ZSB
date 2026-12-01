@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -6,18 +6,18 @@ import {
   Brain,
   CheckCircle2,
   Eye,
-  Flame,
   Lightbulb,
   Network,
+  Pencil,
   Plus,
   RotateCw,
   Sparkles,
+  Trash2,
 } from "lucide-react";
 import { api } from "@/api/endpoints";
 import type { Flashcard } from "@/api/types";
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
-import { StudyFlowBar } from "@/components/StudyFlowBar";
 import type { CrystalPalette } from "@/lib/crystalThree";
 import { useSpatialStore } from "@/stores/spatial";
 
@@ -59,8 +59,13 @@ export function FlashcardsPage() {
   const [reviewId, setReviewId] = useState<string>(newReviewId);
   const [lastFeedback, setLastFeedback] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [editingCard, setEditingCard] = useState(false);
+  const [editFront, setEditFront] = useState("");
+  const [editBack, setEditBack] = useState("");
+  const [editHint, setEditHint] = useState("");
   const [pulseTick, setPulseTick] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   const [newFront, setNewFront] = useState("");
   const [newBack, setNewBack] = useState("");
@@ -85,6 +90,7 @@ export function FlashcardsPage() {
   useEffect(() => {
     setRevealed(false);
     setShowHint(false);
+    setEditingCard(false);
     setReviewId(newReviewId());
     setTilt({ rx: 0, ry: 0 });
   }, [currentCard?.id]);
@@ -108,6 +114,55 @@ export function FlashcardsPage() {
       void qc.invalidateQueries({ queryKey: ["subjects"] });
     },
   });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ cardId, body }: { cardId: number; body: { front_md?: string; back_md?: string; mnemonic_hint?: string | null } }) =>
+      api.updateFlashcard(cardId, body),
+    onSuccess: () => {
+      setEditingCard(false);
+      setLastFeedback("背卡内容已更新");
+      void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (cardId: number) => api.deleteFlashcard(cardId),
+    onSuccess: () => {
+      setLastFeedback("已删除该背卡");
+      void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
+      void qc.invalidateQueries({ queryKey: ["subjects"] });
+    },
+  });
+
+  const openEditCurrent = () => {
+    if (!currentCard) return;
+    setEditFront(currentCard.front_md);
+    setEditBack(currentCard.back_md);
+    setEditHint(currentCard.mnemonic_hint ?? "");
+    setEditingCard(true);
+  };
+
+  const handleCardTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+  };
+
+  const handleCardTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!touchStartRef.current || !currentCard || reviewMutation.isPending) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = t.clientX - touchStartRef.current.x;
+    const dy = t.clientY - touchStartRef.current.y;
+    touchStartRef.current = null;
+    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    if (!revealed) {
+      flipCard();
+    } else if (dx < 0) {
+      reviewMutation.mutate({ cardId: currentCard.id, rating: 1 });
+    } else {
+      reviewMutation.mutate({ cardId: currentCard.id, rating: 3 });
+    }
+  };
 
   const createMutation = useMutation({
     mutationFn: api.createFlashcard,
@@ -147,16 +202,38 @@ export function FlashcardsPage() {
 
   return (
     <div className="space-y-4">
-      <StudyFlowBar
-        current="flashcards"
-        subjectId={activeSubId}
-        subjectName={activeSubName}
-        hint="拖拽旋转左侧 3D 记忆晶堆 · 空格翻牌 · 1-4 评分"
-      />
+      {/* 移动端紧凑状态条（收起顶部大块 3D 晶堆，确保首屏直达背卡） */}
+      <div className="lg:hidden zsb-facet-panel p-3 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2 min-w-0">
+          <select
+            value={subjectId ?? ""}
+            onChange={(e) => setSubjectId(e.target.value ? Number(e.target.value) : undefined)}
+            className="zsb-input px-2.5 py-1.5 text-[13px] max-w-[160px]"
+          >
+            <option value="">全部 ({dueCards.length})</option>
+            {subjects.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name} ({s.due_card_count})
+              </option>
+            ))}
+          </select>
+          <span className="font-mono-index text-[12px] text-[var(--zsb-iris)] font-semibold shrink-0">
+            待背 {dueCards.length}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={() => setShowCreate((v) => !v)}
+          className="px-3 py-1.5 text-[12px] zsb-btn-ink inline-flex items-center gap-1 shrink-0"
+        >
+          <Plus className="w-3.5 h-3.5" />
+          {showCreate ? "收起" : "新建"}
+        </button>
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* 左侧：3D 记忆晶雕遥测舱 + 学科镜头筛选 */}
-        <aside className="lg:col-span-4 space-y-4">
+        {/* 桌面端左侧：3D 记忆晶堆 + 学科筛选 */}
+        <aside className="hidden lg:block lg:col-span-4 space-y-4">
           <div className="zsb-facet-panel p-4 space-y-3.5">
             <CrystalSpecimenStage
               morphology="deck"
@@ -225,7 +302,7 @@ export function FlashcardsPage() {
               className="w-full py-2 text-[12px] zsb-btn-ink inline-flex items-center justify-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
-              {showCreate ? "收起新建面板" : "铸造新 FSRS 记忆晶卡"}
+              {showCreate ? "收起新建面板" : "新建背卡"}
             </button>
           </div>
 
@@ -344,11 +421,13 @@ export function FlashcardsPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {/* 3D 透视叠层晶卡舞台 */}
+              {/* 3D 透视叠层背卡舞台（支持触屏左右滑手势翻牌/评分） */}
               <div
-                className="relative py-3 zsb-3d-scene"
+                className="relative py-2 zsb-3d-scene"
                 onPointerMove={handleCardPointerMove}
                 onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
+                onTouchStart={handleCardTouchStart}
+                onTouchEnd={handleCardTouchEnd}
               >
                 {/* 底层空间景深叠板 */}
                 {dueCards.length > 2 && (
@@ -387,9 +466,31 @@ export function FlashcardsPage() {
                           <span className="font-mono-index text-[var(--zsb-text-muted)]">· {activeSubName}</span>
                         )}
                       </div>
-                      <span className="font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
-                        CARD #{currentCard.id} · 队列剩余 {dueCards.length}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
+                          剩余 {dueCards.length}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={openEditCurrent}
+                          className="p-1.5 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+                          title="编辑此卡"
+                        >
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (window.confirm("确定删除这张背卡吗？")) {
+                              deleteMutation.mutate(currentCard.id);
+                            }
+                          }}
+                          className="p-1.5 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-coral)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+                          title="删除此卡"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
 
                     <div className="my-6 text-lg md:text-[21px] font-medium text-[var(--zsb-ink)] leading-relaxed">
@@ -470,7 +571,61 @@ export function FlashcardsPage() {
                 </div>
               </div>
 
-              {/* 4 档矿物晶色 FSRS 评分条 */}
+              {/* 卡片编辑面板 */}
+              {editingCard && (
+                <div className="zsb-facet-panel p-4 space-y-3">
+                  <div className="text-[13px] font-bold text-[var(--zsb-ink)]">编辑当前背卡</div>
+                  <textarea
+                    rows={3}
+                    value={editFront}
+                    onChange={(e) => setEditFront(e.target.value)}
+                    className="w-full zsb-input p-2.5 text-[13px]"
+                    placeholder="正面内容"
+                  />
+                  <textarea
+                    rows={3}
+                    value={editBack}
+                    onChange={(e) => setEditBack(e.target.value)}
+                    className="w-full zsb-input p-2.5 text-[13px]"
+                    placeholder="背面解析"
+                  />
+                  <input
+                    type="text"
+                    value={editHint}
+                    onChange={(e) => setEditHint(e.target.value)}
+                    className="w-full zsb-input px-3 py-2 text-[12px]"
+                    placeholder="助记口诀（可选）"
+                  />
+                  <div className="flex justify-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setEditingCard(false)}
+                      className="px-3.5 py-1.5 text-[12px] zsb-btn-soft"
+                    >
+                      取消
+                    </button>
+                    <button
+                      type="button"
+                      disabled={updateMutation.isPending || !editFront.trim() || !editBack.trim()}
+                      onClick={() =>
+                        updateMutation.mutate({
+                          cardId: currentCard.id,
+                          body: {
+                            front_md: editFront.trim(),
+                            back_md: editBack.trim(),
+                            mnemonic_hint: editHint.trim() || null,
+                          },
+                        })
+                      }
+                      className="px-4 py-1.5 text-[12px] zsb-btn-ink disabled:opacity-45"
+                    >
+                      保存修改
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* 4 档 FSRS-5 评分条（实时预览下次复习间隔） */}
               {revealed && (
                 <div className="zsb-facet-panel p-4 space-y-2.5">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
@@ -481,59 +636,41 @@ export function FlashcardsPage() {
                         [3, "良好", "正常想起", "#226655"],
                         [4, "简单", "脱口而出", "#665292"],
                       ] as const
-                    ).map(([rating, title, sub, accent]) => (
-                      <button
-                        key={rating}
-                        type="button"
-                        disabled={reviewMutation.isPending}
-                        onClick={() => reviewMutation.mutate({ cardId: currentCard.id, rating })}
-                        className="group rounded-[8px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/65 hover:border-[var(--zsb-border-strong)] py-3 px-3 text-left transition disabled:opacity-50 flex items-center justify-between hover:-translate-y-0.5"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="w-2 h-2 rounded-full shrink-0"
-                            style={{ backgroundColor: accent, boxShadow: `0 0 8px ${accent}` }}
-                          />
-                          <div>
-                            <div className="text-[13px] font-bold text-[var(--zsb-ink)]">{title}</div>
-                            <div className="text-[10px] text-[var(--zsb-text-muted)]">{sub}</div>
+                    ).map(([rating, title, sub, accent]) => {
+                      const nextHint =
+                        currentCard.interval_preview?.[String(rating) as "1" | "2" | "3" | "4"] ?? sub;
+                      return (
+                        <button
+                          key={rating}
+                          type="button"
+                          disabled={reviewMutation.isPending}
+                          onClick={() => reviewMutation.mutate({ cardId: currentCard.id, rating })}
+                          className="group rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/70 hover:border-[var(--zsb-border-strong)] py-3 px-3 text-left transition disabled:opacity-50 flex items-center justify-between hover:-translate-y-0.5"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className="w-2 h-2 rounded-full shrink-0"
+                              style={{ backgroundColor: accent }}
+                            />
+                            <div className="min-w-0">
+                              <div className="text-[13px] font-bold text-[var(--zsb-ink)]">{title}</div>
+                              <div className="text-[11px] font-mono-index text-[var(--zsb-accent)] truncate">
+                                {nextHint}
+                              </div>
+                            </div>
                           </div>
-                        </div>
-                        <kbd className="zsb-keycap">{rating}</kbd>
-                      </button>
-                    ))}
+                          <kbd className="zsb-keycap">{rating}</kbd>
+                        </button>
+                      );
+                    })}
                   </div>
                   <div className="flex items-center justify-center gap-1.5 text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
                     <RotateCw className="w-3 h-3" />
-                    FSRS-5 幂等事件保护已开启 · 评分同步脉冲至 3D 记忆晶堆
+                    <span className="hidden sm:inline">快捷键 Space 翻牌 · 1-4 评分</span>
+                    <span className="sm:hidden">左滑重来 · 右滑良好</span>
                   </div>
                 </div>
               )}
-
-              {/* 跨页跃迁快捷按钮 */}
-              <div className="flex flex-wrap items-center justify-end gap-2 text-[11.5px]">
-                <button
-                  type="button"
-                  onClick={() => navigate(`/practice?subject=${currentCard.subject_id}`)}
-                  className="px-3 py-1.5 zsb-btn-soft inline-flex items-center gap-1.5"
-                >
-                  <BookOpen className="w-3.5 h-3.5 text-[var(--zsb-accent)]" /> 刷本科考题检验
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/knowledge?subject=${currentCard.subject_id}`)}
-                  className="px-3 py-1.5 zsb-btn-soft inline-flex items-center gap-1.5"
-                >
-                  <Network className="w-3.5 h-3.5 text-[var(--zsb-accent)]" /> 3D 图谱定位
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate(`/wrong-book?subject=${currentCard.subject_id}`)}
-                  className="px-3 py-1.5 zsb-btn-soft inline-flex items-center gap-1.5"
-                >
-                  <Flame className="w-3.5 h-3.5 text-[var(--zsb-coral)]" /> 本科错题本
-                </button>
-              </div>
             </div>
           )}
         </section>

@@ -28,7 +28,6 @@ import type {
   TargetPriorityTier,
   TargetRiskLevel,
 } from "@/api/types";
-import { StudyFlowBar } from "@/components/StudyFlowBar";
 
 type PolicyTab = "targets" | "schools" | "lines" | "majors";
 
@@ -140,7 +139,9 @@ export function PolicyAdmissionPage() {
   const [newLineSource, setNewLineSource] = useState("河北省教育考试院官方公告（本机核验录入）");
   const [newLineNote, setNewLineNote] = useState("");
 
-  // 新增志愿目标表单
+  // 新增志愿目标表单（支持理工 3 / 理工 4，窄屏默认收起）
+  const [showAddTarget, setShowAddTarget] = useState(false);
+  const [targetJointGroup, setTargetJointGroup] = useState<"ligong3" | "ligong4">("ligong3");
   const [targetSchoolId, setTargetSchoolId] = useState<number | "">("");
   const [targetSchoolName, setTargetSchoolName] = useState("");
   const [targetMajor, setTargetMajor] = useState("计算机科学与技术");
@@ -303,11 +304,7 @@ export function PolicyAdmissionPage() {
   const effectiveScore = targetOverview?.effective_current_score ?? null;
 
   return (
-    <div className="space-y-5">
-      <StudyFlowBar
-        current="policy"
-        hint="河北专升本 500 分制 · 严分省控线 / 投档线 / 录取最低分三类口径"
-      />
+    <div className="space-y-4">
 
       {backendPending && (
         <div className="zsb-facet-panel px-4 py-2.5 border-l-2 border-l-[var(--zsb-warm)] text-[12px] text-[var(--zsb-ink-soft)]">
@@ -556,14 +553,34 @@ export function PolicyAdmissionPage() {
               )}
             </section>
 
-            {/* 右侧：新增志愿目标 */}
-            <section className="lg:col-span-5 zsb-facet-panel p-5 space-y-3.5">
-              <h2 className="font-editorial font-bold text-[16px] text-[var(--zsb-ink)] flex items-center gap-2">
-                <Plus className="w-4 h-4 text-[var(--zsb-accent)]" />
-                新增冲 / 稳 / 保志愿目标
-              </h2>
+            {/* 右侧：新增志愿目标（手机端默认收起按钮，减少首屏表单压力） */}
+            <section className="lg:col-span-5 zsb-facet-panel p-4 sm:p-5 space-y-3.5">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-editorial font-bold text-[16px] text-[var(--zsb-ink)] flex items-center gap-2">
+                  <Plus className="w-4 h-4 text-[var(--zsb-accent)]" />
+                  新增冲 / 稳 / 保志愿目标
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setShowAddTarget((v) => !v)}
+                  className="lg:hidden px-2.5 py-1 zsb-btn-soft text-[11.5px]"
+                >
+                  {showAddTarget ? "收起表单" : "展开添加"}
+                </button>
+              </div>
 
-              <div className="space-y-2.5 text-[12px]">
+              <div className={`${showAddTarget ? "block" : "hidden lg:block"} space-y-2.5 text-[12px]`}>
+                <label className="block space-y-1">
+                  <span className="text-[var(--zsb-text-secondary)]">联考大类（理工3 / 理工4）</span>
+                  <select
+                    value={targetJointGroup}
+                    onChange={(e) => setTargetJointGroup(e.target.value as "ligong3" | "ligong4")}
+                    className="w-full zsb-input px-2.5 py-1.5"
+                  >
+                    <option value="ligong3">理工 3（计算机 / 软件 / 物联网等）</option>
+                    <option value="ligong4">理工 4（电子信息 / 自动化 / 通信等）</option>
+                  </select>
+                </label>
                 <label className="block space-y-1">
                   <span className="text-[var(--zsb-text-secondary)]">从院校库快选（可选）</span>
                   <select
@@ -672,7 +689,7 @@ export function PolicyAdmissionPage() {
                       school_id: targetSchoolId === "" ? null : targetSchoolId,
                       school_name: targetSchoolName.trim(),
                       undergrad_major: targetMajor.trim(),
-                      joint_group: "ligong3",
+                      joint_group: targetJointGroup,
                       candidate_category: targetCategory,
                       target_score: Math.max(0, Math.min(500, Number(targetScore) || 300)),
                       priority_tier: targetTier,

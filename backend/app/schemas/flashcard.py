@@ -32,6 +32,13 @@ class FlashcardCreateIn(BaseModel):
     tags_json: list[str] = Field(default_factory=list)
 
 
+class FlashcardPatchIn(BaseModel):
+    front_md: str | None = Field(default=None, min_length=1)
+    back_md: str | None = Field(default=None, min_length=1)
+    mnemonic_hint: str | None = None
+    card_type: Literal["basic", "cloze", "qa"] | None = None
+
+
 class FlashcardOut(OrmBase):
     id: int
     uid: str
@@ -47,6 +54,12 @@ class FlashcardOut(OrmBase):
     license: str
     tags_json: list[str]
     fsrs_state: FsrsStateOut | None = None
+    interval_preview: dict[str, str] = Field(default_factory=dict)
+
+
+class FlashcardDeleteOut(BaseModel):
+    ok: Literal[True]
+    id: int
 
 
 class FsrsReviewIn(BaseModel):

@@ -1,4 +1,4 @@
-import type { FsrsState } from "../../api/types";
+import type { FsrsIntervalPreview, FsrsState } from "../../api/types";
 
 const weights = [
   0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575,
@@ -52,4 +52,14 @@ export function scheduleFsrs5(state: FsrsState, rating: 1 | 2 | 3 | 4, now: Date
     state: shortStep ? (relearning ? "relearning" : "learning") : "review",
     due_at: new Date(now.getTime() + delay).toISOString(), last_review_at: now.toISOString(),
   };
+}
+
+export function previewFsrsIntervals(state: FsrsState | null, now = new Date()): FsrsIntervalPreview {
+  const current = state ?? newFsrsState(now);
+  const preview = (rating: 1 | 2 | 3 | 4) => {
+    const next = scheduleFsrs5(current, rating, now);
+    if (next.scheduled_days) return `${next.scheduled_days}天`;
+    return `${(Date.parse(next.due_at) - now.getTime()) / 60_000}分钟`;
+  };
+  return { "1": preview(1), "2": preview(2), "3": preview(3), "4": preview(4) };
 }

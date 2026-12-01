@@ -4,22 +4,50 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  ArrowUpCircle,
+  BookOpen,
   Brain,
   CalendarClock,
   Check,
-  Compass,
+  ClipboardCheck,
+  Cpu,
+  FileUp,
   Flame,
+  GraduationCap,
+  LayoutGrid,
   Network,
   Orbit,
   RotateCcw,
   Sparkles,
+  Target,
+  Wand2,
   X,
 } from "lucide-react";
 import { api } from "@/api/endpoints";
+import { APP_TAG } from "@/lib/appVersion";
 import { getSubjectPigment } from "@/lib/subjectPalette";
 import { useSpatialStore, type WorkbenchNodeId } from "@/stores/spatial";
 import { useThemeStore } from "@/stores/theme";
 import { useWorkspaceStore } from "@/stores/workspace";
+
+const QUICK_DIRECTORY: Array<{
+  label: string;
+  desc: string;
+  to: string;
+  nodeId: WorkbenchNodeId;
+  icon: typeof BookOpen;
+}> = [
+  { label: "考场刷题", desc: "分科与随机刷题", to: "/practice", nodeId: "practice", icon: BookOpen },
+  { label: "FSRS 背卡", desc: "间隔记忆复习", to: "/flashcards", nodeId: "flashcards", icon: Brain },
+  { label: "错题攻克", desc: "错因分析与重练", to: "/wrong-book", nodeId: "wrong", icon: Flame },
+  { label: "微信导入", desc: "资料解析与同步", to: "/import-export?tab=wechat", nodeId: "share", icon: FileUp },
+  { label: "3D 图谱笔记", desc: "考纲与正文通读", to: "/knowledge", nodeId: "knowledge", icon: Network },
+  { label: "500分模考", desc: "全真与单科限时", to: "/mock-exam", nodeId: "mock", icon: ClipboardCheck },
+  { label: "计划与番茄", desc: "今日目标与冲刺", to: "/plan", nodeId: "practice", icon: Target },
+  { label: "信息演练器", desc: "进制/补码/子网", to: "/it-lab", nodeId: "it_intro", icon: Cpu },
+  { label: "河北政策志愿", desc: "理工3/4与分数线", to: "/policy", nodeId: "core", icon: GraduationCap },
+  { label: "AI 工坊", desc: "拍题识图与批改", to: "/ai-tools", nodeId: "ai", icon: Wand2 },
+];
 
 /**
  * 满屏 3D 万物工作台 HUD 层（底层 90%+ 视口完全交给持久化 SpatialUniverse3D）：
@@ -43,10 +71,17 @@ export function DashboardPage() {
   } = useSpatialStore();
 
   const [customDate, setCustomDate] = useState("");
+  const [directoryOpen, setDirectoryOpen] = useState(false);
 
   const { data: subjects = [] } = useQuery({
     queryKey: ["subjects"],
     queryFn: api.getSubjects,
+    retry: false,
+  });
+
+  const { data: todayPlan } = useQuery({
+    queryKey: ["plan-today"],
+    queryFn: api.getTodayPlan,
     retry: false,
   });
 
@@ -89,14 +124,13 @@ export function DashboardPage() {
     return Math.ceil((target.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
   }, [activeProfile]);
 
-  const totalQuestions = subjects.reduce((acc, s) => acc + s.question_count, 0);
-  const totalWrong = subjects.reduce((acc, s) => acc + s.wrong_count, 0);
   const totalDue = subjects.reduce((acc, s) => acc + s.due_card_count, 0);
 
   const resumeRoute = state?.last_route && state.last_route !== "/" ? state.last_route : "/practice";
 
   const diveTo = (nodeId: WorkbenchNodeId, route: string) => {
     setBriefingOpen(false);
+    setDirectoryOpen(false);
     setFocusedNodeId(nodeId);
     setDivingNodeId(nodeId);
     window.setTimeout(() => {
@@ -191,10 +225,67 @@ export function DashboardPage() {
                 )}
               </section>
 
-              {/* 四科晶核进度遥测 */}
+              {/* 今日达成进度 */}
+              {todayPlan && (
+                <section className="space-y-2 border-t border-[var(--zsb-border)] pt-3.5">
+                  <div className="flex items-center justify-between text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                    <span>今日学习达成</span>
+                    <button
+                      type="button"
+                      onClick={() => diveTo("practice", "/plan")}
+                      className="text-[var(--zsb-accent)] hover:underline"
+                    >
+                      去打卡
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-3 gap-1.5 text-center">
+                    {[
+                      {
+                        label: "刷题",
+                        done: todayPlan.completed_questions ?? 0,
+                        target: todayPlan.target_questions || 30,
+                        color: "var(--zsb-accent)",
+                      },
+                      {
+                        label: "背卡",
+                        done: todayPlan.completed_flashcards ?? 0,
+                        target: todayPlan.target_flashcards || 25,
+                        color: "var(--zsb-iris)",
+                      },
+                      {
+                        label: "专注(分)",
+                        done: todayPlan.completed_focus_minutes ?? 0,
+                        target: todayPlan.target_focus_minutes || 90,
+                        color: "var(--zsb-coral)",
+                      },
+                    ].map((row) => {
+                      const pct = Math.min(100, Math.round((row.done / Math.max(1, row.target)) * 100));
+                      return (
+                        <div
+                          key={row.label}
+                          className="p-2 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 space-y-1"
+                        >
+                          <div className="text-[10px] text-[var(--zsb-text-muted)]">{row.label}</div>
+                          <div className="font-mono-index text-[12px] font-bold text-[var(--zsb-ink)]">
+                            {row.done}/{row.target}
+                          </div>
+                          <div className="h-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+                            <div
+                              className="h-full rounded-full"
+                              style={{ width: `${pct}%`, backgroundColor: row.color }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              {/* 各科进度 */}
               <section className="space-y-2 border-t border-[var(--zsb-border)] pt-3.5">
                 <div className="flex items-center justify-between text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
-                  <span>四科晶核遥测</span>
+                  <span>各科进度</span>
                   <span>河北理工 · 500分</span>
                 </div>
                 <div className="space-y-2">
@@ -318,70 +409,132 @@ export function DashboardPage() {
                     ))}
                   </div>
                 )}
+                <button
+                  type="button"
+                  onClick={() => diveTo("share", "/import-export?tab=sync#app-update-panel")}
+                  className="mt-2 w-full px-2.5 py-1.5 rounded-[6px] border border-[var(--zsb-border)] text-[11px] font-mono-index text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] flex items-center justify-between"
+                >
+                  <span className="inline-flex items-center gap-1.5">
+                    <ArrowUpCircle className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                    当前版本 {APP_TAG}
+                  </span>
+                  <span>检查更新</span>
+                </button>
               </section>
             </div>
           </motion.aside>
         )}
       </AnimatePresence>
 
-      {/* 底部单行超薄透明状态遥测条（适配 iPhone 底部安全区，不遮挡 3D 空间） */}
+      {/* 手机端 / 全端一键列表快跳面板（防小屏 3D 节点误触） */}
+      <AnimatePresence>
+        {directoryOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setDirectoryOpen(false)}
+            className="pointer-events-auto fixed inset-0 z-40 bg-black/35 backdrop-blur-[3px] flex items-end sm:items-center justify-center p-3 sm:p-6"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 20, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 16, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="zsb-facet-panel w-full max-w-md p-4 space-y-3"
+              style={{ marginBottom: "env(safe-area-inset-bottom)" }}
+            >
+              <div className="flex items-center justify-between">
+                <span className="font-editorial text-[15px] font-bold text-[var(--zsb-ink)]">
+                  功能列表快跳
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setDirectoryOpen(false)}
+                  className="p-1.5 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)]"
+                  title="关闭"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 max-h-[62vh] overflow-y-auto">
+                {QUICK_DIRECTORY.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.to}
+                      type="button"
+                      onClick={() => diveTo(item.nodeId, item.to)}
+                      className="p-3 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/80 hover:border-[var(--zsb-accent)] text-left transition flex items-start gap-2.5"
+                    >
+                      <Icon className="w-4 h-4 text-[var(--zsb-accent)] shrink-0 mt-0.5" />
+                      <div className="min-w-0">
+                        <div className="text-[13px] font-semibold text-[var(--zsb-ink)] truncate">
+                          {item.label}
+                        </div>
+                        <div className="text-[11px] text-[var(--zsb-text-muted)] truncate">
+                          {item.desc}
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 底部单行超薄透明状态遥测条（今日闭环一键直达 + 列表快跳 + 3D 控制） */}
       <div
-        className="pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1.25rem)]"
+        className="pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1rem)]"
         style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
-        <div className="zsb-spatial-hud px-2.5 sm:px-3 py-1.5 flex items-center gap-2 md:gap-3.5 text-[11px] sm:text-[11.5px] whitespace-nowrap overflow-x-auto no-scrollbar">
-          <span className="hidden lg:inline-flex items-center gap-1.5 font-mono-index text-[10.5px] text-[var(--zsb-text-muted)]">
-            <Compass className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
-            拖拽旋转 · 滚轮缩放 · 点晶核放大进入
-          </span>
-
-          <span className="hidden lg:inline h-3.5 w-px bg-[var(--zsb-border)]" aria-hidden="true" />
-
-          <div className="flex items-center gap-2.5 font-mono-index text-[11px]">
-            <span className="text-[var(--zsb-text-secondary)]">
-              题库 <strong className="text-[var(--zsb-ink)]">{totalQuestions}</strong>
-            </span>
-            <button
-              type="button"
-              onClick={() => diveTo("flashcards", "/flashcards")}
-              className="inline-flex items-center gap-1 text-[var(--zsb-iris)] hover:underline"
-            >
-              <Brain className="w-3 h-3" /> 待背 {totalDue}
-            </button>
-            <button
-              type="button"
-              onClick={() => diveTo("wrong", "/wrong-book")}
-              className="inline-flex items-center gap-1 text-[var(--zsb-coral)] hover:underline"
-            >
-              <Flame className="w-3 h-3" /> 错题 {totalWrong}
-            </button>
-          </div>
-
-          <span className="h-3.5 w-px bg-[var(--zsb-border)]" aria-hidden="true" />
-
+        <div className="zsb-spatial-hud px-2 sm:px-3 py-1.5 flex items-center gap-1.5 sm:gap-2.5 text-[11.5px] whitespace-nowrap">
           <button
             type="button"
             onClick={() => diveTo("practice", resumeRoute)}
-            className="px-2.5 py-1 zsb-btn-ink text-[11.5px] inline-flex items-center gap-1"
+            className="px-2.5 py-1.5 zsb-btn-ink text-[11.5px] inline-flex items-center gap-1 shrink-0"
           >
-            {state?.last_route && state.last_route !== "/" ? "继续断点" : "开始刷题"}
+            {state?.last_route && state.last_route !== "/" ? "继续学习" : "开始刷题"}
             <ArrowRight className="w-3 h-3" />
           </button>
 
           <button
             type="button"
-            onClick={() => diveTo("knowledge", "/knowledge")}
-            className="hidden sm:inline-flex px-2 py-1 rounded-[5px] text-[11px] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] items-center gap-1"
-            title="潜入 3D 知识图谱"
+            onClick={() => diveTo("flashcards", "/flashcards")}
+            className="px-2 py-1.5 rounded-[5px] text-[var(--zsb-iris)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] inline-flex items-center gap-1 font-mono-index shrink-0"
           >
-            <Network className="w-3 h-3 text-[var(--zsb-accent)]" /> 图谱
+            <Brain className="w-3.5 h-3.5" />
+            <span>待背 {totalDue}</span>
           </button>
 
-          <div className="flex items-center gap-0.5 pl-0.5 border-l border-[var(--zsb-border)]">
+          <button
+            type="button"
+            onClick={() => diveTo("share", "/import-export?tab=wechat")}
+            className="px-2 py-1.5 rounded-[5px] text-[var(--zsb-accent)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] inline-flex items-center gap-1 shrink-0"
+          >
+            <FileUp className="w-3.5 h-3.5" />
+            <span>微信导入</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDirectoryOpen(true)}
+            className="px-2 py-1.5 rounded-[5px] text-[var(--zsb-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] inline-flex items-center gap-1 shrink-0"
+            title="打开全部功能列表（小屏防误触）"
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span>列表</span>
+          </button>
+
+          <div className="hidden sm:flex items-center gap-0.5 pl-1 border-l border-[var(--zsb-border)]">
             <button
               type="button"
               onClick={toggleAutoRotate}
-              title={autoRotate ? "暂停 3D 自动巡航" : "开启 3D 自动巡航"}
+              title={autoRotate ? "暂停 3D 巡航" : "开启 3D 巡航"}
               className={`p-1.5 rounded-[5px] transition ${
                 autoRotate
                   ? "text-[var(--zsb-accent)] bg-[var(--zsb-accent-soft)]"
@@ -393,7 +546,7 @@ export function DashboardPage() {
             <button
               type="button"
               onClick={requestResetCamera}
-              title="重置 3D 视角回正"
+              title="视角回正"
               className="p-1.5 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] transition"
             >
               <RotateCcw className="w-3.5 h-3.5" />

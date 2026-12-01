@@ -113,6 +113,45 @@ try {
     assert.equal(updated.user_note_md, "复盘");
     assert.ok((await api.getHeatmap(subject_id)).length > 0);
   });
+  await check("M8 错题标签、排序与批量入本", async () => {
+    const m8Storage = memoryStorage();
+    const legacy = db();
+    delete legacy.wrong_book[0].error_tag;
+    m8Storage.setItem(OFFLINE_DB_KEY, JSON.stringify(legacy));
+    const m8 = createOfflineApi({ ...options, storage: m8Storage, now: () => new Date(time.getTime() + day) });
+    const [existing] = await m8.getWrongBook();
+    const [fresh, untouched] = legacy.questions.filter((row) => row.subject_id === subject_id && row.id !== question.id);
+    assert.equal(existing.error_tag, null);
+
+    const batch = { question_ids: [question.id, fresh.id, fresh.id], error_tag: "reading" };
+    assert.deepEqual(await m8.batchAddWrongBook(batch), { added_count: 1, updated_count: 1, total: 2 });
+    assert.deepEqual(await m8.batchAddWrongBook(batch), { added_count: 0, updated_count: 0, total: 2 });
+    await assert.rejects(m8.batchAddWrongBook({ question_ids: [untouched.id, -1] }), { status: 404 });
+    assert.deepEqual((await m8.getWrongBook()).map((row) => row.question_id), [fresh.id, question.id]);
+    const sorted = await m8.getWrongBook({ error_tag: "reading", sort_by: "wrong_count" });
+    assert.deepEqual(sorted.map((row) => [row.question_id, row.wrong_count]), [[question.id, 1], [fresh.id, 0]]);
+    assert.equal(sorted[0].user_note_md, "复盘");
+    assert.equal((await m8.patchWrongBook(existing.id, { error_tag: null })).error_tag, null);
+    assert.deepEqual((await m8.getWrongBook({ error_tag: "reading" })).map((row) => row.question_id), [fresh.id]);
+  });
+  await check("M8 刷题列表筛选与随机分页", async () => {
+    const all = await api.listQuestions({ subject_id, q_type: "single", page_size: 100 });
+    assert.ok(all.total > 1);
+    assert.ok(all.items.every((row) => row.subject_id === subject_id && row.q_type === "single"));
+    const unanswered = await api.listQuestions({ subject_id, q_type: "single", filter_mode: "unanswered" });
+    assert.equal(unanswered.total, all.total - 1);
+    assert.ok(unanswered.items.every((row) => row.id !== question.id));
+    const legacyWrong = await api.listQuestions({ subject_id, only_wrong: true });
+    assert.deepEqual(legacyWrong.items.map((row) => row.id), [question.id]);
+    assert.deepEqual(await api.listQuestions({ subject_id, filter_mode: "wrong" }), legacyWrong);
+    assert.deepEqual(await api.listQuestions({ subject_id, q_type: "single", page_size: 100,
+      filter_mode: "all", only_wrong: true }), all);
+    const randomized = await api.listQuestions({ subject_id, q_type: "single", random: true, page: 2, page_size: 1 });
+    assert.equal(randomized.total, all.total);
+    assert.equal(randomized.page, 2);
+    assert.equal(randomized.items.length, 1);
+    assert.ok(randomized.items.every((row) => row.subject_id === subject_id && row.q_type === "single"));
+  });
   await check("多选给部分分，判断和填空按后端规则判分", () => {
     const grade = (q_type, answer_json, userAnswer) => gradeQuestion({ q_type, answer_json, scoring_points_json: [] }, userAnswer);
     assert.equal(grade("multiple", { correct: ["A", "B"] }, { selected: ["A", "A"] }).score_obtained, 0.5);
@@ -145,6 +184,30 @@ try {
     assert.deepEqual(repeat, { ...first, duplicate: true });
     assert.equal(db().fsrs_review_logs.length, 1);
     assert.ok(!(await api.getDueFlashcards(subject_id)).some((row) => row.id === card.id));
+  });
+  await check("M8 背卡编辑、间隔预览与删除", async () => {
+    const m8 = createOfflineApi({ ...options, storage: memoryStorage(), seedBundle: { subjects } });
+    const card = await m8.createFlashcard({ subject_id, front_md: "正面", back_md: "背面",
+      card_type: "basic", mnemonic_hint: "提示" });
+    const initial = { 1: "1分钟", 2: "5分钟", 3: "3天", 4: "16天" };
+    assert.deepEqual(card.interval_preview, initial);
+    const edited = await m8.updateFlashcard(card.id, { front_md: "新正面", back_md: "新背面",
+      card_type: "qa", mnemonic_hint: null });
+    assert.equal(edited.front_md, "新正面");
+    assert.equal(edited.back_md, "新背面");
+    assert.equal(edited.card_type, "qa");
+    assert.equal(edited.mnemonic_hint, "");
+    assert.deepEqual(edited.fsrs_state, card.fsrs_state);
+    assert.deepEqual((await m8.getDueFlashcards(subject_id))[0].interval_preview, initial);
+    const review = { rating: 1, client_review_id: "m8-review" };
+    const reviewed = await m8.reviewFlashcard(card.id, review);
+    const afterReview = await m8.updateFlashcard(card.id, {});
+    assert.deepEqual(afterReview.fsrs_state, reviewed.fsrs_state);
+    assert.deepEqual(afterReview.interval_preview, { 1: "1分钟", 2: "5分钟", 3: "1天", 4: "1天" });
+    assert.deepEqual(await m8.deleteFlashcard(card.id), { ok: true, id: card.id });
+    assert.deepEqual(await m8.getDueFlashcards(subject_id), []);
+    await assert.rejects(m8.reviewFlashcard(card.id, review), { status: 404 });
+    await assert.rejects(m8.deleteFlashcard(card.id), { status: 404 });
   });
   await check("图谱连边和批注转背卡可复用", async () => {
     const graph = await api.getKnowledgeGraph(subject_id);

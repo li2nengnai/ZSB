@@ -684,8 +684,22 @@
   display: none;
 }
 
-/* 触屏设备（iPhone 竖/横屏与平板）隐藏桌面键盘键帽并降载重型毛玻璃 */
+/* 触屏设备（iPhone 竖/横屏与平板）隐藏桌面键盘键帽、降载重型毛玻璃、根治 iOS 输入框自动放大与双击缩放 */
 @media (hover: none), (pointer: coarse) {
+  html,
+  body {
+    touch-action: manipulation;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  input,
+  textarea,
+  select,
+  .zsb-input {
+    font-size: 16px !important;
+  }
+
   .zsb-keycap {
     display: none !important;
   }

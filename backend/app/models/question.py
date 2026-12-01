@@ -104,6 +104,7 @@ class WrongBook(Base, TimestampMixin):
     mastery_status: Mapped[str] = mapped_column(
         String(32), nullable=False, default="unmastered", index=True
     )  # unmastered / reviewing / mastered
+    error_tag: Mapped[str | None] = mapped_column(String(32), nullable=True)
     user_note_md: Mapped[str] = mapped_column(Text, nullable=False, default="")
     last_wrong_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False

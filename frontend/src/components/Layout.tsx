@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpCircle,
   BookOpen,
   Brain,
   ClipboardCheck,
@@ -16,9 +15,12 @@ import {
   Moon,
   Network,
   PanelRight,
+  Pause,
+  Play,
   Search,
   Sun,
   Target,
+  Timer,
   Wand2,
   X,
 } from "lucide-react";
@@ -32,6 +34,7 @@ import { SpatialUniverse3D } from "@/components/SpatialUniverse3D";
 import { APP_TAG } from "@/lib/appVersion";
 import { hasTauriBridge, takePendingOpenFiles } from "@/lib/tauriWechatBridge";
 import type { PendingOpenFilePayload } from "@/lib/wechatImport/types";
+import { usePomodoroStore } from "@/stores/pomodoro";
 import { useSpatialStore } from "@/stores/spatial";
 import { useThemeStore } from "@/stores/theme";
 import { useWechatInboxStore } from "@/stores/wechatInbox";
@@ -86,6 +89,25 @@ export function Layout() {
   const { state, loaded, backendOnline, loadWorkspace, setLastRoute } = useWorkspaceStore();
   const { briefingOpen, toggleBriefing, setBriefingOpen, setFocusedNodeId } = useSpatialStore();
   const enqueueWechatFiles = useWechatInboxStore((s) => s.enqueueFiles);
+  const {
+    running: pomoRunning,
+    remainingSec: pomoRemaining,
+    totalSec: pomoTotal,
+    pause: pomoPause,
+    resume: pomoResume,
+    syncTick: pomoSyncTick,
+  } = usePomodoroStore();
+
+  useEffect(() => {
+    if (!pomoRunning) return;
+    const id = window.setInterval(() => pomoSyncTick(), 1000);
+    return () => window.clearInterval(id);
+  }, [pomoRunning, pomoSyncTick]);
+
+  const showMiniPomo = pomoRunning || (pomoRemaining > 0 && pomoRemaining < pomoTotal);
+  const pomoClock = `${String(Math.floor(pomoRemaining / 60)).padStart(2, "0")}:${String(
+    pomoRemaining % 60
+  ).padStart(2, "0")}`;
 
   // 接收 iOS「微信用其他应用打开」或冷启动待导入文件队列，自动跳入微信导入台
   useEffect(() => {
@@ -181,11 +203,6 @@ export function Layout() {
   }, [enqueueWechatFiles, navigate]);
 
   const isHome = location.pathname === "/" || location.pathname === "";
-  const currentSubjectQs = useMemo(() => {
-    const sp = new URLSearchParams(location.search);
-    const sub = sp.get("subject");
-    return sub && Number(sub) > 0 ? `?subject=${sub}` : "";
-  }, [location.search]);
 
   useEffect(() => {
     if (!loaded) void loadWorkspace();
@@ -270,7 +287,6 @@ export function Layout() {
   }, [activeProfile]);
 
   const totalDue = useMemo(() => subjects.reduce((acc, s) => acc + s.due_card_count, 0), [subjects]);
-  const totalWrong = useMemo(() => subjects.reduce((acc, s) => acc + s.wrong_count, 0), [subjects]);
 
   const quickActions = useMemo(() => {
     const base = [
@@ -290,10 +306,15 @@ export function Layout() {
       { id: `w-${s.id}`, title: `错题攻克 · ${s.name}`, subtitle: `错题 ${s.wrong_count}`, to: `/wrong-book?subject=${s.id}` },
     ]);
     const all = [...base, ...subjectActions];
-    if (!cmdQuery.trim()) return all.slice(0, 10);
+    if (!cmdQuery.trim()) return all.slice(0, 12);
     const q = cmdQuery.trim().toLowerCase();
     return all.filter((a) => a.title.toLowerCase().includes(q) || a.subtitle.toLowerCase().includes(q));
   }, [subjects, cmdQuery]);
+
+  const activeModule = useMemo(
+    () => MODULE_LINKS.find((m) => location.pathname.startsWith(m.to)) ?? null,
+    [location.pathname]
+  );
 
   const returnToUniverse = () => {
     setFocusedNodeId(null);
@@ -337,28 +358,30 @@ export function Layout() {
           </div>
 
           <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
+            {showMiniPomo && (
+              <button
+                type="button"
+                onClick={() => navigate("/plan?tab=plan")}
+                className="zsb-spatial-hud h-[36px] px-2.5 flex items-center gap-1.5 text-[11.5px] font-mono-index text-[var(--zsb-coral)]"
+                title="查看番茄专注计时"
+              >
+                <Timer className="w-3.5 h-3.5 shrink-0" />
+                <span>{pomoClock}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={toggleBriefing}
-              className={`zsb-spatial-hud h-[36px] px-2 sm:px-3 flex items-center gap-1.5 text-[12px] font-medium transition-colors ${
+              className={`zsb-spatial-hud h-[36px] px-2.5 sm:px-3 flex items-center gap-1.5 text-[12px] font-medium transition-colors ${
                 briefingOpen
                   ? "border-[var(--zsb-accent)] text-[var(--zsb-accent)]"
                   : "text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
               }`}
-              title="展开或收起右侧今日简报抽屉"
+              title="展开或收起今日简报"
             >
               <PanelRight className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">今日简报</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => navigate("/import-export#app-update-panel")}
-              className="zsb-spatial-hud h-[36px] px-2 sm:px-2.5 flex items-center gap-1 text-[11px] sm:text-[11.5px] font-mono-index text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-accent)] whitespace-nowrap"
-              title={`${getRuntimeModeLabel()} · ${APP_TAG}（点击检查更新）`}
-            >
-              <ArrowUpCircle className="w-3.5 h-3.5 text-[var(--zsb-accent)] shrink-0" />
-              <span>{APP_TAG}</span>
+              <span className="hidden sm:inline">简报</span>
             </button>
 
             <button
@@ -367,8 +390,8 @@ export function Layout() {
                 setCmdOpen(true);
                 setCmdIndex(0);
               }}
-              className="zsb-spatial-hud h-[36px] px-2 sm:px-3 flex items-center gap-1.5 sm:gap-2 text-[12px] text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
-              title="全局检索"
+              className="zsb-spatial-hud h-[36px] px-2.5 sm:px-3 flex items-center gap-1.5 text-[12px] text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
+              title={`${getRuntimeModeLabel()} · ${APP_TAG} · 全局切换与检索`}
             >
               <span
                 className={`w-1.5 h-1.5 rounded-full shrink-0 ${
@@ -380,14 +403,14 @@ export function Layout() {
                 }`}
               />
               <Search className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">检索</span>
+              <span className="hidden sm:inline">快切</span>
               <kbd className="zsb-keycap hidden sm:inline-flex">Ctrl K</kbd>
             </button>
 
             <button
               type="button"
               onClick={() => setThemeMode(isDark ? "light" : "dark")}
-              title={isDark ? "切换暖纸素描亮色" : "切换深墨稿纸暗色"}
+              title={isDark ? "切换和纸亮色" : "切换松墨暗色"}
               className="zsb-spatial-hud h-[36px] w-[36px] flex items-center justify-center text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)] shrink-0"
             >
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
@@ -400,79 +423,52 @@ export function Layout() {
           style={{ paddingTop: "env(safe-area-inset-top)" }}
         >
           <header className="px-3 sm:px-4 md:px-6 py-2 flex items-center justify-between gap-2 max-w-[1440px] mx-auto">
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={returnToUniverse}
-                className="zsb-spatial-hud h-[34px] sm:h-[36px] px-2.5 sm:px-3 inline-flex items-center gap-1.5 sm:gap-2 text-[12px] font-medium text-[var(--zsb-ink)] hover:border-[var(--zsb-accent)]/60 group whitespace-nowrap"
-                title="缩回 3D 万物工作台（快捷键 ESC）"
+                className="zsb-spatial-hud h-[34px] sm:h-[36px] px-2.5 sm:px-3 inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--zsb-ink)] hover:border-[var(--zsb-accent)]/60 group whitespace-nowrap shrink-0"
+                title="返回 3D 星图（ESC）"
               >
                 <ArrowLeft className="w-3.5 h-3.5 text-[var(--zsb-accent)] group-hover:-translate-x-0.5 transition-transform shrink-0" />
-                <span>返回 3D 星图</span>
+                <span>星图</span>
                 <kbd className="zsb-keycap hidden sm:inline-flex">ESC</kbd>
               </button>
+
+              {activeModule && (
+                <div className="flex items-center gap-1.5 min-w-0 pl-1">
+                  <span
+                    className="w-2 h-2 rounded-full shrink-0"
+                    style={{ backgroundColor: isDark ? activeModule.dotDark : activeModule.dot }}
+                  />
+                  <h1 className="font-editorial text-[14px] sm:text-[15px] font-bold text-[var(--zsb-ink)] truncate">
+                    {activeModule.label}
+                  </h1>
+                </div>
+              )}
             </div>
 
-            <nav
-              aria-label="空间闭环切换"
-              className="hidden lg:flex items-center gap-0.5 zsb-spatial-hud px-1.5 py-1"
-            >
-              {MODULE_LINKS.map((item) => {
-                const Icon = item.icon;
-                const target = item.carrySubject && currentSubjectQs ? `${item.to}${currentSubjectQs}` : item.to;
-                const badge =
-                  item.to === "/flashcards" && totalDue > 0
-                    ? totalDue
-                    : item.to === "/wrong-book" && totalWrong > 0
-                    ? totalWrong
-                    : null;
-                return (
-                  <NavLink
-                    key={item.to}
-                    to={target}
-                    className={({ isActive }) =>
-                      `px-2.5 py-1 rounded-[4px] text-[11.5px] inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
-                        isActive
-                          ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-semibold shadow-sm"
-                          : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07]"
-                      }`
-                    }
+            <div className="flex items-center gap-1.5 shrink-0">
+              {showMiniPomo && (
+                <div className="zsb-spatial-hud h-[34px] sm:h-[36px] px-2 inline-flex items-center gap-1.5 text-[11.5px] font-mono-index text-[var(--zsb-coral)]">
+                  <button
+                    type="button"
+                    onClick={() => (pomoRunning ? pomoPause() : pomoResume())}
+                    className="p-0.5 hover:opacity-80"
+                    title={pomoRunning ? "暂停番茄钟" : "继续番茄钟"}
                   >
-                    {({ isActive }) => (
-                      <>
-                        <Icon
-                          className="w-3.5 h-3.5 shrink-0"
-                          style={{ color: isActive ? undefined : isDark ? item.dotDark : item.dot }}
-                        />
-                        <span>{item.short}</span>
-                        {badge !== null && (
-                          <span
-                            className={`font-mono-index text-[10px] px-1 rounded-[3px] leading-tight ${
-                              isActive
-                                ? "bg-[var(--zsb-seal-red)] text-[#FAF6EE]"
-                                : "bg-[var(--zsb-coral-soft)] text-[var(--zsb-coral)]"
-                            }`}
-                          >
-                            {badge}
-                          </span>
-                        )}
-                      </>
-                    )}
-                  </NavLink>
-                );
-              })}
-            </nav>
-
-            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => navigate("/import-export#app-update-panel")}
-                className="zsb-spatial-hud h-[34px] sm:h-[36px] px-2 sm:px-2.5 flex items-center gap-1 text-[11px] sm:text-[11.5px] font-mono-index text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-accent)] whitespace-nowrap"
-                title={isStandaloneOfflineMode() ? `纯本地独立运行 · ${APP_TAG}（点击检查更新）` : `${APP_TAG} · 检查更新`}
-              >
-                <ArrowUpCircle className="w-3.5 h-3.5 text-[var(--zsb-accent)] shrink-0" />
-                <span>{APP_TAG}</span>
-              </button>
+                    {pomoRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/plan?tab=plan")}
+                    className="hover:underline"
+                    title="回到计划与番茄钟"
+                  >
+                    {pomoClock}
+                  </button>
+                </div>
+              )}
 
               <button
                 type="button"
@@ -480,7 +476,8 @@ export function Layout() {
                   setCmdOpen(true);
                   setCmdIndex(0);
                 }}
-                className="zsb-spatial-hud h-[34px] sm:h-[36px] px-2 sm:px-3 flex items-center gap-1.5 text-[12px] text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
+                className="zsb-spatial-hud h-[34px] sm:h-[36px] px-2.5 sm:px-3 flex items-center gap-1.5 text-[12px] text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
+                title="切换模块或全局检索（Ctrl+K）"
               >
                 <span
                   className={`w-1.5 h-1.5 rounded-full shrink-0 ${
@@ -492,71 +489,20 @@ export function Layout() {
                   }`}
                 />
                 <Search className="w-3.5 h-3.5 shrink-0" />
-                <span className="hidden sm:inline">检索</span>
+                <span className="hidden sm:inline">切换模块</span>
                 <kbd className="zsb-keycap hidden sm:inline-flex">Ctrl K</kbd>
               </button>
 
               <button
                 type="button"
                 onClick={() => setThemeMode(isDark ? "light" : "dark")}
-                title={isDark ? "切换暖纸素描亮色" : "切换深墨稿纸暗色"}
+                title={isDark ? "切换和纸亮色" : "切换松墨暗色"}
                 className="zsb-spatial-hud h-[34px] w-[34px] sm:h-[36px] sm:w-[36px] flex items-center justify-center text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)] shrink-0"
               >
                 {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
               </button>
             </div>
           </header>
-
-          {/* 移动端 / 窄屏横竖屏紧凑模块快切条（随顶栏一体吸顶，零遮挡页面正文） */}
-          <nav
-            aria-label="移动端模块切换"
-            className="lg:hidden px-3 pb-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar"
-          >
-            {MODULE_LINKS.map((item) => {
-              const Icon = item.icon;
-              const target = item.carrySubject && currentSubjectQs ? `${item.to}${currentSubjectQs}` : item.to;
-              const badge =
-                item.to === "/flashcards" && totalDue > 0
-                  ? totalDue
-                  : item.to === "/wrong-book" && totalWrong > 0
-                  ? totalWrong
-                  : null;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={target}
-                  className={({ isActive }) =>
-                    `shrink-0 min-h-[30px] px-2 py-1 rounded-[3px] text-[11.5px] inline-flex items-center gap-1 transition-colors whitespace-nowrap ${
-                      isActive
-                        ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-semibold"
-                        : "bg-[var(--zsb-surface)]/80 border border-[var(--zsb-border)] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      <Icon
-                        className="w-3 h-3 shrink-0"
-                        style={{ color: isActive ? undefined : isDark ? item.dotDark : item.dot }}
-                      />
-                      <span>{item.short}</span>
-                      {badge !== null && (
-                        <span
-                          className={`font-mono-index text-[9.5px] px-1 rounded-[2px] leading-tight ${
-                            isActive
-                              ? "bg-[var(--zsb-seal-red)] text-[#FAF6EE]"
-                              : "bg-[var(--zsb-coral-soft)] text-[var(--zsb-coral)]"
-                          }`}
-                        >
-                          {badge}
-                        </span>
-                      )}
-                    </>
-                  )}
-                </NavLink>
-              );
-            })}
-          </nav>
         </div>
       )}
 

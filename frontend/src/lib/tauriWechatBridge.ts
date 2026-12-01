@@ -89,6 +89,11 @@ export async function scanLocalWechatFiles(
   });
 }
 
+export async function pickWechatFilesDesktop(): Promise<PendingOpenFilePayload[]> {
+  const invoke = getTauriInvoke();
+  return invoke ? invoke<PendingOpenFilePayload[]>("pick_wechat_files") : [];
+}
+
 export async function readLocalImportFile(path: string): Promise<PendingOpenFilePayload> {
   const invoke = getTauriInvoke();
   if (!invoke) {

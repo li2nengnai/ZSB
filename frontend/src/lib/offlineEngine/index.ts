@@ -5,10 +5,10 @@ import type {
   ExamSessionOut, Flashcard, FocusStatsOut, FsrsState, ImportConfirmResponse, ImportPreviewResponse,
   KnowledgeEdge, KnowledgeGraphData, KnowledgeNodeTree, KnowledgeNote, PracticeSubmitResponse,
   QuestionFull, ScoreLineRecordOut, SprintOverviewOut, SyncChangesPayload, SyncPairClaimOut,
-  SyncPingOut, SyncPullOut, SyncPushOut, WorkspaceState, WrongBookItem,
+  SyncPingOut, SyncPullOut, SyncPushOut, WorkspaceState, WrongBookErrorTag, WrongBookItem,
 } from "../../api/types";
 import { APP_VERSION } from "../appVersion";
-import { DAY_MS, newFsrsState, scheduleFsrs5 } from "./fsrs5";
+import { DAY_MS, newFsrsState, previewFsrsIntervals, scheduleFsrs5 } from "./fsrs5";
 import { gradeQuestion, scoringPoints } from "./grading";
 import {
   getOfflineStorageStats, loadOfflineDb, resetOfflineDb, saveOfflineDb,
@@ -26,6 +26,7 @@ type ExtraApi = {
 };
 
 const FULL_SUBJECTS = ["politics", "english", "math1", "it_intro"];
+const WRONG_BOOK_ERROR_TAGS: WrongBookErrorTag[] = ["concept", "calculation", "reading", "careless", "other"];
 const EXAM_SCORES: Record<string, number> = { politics: 100, english: 100, math1: 150, it_intro: 150 };
 const byId = (a: { id: number }, b: { id: number }) => a.id - b.id;
 const byOrder = (a: { sort_order: number; id: number }, b: { sort_order: number; id: number }) =>
@@ -163,7 +164,17 @@ function markWrong(db: OfflineDatabase, questionId: number, stamp: string) {
 }
 
 function wrongOutput(db: OfflineDatabase, { updated_at, ...entry }: WrongEntry): WrongBookItem {
-  return { ...entry, question: requireRow(db.questions, entry.question_id, "题目") };
+  return { ...entry, error_tag: entry.error_tag ?? null, question: requireRow(db.questions, entry.question_id, "题目") };
+}
+
+function validateErrorTag(errorTag?: WrongBookErrorTag | null) {
+  if (errorTag != null && !WRONG_BOOK_ERROR_TAGS.includes(errorTag)) {
+    fail(422, "HTTP_422", "错因标签无效");
+  }
+}
+
+function cardOutput(card: Flashcard, now: Date): Flashcard {
+  return { ...card, interval_preview: previewFsrsIntervals(card.fsrs_state, now) };
 }
 
 function practiceOutput(attempt: Attempt, question: QuestionFull, duplicate: boolean): PracticeSubmitResponse {
@@ -264,6 +275,21 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
         return { ...node, attempt_count: 0, mastery_rate: null, status: "no_data", children: [] };
       });
     },
+    async listQuestions(params = {}) {
+      const db = load();
+      const { page = 1, page_size = 20 } = params;
+      const mode = params.filter_mode ?? (params.only_wrong ? "wrong" : "all");
+      const wrongIds = new Set(mode === "wrong" ? db.wrong_book.map((row) => row.question_id) : []);
+      const answeredIds = new Set(mode === "unanswered" ? db.attempt_logs.map((row) => row.question_id) : []);
+      const candidates = db.questions.filter((question) =>
+        matches(question.subject_id, params.subject_id) && matches(question.node_id, params.node_id)
+        && matches(question.q_type, params.q_type) && !answeredIds.has(question.id)
+        && (mode !== "wrong" || wrongIds.has(question.id)),
+      );
+      const offset = (page - 1) * page_size;
+      const ordered = params.random ? shuffle(candidates) : candidates.sort(byId);
+      return { total: ordered.length, page, page_size, items: ordered.slice(offset, offset + page_size) };
+    },
     async createPracticeSession(body) {
       const db = load();
       requireRow(db.subjects, body.subject_id, "科目");
@@ -321,10 +347,13 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
       });
     },
     async getWrongBook(params) {
+      validateErrorTag(params?.error_tag);
       const db = load();
       return db.wrong_book.map((row) => wrongOutput(db, row))
-        .filter((row) => matches(row.question.subject_id, params?.subject_id) && matches(row.mastery_status, params?.mastery_status))
-        .sort((a, b) => stampOrder(b.last_wrong_at, a.last_wrong_at) || byId(b, a));
+        .filter((row) => matches(row.question.subject_id, params?.subject_id) && matches(row.question.node_id, params?.node_id)
+          && matches(row.mastery_status, params?.mastery_status) && matches(row.error_tag, params?.error_tag))
+        .sort((a, b) => (params?.sort_by === "wrong_count" ? b.wrong_count - a.wrong_count : 0)
+          || stampOrder(b.last_wrong_at, a.last_wrong_at) || byId(a, b));
     },
     async addWrongBook(body) {
       return write((db, now) => {
@@ -335,10 +364,34 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
         return wrongOutput(db, row);
       });
     },
+    async batchAddWrongBook(body) {
+      if (body.error_tag === null) fail(400, "ERR_INVALID_FIELD", "error_tag 不能为 null");
+      validateErrorTag(body.error_tag);
+      return write((db, now) => {
+        const questionIds = [...new Set(body.question_ids)];
+        for (const id of questionIds) requireRow(db.questions, id, "题目");
+        const existing = new Map(db.wrong_book.map((row) => [row.question_id, row]));
+        const stamp = now.toISOString();
+        let added_count = 0;
+        let updated_count = 0;
+        for (const id of questionIds) {
+          const row = existing.get(id);
+          if (!row) {
+            wrongEntry(db, id, stamp).error_tag = body.error_tag ?? null;
+            added_count++;
+          } else if (body.error_tag !== undefined && row.error_tag !== body.error_tag) {
+            Object.assign(row, { error_tag: body.error_tag, updated_at: stamp });
+            updated_count++;
+          }
+        }
+        return { added_count, updated_count, total: questionIds.length };
+      });
+    },
     async patchWrongBook(id, body) {
       return write((db, now) => {
         const row = requireRow(db.wrong_book, id, "错题");
-        updateDefined(row, body, ["mastery_status", "user_note_md"]);
+        validateErrorTag(body.error_tag);
+        updateDefined(row, body, ["mastery_status", "user_note_md", "error_tag"], ["error_tag"]);
         row.updated_at = now.toISOString();
         return wrongOutput(db, row);
       });
@@ -348,7 +401,12 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
       if (subjectId !== undefined) requireRow(db.subjects, subjectId, "科目");
       return buildTree(db, subjectId);
     },
-    async getDueFlashcards(subjectId) { return dueQueue(load(), clock(), subjectId, 100); },
+    async getDueFlashcards(subjectId) {
+      const db = load();
+      if (subjectId !== undefined) requireRow(db.subjects, subjectId, "科目");
+      const now = clock();
+      return dueQueue(db, now, subjectId, 100).map((card) => cardOutput(card, now));
+    },
     async createFlashcard(body) {
       return write((db, now) => {
         requireRow(db.subjects, body.subject_id, "科目");
@@ -357,7 +415,30 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
           && requireRow(db.questions, body.source_question_id, "题目").subject_id !== body.subject_id) {
           fail(400, "ERR_QUESTION_SUBJECT_MISMATCH", "来源题目不属于指定科目");
         }
-        return createCard(db, now, body);
+        return cardOutput(createCard(db, now, body), now);
+      });
+    },
+    async updateFlashcard(cardId, body) {
+      return write((db, now) => {
+        const card = requireRow(db.flashcards, cardId, "记忆卡片");
+        for (const field of ["front_md", "back_md", "card_type"] as const) {
+          if (body[field] === null) fail(400, "ERR_INVALID_FIELD", `${field} 不能为 null`);
+        }
+        if (body.front_md === "" || body.back_md === ""
+          || (body.card_type !== undefined && !["basic", "cloze", "qa"].includes(body.card_type))) {
+          fail(422, "HTTP_422", "背卡内容或类型无效");
+        }
+        updateDefined(card, body, ["front_md", "back_md", "card_type"]);
+        if (body.mnemonic_hint !== undefined) card.mnemonic_hint = body.mnemonic_hint ?? "";
+        return cardOutput(card, now);
+      });
+    },
+    async deleteFlashcard(cardId) {
+      return write((db) => {
+        removeRow(db.flashcards, cardId, "记忆卡片");
+        db.fsrs_review_logs = db.fsrs_review_logs.filter((row) => row.card_id !== cardId);
+        delete db.fsrs_updated_at[cardId];
+        return { ok: true, id: cardId };
       });
     },
     async reviewFlashcard(cardId, body) {
@@ -1044,7 +1125,7 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
     source_question_id: link(db.questions, row, "source_question_uid", base.subject_id),
     source_note_id: link(db.knowledge_notes, row, "source_note_uid", base.subject_id),
     card_type: optionalPackageField<Flashcard["card_type"]>(row, "card_type", "basic",
-      (value) => ["basic", "cloze", "mnemonic", "vocab", "pair"].includes(String(value))),
+      (value) => ["basic", "cloze", "mnemonic", "vocab", "pair", "qa"].includes(String(value))),
     front_md: packageString(row, "front_md"), back_md: packageString(row, "back_md"),
     mnemonic_hint: optionalPackageField(row, "mnemonic_hint", ""), tags_json: optionalPackageField(row, "tags", [], listOfStrings),
     fsrs_state: newFsrsState(now),
