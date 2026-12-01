@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
+  ArrowUpRight,
   BookMarked,
   Check,
   CheckCircle2,
@@ -17,17 +18,26 @@ import {
   PencilLine,
   Plus,
   RefreshCw,
+  RotateCcw,
   Route,
   Save,
   ScanText,
+  Server,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
   Trash2,
   Wifi,
   XCircle,
+  Zap,
 } from "lucide-react";
-import { ApiClientError } from "@/api/client";
+import {
+  ApiClientError,
+  isIosTauriRuntime,
+  isStandaloneOfflineMode,
+  isTauriRuntime,
+  subscribeRuntimeMode,
+} from "@/api/client";
 import { api } from "@/api/endpoints";
 import type {
   AiGradeEnglishOut,
@@ -45,6 +55,22 @@ import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { EditorialRule } from "@/components/ArchitecturalChrome";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { StudyFlowBar } from "@/components/StudyFlowBar";
+import {
+  getAiPoolCooldownSnapshot,
+  hasActiveAiPool,
+  loadAiPoolConfig,
+  parseApiKeysText,
+  resetAiPoolCooldowns,
+  saveAiPoolConfig,
+  testAiPoolNode,
+  type AiPoolConfig,
+  type AiPoolNode,
+  type AiPoolNodeHealth,
+  type AiPoolProtocol,
+  type AiPoolStrategy,
+  type AiPoolTestResult,
+} from "@/lib/aiPool";
+import { AI_POOL_PRESETS, type AiPoolPreset } from "@/lib/aiPoolPresets";
 import type { CrystalPalette } from "@/lib/crystalThree";
 import { useSpatialStore } from "@/stores/spatial";
 
@@ -112,6 +138,24 @@ function validateImageFile(file: File): string | null {
   return null;
 }
 
+function maskKeyPreview(key: string): string {
+  const trimmed = key.trim();
+  if (!trimmed) return "";
+  if (trimmed.length <= 8) return "••••";
+  return `${trimmed.slice(0, 4)}•••${trimmed.slice(-4)}`;
+}
+
+function makePoolNodeId(prefix: string): string {
+  const slug = prefix.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "node";
+  return `${slug}-${Date.now().toString(36).slice(-5)}`;
+}
+
+const PROTOCOL_LABELS: Record<AiPoolProtocol, string> = {
+  openai_compat: "OpenAI 兼容",
+  gemini: "Gemini REST",
+  ollama: "本地 Ollama",
+};
+
 export function AiToolsPage() {
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -126,6 +170,176 @@ export function AiToolsPage() {
     triggerPulse("ai");
   }, [triggerPulse]);
 
+  const [standaloneOffline, setStandaloneOffline] = useState<boolean>(() => isStandaloneOfflineMode());
+  useEffect(() => subscribeRuntimeMode(() => setStandaloneOffline(isStandaloneOfflineMode())), []);
+  const desktopNativeProxy = isTauriRuntime() && !isIosTauriRuntime();
+
+  // ==================== 桌面统一号池中心状态 ====================
+  const [poolCfg, setPoolCfg] = useState<AiPoolConfig>(() => loadAiPoolConfig());
+  const [poolCooldowns, setPoolCooldowns] = useState<AiPoolNodeHealth[]>(() => getAiPoolCooldownSnapshot());
+  const [editingPoolNodeId, setEditingPoolNodeId] = useState<string | null>(null);
+  const [poolPresetId, setPoolPresetId] = useState<string>("local-cliproxy");
+  const [poolNodeName, setPoolNodeName] = useState<string>("本地号池反代（8317）");
+  const [poolNodeProtocol, setPoolNodeProtocol] = useState<AiPoolProtocol>("openai_compat");
+  const [poolNodeBaseUrl, setPoolNodeBaseUrl] = useState<string>("http://127.0.0.1:8317/v1");
+  const [poolNodeKeysText, setPoolNodeKeysText] = useState<string>("");
+  const [poolNodeModelsText, setPoolNodeModelsText] = useState<string>("gpt-4o-mini, gpt-4o");
+  const [poolNodePriority, setPoolNodePriority] = useState<number>(10);
+  const [poolNodeVision, setPoolNodeVision] = useState<boolean>(true);
+  const [poolNodeEnabled, setPoolNodeEnabled] = useState<boolean>(true);
+  const [poolTestingId, setPoolTestingId] = useState<string | null>(null);
+  const [poolTestMap, setPoolTestMap] = useState<Record<string, AiPoolTestResult>>({});
+  const [syncingPoolToBackend, setSyncingPoolToBackend] = useState<boolean>(false);
+  const [showBackendPanelInOffline, setShowBackendPanelInOffline] = useState<boolean>(false);
+
+  const poolActive = useMemo(() => hasActiveAiPool(poolCfg), [poolCfg]);
+  const enabledPoolNodesCount = useMemo(
+    () => poolCfg.nodes.filter((n) => n.enabled && Boolean(n.base_url)).length,
+    [poolCfg.nodes]
+  );
+
+  const commitPoolConfig = useCallback((next: AiPoolConfig, toastMsg?: string) => {
+    const saved = saveAiPoolConfig(next);
+    setPoolCfg(saved);
+    setPoolCooldowns(getAiPoolCooldownSnapshot());
+    if (toastMsg) showToast("ok", toastMsg);
+  }, [showToast]);
+
+  const applyPoolPreset = (preset: AiPoolPreset) => {
+    setEditingPoolNodeId(null);
+    setPoolPresetId(preset.id);
+    setPoolNodeName(preset.label);
+    setPoolNodeProtocol(preset.protocol);
+    setPoolNodeBaseUrl(preset.base_url);
+    setPoolNodeModelsText(preset.default_models.join(", "));
+    setPoolNodeVision(preset.supports_vision);
+    setPoolNodeEnabled(true);
+    setPoolNodePriority(poolCfg.nodes.length * 10 + 10);
+    setPoolNodeKeysText("");
+  };
+
+  const resetPoolNodeForm = () => {
+    setEditingPoolNodeId(null);
+    setPoolPresetId("local-cliproxy");
+    setPoolNodeName("");
+    setPoolNodeProtocol("openai_compat");
+    setPoolNodeBaseUrl("http://127.0.0.1:8317/v1");
+    setPoolNodeKeysText("");
+    setPoolNodeModelsText("gpt-4o-mini, gpt-4o");
+    setPoolNodePriority(poolCfg.nodes.length * 10 + 10);
+    setPoolNodeVision(true);
+    setPoolNodeEnabled(true);
+  };
+
+  const startEditPoolNode = (node: AiPoolNode) => {
+    setEditingPoolNodeId(node.id);
+    setPoolPresetId(node.preset || "openai-compat");
+    setPoolNodeName(node.name);
+    setPoolNodeProtocol(node.protocol);
+    setPoolNodeBaseUrl(node.base_url);
+    // 安全脱敏：不把已存明文 Key 回填到可见文本框，留空保留原 Key，输入则覆盖
+    setPoolNodeKeysText("");
+    setPoolNodeModelsText(node.models.join(", "));
+    setPoolNodePriority(node.priority);
+    setPoolNodeVision(node.supports_vision !== false);
+    setPoolNodeEnabled(node.enabled);
+  };
+
+  const handleSavePoolNode = () => {
+    const baseUrl = poolNodeBaseUrl.trim();
+    if (!baseUrl) {
+      showToast("err", "请先填写号池 Base URL（例如 http://127.0.0.1:8317/v1 或 https://...）");
+      return;
+    }
+    try {
+      const parsed = new URL(baseUrl);
+      const isLocal = parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost";
+      if (!(parsed.protocol === "https:" || (isLocal && parsed.protocol === "http:"))) {
+        showToast("err", "号池地址仅支持 HTTPS 公网地址或本机 http://127.0.0.1 / localhost");
+        return;
+      }
+    } catch {
+      showToast("err", "Base URL 格式无效，请检查是否包含 http:// 或 https://");
+      return;
+    }
+
+    const existing = editingPoolNodeId ? poolCfg.nodes.find((n) => n.id === editingPoolNodeId) : undefined;
+    const parsedKeys = parseApiKeysText(poolNodeKeysText);
+    const finalKeys = parsedKeys.length > 0 ? parsedKeys : existing?.api_keys ?? [];
+    const models = poolNodeModelsText
+      .split(/[,，\r\n]+/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const nextNode: AiPoolNode = {
+      id: existing?.id ?? makePoolNodeId(poolPresetId || poolNodeProtocol),
+      name: poolNodeName.trim() || "未命名号池节点",
+      preset: poolPresetId,
+      protocol: poolNodeProtocol,
+      base_url: baseUrl,
+      api_keys: finalKeys,
+      models,
+      priority: Math.min(100, Math.max(1, Number(poolNodePriority) || 10)),
+      enabled: poolNodeEnabled,
+      supports_vision: poolNodeVision,
+    };
+
+    const nextNodes = existing
+      ? poolCfg.nodes.map((n) => (n.id === existing.id ? nextNode : n))
+      : [...poolCfg.nodes, nextNode];
+
+    commitPoolConfig(
+      { ...poolCfg, enabled: true, nodes: nextNodes },
+      existing
+        ? `已更新号池节点「${nextNode.name}」（共 ${nextNode.api_keys.length} 把 Key）`
+        : `已接入号池节点「${nextNode.name}」并自动启用统一号池`
+    );
+    resetPoolNodeForm();
+  };
+
+  const handleTogglePoolNode = (id: string) => {
+    const nextNodes = poolCfg.nodes.map((n) => (n.id === id ? { ...n, enabled: !n.enabled } : n));
+    commitPoolConfig({ ...poolCfg, nodes: nextNodes });
+  };
+
+  const handleDeletePoolNode = (id: string) => {
+    const nextNodes = poolCfg.nodes.filter((n) => n.id !== id);
+    if (editingPoolNodeId === id) resetPoolNodeForm();
+    commitPoolConfig({ ...poolCfg, nodes: nextNodes }, "已移除该号池节点");
+  };
+
+  const handleProbePoolNode = async (node: AiPoolNode) => {
+    setPoolTestingId(node.id);
+    try {
+      const res = await testAiPoolNode(node);
+      setPoolTestMap((prev) => ({ ...prev, [node.id]: res }));
+      setPoolCooldowns(getAiPoolCooldownSnapshot());
+      showToast(
+        res.ok ? "ok" : "warn",
+        res.ok
+          ? `号池节点「${node.name}」连通成功（${res.latency_ms}ms，槽位 #${res.active_key_slot ?? 1}，发现 ${res.available_models.length} 个模型）`
+          : `节点「${node.name}」探测失败：${res.detail}`
+      );
+    } catch (err) {
+      showToast("err", err instanceof Error ? err.message : "探测号池节点失败");
+    } finally {
+      setPoolTestingId(null);
+    }
+  };
+
+  const handleApplyDiscoveredModels = (nodeId: string, discovered: string[]) => {
+    if (!discovered.length) return;
+    const picked = discovered.slice(0, 6);
+    const nextNodes = poolCfg.nodes.map((n) => (n.id === nodeId ? { ...n, models: picked } : n));
+    commitPoolConfig({ ...poolCfg, nodes: nextNodes }, `已自动写入 ${picked.length} 个探测到的模型`);
+  };
+
+  const handleResetPoolCooldowns = () => {
+    resetAiPoolCooldowns();
+    setPoolCooldowns([]);
+    showToast("ok", "已重置所有号池 Key 槽位冷却状态");
+  };
+
   // 公共基础数据
   const { data: subjects = [] } = useQuery({
     queryKey: ["subjects"],
@@ -136,12 +350,14 @@ export function AiToolsPage() {
   const providersQuery = useQuery({
     queryKey: ["ai-providers"],
     queryFn: api.listAiProviders,
+    enabled: !standaloneOffline,
     retry: false,
   });
 
   const routesQuery = useQuery({
     queryKey: ["ai-routes"],
     queryFn: api.listAiRoutes,
+    enabled: !standaloneOffline,
     retry: false,
   });
 
@@ -149,9 +365,56 @@ export function AiToolsPage() {
   const routes: AiTaskRouteOut[] = routesQuery.data ?? [];
 
   const backendNotReady = useMemo(() => {
+    if (standaloneOffline) return false;
     const err = providersQuery.error ?? routesQuery.error;
     return err instanceof ApiClientError && (err.status === 501 || err.code === "ERR_M2_NOT_IMPLEMENTED");
-  }, [providersQuery.error, routesQuery.error]);
+  }, [providersQuery.error, routesQuery.error, standaloneOffline]);
+
+  const handleSyncPoolToBackend = async () => {
+    if (standaloneOffline) {
+      showToast("warn", "当前为无后端独立运行模式，号池已原生直连生效，无需同步后端");
+      return;
+    }
+    const syncable = poolCfg.nodes.filter(
+      (n) => n.enabled && n.base_url && (n.protocol === "openai_compat" || n.protocol === "ollama")
+    );
+    if (!syncable.length) {
+      showToast("warn", "没有可同步的 OpenAI 兼容或 Ollama 节点（Gemini 节点可直接在桌面号池使用）");
+      return;
+    }
+    setSyncingPoolToBackend(true);
+    try {
+      let created = 0;
+      let updated = 0;
+      for (const node of syncable) {
+        const matched = providers.find((p) => p.name === node.name || p.base_url === node.base_url);
+        const slug = node.id.replace(/[^a-zA-Z0-9_]/g, "_").slice(0, 48);
+        const payload: AiProviderCreateIn = {
+          name: node.name,
+          provider_type: node.protocol === "ollama" ? "ollama" : "openai_compat",
+          base_url: node.base_url,
+          credential_ref: node.api_keys.length > 0 ? `keyring:pool_${slug}` : "",
+          api_key: node.api_keys.length > 0 ? node.api_keys.join("\n") : null,
+          models_json: node.models.length > 0 ? node.models : ["gpt-4o-mini"],
+          priority: node.priority,
+          enabled: node.enabled,
+        };
+        if (matched) {
+          await api.updateAiProvider(matched.id, payload);
+          updated++;
+        } else {
+          await api.createAiProvider(payload);
+          created++;
+        }
+      }
+      await qc.invalidateQueries({ queryKey: ["ai-providers"] });
+      showToast("ok", `已同步号池到本地后端渠道：新增 ${created} 个，更新 ${updated} 个（支持多 Key 自动轮询）`);
+    } catch (err) {
+      showToast("err", getErrText(err));
+    } finally {
+      setSyncingPoolToBackend(false);
+    }
+  };
 
   // ==================== TAB 1: 渠道与路由状态 ====================
   const [editingProviderId, setEditingProviderId] = useState<number | null>(null);
@@ -541,7 +804,9 @@ export function AiToolsPage() {
                 </button>
                 <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-index px-2.5 py-1 rounded-[5px] bg-[var(--zsb-surface)]/65 border border-[var(--zsb-border)] text-[var(--zsb-ink-soft)]">
                   <ShieldCheck className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
-                  <span>渠道 {providers.length} · Keyring 零明文</span>
+                  <span>
+                    号池 {enabledPoolNodesCount} 节点 · {standaloneOffline ? "桌面原生直连" : `后端 ${providers.length} 渠道`}
+                  </span>
                 </div>
               </div>
             </div>
@@ -551,7 +816,7 @@ export function AiToolsPage() {
                 AI 光学信号路由工坊
               </h1>
               <p className="text-[12.5px] text-[var(--zsb-text-secondary)] mt-1">
-                默认本地优先与离线降级；支持 Ollama 与 OpenAI 兼容多渠道。跨本地上传必须显式授权。
+                统一接入本地反代、Workbuddy / BuddyPool 云号池与 Ollama；支持多 Key 轮询、429/5xx 自动熔断切换，电脑独立安装包与本地后端双模共用。
               </p>
             </div>
 
@@ -574,7 +839,7 @@ export function AiToolsPage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 p-1 rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 text-[12px]">
               {(
                 [
-                  ["providers", "多渠道与路由", Route],
+                  ["providers", "桌面号池与路由", Route],
                   ["ocr_question", "Ctrl+V 截图录题", ScanText],
                   ["ocr_annotations", "书页勾画审校", BookMarked],
                   ["grading", "政治 / 英语批改", PencilLine],
@@ -606,19 +871,485 @@ export function AiToolsPage() {
         </div>
       </section>
 
+      {standaloneOffline && (
+        <div
+          className={`zsb-card p-3.5 flex flex-wrap items-center justify-between gap-2.5 text-[12.5px] ${
+            poolActive
+              ? "border-[#2A836E]/40 bg-[#E8F5F1]/75 dark:bg-[#172C26]/80 text-[#1D4E42] dark:text-[#7EE3CA]"
+              : "border-[#C28238]/40 bg-[#FAF3E8]/75 dark:bg-[#272017]/80 text-[#6D471B] dark:text-[#E8B56C]"
+          }`}
+        >
+          <div className="flex items-center gap-2.5">
+            {poolActive ? <Zap className="w-4 h-4 shrink-0" /> : <Server className="w-4 h-4 shrink-0" />}
+            <span>
+              {poolActive
+                ? `桌面独立模式运行中 · 统一号池（${enabledPoolNodesCount} 个启用节点）已接管全部 7 项 AI 能力与微信导入增强${
+                    desktopNativeProxy ? "，经由 Rust 原生代理直连（免 CORS）" : ""
+                  }。`
+                : "当前为桌面独立运行模式（未启动 Python 后端）。在下方「桌面统一号池中心」填好本地反代或云号池地址与 Key，即可直接使用截图录题、书页勾画、作文批改与微信拆题。"}
+            </span>
+          </div>
+          {!poolActive && tab !== "providers" && (
+            <button
+              type="button"
+              onClick={() => setTab("providers")}
+              className="zsb-btn-ink px-3 py-1 text-[11.5px] shrink-0"
+            >
+              前往配置号池
+            </button>
+          )}
+        </div>
+      )}
+
       {backendNotReady && (
         <div className="zsb-card p-3.5 border-[#C28238]/40 bg-[#FAF3E8]/70 dark:bg-[#272017]/80 flex items-center gap-3 text-[12.5px] text-[#6D471B] dark:text-[#E8B56C]">
           <ShieldAlert className="w-4 h-4 shrink-0" />
           <span>
-            M2 AI 路由后端接口当前处于契约占位状态（501）。前端多渠道管理、剪贴板录题、书页勾画审校与作文/采分点批改界面已就绪，待后端接入后自动激活。
+            本地后端 AI 路由暂未激活（501）；你仍可直接使用下方「桌面统一号池中心」执行全部 AI 能力。
           </span>
         </div>
       )}
 
-      {/* ==================== TAB 1: 多渠道与任务路由 ==================== */}
+      {/* ==================== TAB 1: 桌面统一号池与任务路由 ==================== */}
       {tab === "providers" && (
-        <div className="space-y-4">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div className="space-y-5">
+          {/* 1. 桌面统一号池中心（独立安装包 + 本地后端共用） */}
+          <section className="zsb-facet-panel p-4 md:p-5 space-y-4 border border-[var(--zsb-warm)]/35">
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span
+                    className={`font-mono-index text-[10px] px-2 py-0.5 border font-semibold ${
+                      poolActive
+                        ? "bg-[#E8F5F1] dark:bg-[#172C26] border-[#2A836E]/45 text-[#1D4E42] dark:text-[#7EE3CA]"
+                        : "bg-[#FAF3E8] dark:bg-[#2C2418] border-[#C28238]/45 text-[#784C1C] dark:text-[#E8B56C]"
+                    }`}
+                  >
+                    {poolActive ? `UNIFIED AI POOL · 已激活 (${enabledPoolNodesCount} 节点)` : "UNIFIED AI POOL · 待配置"}
+                  </span>
+                  <span className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)]">
+                    {desktopNativeProxy ? "Rust 原生 HTTP 代理（免 CORS）" : "浏览器 Fetch 直连"} · AI 工坊 + 微信导入共用
+                  </span>
+                </div>
+                <h2 className="font-editorial text-[18px] font-bold text-[var(--zsb-ink)] flex items-center gap-2">
+                  <Server className="w-4 h-4 text-[var(--zsb-warm)] shrink-0" />
+                  桌面统一号池中心
+                </h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 text-[12px]">
+                <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[4px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/80 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={poolCfg.enabled}
+                    onChange={(e) =>
+                      commitPoolConfig(
+                        { ...poolCfg, enabled: e.target.checked },
+                        e.target.checked ? "已启用桌面统一号池" : "已暂停桌面统一号池"
+                      )
+                    }
+                    className="accent-[var(--zsb-accent)]"
+                  />
+                  <span className="font-medium text-[var(--zsb-ink)]">启用号池</span>
+                </label>
+
+                <div className="inline-flex rounded-[4px] border border-[var(--zsb-border)] overflow-hidden text-[11.5px]">
+                  {(
+                    [
+                      ["priority", "优先级主备"],
+                      ["round_robin", "轮询均衡"],
+                    ] as const
+                  ).map(([mode, label]) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() =>
+                        commitPoolConfig({ ...poolCfg, strategy: mode as AiPoolStrategy }, `调度策略已切至：${label}`)
+                      }
+                      className={`px-2.5 py-1.5 transition ${
+                        poolCfg.strategy === mode
+                          ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-semibold"
+                          : "bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+
+                <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/80 text-[11.5px]">
+                  <span className="text-[var(--zsb-text-muted)]">429 冷却</span>
+                  <input
+                    type="number"
+                    min={5}
+                    max={600}
+                    value={poolCfg.cooldown_sec}
+                    onChange={(e) =>
+                      commitPoolConfig({
+                        ...poolCfg,
+                        cooldown_sec: Math.min(600, Math.max(5, Number(e.target.value) || 60)),
+                      })
+                    }
+                    className="w-12 text-center font-mono-index bg-transparent text-[var(--zsb-ink)] focus:outline-none"
+                  />
+                  <span className="text-[var(--zsb-text-muted)]">秒</span>
+                </label>
+
+                {poolCooldowns.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleResetPoolCooldowns}
+                    className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1 border-[#C28238]/50 text-[#8F5F22] dark:text-[#E8B56C]"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    清除冷却 ({poolCooldowns.length})
+                  </button>
+                )}
+
+                {!standaloneOffline && !backendNotReady && poolCfg.nodes.length > 0 && (
+                  <button
+                    type="button"
+                    disabled={syncingPoolToBackend}
+                    onClick={() => void handleSyncPoolToBackend()}
+                    className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1 border-[var(--zsb-accent)]/50 text-[var(--zsb-accent)]"
+                  >
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                    {syncingPoolToBackend ? "同步中..." : "一键同步到本地后端"}
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {/* 一键预设模板选择条 */}
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                一键填充号池预设（不含任何密钥，填完自己的 API Key 即可探测与启用）：
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {AI_POOL_PRESETS.map((preset) => {
+                  const active = poolPresetId === preset.id && !editingPoolNodeId;
+                  return (
+                    <button
+                      key={preset.id}
+                      type="button"
+                      onClick={() => applyPoolPreset(preset)}
+                      title={preset.description}
+                      className={`px-2.5 py-1 rounded-[4px] text-[11.5px] border transition ${
+                        active
+                          ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] border-[var(--zsb-ink)] font-semibold"
+                          : "bg-[var(--zsb-surface)]/85 text-[var(--zsb-text-secondary)] border-[var(--zsb-border)] hover:border-[var(--zsb-accent)] hover:text-[var(--zsb-ink)]"
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              {/* 左：添加 / 编辑号池节点表单 */}
+              <div className="lg:col-span-5 zsb-card p-4 space-y-3">
+                <EditorialRule
+                  label={editingPoolNodeId ? "编辑号池节点" : "接入号池节点"}
+                  meta={PROTOCOL_LABELS[poolNodeProtocol]}
+                />
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                      节点名称
+                    </label>
+                    <input
+                      type="text"
+                      value={poolNodeName}
+                      onChange={(e) => setPoolNodeName(e.target.value)}
+                      placeholder="如：本地 CLIProxy / Workbuddy"
+                      className="w-full px-3 py-1.5 text-[12.5px] zsb-input"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                      接口协议
+                    </label>
+                    <select
+                      value={poolNodeProtocol}
+                      onChange={(e) => setPoolNodeProtocol(e.target.value as AiPoolProtocol)}
+                      className="w-full px-2.5 py-1.5 text-[12.5px] zsb-input"
+                    >
+                      <option value="openai_compat">OpenAI 兼容 (/v1)</option>
+                      <option value="gemini">Google Gemini REST</option>
+                      <option value="ollama">本地 Ollama</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                    号池 Base URL（支持本机 127.0.0.1 或公网 HTTPS）
+                  </label>
+                  <input
+                    type="text"
+                    value={poolNodeBaseUrl}
+                    onChange={(e) => setPoolNodeBaseUrl(e.target.value)}
+                    placeholder="http://127.0.0.1:8317/v1 或 https://api.workbuddy.cn/v1"
+                    className="w-full px-3 py-1.5 text-[12.5px] font-mono-index zsb-input"
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <label className="text-[11px] text-[#536360] dark:text-[#95A5A0]">
+                      API Keys（支持多 Key，每行或逗号分隔；429 自动切换）
+                    </label>
+                    {editingPoolNodeId && (
+                      <span className="text-[10.5px] text-[var(--zsb-sage)]">
+                        留空保留原有 Key
+                      </span>
+                    )}
+                  </div>
+                  <textarea
+                    rows={3}
+                    autoComplete="off"
+                    value={poolNodeKeysText}
+                    onChange={(e) => setPoolNodeKeysText(e.target.value)}
+                    placeholder={
+                      poolNodeProtocol === "ollama"
+                        ? "本地 Ollama 可留空"
+                        : "每行一把 Key（仅存本机，不上传、不回显明文）\nsk-...\nsk-..."
+                    }
+                    className="w-full px-3 py-2 text-[12px] font-mono-index zsb-input resize-y"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                    首选与备用模型（逗号分隔，留空时自动拉取 /models）
+                  </label>
+                  <input
+                    type="text"
+                    value={poolNodeModelsText}
+                    onChange={(e) => setPoolNodeModelsText(e.target.value)}
+                    placeholder="gpt-4o-mini, gpt-4o 或 gemini-2.5-flash"
+                    className="w-full px-3 py-1.5 text-[12.5px] font-mono-index zsb-input"
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                  <div className="flex items-center gap-2">
+                    <span className="text-[#536360] dark:text-[#95A5A0]">优先级</span>
+                    <input
+                      type="number"
+                      min={1}
+                      max={100}
+                      value={poolNodePriority}
+                      onChange={(e) => setPoolNodePriority(Number(e.target.value) || 10)}
+                      className="w-16 px-2 py-1 text-[12px] font-mono-index zsb-input"
+                    />
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <label className="inline-flex items-center gap-1.5 text-[#354744] dark:text-[#CFD8D3]">
+                      <input
+                        type="checkbox"
+                        checked={poolNodeVision}
+                        onChange={(e) => setPoolNodeVision(e.target.checked)}
+                        className="accent-[var(--zsb-accent)]"
+                      />
+                      支持识图 OCR
+                    </label>
+                    <label className="inline-flex items-center gap-1.5 text-[#354744] dark:text-[#CFD8D3]">
+                      <input
+                        type="checkbox"
+                        checked={poolNodeEnabled}
+                        onChange={(e) => setPoolNodeEnabled(e.target.checked)}
+                        className="accent-[var(--zsb-accent)]"
+                      />
+                      启用
+                    </label>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-1">
+                  {editingPoolNodeId && (
+                    <button
+                      type="button"
+                      onClick={resetPoolNodeForm}
+                      className="px-3 py-1.5 text-[12px] zsb-btn-soft"
+                    >
+                      取消编辑
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={handleSavePoolNode}
+                    className="px-4 py-1.5 text-[12.5px] zsb-btn-ink inline-flex items-center gap-1.5"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    {editingPoolNodeId ? "保存节点修改" : "添加并启用号池"}
+                  </button>
+                </div>
+              </div>
+
+              {/* 右：已接入号池节点列表 */}
+              <div className="lg:col-span-7 zsb-card p-4 space-y-3">
+                <EditorialRule
+                  label="已接入号池节点"
+                  meta={`${enabledPoolNodesCount} / ${poolCfg.nodes.length} 启用`}
+                />
+
+                {poolCfg.nodes.length === 0 ? (
+                  <div className="py-10 text-center space-y-2 text-[12.5px] text-[#7F8E8B]">
+                    <Server className="w-7 h-7 mx-auto opacity-45" />
+                    <p>尚未接入任何号池节点。点击上方预设（如本地反代 8317 / Workbuddy / BuddyPool），粘贴你的 Key 即可一键启用。</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {[...poolCfg.nodes]
+                      .sort((a, b) => a.priority - b.priority)
+                      .map((node) => {
+                        const probe = poolTestMap[node.id];
+                        const nodeCools = poolCooldowns.filter(
+                          (c) => c.node_id === node.id && c.cooled_until_ms > Date.now()
+                        );
+                        return (
+                          <div
+                            key={node.id}
+                            className={`rounded-[6px] p-3.5 border space-y-2 transition ${
+                              node.enabled
+                                ? "bg-[#F7F5F0]/85 dark:bg-[#1A2124]/85 border-[rgba(29,42,40,0.12)] dark:border-white/12"
+                                : "bg-[#F7F5F0]/45 dark:bg-[#1A2124]/45 border-[rgba(29,42,40,0.08)] dark:border-white/8 opacity-75"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="min-w-0 space-y-1">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="font-semibold text-[13.5px] text-[#1D2A28] dark:text-[#EDF2EF]">
+                                    {node.name}
+                                  </span>
+                                  <span className="px-1.5 py-0.5 rounded-[4px] text-[10.5px] font-medium bg-[#FAF3E8] dark:bg-[#2C2418] text-[#9A6321] dark:text-[#E8B56C]">
+                                    {PROTOCOL_LABELS[node.protocol]}
+                                  </span>
+                                  <span className="inline-flex items-center gap-0.5 text-[10.5px] text-[#2A836E] dark:text-[#5CD4B6]">
+                                    <KeyRound className="w-3 h-3" />
+                                    {node.api_keys.length > 0
+                                      ? `${node.api_keys.length} 把 Key (${maskKeyPreview(node.api_keys[0])}${
+                                          node.api_keys.length > 1 ? " 等" : ""
+                                        })`
+                                      : "免 Key"}
+                                  </span>
+                                  {node.supports_vision !== false && (
+                                    <span className="text-[10.5px] px-1.5 py-0.5 rounded-[4px] bg-[#E8F5F1] dark:bg-[#18302A] text-[#2A836E] dark:text-[#5CD4B6]">
+                                      视觉 OCR
+                                    </span>
+                                  )}
+                                  {nodeCools.length > 0 && (
+                                    <span className="text-[10.5px] px-1.5 py-0.5 rounded-[4px] bg-[#FAEEEC] dark:bg-[#2E1C1A] text-[#C95A4B] dark:text-[#F08A7C]">
+                                      冷却中 ({nodeCools.map((c) => `#${c.key_slot}`).join(",")})
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="font-mono-index text-[11px] text-[#7F8E8B] truncate">
+                                  {node.base_url} · 优先级 {node.priority}
+                                  {node.models.length > 0 ? ` · 模型: ${node.models.slice(0, 3).join(", ")}` : " · 自动探测模型"}
+                                </div>
+                              </div>
+
+                              <div className="flex items-center gap-1.5 shrink-0">
+                                <button
+                                  type="button"
+                                  disabled={poolTestingId === node.id}
+                                  onClick={() => void handleProbePoolNode(node)}
+                                  className="px-2.5 py-1 text-[11.5px] zsb-btn-soft inline-flex items-center gap-1"
+                                >
+                                  <Wifi className={`w-3 h-3 ${poolTestingId === node.id ? "animate-pulse" : ""}`} />
+                                  {poolTestingId === node.id ? "探测中" : "探测"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleTogglePoolNode(node.id)}
+                                  className="px-2 py-1 text-[11.5px] zsb-clay-pill"
+                                >
+                                  {node.enabled ? "暂停" : "启用"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => startEditPoolNode(node)}
+                                  className="px-2 py-1 text-[11.5px] zsb-clay-pill"
+                                >
+                                  编辑
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeletePoolNode(node.id)}
+                                  className="h-7 w-7 rounded-[5px] zsb-clay-pill text-[#C95A4B] flex items-center justify-center"
+                                  title="删除号池节点"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            </div>
+
+                            {probe && (
+                              <div
+                                className={`text-[11.5px] px-2.5 py-1.5 rounded-[4px] flex flex-wrap items-center justify-between gap-2 ${
+                                  probe.ok
+                                    ? "bg-[#E8F5F1]/80 dark:bg-[#172C26]/80 text-[#1D4E42] dark:text-[#7EE3CA]"
+                                    : "bg-[#FAEEEC]/85 dark:bg-[#2E1C1A]/85 text-[#8A352A] dark:text-[#F08A7C]"
+                                }`}
+                              >
+                                <span>
+                                  {probe.ok ? "连通正常" : "探测未通过"} · {probe.latency_ms}ms
+                                  {probe.active_key_slot ? ` · 槽位 #${probe.active_key_slot}` : ""}
+                                  {probe.json_mode_supported ? " · 支持 JSON" : ""}
+                                  {probe.available_models.length > 0 ? ` · 发现 ${probe.available_models.length} 个模型` : ""}
+                                  {!probe.ok && probe.detail ? ` · ${probe.detail}` : ""}
+                                </span>
+                                {probe.available_models.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handleApplyDiscoveredModels(node.id, probe.available_models)}
+                                    className="px-2 py-0.5 rounded-[3px] border border-current text-[11px] font-medium hover:opacity-85"
+                                  >
+                                    写入探测模型
+                                  </button>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* 2. 本地 Python 后端多渠道与路由（独立离线模式下默认折叠，避免干扰） */}
+          {standaloneOffline && !showBackendPanelInOffline ? (
+            <div className="flex items-center justify-between px-4 py-2.5 rounded-[5px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/60 text-[12px] text-[var(--zsb-text-secondary)]">
+              <span>高级：本地 FastAPI 后端渠道与任务路由（仅在运行本地 Python 后端服务时需要）</span>
+              <button
+                type="button"
+                onClick={() => setShowBackendPanelInOffline(true)}
+                className="zsb-btn-soft px-2.5 py-1 text-[11.5px]"
+              >
+                展开查看
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {standaloneOffline && (
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => setShowBackendPanelInOffline(false)}
+                    className="zsb-btn-soft px-2.5 py-1 text-[11.5px]"
+                  >
+                    收起本地后端配置区
+                  </button>
+                </div>
+              )}
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
             {/* 左：新增/编辑渠道表单 */}
             <section className="lg:col-span-5 zsb-card p-4 space-y-3">
               <EditorialRule
@@ -990,6 +1721,8 @@ export function AiToolsPage() {
               </table>
             </div>
           </section>
+            </div>
+          )}
         </div>
       )}
 

@@ -1,3 +1,4 @@
+import { executeAiPoolJson, hasActiveAiPool, loadAiPoolConfig } from "../aiPool";
 import type { MobileAiConfig, WechatImportDraft } from "./types";
 
 const configKey = "zsb_mobile_ai_config_v1";
@@ -53,18 +54,34 @@ export function clearMobileAiConfig(): void {
 
 export async function enhanceDraftWithAi(
   draft: WechatImportDraft,
-  config: MobileAiConfig,
+  config: MobileAiConfig | null = null,
   fetchImpl: typeof fetch = globalThis.fetch,
 ): Promise<WechatImportDraft> {
-  if (!config.enabled) return draft;
   const warn = (message: string) => ({ ...draft, warnings: [...draft.warnings, message] });
+  const text = [instructions, "科目：" + draft.detected_subject_code, "资料正文：", draft.raw_preview_text].join("\n");
+  const image = draft.image_data_url;
+  const pool = loadAiPoolConfig();
+  if (hasActiveAiPool(pool)) {
+    const dataUrl = image?.match(/^data:(image\/[\w.+-]+);base64,([a-z\d+/=]+)$/i);
+    if (image && !dataUrl) return warn("AI OCR 无法读取图片数据。");
+    try {
+      const { data } = await executeAiPoolJson({
+        prompt: text, images: dataUrl ? [{ mime: dataUrl[1], base64: dataUrl[2] }] : undefined,
+      }, { config: pool, fetchImpl });
+      if (Array.isArray(data.notes) && Array.isArray(data.flashcards) && Array.isArray(data.questions)) {
+        return mergeAi(draft, data.notes, data.flashcards, data.questions);
+      }
+      return warn("AI 返回内容无法解析为有效的笔记、背卡和题目 JSON。");
+    } catch {
+      return warn("AI 号池请求失败，请检查节点配置。");
+    }
+  }
+  if (!config?.enabled) return draft;
   const key = config.api_key.trim(), model = config.model.trim();
   const gemini = config.provider === "gemini";
   const base = config.base_url.trim() || (gemini ? "https://generativelanguage.googleapis.com/v1beta" : "");
   if (!key || !base || !model) return warn("AI 配置缺少 API 地址、密钥或模型。");
 
-  const text = [instructions, "科目：" + draft.detected_subject_code, "资料正文：", draft.raw_preview_text].join("\n");
-  const image = draft.image_data_url;
   let url: URL;
   try {
     url = new URL(base);

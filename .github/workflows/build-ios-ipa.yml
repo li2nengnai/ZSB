@@ -188,6 +188,7 @@ jobs:
           )
           data["LSSupportsOpeningDocumentsInPlace"] = True
           data["UIFileSharingEnabled"] = True
+          data["LSApplicationQueriesSchemes"] = ["weixin", "wechat"]
           data["CFBundleDocumentTypes"] = [
               {
                   "CFBundleTypeName": "PDF Document",

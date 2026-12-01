@@ -1,16 +1,18 @@
+import asyncio
 from base64 import b64encode
 from dataclasses import dataclass
 from io import BytesIO
 import json
 import re
+import socket
 from time import perf_counter
 
 from fastapi import Request
 import httpx
 from PIL import Image
 
-from app.ai.credentials import resolve
-from app.ai.url_guard import validate_base_url
+from app.ai.credentials import resolve_keys
+from app.ai.url_guard import is_public_ip, validate_base_url
 from app.config import settings
 from app.models import AiProvider
 from app.schemas.ai import AiProviderTestOut
@@ -31,12 +33,54 @@ class InputImage:
     data: bytes
 
 
+class AiHttpClient(httpx.AsyncClient):
+    def __init__(self, *, cooldowns: dict[tuple[int, int], float], **kwargs):
+        super().__init__(**kwargs)
+        self.cooldowns = cooldowns
+
+
 async def get_client(request: Request):
     transport = getattr(request.app.state, "ai_transport", None)
-    async with httpx.AsyncClient(
-        transport=transport, timeout=settings.ai_request_timeout_sec, follow_redirects=False, trust_env=False,
+    if not hasattr(request.app.state, "ai_pool_cooldowns"):
+        request.app.state.ai_pool_cooldowns = {}
+    async with AiHttpClient(
+        cooldowns=request.app.state.ai_pool_cooldowns,
+        transport=transport if transport is not None else _AiTransport(),
+        timeout=settings.ai_request_timeout_sec, follow_redirects=False, trust_env=False,
     ) as client:
         yield client
+
+
+class _AiTransport(httpx.AsyncBaseTransport):
+    async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
+        host = request.url.host
+        if host in ("localhost", "127.0.0.1"):
+            addresses = ["127.0.0.1"]
+        else:
+            try:
+                resolved = await asyncio.wait_for(
+                    asyncio.get_running_loop().getaddrinfo(host, None, type=socket.SOCK_STREAM),
+                    timeout=settings.ai_request_timeout_sec,
+                )
+            except (OSError, TimeoutError):
+                raise httpx.ConnectError("无法解析 AI 主机", request=request) from None
+            addresses = list(dict.fromkeys(entry[4][0] for entry in resolved))
+            if not addresses or not all(is_public_ip(address) for address in addresses):
+                raise httpx.ConnectError("AI 主机未解析到公网地址", request=request)
+        # Connect to the validated address while retaining the original HTTP Host and TLS name.
+        async with httpx.AsyncHTTPTransport(trust_env=False) as transport:
+            for address in addresses:
+                pinned = httpx.Request(
+                    request.method, request.url.copy_with(host=address), headers=request.headers,
+                    stream=request.stream, extensions=request.extensions | {"sni_hostname": host},
+                )
+                try:
+                    response = await transport.handle_async_request(pinned)
+                except (httpx.ConnectError, httpx.ConnectTimeout):
+                    continue
+                await response.aread()
+                return response
+        raise httpx.ConnectError("无法连接 AI 主机", request=request)
 
 
 def _object(content: str) -> dict:
@@ -59,7 +103,8 @@ def _object(content: str) -> dict:
 
 
 class ProviderClient:
-    def __init__(self, client: httpx.AsyncClient, provider: AiProvider, base: httpx.URL):
+    def __init__(self, client: httpx.AsyncClient, provider: AiProvider, base: httpx.URL,
+                 key: str, known_keys: list[str]):
         self.client = client
         self.ollama = provider.provider_type == "ollama"
         path = base.path.rstrip("/")
@@ -68,7 +113,8 @@ class ProviderClient:
         elif not self.ollama and not path:
             path = "/v1"
         self.base = base.copy_with(path=path)
-        self.key = resolve(provider.credential_ref)
+        self.key = key
+        self.known_keys = known_keys
         self.headers = {"Authorization": f"Bearer {self.key}"} if self.key else {}
 
     async def _request(self, method: str, path: str, **kwargs):
@@ -85,7 +131,8 @@ class ProviderClient:
         return data
 
     def _check_response(self, data) -> None:
-        if self.key and self.key in json.dumps(data, ensure_ascii=False):
+        text = json.dumps(data, ensure_ascii=False)
+        if any(key and json.dumps(key, ensure_ascii=False)[1:-1] in text for key in self.known_keys):
             raise InvalidProviderResponse("AI 渠道响应包含凭据")
 
     async def models(self) -> list[str]:
@@ -133,14 +180,18 @@ class ProviderClient:
 async def probe(client: httpx.AsyncClient, provider: AiProvider) -> AiProviderTestOut:
     start = perf_counter()
     base, _ = validate_base_url(provider.base_url)
-    connection = ProviderClient(client, provider, base)
+    keys = resolve_keys(provider.credential_ref)
     response = AiProviderTestOut(provider_id=provider.id, ok=False)
-    try:
-        response.available_models = await connection.models()
+    response.detail = "无法读取 AI 渠道模型列表"
+    for key in keys or [""]:
+        connection = ProviderClient(client, provider, base, key, keys)
+        try:
+            response.available_models = await connection.models()
+        except (httpx.HTTPError, InvalidProviderResponse):
+            continue
         response.ok = True
         response.detail = "已连接 AI 渠道"
-    except (httpx.HTTPError, InvalidProviderResponse):
-        response.detail = "无法读取 AI 渠道模型列表"
+        break
     response.latency_ms = round((perf_counter() - start) * 1000)
     models = provider.models_json or response.available_models
     if response.ok and models:

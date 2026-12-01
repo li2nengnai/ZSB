@@ -13,12 +13,15 @@ def validate_reference(reference: str) -> None:
 
 
 def resolve(reference: str) -> str:
+    return next(iter(resolve_keys(reference)), "")
+
+
+def resolve_keys(reference: str) -> list[str]:
     if not reference:
-        return ""
+        return []
     kind, name = reference.split(":", 1)
-    if kind == "env":
-        return os.environ.get(name, "")
-    return _keyring("get_password", name) or ""
+    value = os.environ.get(name, "") if kind == "env" else _keyring("get_password", name) or ""
+    return list(dict.fromkeys(key for part in re.split(r"[,\r\n]+", value) if (key := part.strip())))
 
 
 def store(provider_id: int, name: str, api_key: str) -> str:

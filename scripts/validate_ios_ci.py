@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
-"""Validate the M4/M5 iOS unsigned-IPA CI pipeline, release publishing, and prerequisites.
+"""Validate the M4/M5/M7 iOS unsigned-IPA CI pipeline, release publishing, and prerequisites.
+
+M7 additions: the generated Info.plist must declare ``LSApplicationQueriesSchemes``
+for ``weixin`` / ``wechat`` so the app can open the WeChat scheme, and the Tauri
+``open_external_url`` command must exist once Codex's Rust bridge is merged.
 
 This validator intentionally uses only the Python standard library.  It does
 not require PyYAML, so it also works in the project's minimal CI images.
+
+Usage:
+    python scripts/validate_ios_ci.py
+    python scripts/validate_ios_ci.py --require-open-external-url   # final M7 gate
 """
 
 from __future__ import annotations
@@ -184,6 +192,134 @@ def validate_ios_document_types(errors: list[str]) -> None:
         print(
             f"[PASS] {WORKFLOW_REL}: document types, file sharing and "
             f"{expected} iOS UTIs are declared"
+        )
+
+
+def _plist_injection_block(text: str) -> str | None:
+    """Return the heredoc body that patches the built Info.plist."""
+    marker = 'python3 - "$APP_PATH/Info.plist"'
+    start = text.find(marker)
+    if start < 0:
+        return None
+    end = text.find("\n          PY", start)
+    return text[start : end if end > 0 else len(text)]
+
+
+def validate_ios_url_schemes(errors: list[str]) -> None:
+    """M7 section 2.4: the WeChat one-tap jump needs weixin:// queried in Info.plist."""
+    text = read_text(WORKFLOW_REL, errors)
+    if text is None:
+        return
+
+    before = len(errors)
+    missing = [
+        token
+        for token in ("LSApplicationQueriesSchemes", "weixin", "wechat")
+        if token not in text
+    ]
+    if missing:
+        errors.append(
+            f"{WORKFLOW_REL}: missing iOS URL scheme marker(s): "
+            f"{', '.join(repr(t) for t in missing)}"
+        )
+
+    assignment = re.search(
+        r'data\["LSApplicationQueriesSchemes"\]\s*=\s*\[\s*"weixin"\s*,\s*"wechat"\s*,?\s*\]',
+        text,
+    )
+    if assignment is None:
+        errors.append(
+            f'{WORKFLOW_REL}: Info.plist injection must contain '
+            'data["LSApplicationQueriesSchemes"] = ["weixin", "wechat"]'
+        )
+    else:
+        plist_block = _plist_injection_block(text)
+        if plist_block is None:
+            errors.append(
+                f'{WORKFLOW_REL}: cannot find the Info.plist injection block '
+                '(python3 - "$APP_PATH/Info.plist")'
+            )
+        elif assignment.group(0) not in plist_block:
+            errors.append(
+                f"{WORKFLOW_REL}: LSApplicationQueriesSchemes must be injected in the "
+                "Info.plist patch block, not somewhere else in the workflow"
+            )
+
+    if len(errors) == before:
+        print(
+            f"[PASS] {WORKFLOW_REL}: LSApplicationQueriesSchemes declares "
+            '["weixin", "wechat"] in the Info.plist patch'
+        )
+
+
+OPEN_EXTERNAL_URL = "open_external_url"
+
+
+def validate_lib_open_external_url(
+    errors: list[str],
+    warnings: list[str],
+    require_strict: bool,
+) -> None:
+    """M7 sections 2.1A/2.4: validate the Tauri opener bridge when it has landed.
+
+    ``frontend/src-tauri/src/lib.rs`` is owned by Codex.  When the symbol is not
+    merged yet the DSH-side CI checks must stay independently runnable, so a
+    missing command is a warning by default and a hard failure under
+    ``--require-open-external-url`` (the final M7 integration gate).
+    """
+    text = read_text(LIB_RS_REL, errors)
+    if text is None:
+        return
+
+    if OPEN_EXTERNAL_URL not in text:
+        message = (
+            f"{LIB_RS_REL}: missing `{OPEN_EXTERNAL_URL}` (M7 section 2.1A Tauri opener command); "
+            "Codex has not merged the Rust bridge yet"
+        )
+        if require_strict:
+            errors.append(message)
+        else:
+            warnings.append(
+                message
+                + "; run with --require-open-external-url to enforce this gate"
+            )
+        return
+
+    before = len(errors)
+    if not re.search(
+        r"#\[tauri::command\]\s*(?:pub\s+)?(?:async\s+)?fn\s+open_external_url\s*\(",
+        text,
+    ):
+        errors.append(
+            f"{LIB_RS_REL}: `{OPEN_EXTERNAL_URL}` must be declared as a #[tauri::command] fn"
+        )
+    if not re.search(
+        r"fn\s+open_external_url\s*\([^)]*\burl\s*:\s*String", text, re.DOTALL
+    ):
+        errors.append(
+            f"{LIB_RS_REL}: `{OPEN_EXTERNAL_URL}` must accept `url: String`"
+        )
+    if text.count("tauri_plugin_opener::init()") < 2:
+        errors.append(
+            f"{LIB_RS_REL}: `tauri_plugin_opener::init()` must be registered in both "
+            "the desktop and mobile builders"
+        )
+    for token in (
+        "weixin://",
+        "wechat://",
+        "shareddocuments://",
+        "https://github.com/li2nengnai/ZSB",
+        "不支持打开该外部链接",
+    ):
+        if token not in text:
+            errors.append(
+                f"{LIB_RS_REL}: `{OPEN_EXTERNAL_URL}` whitelist is missing {token!r}"
+            )
+
+    if len(errors) == before:
+        print(
+            f"[PASS] {LIB_RS_REL}: open_external_url command, opener plugin and "
+            "URL whitelist found"
         )
 
 
@@ -384,18 +520,31 @@ def validate_docs(errors: list[str]) -> None:
         print(f"[PASS] {DOC_REL}: sideload and LAN-sync guide is complete")
 
 
-def main() -> int:
-    errors: list[str] = []
+def main(argv: list[str] | None = None) -> int:
+    args = list(sys.argv[1:] if argv is None else argv)
+    unknown = [arg for arg in args if arg != "--require-open-external-url"]
+    if unknown:
+        print(f"[FAIL] unknown argument(s): {', '.join(unknown)}")
+        print("Usage: python scripts/validate_ios_ci.py [--require-open-external-url]")
+        return 2
+    require_open_external_url = "--require-open-external-url" in args
 
-    print("Validating M4/M5 iOS CI prerequisites and release publishing...")
+    errors: list[str] = []
+    warnings: list[str] = []
+
+    print("Validating M4/M5/M7 iOS CI prerequisites and release publishing...")
     validate_workflow(errors)
     validate_ios_document_types(errors)
+    validate_ios_url_schemes(errors)
     validate_release_pipeline(errors)
     validate_tauri_config(errors)
     validate_lib_rs(errors)
+    validate_lib_open_external_url(errors, warnings, require_open_external_url)
     validate_docs(errors)
 
     print("-" * 64)
+    for warning in warnings:
+        print(f"[WARN] {warning}")
     if errors:
         print("[FAIL] iOS CI validation failed:")
         for error in errors:
@@ -404,6 +553,7 @@ def main() -> int:
 
     print("[PASS] iOS CI validation passed")
     print(f"  - workflow: {WORKFLOW_REL}")
+    print(f"  - URL schemes: weixin://, wechat://")
     print(f"  - Tauri config: {TAURI_CONFIG_REL}")
     print(f"  - Rust mobile entry: {LIB_RS_REL}")
     print(f"  - guide: {DOC_REL}")

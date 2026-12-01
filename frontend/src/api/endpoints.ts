@@ -1,5 +1,16 @@
 import { API_ORIGIN, apiFetch, ApiClientError, isStandaloneOfflineMode, setAutoOfflineFallback } from "./client";
+import { hasActiveAiPool } from "@/lib/aiPool";
+import {
+  explainWrongViaPool,
+  generateVariantsViaPool,
+  gradeEnglishViaPool,
+  gradePoliticsViaPool,
+  ocrAnnotationsViaPool,
+  ocrQuestionViaPool,
+  parseDocViaPool,
+} from "@/lib/aiPoolTasks";
 import { offlineApi } from "@/lib/offlineEngine";
+import { loadOfflineDb } from "@/lib/offlineEngine/storage";
 import type {
   AdmissionSchoolOut,
   AdmissionTargetCreateIn,
@@ -526,6 +537,68 @@ const httpApi = {
   },
 };
 
+function getOfflineQuestionContext(questionId: number) {
+  const db = loadOfflineDb();
+  const question = db.questions.find((row) => row.id === questionId);
+  if (!question) {
+    throw new ApiClientError(404, "ERR_NOT_FOUND", `本地题库中未找到题目 #${questionId}`);
+  }
+  const subjectCode = db.subjects.find((sub) => sub.id === question.subject_id)?.code;
+  return {
+    stem_md: question.stem_md,
+    options_json: question.options_json ?? null,
+    answer_json: question.answer_json,
+    analysis_md: question.analysis_md,
+    scoring_points_json: (question.scoring_points_json ?? []).map((p) => ({ ...p }) as Record<string, unknown>),
+    subject_code: subjectCode,
+  };
+}
+
+function ensureAiPoolReady(): void {
+  if (!hasActiveAiPool()) {
+    throw new ApiClientError(
+      400,
+      "ERR_AI_POOL_NOT_CONFIGURED",
+      "当前为无后端/离线运行模式，请先在「AI 工坊 → 桌面统一号池中心」启用并配置至少一个号池节点。"
+    );
+  }
+}
+
+const poolAiApi = {
+  ocrQuestion: (file: File, subjectCode = "math1") => {
+    ensureAiPoolReady();
+    return ocrQuestionViaPool(file, subjectCode);
+  },
+  ocrAnnotations: (file: File, subjectCode = "politics") => {
+    ensureAiPoolReady();
+    return ocrAnnotationsViaPool(file, subjectCode);
+  },
+  parseDocWithAi: (file: File, subjectCode = "math1") => {
+    ensureAiPoolReady();
+    return parseDocViaPool(file, subjectCode);
+  },
+  explainWrongWithAi: (body: AiExplainWrongIn) => {
+    ensureAiPoolReady();
+    return explainWrongViaPool(
+      getOfflineQuestionContext(body.question_id),
+      body.user_answer ?? null,
+      body.follow_up_question ?? null
+    );
+  },
+  generateVariantsWithAi: (body: AiGenerateVariantsIn) => {
+    ensureAiPoolReady();
+    return generateVariantsViaPool(getOfflineQuestionContext(body.question_id), body.count ?? 2);
+  },
+  gradePoliticsWithAi: (body: AiGradePoliticsIn) => {
+    ensureAiPoolReady();
+    return gradePoliticsViaPool(getOfflineQuestionContext(body.question_id), body.user_answer_text);
+  },
+  gradeEnglishWithAi: (body: AiGradeEnglishIn) => {
+    ensureAiPoolReady();
+    return gradeEnglishViaPool(body.prompt_text, body.essay_text, body.max_score ?? 20);
+  },
+};
+
 function isNetworkError(error: unknown): boolean {
   if (error instanceof ApiClientError) return false;
   return error instanceof TypeError || (error instanceof Error &&
@@ -535,6 +608,33 @@ function isNetworkError(error: unknown): boolean {
 export const api: typeof httpApi = new Proxy(httpApi, {
   get(target, prop, receiver) {
     const remote = Reflect.get(target, prop, receiver);
+    if (Object.hasOwn(poolAiApi, prop) && typeof remote === "function") {
+      const poolHandler = Reflect.get(poolAiApi, prop, poolAiApi) as (...args: unknown[]) => Promise<unknown>;
+      return (...args: unknown[]) => {
+        if (isStandaloneOfflineMode()) return poolHandler(...args);
+
+        const result = remote(...args);
+        if (!(result instanceof Promise)) return result;
+        return result
+          .then((res) => {
+            const degraded =
+              res &&
+              typeof res === "object" &&
+              "meta" in res &&
+              (res as { meta?: { degraded_offline?: boolean } }).meta?.degraded_offline === true;
+            if (degraded && hasActiveAiPool()) {
+              return poolHandler(...args);
+            }
+            return res;
+          })
+          .catch((error: unknown) => {
+            if (!isNetworkError(error)) throw error;
+            setAutoOfflineFallback(true);
+            return poolHandler(...args);
+          });
+      };
+    }
+
     if (!Object.hasOwn(offlineApi, prop)) return remote;
     const offline = Reflect.get(offlineApi, prop, offlineApi);
     if (typeof remote !== "function" || typeof offline !== "function") {

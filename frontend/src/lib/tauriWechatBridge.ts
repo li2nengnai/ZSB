@@ -22,6 +22,50 @@ export function hasTauriBridge(): boolean {
   return getTauriInvoke() !== null;
 }
 
+export async function openExternalUrl(url: string): Promise<{ ok: boolean; error?: string }> {
+  try {
+    const invoke = getTauriInvoke();
+    if (invoke) {
+      await invoke("open_external_url", { url });
+    } else {
+      const allowed = /^(?:weixin|wechat|shareddocuments):\/\//.test(url)
+        || /^https:\/\/github\.com\/li2nengnai\/ZSB(?:[/?#]|$)/.test(url);
+      if (!allowed || /[\s\p{Cc}\\]/u.test(url)) return { ok: false, error: "不支持打开该外部链接" };
+      window.location.href = url;
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "无法打开外部链接" };
+  }
+}
+
+export async function openWechatApp(): Promise<{ ok: boolean; error?: string }> {
+  return openExternalUrl("weixin://");
+}
+
+export interface DesktopAiHttpResponse {
+  status: number;
+  ok: boolean;
+  body: string;
+  latency_ms: number;
+}
+
+export async function desktopAiHttpRequest(req: {
+  method: "GET" | "POST";
+  url: string;
+  headers?: Record<string, string>;
+  body?: string | null;
+  timeout_ms?: number;
+}): Promise<DesktopAiHttpResponse> {
+  const invoke = getTauriInvoke();
+  if (!invoke) throw new Error("原生 AI 请求仅在桌面应用可用");
+  try {
+    return await invoke<DesktopAiHttpResponse>("desktop_ai_http_request", { req });
+  } catch {
+    throw new Error("原生 AI 请求失败");
+  }
+}
+
 export async function takePendingOpenFiles(): Promise<PendingOpenFilePayload[]> {
   const invoke = getTauriInvoke();
   if (!invoke) return [];

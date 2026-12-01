@@ -8,10 +8,12 @@ import {
   Check,
   CheckCircle2,
   ClipboardPaste,
+  ExternalLink,
   FileText,
   FolderSearch,
   Image as ImageIcon,
   KeyRound,
+  Layers,
   Loader2,
   MessageSquareText,
   Network,
@@ -23,9 +25,11 @@ import {
 } from "lucide-react";
 import { isIosTauriRuntime } from "@/api/client";
 import { api } from "@/api/endpoints";
+import { hasActiveAiPool } from "@/lib/aiPool";
 import {
   getDesktopWechatRoots,
   hasTauriBridge,
+  openWechatApp,
   payloadToFile,
   readLocalImportFile,
   readLocalImportFilesBatch,
@@ -42,6 +46,7 @@ import {
   saveMobileAiConfig,
   type LocalWechatFileEntry,
   type MobileAiConfig,
+  type PendingOpenFilePayload,
   type WechatCommitResult,
   type WechatImportDraft,
   type WechatSourceKind,
@@ -86,6 +91,24 @@ function formatDateTime(ms: number): string {
   }
 }
 
+function fileToPendingPayload(file: File): Promise<PendingOpenFilePayload> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error(`读取文件失败：${file.name}`));
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      const base64 = result.includes(",") ? result.slice(result.indexOf(",") + 1) : "";
+      resolve({
+        name: file.name,
+        mime: file.type || "application/octet-stream",
+        base64,
+        size_bytes: file.size,
+      });
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 interface WechatImportWorkbenchProps {
   onImportSuccess?: () => void;
 }
@@ -99,9 +122,10 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
   const enqueuePendingFiles = useWechatInboxStore((s) => s.enqueueFiles);
   const shiftPendingFile = useWechatInboxStore((s) => s.shiftFile);
 
-  const canScanPcWechat = hasTauriBridge() && !isIosTauriRuntime();
+  const isIosRuntime = isIosTauriRuntime();
+  const canScanPcWechat = hasTauriBridge() && !isIosRuntime;
 
-  const [tab, setTab] = useState<EntryTab>("paste");
+  const [tab, setTab] = useState<EntryTab>(() => (isIosRuntime ? "file" : "paste"));
   const [pasteText, setPasteText] = useState("");
   const [pasteKind, setPasteKind] = useState<"chat_text" | "favorites">("chat_text");
   const [subjectOverride, setSubjectOverride] = useState<WechatSubjectCode | "">("");
@@ -110,8 +134,10 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
   const [previewBucket, setPreviewBucket] = useState<PreviewBucket>("notes");
   const [busyMsg, setBusyMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [wechatJumpHint, setWechatJumpHint] = useState<string | null>(null);
   const [commitResult, setCommitResult] = useState<WechatCommitResult | null>(null);
   const [zsbJsonHandledMsg, setZsbJsonHandledMsg] = useState<string | null>(null);
+  const [poolActive, setPoolActive] = useState<boolean>(() => hasActiveAiPool());
 
   // PC 端本地微信目录扫描状态（含注册表探测到的真实非 C 盘目录与多选批量导入）
   const [customDir, setCustomDir] = useState("");
@@ -190,9 +216,9 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
     [applyDraft, onImportSuccess, qc, subjectOverride, triggerPulse]
   );
 
-  // 自动消费 iOS 微信「用其他应用打开」送入的文件队列
+  // 自动消费 iOS 微信「用其他应用打开」或多选送入的文件队列（不覆盖当前正在审校的草稿）
   useEffect(() => {
-    if (pendingFiles.length === 0 || busyMsg) return;
+    if (pendingFiles.length === 0 || busyMsg || draft) return;
     const head = shiftPendingFile();
     if (!head) return;
     setTab("file");
@@ -202,7 +228,49 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "读取微信传入文件失败");
     }
-  }, [busyMsg, parseFileObject, pendingFiles.length, shiftPendingFile]);
+  }, [busyMsg, draft, parseFileObject, pendingFiles.length, shiftPendingFile]);
+
+  // 同步号池启用状态（用户从 AI 工坊返回或窗口获焦时刷新）
+  useEffect(() => {
+    const syncPool = () => setPoolActive(hasActiveAiPool());
+    syncPool();
+    window.addEventListener("focus", syncPool);
+    window.addEventListener("storage", syncPool);
+    return () => {
+      window.removeEventListener("focus", syncPool);
+      window.removeEventListener("storage", syncPool);
+    };
+  }, []);
+
+  const handleOpenWechat = async () => {
+    setErrorMsg(null);
+    setWechatJumpHint(null);
+    const res = await openWechatApp();
+    if (!res.ok) {
+      setErrorMsg(res.error || "未能直接打开微信，请确认本机已安装微信或手动切换到微信");
+      return;
+    }
+    setWechatJumpHint(
+      "已发起跳转微信。在微信中打开学习文件或收藏附件后，点右上角「···」→「用其他应用打开」→ 选 ZSB Studio，即可自动热回跳解析。"
+    );
+  };
+
+  const handlePickMultipleFiles = async (fileList: FileList | null) => {
+    if (!fileList || fileList.length === 0) return;
+    const files = Array.from(fileList);
+    const [first, ...rest] = files;
+    if (rest.length > 0) {
+      try {
+        const payloads = await Promise.all(rest.slice(0, 12).map(fileToPendingPayload));
+        enqueuePendingFiles(payloads);
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : "读取部分所选文件失败");
+      }
+    }
+    if (first) {
+      void parseFileObject(first, "file");
+    }
+  };
 
   const handleParsePasted = (overrideText?: string, kindOverride?: WechatSourceKind) => {
     const text = (overrideText ?? pasteText).trim();
@@ -350,17 +418,22 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
 
   const handleAiEnhance = async () => {
     if (!draft) return;
-    if (!aiCfg.api_key.trim()) {
+    const activePool = hasActiveAiPool();
+    setPoolActive(activePool);
+    if (!activePool && !aiCfg.api_key.trim()) {
       setAiPanelOpen(true);
-      setErrorMsg("请先填写你自己的 AI API Key（仅存本机，不上传），即可启用识图 OCR 与智能拆题");
+      setErrorMsg("请先在「AI 工坊 → 桌面统一号池中心」配置号池，或在上方抽屉填写自带 API Key");
       return;
     }
-    setBusyMsg("AI 正在识图与智能拆题，请稍候…");
+    setBusyMsg(activePool ? "AI 统一号池正在识图与智能拆题，请稍候…" : "AI 正在识图与智能拆题，请稍候…");
     setErrorMsg(null);
     try {
-      const effectiveCfg: MobileAiConfig = { ...aiCfg, enabled: true };
-      saveMobileAiConfig(effectiveCfg);
-      setAiCfg(effectiveCfg);
+      let effectiveCfg: MobileAiConfig | null = null;
+      if (!activePool) {
+        effectiveCfg = { ...aiCfg, enabled: true };
+        saveMobileAiConfig(effectiveCfg);
+        setAiCfg(effectiveCfg);
+      }
       const enhanced = await enhanceDraftWithAi(draft, effectiveCfg);
       applyDraft(enhanced);
     } catch (err) {
@@ -454,16 +527,38 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
           </h2>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setAiPanelOpen((v) => !v)}
-          className={`zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5 ${
-            aiCfg.api_key.trim() ? "border-[var(--zsb-accent)]/60 text-[var(--zsb-accent)]" : ""
-          }`}
-        >
-          <Settings2 className="w-3.5 h-3.5" />
-          <span>{aiCfg.api_key.trim() ? "AI 识图已就绪" : "可选 AI 识图设置"}</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          {poolActive ? (
+            <button
+              type="button"
+              onClick={() => navigate("/ai-tools")}
+              className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5 border-[var(--zsb-sage)]/55 text-[var(--zsb-sage)] font-medium"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>统一号池已就绪 · 管理</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => navigate("/ai-tools")}
+              className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-[var(--zsb-warm)]" />
+              <span>配置桌面号池</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setAiPanelOpen((v) => !v)}
+            className={`zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5 ${
+              aiCfg.api_key.trim() ? "border-[var(--zsb-accent)]/60 text-[var(--zsb-accent)]" : ""
+            }`}
+          >
+            <Settings2 className="w-3.5 h-3.5" />
+            <span>{aiCfg.api_key.trim() ? "单 Key 备用已设" : "自带单 Key 设置"}</span>
+          </button>
+        </div>
       </div>
 
       {/* 可选 BYOK AI 增强配置抽屉（零硬编码密钥，仅存本机） */}
@@ -676,21 +771,69 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
         </div>
       )}
 
-      {/* 通路 2：iOS 微信「用其他应用打开」+ 本地文件/截图选择 */}
+      {/* 通路 2：iOS 微信一键直跳 + 「用其他应用打开」热回跳 + 本地文件多选 */}
       {tab === "file" && (
         <div className="space-y-3">
           <input
             ref={fileInputRef}
             type="file"
+            multiple
             accept=".pdf,.docx,.txt,.md,.csv,.html,.htm,.json,.png,.jpg,.jpeg,.webp,.heic"
             onChange={(e) => {
-              const f = e.target.files?.[0];
-              if (f) void parseFileObject(f, "file");
+              void handlePickMultipleFiles(e.target.files);
               e.target.value = "";
             }}
             className="hidden"
           />
 
+          {/* 一键打开微信选文件卡片（iOS 主通路 + 桌面快捷入口） */}
+          <div className="p-4 rounded-[5px] border border-[var(--zsb-sage)]/45 bg-[var(--zsb-sage)]/8 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="space-y-0.5 min-w-0">
+                <div className="font-editorial text-[14.5px] font-bold text-[var(--zsb-ink)] flex items-center gap-1.5">
+                  <MessageSquareText className="w-4 h-4 text-[var(--zsb-sage)] shrink-0" />
+                  <span>{isIosRuntime ? "iPhone 一键跳微信选文件" : "一键打开微信 / 选本地资料"}</span>
+                </div>
+                <div className="text-[11.5px] text-[var(--zsb-text-secondary)]">
+                  因系统沙盒隔离，在微信里通过「用其他应用打开」回传 ZSB Studio 即可免下载直接解析入库
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => void handleOpenWechat()}
+                className="zsb-btn-ink px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5 shrink-0"
+              >
+                <ExternalLink className="w-3.5 h-3.5" />
+                <span>一键打开微信选文件</span>
+              </button>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11.5px]">
+              <div className="px-2.5 py-2 rounded-[4px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/85">
+                <span className="font-mono-index text-[10px] font-bold text-[var(--zsb-sage)] mr-1.5">01</span>
+                <span className="text-[var(--zsb-ink)] font-medium">点上方按钮直达微信</span>
+                <div className="text-[10.5px] text-[var(--zsb-text-muted)] mt-0.5">打开聊天里的真题 PDF / Word / 收藏文件</div>
+              </div>
+              <div className="px-2.5 py-2 rounded-[4px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/85">
+                <span className="font-mono-index text-[10px] font-bold text-[var(--zsb-accent)] mr-1.5">02</span>
+                <span className="text-[var(--zsb-ink)] font-medium">右上角「···」→ 用其他应用打开</span>
+                <div className="text-[10.5px] text-[var(--zsb-text-muted)] mt-0.5">在系统分享面板里选择 ZSB Studio</div>
+              </div>
+              <div className="px-2.5 py-2 rounded-[4px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/85">
+                <span className="font-mono-index text-[10px] font-bold text-[var(--zsb-warm)] mr-1.5">03</span>
+                <span className="text-[var(--zsb-ink)] font-medium">自动热回跳入队解析</span>
+                <div className="text-[10.5px] text-[var(--zsb-text-muted)] mt-0.5">支持连续传多份资料，自动排队依次入库</div>
+              </div>
+            </div>
+
+            {wechatJumpHint && (
+              <div className="px-3 py-2 rounded-[4px] border border-[var(--zsb-sage)]/40 bg-[var(--zsb-surface)]/90 text-[11.5px] text-[var(--zsb-ink-soft)]">
+                {wechatJumpHint}
+              </div>
+            )}
+          </div>
+
+          {/* 补充通路：系统「文件」App / 电脑本地多选 */}
           <div
             onClick={() => fileInputRef.current?.click()}
             className="zsb-crystal-stage p-5 sm:p-6 text-center cursor-pointer space-y-2.5 hover:border-[var(--zsb-accent)] transition"
@@ -699,13 +842,10 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
               <Upload className="w-5 h-5" />
             </div>
             <div className="font-editorial text-[14.5px] font-bold text-[var(--zsb-ink)]">
-              点击选择微信保存的文件、题图截图或 .zsb.json
+              从系统「文件」多选微信保存的资料、题图截图或 .zsb.json
             </div>
             <div className="text-[11.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
-              支持 <code className="font-mono-index">.docx / .pdf / .txt / .md / .html / .csv / .json / 图片</code>
-            </div>
-            <div className="inline-block px-2.5 py-1 rounded-[3px] bg-[var(--zsb-surface)]/90 border border-[var(--zsb-border)] text-[11px] text-[var(--zsb-text-muted)]">
-              iPhone 快捷技巧：在微信打开文件 → 右上角 <strong className="text-[var(--zsb-ink)]">···</strong> →「用其他应用打开」→ 选 <strong className="text-[var(--zsb-accent)]">ZSB Studio</strong> 直接带入解析
+              支持一次多选 <code className="font-mono-index">.docx / .pdf / .txt / .md / .html / .csv / .json / 图片</code>，自动排队解析
             </div>
           </div>
         </div>
@@ -828,6 +968,28 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
                 </div>
               )}
             </>
+          )}
+        </div>
+      )}
+
+      {/* 待解析文件队列提示条 */}
+      {pendingFiles.length > 0 && (
+        <div className="px-3 py-2 rounded-[4px] border border-[var(--zsb-warm)]/45 bg-[var(--zsb-warm)]/10 text-[12px] text-[var(--zsb-ink)] flex flex-wrap items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5">
+            <Layers className="w-3.5 h-3.5 text-[var(--zsb-warm)] shrink-0" />
+            <span>
+              待解析队列：还有 <strong className="font-mono-index">{pendingFiles.length}</strong> 份微信资料等待处理
+              {draft ? "（当前文件入库或取消预览后自动加载下一份）" : ""}
+            </span>
+          </span>
+          {draft && (
+            <button
+              type="button"
+              onClick={() => setDraft(null)}
+              className="zsb-btn-soft px-2 py-0.5 text-[11px]"
+            >
+              跳过当前，解析下一份
+            </button>
           )}
         </div>
       )}

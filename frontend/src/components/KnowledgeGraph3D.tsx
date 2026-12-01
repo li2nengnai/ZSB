@@ -1329,6 +1329,8 @@ export function KnowledgeGraph3D({
         targetLookAt.z + radiusDist * Math.sin(phi) * Math.sin(theta)
       );
       camera.lookAt(targetLookAt);
+      // 投影前同步相机世界矩阵，消除旋转视角时 2D 标签晚一帧漂移颤动
+      camera.updateMatrixWorld();
 
       // 实时同步明暗双态工作室环境贴图与照明（零重建闪烁）
       scene.environment = dark ? envDarkRT.texture : envLightRT.texture;
@@ -1544,7 +1546,7 @@ export function KnowledgeGraph3D({
           } else {
             projVec.set(
               body.pos.x,
-              body.pos.y + floatY + vis.curScale * 1.68 + 0.16,
+              body.pos.y + vis.curScale * 1.68 + 0.16,
               body.pos.z
             );
             const distToCam = camera.position.distanceTo(vis.group.position);
@@ -1571,15 +1573,11 @@ export function KnowledgeGraph3D({
               }
 
               const padX = Math.min(w * 0.22, w < 520 ? 74 : 102);
-              const clampedX = THREE.MathUtils.clamp(sx, padX, w - padX);
-              const clampedY = THREE.MathUtils.clamp(sy, 60, h - 56);
-              const depthScale =
-                isSelected || isHovered
-                  ? 1.04
-                  : THREE.MathUtils.clamp(1.04 - distToCam * 0.005, 0.9, 1.02);
+              const clampedX = Math.round(THREE.MathUtils.clamp(sx, padX, w - padX));
+              const clampedY = Math.round(THREE.MathUtils.clamp(sy, 60, h - 56));
               lblEl.style.visibility = "visible";
-              lblEl.style.opacity = lblOpacity.toFixed(3);
-              lblEl.style.transform = `translate3d(${clampedX.toFixed(1)}px, ${clampedY.toFixed(1)}px, 0) translate(-50%, -100%) scale(${depthScale.toFixed(3)})`;
+              lblEl.style.opacity = lblOpacity.toFixed(2);
+              lblEl.style.transform = `translate3d(${clampedX}px, ${clampedY}px, 0) translate(-50%, -100%)`;
               lblEl.style.zIndex = isSelected ? "30" : isHovered ? "25" : inSpotlight ? "12" : "4";
             }
           }

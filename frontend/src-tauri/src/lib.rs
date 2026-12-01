@@ -1,8 +1,11 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 #[cfg(not(mobile))]
 use std::collections::HashSet;
 #[cfg(not(mobile))]
 use std::net::{SocketAddr, TcpStream};
+#[cfg(not(mobile))]
+use std::net::{IpAddr, Ipv4Addr, ToSocketAddrs};
 use std::path::{Path, PathBuf};
 #[cfg(not(mobile))]
 use std::process::{Child, Command, Stdio};
@@ -16,6 +19,7 @@ use std::os::windows::process::CommandExt;
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 use tauri::Emitter;
 use tauri::Manager;
+use tauri_plugin_opener::OpenerExt;
 
 #[cfg(not(mobile))]
 const BACKEND_ADDR: &str = "127.0.0.1:8000";
@@ -581,11 +585,255 @@ fn stop_backend(state: &BackendChild) {
     }
 }
 
+fn allowed_external_url(url: &str) -> bool {
+    const RELEASE_REPO: &str = "https://github.com/li2nengnai/ZSB";
+    !url.chars().any(|ch| ch.is_whitespace() || ch.is_control() || ch == '\\')
+        && (["weixin://", "wechat://", "shareddocuments://"]
+            .iter()
+            .any(|prefix| url.starts_with(prefix))
+            || url.strip_prefix(RELEASE_REPO).is_some_and(|suffix| {
+                suffix.is_empty() || suffix.starts_with(['/', '?', '#'])
+            }))
+}
+
+#[tauri::command]
+fn open_external_url(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    if !allowed_external_url(&url) {
+        return Err("不支持打开该外部链接".into());
+    }
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|_| "无法打开外部链接".into())
+}
+
+#[derive(Deserialize)]
+#[cfg_attr(mobile, allow(dead_code))]
+struct DesktopAiHttpRequest {
+    method: String,
+    url: String,
+    #[serde(default)]
+    headers: HashMap<String, String>,
+    body: Option<String>,
+    timeout_ms: Option<u64>,
+}
+
+#[derive(Serialize)]
+struct DesktopAiHttpResponse {
+    status: u16,
+    ok: bool,
+    body: String,
+    latency_ms: u64,
+}
+
+#[cfg(not(mobile))]
+fn is_public_ai_ip(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(ip) => {
+            let [a, b, c, _] = ip.octets();
+            !(matches!(a, 0 | 10 | 127 | 224..=255)
+                || (a == 100 && (64..=127).contains(&b))
+                || (a == 169 && b == 254)
+                || (a == 172 && (16..=31).contains(&b))
+                || (a == 192 && ((b == 0 && (c == 0 || c == 2)) || b == 168))
+                || (a == 198 && (matches!(b, 18 | 19) || (b == 51 && c == 100)))
+                || (a == 203 && b == 0 && c == 113))
+        }
+        IpAddr::V6(ip) => {
+            let [a, b, ..] = ip.segments();
+            (0x2000..0x4000).contains(&a)
+                && !(a == 0x2001 && (b < 0x200 || b == 0xdb8))
+                && !matches!(a, 0x2002 | 0x3fff)
+        }
+    }
+}
+
+#[cfg(not(mobile))]
+fn validate_desktop_ai_url(raw: &str) -> Result<reqwest::Url, String> {
+    let denied = || "AI 请求仅支持本地回环地址或公网 HTTPS".to_string();
+    let (_, address) = raw.split_once("://").ok_or_else(denied)?;
+    let authority = address.split(['/', '?', '#']).next().unwrap_or_default();
+    if raw.chars().any(|ch| ch.is_whitespace() || ch.is_control() || ch == '\\')
+        || authority.is_empty()
+        || authority.contains('@')
+    {
+        return Err(denied());
+    }
+    let url = reqwest::Url::parse(raw).map_err(|_| denied())?;
+    let host = url.host_str().ok_or_else(denied)?;
+    let allowed = if matches!(host, "localhost" | "127.0.0.1") {
+        let original_host = authority.split(':').next().unwrap_or_default();
+        matches!(url.scheme(), "http" | "https") && original_host.eq_ignore_ascii_case(host)
+    } else if url.scheme() != "https" {
+        false
+    } else {
+        match host.trim_matches(['[', ']']).parse::<IpAddr>() {
+            Ok(ip) => is_public_ai_ip(ip),
+            Err(_) => {
+            let name = host.trim_end_matches('.');
+            name.contains('.')
+                && ![".localhost", ".local", ".internal", ".home.arpa"]
+                    .iter()
+                    .any(|suffix| name.ends_with(suffix))
+            }
+        }
+    };
+    if !allowed || url.fragment().is_some() {
+        return Err(denied());
+    }
+    Ok(url)
+}
+
+#[cfg(not(mobile))]
+struct AiDnsResolver;
+
+#[cfg(not(mobile))]
+impl reqwest::dns::Resolve for AiDnsResolver {
+    fn resolve(&self, name: reqwest::dns::Name) -> reqwest::dns::Resolving {
+        Box::pin(async move {
+            let addresses = tauri::async_runtime::spawn_blocking(move || {
+                let host = name.as_str();
+                if host == "localhost" {
+                    return Ok(vec![SocketAddr::from((Ipv4Addr::LOCALHOST, 0))]);
+                }
+                let addresses: Vec<_> = (host, 0).to_socket_addrs()?.collect();
+                if addresses.is_empty() || !addresses.iter().all(|addr| is_public_ai_ip(addr.ip())) {
+                    return Err(std::io::Error::new(
+                        std::io::ErrorKind::PermissionDenied,
+                        "AI 主机未解析到公网地址",
+                    ));
+                }
+                Ok(addresses)
+            })
+            .await??;
+            Ok(Box::new(addresses.into_iter()) as reqwest::dns::Addrs)
+        })
+    }
+}
+
+#[tauri::command]
+#[cfg(not(mobile))]
+async fn desktop_ai_http_request(req: DesktopAiHttpRequest) -> Result<DesktopAiHttpResponse, String> {
+    let started = std::time::Instant::now();
+    let method = match req.method.as_str() {
+        "GET" => reqwest::Method::GET,
+        "POST" => reqwest::Method::POST,
+        _ => return Err("AI 请求仅支持 GET 或 POST".into()),
+    };
+    let url = validate_desktop_ai_url(&req.url)?;
+    let client = reqwest::Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .dns_resolver(std::sync::Arc::new(AiDnsResolver))
+        .timeout(Duration::from_millis(req.timeout_ms.unwrap_or(45_000).clamp(1, 120_000)))
+        .build()
+        .map_err(|_| "无法初始化 AI 请求")?;
+    let mut request = client.request(method, url);
+    let mut secrets = vec![];
+    for (name, value) in &req.headers {
+        let header = name.to_ascii_lowercase();
+        match header.as_str() {
+            "host" | "connection" | "proxy-authorization" | "content-length" | "transfer-encoding" => {
+                return Err("不支持该 AI 请求头".into());
+            }
+            "authorization" => secrets.push(value.split_once(' ').map_or(value.as_str(), |(_, key)| key)),
+            "x-goog-api-key" | "x-api-key" | "api-key" => secrets.push(value),
+            _ => {}
+        }
+        request = request.header(name.as_str(), value.as_str());
+    }
+    if let Some(body) = req.body {
+        request = request.body(body);
+    }
+    let response = request.send().await.map_err(|_| "AI 网络请求失败")?;
+    let status = response.status();
+    let mut body = response.text().await.map_err(|_| "AI 响应读取失败")?;
+    for secret in secrets.into_iter().filter(|value| !value.is_empty()) {
+        body = body.replace(secret, "[已脱敏]");
+    }
+    Ok(DesktopAiHttpResponse {
+        status: status.as_u16(),
+        ok: status.is_success(),
+        body,
+        latency_ms: started.elapsed().as_millis() as u64,
+    })
+}
+
+#[tauri::command]
+#[cfg(mobile)]
+async fn desktop_ai_http_request(req: DesktopAiHttpRequest) -> Result<DesktopAiHttpResponse, String> {
+    let _ = req;
+    Err("移动端请直接使用前端 fetch 请求".into())
+}
+
+#[cfg(all(test, not(mobile)))]
+mod ai_bridge_tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::net::TcpListener;
+
+    #[test]
+    fn validates_bridge_urls() {
+        for url in [
+            "weixin://", "wechat://", "shareddocuments://",
+            "https://github.com/li2nengnai/ZSB/releases/latest",
+        ] {
+            assert!(allowed_external_url(url), "{url}");
+        }
+        for url in ["weixin://\n", "https://github.com/li2nengnai/ZSB-other", "https://github.com/other"] {
+            assert!(!allowed_external_url(url), "{url:?}");
+        }
+        for url in ["http://localhost:11434", "http://127.0.0.1:8080", "https://api.openai.com/v1"] {
+            assert!(validate_desktop_ai_url(url).is_ok(), "{url}");
+        }
+        for url in [
+            "http://api.openai.com", "http://127.0.0.2", "https://192.168.0.1",
+            "https://[::1]", "https://api.local", "https://api.internal",
+        ] {
+            assert!(validate_desktop_ai_url(url).is_err(), "{url}");
+        }
+    }
+
+    #[test]
+    fn native_request_keeps_redirect_status_and_redacts_credentials() {
+        let server = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = server.local_addr().unwrap().port();
+        let worker = std::thread::spawn(move || {
+            let (mut connection, _) = server.accept().unwrap();
+            connection.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+            let mut received = String::new();
+            let mut buffer = [0; 2048];
+            while !received.contains("\r\n\r\n") {
+                let count = connection.read(&mut buffer).unwrap();
+                assert!(count > 0);
+                received.push_str(&String::from_utf8_lossy(&buffer[..count]));
+            }
+            assert!(received.starts_with("GET /models HTTP/1.1\r\n"));
+            assert!(received.to_ascii_lowercase().contains("authorization: bearer bridge-test-key"));
+            write!(
+                connection,
+                "HTTP/1.1 302 Found\r\nLocation: /redirected\r\nContent-Length: 15\r\nConnection: close\r\n\r\nbridge-test-key"
+            ).unwrap();
+        });
+        let response = tauri::async_runtime::block_on(desktop_ai_http_request(DesktopAiHttpRequest {
+            method: "GET".into(),
+            url: format!("http://localhost:{port}/models"),
+            headers: HashMap::from([("Authorization".into(), "Bearer bridge-test-key".into())]),
+            body: None,
+            timeout_ms: Some(5_000),
+        })).unwrap();
+        worker.join().unwrap();
+        assert_eq!(response.status, 302);
+        assert!(!response.ok);
+        assert_eq!(response.body, "[已脱敏]");
+    }
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     #[cfg(not(mobile))]
     {
         let app = tauri::Builder::default()
+            .plugin(tauri_plugin_opener::init())
             .manage(BackendChild(Mutex::new(None)))
             .manage(PendingOpenFiles::default())
             .invoke_handler(tauri::generate_handler![
@@ -593,7 +841,9 @@ pub fn run() {
                 scan_wechat_files,
                 read_local_import_file,
                 get_desktop_wechat_roots,
-                read_local_import_files_batch
+                read_local_import_files_batch,
+                open_external_url,
+                desktop_ai_http_request
             ])
             .setup(|app| {
                 let pending = std::env::args_os()
@@ -631,13 +881,16 @@ pub fn run() {
     #[cfg(mobile)]
     {
         let app = tauri::Builder::default()
+            .plugin(tauri_plugin_opener::init())
             .manage(PendingOpenFiles::default())
             .invoke_handler(tauri::generate_handler![
                 take_pending_open_files,
                 scan_wechat_files,
                 read_local_import_file,
                 get_desktop_wechat_roots,
-                read_local_import_files_batch
+                read_local_import_files_batch,
+                open_external_url,
+                desktop_ai_http_request
             ])
             .build(tauri::generate_context!())
             .expect("error while building ZSB Studio iOS Tauri application");

@@ -742,6 +742,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       curOpacity: number;
       curHover: number;
       spinSeed: number;
+      smoothPushX: number;
+      smoothPushY: number;
+      lastOrderY: number;
     }
 
     const nodeRuntimes: NodeRuntime[] = [];
@@ -770,6 +773,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         curOpacity: 1,
         curHover: spec.id === "core" ? 0.35 : 0,
         spinSeed: idx * 1.13 + 0.4,
+        smoothPushX: 0,
+        smoothPushY: 0,
+        lastOrderY: idx,
       };
       nodeRuntimes.push(rt);
       runtimeById.set(spec.id, rt);
@@ -1429,6 +1435,8 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         camState.target.z + camState.radius * sinPhi * Math.cos(camState.theta)
       );
       camera.lookAt(camState.target);
+      // 投影前强制同步相机世界矩阵，彻底消除 2D 文字相对 3D 晶雕晚一帧的漂移与颤动
+      camera.updateMatrixWorld();
 
       const spotlightId = live.isHome
         ? live.divingNodeId ?? live.hoveredId ?? live.focusedNodeId
@@ -1489,18 +1497,26 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         rt.sculpture.setVisualState(rt.curOpacity, isSelf, isAlert);
       }
 
-      // 投影 12 个节点图纸标签 + 轻量级 2D 防重叠碰撞排斥
+      // 投影 12 个节点图纸标签 + 有状态阻尼 2D 防重叠（消除旋转时瞬时换位与字形重绘颤动）
       interface ProjectedLabel {
+        rt: NodeRuntime;
         el: HTMLButtonElement;
+        rawX: number;
+        rawY: number;
         x: number;
         y: number;
         w: number;
         h: number;
+        padX: number;
+        maxY: number;
         depth: number;
         opacity: number;
         isHot: boolean;
       }
       const projectedLabels: ProjectedLabel[] = [];
+      const compact = live.isCompactViewport;
+      const topBound = compact ? 74 : 62;
+      const bottomPad = compact ? 74 : 58;
 
       for (const rt of nodeRuntimes) {
         const labelEl = labelElsRef.current.get(rt.spec.id);
@@ -1510,8 +1526,8 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           labelEl.style.pointerEvents = "none";
           continue;
         }
-        const compact = live.isCompactViewport;
-        projVec.copy(rt.sculpture.root.position);
+        // 使用稳定的 basePos 作为文字锚点（脱离 bobY 呼吸微振），防止文字上下高频微颤
+        projVec.copy(rt.basePos);
         projVec.y -= rt.spec.morphology === "core" ? (compact ? 1.85 : 2.05) : compact ? 1.38 : 1.5;
         projVec.project(camera);
         if (projVec.z > 1) {
@@ -1523,8 +1539,6 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         const lw = cachedSize?.w ?? (compact ? 56 : 144);
         const lh = cachedSize?.h ?? (compact ? 22 : 30);
         const padX = lw / 2 + (compact ? 8 : 14);
-        const topBound = compact ? 74 : 62;
-        const bottomPad = compact ? 74 : 58;
         const rawX = (projVec.x * 0.5 + 0.5) * width;
         const rawY = (-projVec.y * 0.5 + 0.5) * height;
         const sx = Math.max(padX, Math.min(width - padX, rawX));
@@ -1532,22 +1546,27 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         const sy = Math.max(topBound, Math.min(maxY, rawY));
         const isHot = live.hoveredId === rt.spec.id || live.focusedNodeId === rt.spec.id;
         projectedLabels.push({
+          rt,
           el: labelEl,
+          rawX: sx,
+          rawY: sy,
           x: sx,
           y: sy,
           w: lw,
           h: lh,
+          padX,
+          maxY,
           depth: projVec.z,
           opacity: Math.max(0.22, rt.curOpacity),
           isHot,
         });
       }
 
-      const compactGapX = live.isCompactViewport ? 4 : 8;
-      const compactGapY = live.isCompactViewport ? 4 : 6;
-      const topLimit = live.isCompactViewport ? 74 : 62;
-      const bottomMargin = live.isCompactViewport ? 74 : 58;
-      for (let iter = 0; iter < 12; iter++) {
+      const compactGapX = compact ? 4 : 8;
+      const compactGapY = compact ? 4 : 6;
+      const topLimit = topBound;
+      const bottomMargin = bottomPad;
+      for (let iter = 0; iter < 8; iter++) {
         let moved = false;
         for (let i = 0; i < projectedLabels.length; i++) {
           for (let j = i + 1; j < projectedLabels.length; j++) {
@@ -1557,18 +1576,20 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
             const overlapY = (a.h + b.h) * 0.5 + compactGapY - Math.abs((a.y + a.h * 0.5) - (b.y + b.h * 0.5));
             if (overlapX > 0 && overlapY > 0) {
               moved = true;
-              const pushY = overlapY * 0.54;
+              const pushY = overlapY * 0.52;
               const aMaxY = Math.max(topLimit, height - bottomMargin - a.h);
               const bMaxY = Math.max(topLimit, height - bottomMargin - b.h);
-              if (a.y <= b.y) {
+              // 滞后排序：当两标签纵坐标接近 3px 内时保持上一帧上下关系，杜绝擦边往复抽搐
+              const aAboveB = Math.abs(a.y - b.y) < 3 ? a.rt.lastOrderY <= b.rt.lastOrderY : a.y <= b.y;
+              if (aAboveB) {
                 a.y = Math.max(topLimit, a.y - pushY);
                 b.y = Math.min(bMaxY, b.y + pushY);
               } else {
                 b.y = Math.max(topLimit, b.y - pushY);
                 a.y = Math.min(aMaxY, a.y + pushY);
               }
-              if (live.isCompactViewport && overlapX < overlapY * 1.4) {
-                const pushX = overlapX * 0.25;
+              if (compact && overlapX < overlapY * 1.4) {
+                const pushX = overlapX * 0.24;
                 if (a.x <= b.x) {
                   a.x = Math.max(a.w / 2 + 8, a.x - pushX);
                   b.x = Math.min(width - b.w / 2 - 8, b.x + pushX);
@@ -1583,10 +1604,21 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         if (!moved) break;
       }
 
+      const isFastOrbit = draggingOrbit || Math.abs(velTheta) > 0.0025 || Math.abs(velPhi) > 0.0025;
+      const pushLerp = Math.min(1, dt * (isFastOrbit ? 6.5 : 12));
       for (const item of projectedLabels) {
-        const depthScale = item.isHot ? 1.03 : Math.max(0.92, Math.min(1.02, 1.14 - item.depth * 0.18));
-        item.el.style.transform = `translate3d(${item.x.toFixed(1)}px, ${item.y.toFixed(1)}px, 0) translate(-50%, 0) scale(${depthScale.toFixed(3)})`;
-        item.el.style.opacity = String(item.opacity);
+        const targetPushX = item.x - item.rawX;
+        const targetPushY = item.y - item.rawY;
+        item.rt.smoothPushX += (targetPushX - item.rt.smoothPushX) * pushLerp;
+        item.rt.smoothPushY += (targetPushY - item.rt.smoothPushY) * pushLerp;
+        const finalX = Math.max(item.padX, Math.min(width - item.padX, item.rawX + item.rt.smoothPushX));
+        const finalY = Math.max(topBound, Math.min(item.maxY, item.rawY + item.rt.smoothPushY));
+        item.rt.lastOrderY = finalY;
+        // 整像素对齐且移除每帧连续小数 scale()，彻底消除 WebKit / DirectWrite 字形重栅格化微颤
+        const px = Math.round(finalX);
+        const py = Math.round(finalY);
+        item.el.style.transform = `translate3d(${px}px, ${py}px, 0) translate(-50%, 0)`;
+        item.el.style.opacity = item.opacity.toFixed(2);
         item.el.style.zIndex = String(item.isHot ? 30 : Math.round((1 - item.depth) * 20) + 5);
         item.el.style.pointerEvents = "auto";
       }
@@ -1694,10 +1726,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
             projVec.y -= 0.78;
             projVec.project(camera);
             if (projVec.z < 1 && eased > 0.2) {
-              const sx = Math.max(46, Math.min(width - 46, (projVec.x * 0.5 + 0.5) * width));
-              const sy = Math.max(76, Math.min(height - 76, (-projVec.y * 0.5 + 0.5) * height));
-              const sc = Math.max(0.86, Math.min(1.06, 1.12 - projVec.z * 0.16));
-              btnEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, 0) scale(${sc.toFixed(3)})`;
+              const sx = Math.round(Math.max(46, Math.min(width - 46, (projVec.x * 0.5 + 0.5) * width)));
+              const sy = Math.round(Math.max(76, Math.min(height - 76, (-projVec.y * 0.5 + 0.5) * height)));
+              btnEl.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, 0)`;
               btnEl.style.opacity = String(Math.min(1, eased * 1.15));
               btnEl.style.pointerEvents = "auto";
               btnEl.style.zIndex = String(Math.round((1 - projVec.z) * 20) + 32);
@@ -1756,9 +1787,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           if (live.isHome && !live.divingNodeId && spotlightId && connected) {
             projVec.copy(er.midPoint).project(camera);
             if (projVec.z < 1) {
-              const sx = (projVec.x * 0.5 + 0.5) * width;
-              const sy = (-projVec.y * 0.5 + 0.5) * height;
-              edgeTag.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+              const sx = Math.round((projVec.x * 0.5 + 0.5) * width);
+              const sy = Math.round((-projVec.y * 0.5 + 0.5) * height);
+              edgeTag.style.transform = `translate3d(${sx}px, ${sy}px, 0) translate(-50%, -50%)`;
               edgeTag.style.opacity = "0.9";
             } else {
               edgeTag.style.opacity = "0";
@@ -1948,7 +1979,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
               }}
               onClick={() => handleNodeInteract(spec.id, false)}
               onDoubleClick={() => handleNodeInteract(spec.id, true)}
-              style={{ opacity: 0 }}
+              style={{ opacity: 0, backfaceVisibility: "hidden" }}
               className="group absolute top-0 left-0 will-change-transform select-none text-left transition-[opacity] duration-200 focus:outline-none cursor-pointer"
             >
               {/* 顶部极细测绘引线短须（连接石膏体与签注） */}

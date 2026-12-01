@@ -43,6 +43,9 @@ class Settings(BaseSettings):
         "workbuddy.cn",
         "api.workbuddy.cn",
     )
+    ai_extra_allowed_hosts: str = ""
+    ai_allow_custom_https_hosts: bool = True
+    ai_pool_cooldown_sec: float = 60.0
     ai_request_timeout_sec: float = 45.0
 
     @property
