@@ -26,8 +26,10 @@ import { isStandaloneOfflineMode } from "@/api/client";
 import { api } from "@/api/endpoints";
 import { SpatialUniverse3D } from "@/components/SpatialUniverse3D";
 import { APP_TAG } from "@/lib/appVersion";
+import { hasTauriBridge, takePendingOpenFiles } from "@/lib/tauriWechatBridge";
 import { useSpatialStore } from "@/stores/spatial";
 import { useThemeStore } from "@/stores/theme";
+import { useWechatInboxStore } from "@/stores/wechatInbox";
 import { useWorkspaceStore } from "@/stores/workspace";
 
 const MODULE_LINKS = [
@@ -56,6 +58,33 @@ export function Layout() {
   const isDark = themeMode === "dark";
   const { state, loaded, backendOnline, loadWorkspace, setLastRoute } = useWorkspaceStore();
   const { briefingOpen, toggleBriefing, setBriefingOpen, setFocusedNodeId } = useSpatialStore();
+  const enqueueWechatFiles = useWechatInboxStore((s) => s.enqueueFiles);
+
+  // 接收 iOS「微信用其他应用打开」或冷启动待导入文件队列，自动跳入微信导入台
+  useEffect(() => {
+    if (!hasTauriBridge()) return;
+    let disposed = false;
+    const drainPending = async () => {
+      const files = await takePendingOpenFiles();
+      if (disposed || !files.length) return;
+      enqueueWechatFiles(files);
+      navigate("/import-export?tab=wechat");
+    };
+    void drainPending();
+    const onReady = () => void drainPending();
+    const onVisibility = () => {
+      if (!document.hidden) void drainPending();
+    };
+    window.addEventListener("zsb-open-file-ready", onReady);
+    window.addEventListener("focus", onReady);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => {
+      disposed = true;
+      window.removeEventListener("zsb-open-file-ready", onReady);
+      window.removeEventListener("focus", onReady);
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, [enqueueWechatFiles, navigate]);
 
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
@@ -173,55 +202,216 @@ export function Layout() {
   };
 
   return (
-    <div className="min-h-screen zsb-grain relative overflow-x-hidden">
-      {/* 底层持久化 3D 矿物晶雕宇宙（常驻全站） */}
+    <div className="min-h-screen zsb-grain relative overflow-x-clip">
+      {/* 底层持久化 3D 矿物晶雕宇宙（常驻全站，子页自动休眠零耗电） */}
       <SpatialUniverse3D
         subjects={subjects}
         activeProfile={activeProfile ?? undefined}
         dueCount={totalDue}
       />
 
-      {/* 顶部悬浮空间 HUD（适配 iPhone 刘海/灵动岛安全区） */}
-      <header
-        className="fixed left-4 right-4 md:left-6 md:right-6 z-30 flex items-center justify-between gap-2 pointer-events-none"
-        style={{ top: "max(0.875rem, env(safe-area-inset-top))" }}
-      >
-        {/* 左侧：首页展示品牌微章；子页展示「← 返回 3D 星图」空间回退按钮 */}
-        <div className="pointer-events-auto flex items-center gap-2">
-          {isHome ? (
+      {/* 顶部空间 HUD：首页悬浮于 3D 之上；子页改为文档流实底吸顶彻底杜绝横屏状态栏穿帮 */}
+      {isHome ? (
+        <header
+          className="fixed left-3 right-3 md:left-6 md:right-6 z-30 flex items-center justify-between gap-1.5 sm:gap-2 pointer-events-none"
+          style={{ top: "max(0.625rem, env(safe-area-inset-top))" }}
+        >
+          <div className="pointer-events-auto flex items-center gap-1.5 min-w-0 shrink-0">
             <button
               type="button"
               onClick={toggleBriefing}
-              className="zsb-spatial-hud px-3 py-1.5 flex items-center gap-2.5 hover:border-[var(--zsb-accent)]/50"
+              className="zsb-spatial-hud h-[36px] px-2.5 sm:px-3 flex items-center gap-2 hover:border-[var(--zsb-accent)]/50 shrink-0"
               title="点击展开或收起今日简报抽屉"
             >
-              <span className="inline-grid place-items-center w-6 h-6 rounded-[2px] bg-[var(--zsb-seal-red)] text-[#F7F4ED] dark:text-[#151310] font-editorial font-black text-[13px] border border-[var(--zsb-ink)]/20">
+              <span className="inline-grid place-items-center w-5 h-5 sm:w-6 sm:h-6 rounded-[2px] bg-[var(--zsb-seal-red)] text-[#F7F4ED] dark:text-[#151310] font-editorial font-black text-[12px] sm:text-[13px] border border-[var(--zsb-ink)]/20 shrink-0">
                 升
               </span>
-              <div className="text-left leading-tight">
-                <div className="font-editorial text-[13.5px] font-bold text-[var(--zsb-ink)]">ZSB Studio</div>
-                <div className="font-mono-index text-[10px] text-[var(--zsb-text-secondary)]">{countdownText}</div>
+              <div className="text-left leading-tight whitespace-nowrap">
+                <div className="font-editorial text-[12.5px] sm:text-[13.5px] font-bold text-[var(--zsb-ink)] whitespace-nowrap">
+                  ZSB Studio
+                </div>
+                <div className="hidden min-[430px]:block font-mono-index text-[9.5px] sm:text-[10px] text-[var(--zsb-text-secondary)] whitespace-nowrap">
+                  {countdownText}
+                </div>
               </div>
             </button>
-          ) : (
+          </div>
+
+          <div className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 shrink-0">
             <button
               type="button"
-              onClick={returnToUniverse}
-              className="zsb-spatial-hud h-[40px] sm:h-[36px] px-3 inline-flex items-center gap-2 text-[12px] font-medium text-[var(--zsb-ink)] hover:border-[var(--zsb-accent)]/60 group"
-              title="缩回 3D 万物工作台（快捷键 ESC）"
+              onClick={toggleBriefing}
+              className={`zsb-spatial-hud h-[36px] px-2 sm:px-3 flex items-center gap-1.5 text-[12px] font-medium transition-colors ${
+                briefingOpen
+                  ? "border-[var(--zsb-accent)] text-[var(--zsb-accent)]"
+                  : "text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
+              }`}
+              title="展开或收起右侧今日简报抽屉"
             >
-              <ArrowLeft className="w-3.5 h-3.5 text-[var(--zsb-accent)] group-hover:-translate-x-0.5 transition-transform" />
-              <span>返回 3D 星图</span>
-              <kbd className="zsb-keycap hidden sm:inline-flex">ESC</kbd>
+              <PanelRight className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">今日简报</span>
             </button>
-          )}
-        </div>
 
-        {/* 中部（仅子页桌面端显示）：极简空间闭环模块快切胶囊 */}
-        {!isHome && (
+            <button
+              type="button"
+              onClick={() => navigate("/import-export#app-update-panel")}
+              className="zsb-spatial-hud h-[36px] px-2 sm:px-2.5 flex items-center gap-1 text-[11px] sm:text-[11.5px] font-mono-index text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-accent)] whitespace-nowrap"
+              title={isStandaloneOfflineMode() ? `纯本地独立运行 · ${APP_TAG}（点击检查更新）` : `${APP_TAG} · 检查更新`}
+            >
+              <ArrowUpCircle className="w-3.5 h-3.5 text-[var(--zsb-accent)] shrink-0" />
+              <span>{APP_TAG}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCmdOpen(true);
+                setCmdIndex(0);
+              }}
+              className="zsb-spatial-hud h-[36px] px-2 sm:px-3 flex items-center gap-1.5 sm:gap-2 text-[12px] text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
+              title="全局检索"
+            >
+              <span
+                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                  isStandaloneOfflineMode()
+                    ? "bg-[var(--zsb-sage)]"
+                    : backendOnline
+                    ? "bg-[var(--zsb-accent)]"
+                    : "bg-[var(--zsb-warm)]"
+                }`}
+              />
+              <Search className="w-3.5 h-3.5 shrink-0" />
+              <span className="hidden sm:inline">检索</span>
+              <kbd className="zsb-keycap hidden sm:inline-flex">Ctrl K</kbd>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setThemeMode(isDark ? "light" : "dark")}
+              title={isDark ? "切换暖纸素描亮色" : "切换深墨稿纸暗色"}
+              className="zsb-spatial-hud h-[36px] w-[36px] flex items-center justify-center text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)] shrink-0"
+            >
+              {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+          </div>
+        </header>
+      ) : (
+        <div
+          className="sticky top-0 z-30 zsb-sticky-subbar"
+          style={{ paddingTop: "env(safe-area-inset-top)" }}
+        >
+          <header className="px-3 sm:px-4 md:px-6 py-2 flex items-center justify-between gap-2 max-w-[1440px] mx-auto">
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={returnToUniverse}
+                className="zsb-spatial-hud h-[34px] sm:h-[36px] px-2.5 sm:px-3 inline-flex items-center gap-1.5 sm:gap-2 text-[12px] font-medium text-[var(--zsb-ink)] hover:border-[var(--zsb-accent)]/60 group whitespace-nowrap"
+                title="缩回 3D 万物工作台（快捷键 ESC）"
+              >
+                <ArrowLeft className="w-3.5 h-3.5 text-[var(--zsb-accent)] group-hover:-translate-x-0.5 transition-transform shrink-0" />
+                <span>返回 3D 星图</span>
+                <kbd className="zsb-keycap hidden sm:inline-flex">ESC</kbd>
+              </button>
+            </div>
+
+            <nav
+              aria-label="空间闭环切换"
+              className="hidden lg:flex items-center gap-0.5 zsb-spatial-hud px-1.5 py-1"
+            >
+              {MODULE_LINKS.map((item) => {
+                const Icon = item.icon;
+                const target = item.carrySubject && currentSubjectQs ? `${item.to}${currentSubjectQs}` : item.to;
+                const badge =
+                  item.to === "/flashcards" && totalDue > 0
+                    ? totalDue
+                    : item.to === "/wrong-book" && totalWrong > 0
+                    ? totalWrong
+                    : null;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={target}
+                    className={({ isActive }) =>
+                      `px-2.5 py-1 rounded-[4px] text-[11.5px] inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                        isActive
+                          ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-semibold shadow-sm"
+                          : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07]"
+                      }`
+                    }
+                  >
+                    {({ isActive }) => (
+                      <>
+                        <Icon
+                          className="w-3.5 h-3.5 shrink-0"
+                          style={{ color: isActive ? undefined : isDark ? item.dotDark : item.dot }}
+                        />
+                        <span>{item.short}</span>
+                        {badge !== null && (
+                          <span
+                            className={`font-mono-index text-[10px] px-1 rounded-[3px] leading-tight ${
+                              isActive
+                                ? "bg-[var(--zsb-seal-red)] text-[#FAF6EE]"
+                                : "bg-[var(--zsb-coral-soft)] text-[var(--zsb-coral)]"
+                            }`}
+                          >
+                            {badge}
+                          </span>
+                        )}
+                      </>
+                    )}
+                  </NavLink>
+                );
+              })}
+            </nav>
+
+            <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => navigate("/import-export#app-update-panel")}
+                className="zsb-spatial-hud h-[34px] sm:h-[36px] px-2 sm:px-2.5 flex items-center gap-1 text-[11px] sm:text-[11.5px] font-mono-index text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-accent)] whitespace-nowrap"
+                title={isStandaloneOfflineMode() ? `纯本地独立运行 · ${APP_TAG}（点击检查更新）` : `${APP_TAG} · 检查更新`}
+              >
+                <ArrowUpCircle className="w-3.5 h-3.5 text-[var(--zsb-accent)] shrink-0" />
+                <span>{APP_TAG}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setCmdOpen(true);
+                  setCmdIndex(0);
+                }}
+                className="zsb-spatial-hud h-[34px] sm:h-[36px] px-2 sm:px-3 flex items-center gap-1.5 text-[12px] text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                    isStandaloneOfflineMode()
+                      ? "bg-[var(--zsb-sage)]"
+                      : backendOnline
+                      ? "bg-[var(--zsb-accent)]"
+                      : "bg-[var(--zsb-warm)]"
+                  }`}
+                />
+                <Search className="w-3.5 h-3.5 shrink-0" />
+                <span className="hidden sm:inline">检索</span>
+                <kbd className="zsb-keycap hidden sm:inline-flex">Ctrl K</kbd>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setThemeMode(isDark ? "light" : "dark")}
+                title={isDark ? "切换暖纸素描亮色" : "切换深墨稿纸暗色"}
+                className="zsb-spatial-hud h-[34px] w-[34px] sm:h-[36px] sm:w-[36px] flex items-center justify-center text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)] shrink-0"
+              >
+                {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+            </div>
+          </header>
+
+          {/* 移动端 / 窄屏横竖屏紧凑模块快切条（随顶栏一体吸顶，零遮挡页面正文） */}
           <nav
-            aria-label="空间闭环切换"
-            className="pointer-events-auto hidden lg:flex items-center gap-0.5 zsb-spatial-hud px-1.5 py-1"
+            aria-label="移动端模块切换"
+            className="lg:hidden px-3 pb-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar"
           >
             {MODULE_LINKS.map((item) => {
               const Icon = item.icon;
@@ -237,23 +427,23 @@ export function Layout() {
                   key={item.to}
                   to={target}
                   className={({ isActive }) =>
-                    `px-2.5 py-1 rounded-[4px] text-[11.5px] inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
+                    `shrink-0 min-h-[30px] px-2 py-1 rounded-[3px] text-[11.5px] inline-flex items-center gap-1 transition-colors whitespace-nowrap ${
                       isActive
-                        ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-semibold shadow-sm"
-                        : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07]"
+                        ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-semibold"
+                        : "bg-[var(--zsb-surface)]/80 border border-[var(--zsb-border)] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
                     }`
                   }
                 >
                   {({ isActive }) => (
                     <>
                       <Icon
-                        className="w-3.5 h-3.5 shrink-0"
+                        className="w-3 h-3 shrink-0"
                         style={{ color: isActive ? undefined : isDark ? item.dotDark : item.dot }}
                       />
                       <span>{item.short}</span>
                       {badge !== null && (
                         <span
-                          className={`font-mono-index text-[10px] px-1 rounded-[3px] leading-tight ${
+                          className={`font-mono-index text-[9.5px] px-1 rounded-[2px] leading-tight ${
                             isActive
                               ? "bg-[var(--zsb-seal-red)] text-[#FAF6EE]"
                               : "bg-[var(--zsb-coral-soft)] text-[var(--zsb-coral)]"
@@ -268,136 +458,15 @@ export function Layout() {
               );
             })}
           </nav>
-        )}
-
-        {/* 右侧：首页「今日简报」抽屉开关 + 索引检索 + 亮暗切换 */}
-        <div className="pointer-events-auto flex items-center gap-1.5">
-          {isHome && (
-            <button
-              type="button"
-              onClick={toggleBriefing}
-              className={`zsb-spatial-hud h-[40px] sm:h-[36px] px-3 flex items-center gap-1.5 text-[12px] font-medium transition-colors ${
-                briefingOpen
-                  ? "border-[var(--zsb-accent)] text-[var(--zsb-accent)]"
-                  : "text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
-              }`}
-              title="展开或收起右侧今日简报抽屉"
-            >
-              <PanelRight className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">今日简报</span>
-            </button>
-          )}
-
-          <button
-            type="button"
-            onClick={() => navigate("/import-export#app-update-panel")}
-            className="zsb-spatial-hud h-[40px] sm:h-[36px] px-2.5 flex items-center gap-1.5 text-[11.5px] font-mono-index text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-accent)]"
-            title={isStandaloneOfflineMode() ? `纯本地独立运行 · ${APP_TAG}（点击检查更新）` : `${APP_TAG} · 检查更新`}
-          >
-            <ArrowUpCircle className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
-            <span>{APP_TAG}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setCmdOpen(true);
-              setCmdIndex(0);
-            }}
-            className="zsb-spatial-hud h-[40px] sm:h-[36px] px-3 flex items-center gap-2 text-[12px] text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                isStandaloneOfflineMode()
-                  ? "bg-[var(--zsb-sage)]"
-                  : backendOnline
-                  ? "bg-[var(--zsb-accent)]"
-                  : "bg-[var(--zsb-warm)]"
-              }`}
-              title={
-                isStandaloneOfflineMode()
-                  ? "纯本地独立运行"
-                  : backendOnline
-                  ? "本地引擎在线"
-                  : "离线等待"
-              }
-            />
-            <Search className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">检索</span>
-            <kbd className="zsb-keycap hidden sm:inline-flex">Ctrl K</kbd>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setThemeMode(isDark ? "light" : "dark")}
-            title={isDark ? "切换暖纸素描亮色" : "切换深墨稿纸暗色"}
-            className="zsb-spatial-hud h-[40px] w-[40px] sm:h-[36px] sm:w-[36px] flex items-center justify-center text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)]"
-          >
-            {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
         </div>
-      </header>
-
-      {/* 移动端 / 窄屏子页横向快切导航条（解决 <1024px 找不到主导航的问题，兼容安全区） */}
-      {!isHome && (
-        <nav
-          aria-label="移动端模块切换"
-          className="lg:hidden fixed left-3 right-3 z-25 zsb-spatial-hud px-1.5 py-1 flex items-center gap-1 overflow-x-auto no-scrollbar"
-          style={{ top: "calc(max(0.875rem, env(safe-area-inset-top)) + 46px)" }}
-        >
-          {MODULE_LINKS.map((item) => {
-            const Icon = item.icon;
-            const target = item.carrySubject && currentSubjectQs ? `${item.to}${currentSubjectQs}` : item.to;
-            const badge =
-              item.to === "/flashcards" && totalDue > 0
-                ? totalDue
-                : item.to === "/wrong-book" && totalWrong > 0
-                ? totalWrong
-                : null;
-            return (
-              <NavLink
-                key={item.to}
-                to={target}
-                className={({ isActive }) =>
-                  `shrink-0 min-h-[36px] px-2.5 py-1 rounded-[4px] text-[12px] inline-flex items-center gap-1.5 transition-all whitespace-nowrap ${
-                    isActive
-                      ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-semibold"
-                      : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon
-                      className="w-3.5 h-3.5 shrink-0"
-                      style={{ color: isActive ? undefined : isDark ? item.dotDark : item.dot }}
-                    />
-                    <span>{item.short}</span>
-                    {badge !== null && (
-                      <span
-                        className={`font-mono-index text-[10px] px-1 rounded-[3px] leading-tight ${
-                          isActive
-                            ? "bg-[var(--zsb-seal-red)] text-[#FAF6EE]"
-                            : "bg-[var(--zsb-coral-soft)] text-[var(--zsb-coral)]"
-                        }`}
-                      >
-                        {badge}
-                      </span>
-                    )}
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
-        </nav>
       )}
 
-      {/* 主体内容：首页全屏透传事件给 3D 宇宙；子页从景深缩放自然浮现 */}
+      {/* 主体内容：首页全屏透传事件给 3D 宇宙；子页紧随吸顶导航流式排版，绝不重叠 */}
       <main
         className={
           isHome
             ? "relative z-10 min-h-screen pointer-events-none"
-            : "relative z-10 min-h-screen pt-[calc(112px+env(safe-area-inset-top))] lg:pt-16 pb-[calc(2.5rem+env(safe-area-inset-bottom))] px-3.5 sm:px-4 md:px-7 max-w-[1440px] mx-auto"
+            : "relative z-10 min-h-screen pt-3 sm:pt-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] px-3 sm:px-4 md:px-7 max-w-[1440px] mx-auto"
         }
       >
         <AnimatePresence mode="wait">

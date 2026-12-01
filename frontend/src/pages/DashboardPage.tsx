@@ -115,7 +115,11 @@ export function DashboardPage() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 36 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto fixed top-16 right-4 md:right-6 bottom-16 w-[320px] max-w-[calc(100vw-2rem)] z-30 zsb-facet-panel flex flex-col overflow-hidden"
+            className="pointer-events-auto fixed right-3 md:right-6 w-[320px] max-w-[calc(100vw-1.5rem)] z-30 zsb-facet-panel flex flex-col overflow-hidden"
+            style={{
+              top: "calc(max(0.625rem, env(safe-area-inset-top)) + 44px)",
+              bottom: "calc(max(0.875rem, env(safe-area-inset-bottom)) + 52px)",
+            }}
           >
             <div className="px-4 py-3 border-b border-[var(--zsb-border)] flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -257,14 +261,21 @@ export function DashboardPage() {
                 </div>
               </section>
 
-              {/* M3 备考提效与志愿参考快达入口 */}
-              <section className="grid grid-cols-3 gap-1.5 border-t border-[var(--zsb-border)] pt-3.5">
+              {/* M3/M5 备考提效、微信导入与志愿参考快达入口 */}
+              <section className="grid grid-cols-2 gap-1.5 border-t border-[var(--zsb-border)] pt-3.5">
                 <button
                   type="button"
                   onClick={() => diveTo("practice", "/plan")}
                   className="px-2 py-2 zsb-btn-ink text-[11px] inline-flex items-center justify-center"
                 >
                   计划冲刺
+                </button>
+                <button
+                  type="button"
+                  onClick={() => diveTo("share", "/import-export?tab=wechat")}
+                  className="px-2 py-2 zsb-btn-soft text-[11px] inline-flex items-center justify-center border-[var(--zsb-sage)]/60 text-[var(--zsb-sage)] font-semibold"
+                >
+                  微信资料导入
                 </button>
                 <button
                   type="button"
@@ -313,9 +324,12 @@ export function DashboardPage() {
         )}
       </AnimatePresence>
 
-      {/* 底部单行超薄透明状态遥测条（彻底取代旧大块 Dock，不遮挡 3D 空间） */}
-      <div className="pointer-events-auto fixed bottom-3.5 left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1.5rem)]">
-        <div className="zsb-spatial-hud px-3 py-1.5 flex items-center gap-2.5 md:gap-3.5 text-[11.5px] whitespace-nowrap overflow-x-auto">
+      {/* 底部单行超薄透明状态遥测条（适配 iPhone 底部安全区，不遮挡 3D 空间） */}
+      <div
+        className="pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1.25rem)]"
+        style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      >
+        <div className="zsb-spatial-hud px-2.5 sm:px-3 py-1.5 flex items-center gap-2 md:gap-3.5 text-[11px] sm:text-[11.5px] whitespace-nowrap overflow-x-auto no-scrollbar">
           <span className="hidden lg:inline-flex items-center gap-1.5 font-mono-index text-[10.5px] text-[var(--zsb-text-muted)]">
             <Compass className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
             拖拽旋转 · 滚轮缩放 · 点晶核放大进入

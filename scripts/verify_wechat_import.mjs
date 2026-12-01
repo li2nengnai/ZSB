@@ -1,0 +1,464 @@
+#!/usr/bin/env node
+import assert from "node:assert/strict";
+import { mkdtempSync, rmSync } from "node:fs";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { constants, deflateRawSync, deflateSync } from "node:zlib";
+
+const frontend = fileURLToPath(new URL("../frontend/", import.meta.url));
+const require = createRequire(new URL("../frontend/package.json", import.meta.url));
+const build = mkdtempSync(path.join(tmpdir(), "zsb-wechat-"));
+let passed = 0;
+
+async function check(label, verify) {
+  await verify();
+  console.log("PASS " + label);
+  passed++;
+}
+
+function memoryStorage() {
+  const data = new Map();
+  return {
+    getItem: (key) => data.get(key) ?? null,
+    setItem: (key, value) => data.set(key, value),
+    removeItem: (key) => data.delete(key),
+  };
+}
+
+async function withGlobal(name, value, run) {
+  const original = Object.getOwnPropertyDescriptor(globalThis, name);
+  Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
+  try {
+    return await run();
+  } finally {
+    if (original) Object.defineProperty(globalThis, name, original);
+    else delete globalThis[name];
+  }
+}
+
+const crcTable = Array.from({ length: 256 }, (_, index) => {
+  let value = index;
+  for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ (value & 1 ? 0xedb88320 : 0);
+  return value;
+});
+
+function zip(entries) {
+  const files = [], directory = [];
+  let offset = 0;
+  for (const [filename, text, options = {}] of entries) {
+    const name = Buffer.from(filename), data = Buffer.from(text);
+    const method = options.store ? 0 : 8;
+    const compressed = options.store ? data : deflateRawSync(data, options.deflate);
+    const checksum = (data.reduce((crc, byte) => crcTable[(crc ^ byte) & 255] ^ (crc >>> 8), -1) ^ -1) >>> 0;
+    const size = options.declaredSize ?? data.length;
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(method, 8);
+    local.writeUInt32LE(checksum, 14);
+    local.writeUInt32LE(compressed.length, 18);
+    local.writeUInt32LE(size, 22);
+    local.writeUInt16LE(name.length, 26);
+    const central = Buffer.alloc(46);
+    central.writeUInt32LE(0x02014b50);
+    central.writeUInt16LE(20, 4);
+    central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(method, 10);
+    central.writeUInt32LE(checksum, 16);
+    central.writeUInt32LE(compressed.length, 20);
+    central.writeUInt32LE(size, 24);
+    central.writeUInt16LE(name.length, 28);
+    central.writeUInt32LE(offset, 42);
+    files.push(local, name, compressed);
+    directory.push(central, name);
+    offset += local.length + name.length + compressed.length;
+  }
+  const dir = Buffer.concat(directory);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50);
+  end.writeUInt16LE(entries.length, 8);
+  end.writeUInt16LE(entries.length, 10);
+  end.writeUInt32LE(dir.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...files, dir, end]);
+}
+
+const wordXml = '<?xml version="1.0" encoding="UTF-8"?>'
+  + '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+  + '<w:p><w:r><w:t>求导 &amp; 积分</w:t><w:br/><w:t>第二行 😀</w:t></w:r></w:p>'
+  + '<w:tbl><w:tr><w:tc><w:p><w:r><w:t>左栏</w:t></w:r></w:p></w:tc>'
+  + '<w:tc><w:p><w:r><w:t>右栏</w:t></w:r></w:p></w:tc></w:tr></w:tbl>'
+  + '<w:p><w:r><w:t>表后正文</w:t></w:r></w:p></w:body></w:document>';
+const wordText = "求导 & 积分\n第二行 😀\n左栏\t右栏\n表后正文";
+const docx = (xml = wordXml, options) => zip([
+  ["[Content_Types].xml", '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+    + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+    + '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>', { store: true }],
+  ["_rels/.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+    + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>', { store: true }],
+  ["word/document.xml", xml, options],
+]);
+
+function pdf(content, { flate = false, scan = false } = {}) {
+  const raw = Buffer.from(content, "latin1");
+  const stream = flate ? deflateSync(raw) : raw;
+  const dataStream = (dict, bytes) => "<<" + dict + " /Length " + bytes.length + ">>\nstream\n" + bytes.toString("latin1") + "\nendstream";
+  const objects = [
+    "<</Type /Catalog /Pages 2 0 R>>",
+    "<</Type /Pages /Count 1 /Kids [3 0 R]>>",
+    "<</Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Contents 4 0 R /Resources "
+      + (scan ? "<</XObject <</Im0 5 0 R>>>>" : "<</Font <</F1 5 0 R>>>>") + ">>",
+    dataStream(flate ? "/Filter /FlateDecode" : "", stream),
+    scan ? dataStream("/Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8", Buffer.from([0]))
+      : "<</Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding>>",
+  ];
+  let result = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";
+  const offsets = objects.map((object, index) => {
+    const start = result.length;
+    result += (index + 1) + " 0 obj\n" + object + "\nendobj\n";
+    return start;
+  });
+  const xref = result.length;
+  result += "xref\n0 " + (offsets.length + 1) + "\n0000000000 65535 f \n"
+    + offsets.map((offset) => String(offset).padStart(10, "0") + " 00000 n \n").join("")
+    + "trailer\n<</Size " + (offsets.length + 1) + " /Root 1 0 R>>\nstartxref\n" + xref + "\n%%EOF\n";
+  return Buffer.from(result, "latin1");
+}
+
+try {
+  const entry = path.join(build, "wechat.cjs");
+  require("esbuild").buildSync({
+    absWorkingDir: frontend, bundle: true, platform: "node", target: "node20", format: "cjs", outfile: entry,
+    stdin: {
+      resolveDir: frontend, loader: "ts",
+      contents: [
+        'export * from "./src/lib/wechatImport";',
+        'export { createOfflineApi } from "./src/lib/offlineEngine";',
+        'export { loadOfflineDb } from "./src/lib/offlineEngine/storage";',
+      ].join("\n"),
+    },
+  });
+  const {
+    parseWechatTextToDraft, detectSubjectCode, extractFromFile, enhanceDraftWithAi,
+    loadMobileAiConfig, saveMobileAiConfig, clearMobileAiConfig, commitWechatDraft, createOfflineApi, loadOfflineDb,
+  } = require(entry);
+  const fromBytes = (name, bytes) => extractFromFile({ name, bytes: Buffer.from(bytes) });
+  const chat = [
+    "张三 2026-04-01 10:22:15", "[图片]", "———— 微信收藏 ————", "操作系统复习",
+    "1. 哪种数据结构先进先出？ A. 栈 B. 队列 C. 树 D. 图", "答案：B", "解析：队列保持到达顺序。",
+    "李四 2026-04-01 10:24:15", "[语音]", "Q: CPU 是什么？", "A: 中央处理器。",
+    "问：CPU 是什么？", "答：中央处理器。", "数据库 :: 结构化数据的集合",
+  ].join("\r\n");
+  const parse = (text, extra) => parseWechatTextToDraft({ text, source_kind: "chat_text", source_name: "备考群", ...extra });
+  const draft = parse(chat);
+
+  await check("聊天清洗时间、媒体占位符、收藏分隔线", () => {
+    assert.doesNotMatch(draft.raw_preview_text, /张三|李四|2026|图片|语音|微信收藏/);
+    assert.equal(draft.extracted_char_count, draft.raw_preview_text.length);
+  });
+  await check("聊天行内选项与分行答案解析", () => {
+    assert.equal(draft.questions.length, 1);
+    const question = draft.questions[0];
+    assert.equal(question.q_type, "single");
+    assert.equal(question.stem_md, "哪种数据结构先进先出？");
+    assert.deepEqual(question.options_json, { A: "栈", B: "队列", C: "树", D: "图" });
+    assert.deepEqual(question.answer_json, { correct: "B" });
+    assert.equal(question.analysis_md, "队列保持到达顺序。");
+  });
+  await check("中英问答、术语及去重", () => {
+    assert.deepEqual(draft.flashcards.map((row) => [row.front_md, row.back_md]), [
+      ["CPU 是什么？", "中央处理器。"], ["数据库", "结构化数据的集合"],
+    ]);
+    assert.equal(draft.notes[0].raw_text_md, draft.raw_preview_text);
+  });
+  await check("同份资料识别多选、判断、填空与简答", () => {
+    const typed = parse([
+      "一、多选题", "1、选择偶数。", "A. 2", "B. 3", "C. 4", "D. 5", "【参考答案】Ａ、Ｃ",
+      "## 判断题", "2．所有偶数都是质数。 答案：错误",
+      "填空题", "3. 水的化学式是 __。", "答案：H2O/水",
+      "简答题", "4. 解释极限定义。", "答案：描述函数值在给定点附近的趋近行为。", "解析：注意量词顺序。",
+    ].join("\n")).questions;
+    assert.deepEqual(typed.map((q) => q.q_type), ["multiple", "judge", "fill", "essay"]);
+    assert.deepEqual(typed.map((q) => q.answer_json), [
+      { correct: ["A", "C"] }, { correct: false }, { blanks: [{ acceptable: ["H2O", "水"] }] },
+      { reference_md: "描述函数值在给定点附近的趋近行为。" },
+    ]);
+  });
+  await check("识别方括号时间、带题型编号和编号术语", () => {
+    const source = parse([
+      "[2026-11-18 20:12] 小禾", "【1】TCP：可靠的传输协议",
+      "【单选】1. 哪项是传输协议？", "A. TCP", "B. 文本", "答案：A",
+      "【判断题 2】TCP 提供可靠传输。 答案：正确",
+    ].join("\n"));
+    assert.doesNotMatch(source.raw_preview_text, /小禾/);
+    assert.deepEqual(source.questions.map(({ q_type, answer_json }) => [q_type, answer_json.correct]), [["single", "A"], ["judge", true]]);
+    assert.deepEqual(source.flashcards.map((card) => card.front_md), ["TCP"]);
+  });
+  await check("微信收藏 Markdown 分节，保留勾画偏移和易混点", () => {
+    const source = parse("—— 微信收藏 ——\n# 基础\n😀 **唯物辩证法**\n易混点：物质：客观实在\n\n## 回顾\n概念：实践：认识的基础", { source_kind: "favorites" });
+    assert.equal(source.notes.length, 2);
+    assert.equal(source.notes[0].title, "基础");
+    for (const item of source.notes[0].annotations_json) {
+      assert.equal(source.notes[0].raw_text_md.slice(item.start, item.end), item.text);
+    }
+    assert.deepEqual(source.notes[0].confusable_pairs_json, [{ attr: "易混点", concept: "物质", note: "客观实在" }]);
+    assert.equal(source.flashcards[0].front_md, "实践");
+  });
+  await check("收藏长行切分保留全部字符，词汇背卡可入库", () => {
+    const content = "甲".repeat(4000);
+    const source = parse("# 语法\nabandon - 放弃\n\n" + content, { source_kind: "favorites" });
+    assert.equal(source.flashcards[0].card_type, "vocab");
+    assert.equal(source.notes.slice(1).map((note) => note.raw_text_md).join(""), content);
+    assert.ok(source.notes.length > 3);
+  });
+  await check("收藏 Markdown 概念表与公式列表", () => {
+    const source = parse("# 高数\n| 概念 | 定义 |\n| :--- | --- |\n| 极限 | 趋近的值 |\n\n- cos x = 1 - x²/2", { source_kind: "favorites" });
+    assert.deepEqual(source.flashcards.map((card) => [card.front_md, card.back_md]), [["极限", "趋近的值"]]);
+    assert.match(source.notes[0].raw_text_md, /cos x/);
+  });
+  for (const [subject, words] of Object.entries({
+    math1: "高数极限、导数、泰勒级数与积分", it_intro: "二进制、数据库 SQL、子网 IP、CPU",
+    politics: "马克思主义、唯物辩证法和中国特色社会主义", english: "英语 grammar、虚拟语气、vocabulary、介词",
+  })) {
+    await check("科目识别 " + subject, () => assert.equal(detectSubjectCode(words), subject));
+  }
+  await check("科目默认、用户覆盖、无正文笔记兜底", () => {
+    assert.equal(detectSubjectCode("杂乱短文本"), "politics");
+    assert.equal(parse("随手记录").notes[0].raw_text_md, "随手记录");
+    const empty = parse("[图片]", { subject_override: "math1", image_data_url: "data:image/png;base64,AQID" });
+    assert.equal(empty.notes.length, 1);
+    assert.equal(empty.notes[0].subject_code, "math1");
+    assert.match(empty.warnings[0], /OCR/);
+  });
+  await check("File 文本 UTF-8 与 CSV GB18030 回退", async () => {
+    const plain = await extractFromFile(new File(["高等数学\r\n积分"], "text.txt"));
+    assert.equal(plain.text, "高等数学\n积分");
+    assert.equal((await fromBytes("表格.csv", [0xd6, 0xd0, 0xce, 0xc4, 0x2c, 0x31])).text, "中文,1");
+  });
+  await check("HTML 剥标签、脚本、实体并保留换行", async () => {
+    const html = "<h2>重点</h2><p>A &amp; B<br>第二行</p><script>ignore()</script>";
+    assert.equal((await fromBytes("收藏.htm", html)).text, "重点\n\nA & B\n第二行");
+  });
+  await check("仅识别合规题库包 JSON，普通 JSON 保留文本", async () => {
+    const data = JSON.stringify({ schema_version: "1.0", exported_at: "2026-04-01T00:00:00Z", meta: { title: "种子" }, questions: [] });
+    assert.equal((await fromBytes("练习.zsb.json", data)).kind, "zsb_json");
+    assert.equal((await fromBytes("练习.json", data)).kind, "zsb_json");
+    assert.equal((await fromBytes("其他.json", '{"note":"原文"}')).text, '{"note":"原文"}');
+    assert.equal((await fromBytes("损坏.zsb.json", '{"note":')).kind, "text");
+  });
+  await check("图片扩展名识别和 Base64 原样往返", async () => {
+    for (const [ext, mime] of [["PNG", "png"], ["jpg", "jpeg"], ["jpeg", "jpeg"], ["webp", "webp"], ["heic", "heic"]]) {
+      const image = await fromBytes("图片." + ext, [0, 255, 128, 1]);
+      assert.equal(image.kind, "image");
+      assert.equal(image.image_data_url, "data:image/" + mime + ";base64,AP+AAQ==");
+    }
+  });
+  await check("合法 DOCX 保留段落、换行、表格及 Unicode", async () => {
+    assert.equal((await fromBytes("资料.docx", docx())).text, wordText);
+    assert.equal((await fromBytes("未压缩.docx", docx(wordXml, { store: true }))).text, wordText);
+  });
+  for (const [name, deflate, type] of [
+    ["stored", { level: 0 }, 0], ["fixed", { strategy: constants.Z_FIXED }, 1], ["dynamic", {}, 2],
+  ]) {
+    await check("DOCX 无 DecompressionStream 时解码 " + name + " DEFLATE", async () => {
+      const xml = type === 2 ? wordXml.replace("<w:body>", "<w:body><!--" + "dynamic deflate block ".repeat(200) + "-->") : wordXml;
+      assert.equal((deflateRawSync(Buffer.from(xml), deflate)[0] >> 1) & 3, type);
+      await withGlobal("DecompressionStream", undefined, async () => {
+        const extracted = await fromBytes("资料.docx", docx(xml, { deflate }));
+        assert.equal(extracted.text, wordText, extracted.warnings.join());
+      });
+    });
+  }
+  await check("截断 ZIP、损坏 CRC、缺失文档与未知文件降级", async () => {
+    const broken = docx();
+    const central = broken.indexOf(Buffer.from([0x50, 0x4b, 0x01, 0x02]));
+    const name = broken.indexOf("word/document.xml", central);
+    broken[name - 46 + 16] ^= 1;
+    assert.match((await fromBytes("CRC.docx", broken)).warnings.join(), /CRC/);
+    assert.match((await fromBytes("截断.docx", docx().subarray(0, -8))).warnings.join(), /ZIP/);
+    assert.match((await fromBytes("无正文.docx", zip([["readme.txt", "其他文件"]]))).warnings.join(), /word\/document.xml/);
+    assert.match((await fromBytes("未知.zip", docx())).warnings.join(), /不支持/);
+  });
+  await check("ZIP 炸弹拒绝过大声明与低报实际解压大小", async () => {
+    const huge = 10 * 1024 * 1024 + 1;
+    assert.match((await fromBytes("过大.docx", docx(wordXml, { declaredSize: huge }))).warnings.join(), /10 MB/);
+    const bomb = docx("a".repeat(huge), { declaredSize: 100 });
+    assert.match((await fromBytes("低报.docx", bomb)).warnings.join(), /解压超过/);
+    await withGlobal("DecompressionStream", undefined, async () => {
+      assert.match((await fromBytes("低报.docx", bomb)).warnings.join(), /解压超过/);
+    });
+  });
+  const page = "BT /F1 12 Tf 10 100 Td (Hello \\(ZSB\\) caf\\351) Tj 0 -18 Td [<FEFF4E2D6587> -200 (PDF)] TJ ET";
+  const pageText = "Hello (ZSB) café\n中文 PDF";
+  await check("真实 PDF 无压缩 BT/Tj/TJ、Latin1、UTF-16BE", async () => {
+    assert.equal((await fromBytes("文字.pdf", pdf(page))).text, pageText);
+  });
+  await check("真实 PDF FlateDecode 原生与 JS 兜底", async () => {
+    const compressed = pdf(page, { flate: true });
+    assert.equal((await fromBytes("压缩.pdf", compressed)).text, pageText);
+    await withGlobal("DecompressionStream", undefined, async () => {
+      assert.equal((await fromBytes("压缩.pdf", compressed)).text, pageText);
+    });
+  });
+  await check("扫描 PDF 为空并提示 OCR，错误 PDF 降级", async () => {
+    const scanned = await fromBytes("扫描.pdf", pdf("q 50 0 0 50 5 5 cm /Im0 Do Q", { scan: true }));
+    assert.equal(scanned.text, "");
+    assert.match(scanned.warnings.join(), /扫描.*AI OCR/);
+    assert.match((await fromBytes("坏.pdf", "not a PDF")).warnings.join(), /PDF 文件头无效/);
+  });
+
+  const config = { enabled: true, provider: "openai_compatible", base_url: "https://example.invalid/v1/", api_key: "test-only", model: "vision" };
+  const aiData = {
+    notes: [{ title: "AI 笔记", raw_text_md: "图中文字" }],
+    flashcards: [{ front_md: "AI 背卡", back_md: "提炼后的定义", tags: ["核心"] }],
+    questions: [{ q_type: "judge", stem_md: "来自 OCR 的判断题", answer_json: { correct: true } }],
+  };
+  const openAiResponse = (value = JSON.stringify(aiData)) => Response.json({ choices: [{ message: { content: value } }] });
+  const geminiResponse = () => Response.json({
+    candidates: [{ content: { parts: [{ thought: true, text: "Thinking" }, { text: JSON.stringify(aiData) }] } }],
+  });
+  const image = "data:image/png;base64,AQID";
+
+  await check("BYOK 配置持久化、损坏配置及 Node 无存储", async () => {
+    const storage = memoryStorage();
+    await withGlobal("localStorage", storage, () => {
+      saveMobileAiConfig(config);
+      assert.equal(storage.getItem("zsb_mobile_ai_config_v1"), JSON.stringify(config));
+      assert.deepEqual(loadMobileAiConfig(), config);
+      clearMobileAiConfig();
+      assert.equal(loadMobileAiConfig(), null);
+      storage.setItem("zsb_mobile_ai_config_v1", "{broken");
+      assert.equal(loadMobileAiConfig(), null);
+    });
+    await withGlobal("localStorage", undefined, () => {
+      saveMobileAiConfig(config);
+      clearMobileAiConfig();
+      assert.equal(loadMobileAiConfig(), null);
+    });
+  });
+  await check("OpenAI 文本 JSON 请求及增量合并", async () => {
+    const enhanced = await enhanceDraftWithAi(draft, config, async (url, request) => {
+      assert.equal(url, "https://example.invalid/v1/chat/completions");
+      assert.equal(request.method, "POST");
+      assert.equal(request.headers.Authorization, "Bearer test-only");
+      const body = JSON.parse(request.body);
+      assert.deepEqual(body.response_format, { type: "json_object" });
+      assert.match(body.messages[0].content, /操作系统复习/);
+      return openAiResponse();
+    });
+    assert.equal(enhanced.used_ai, true);
+    assert.deepEqual(enhanced.notes.slice(0, -1), draft.notes);
+    assert.equal(enhanced.notes.at(-1).title, "AI 笔记");
+    assert.deepEqual(enhanced.flashcards.at(-1).tags, ["核心"]);
+    assert.deepEqual(enhanced.questions.at(-1).answer_json, { correct: true });
+  });
+  await check("OpenAI Vision image_url 和重复增强去重", async () => {
+    const withImage = parse("", { source_kind: "image", image_data_url: image });
+    const fetchImage = async (_, request) => {
+      assert.deepEqual(JSON.parse(request.body).messages[0].content[1], { type: "image_url", image_url: { url: image } });
+      return openAiResponse();
+    };
+    const enhanced = await enhanceDraftWithAi(withImage, config, fetchImage);
+    assert.equal(enhanced.notes.at(-1).raw_text_md, "图中文字");
+    assert.deepEqual(await enhanceDraftWithAi(enhanced, config, fetchImage), enhanced);
+  });
+  for (const hasImage of [false, true]) {
+    await check("Gemini generateContent " + (hasImage ? "图片 OCR" : "文本拆题"), async () => {
+      const input = hasImage ? { ...draft, image_data_url: image } : draft;
+      const enhanced = await enhanceDraftWithAi(input, { ...config, provider: "gemini", model: "models/gemini-test", base_url: "" },
+        async (url, request) => {
+          assert.equal(url, "https://generativelanguage.googleapis.com/v1beta/models/gemini-test:generateContent");
+          assert.equal(request.headers["x-goog-api-key"], "test-only");
+          const { contents, generationConfig } = JSON.parse(request.body);
+          assert.equal(generationConfig.responseMimeType, "application/json");
+          assert.match(contents[0].parts[0].text, /操作系统复习/);
+          assert.deepEqual(contents[0].parts[1], hasImage ? { inline_data: { mime_type: "image/png", data: "AQID" } } : undefined);
+          return geminiResponse();
+        });
+      assert.equal(enhanced.notes.at(-1).raw_text_md, "图中文字");
+      assert.equal(enhanced.used_ai, true);
+    });
+  }
+  await check("网络、HTTP、无效 JSON 回退保留所有草稿和密钥", async () => {
+    const cases = [
+      async () => { throw new Error(config.api_key); },
+      async () => new Response(config.api_key, { status: 429 }),
+      async () => openAiResponse("bad json"),
+    ];
+    for (const fetchImpl of cases) {
+      const result = await enhanceDraftWithAi(draft, config, fetchImpl);
+      assert.equal(result.warnings.length, draft.warnings.length + 1);
+      assert.doesNotMatch(result.warnings.at(-1), /test-only/);
+      assert.deepEqual({ ...result, warnings: draft.warnings }, draft);
+    }
+  });
+  await check("部分无效 AI 条目被跳过，原草稿保留，禁用时不请求", async () => {
+    const malformed = { ...aiData, questions: [{ q_type: "single", stem_md: "无有效答案", answer_json: { correct: "D" } }] };
+    const result = await enhanceDraftWithAi(draft, config, async () => openAiResponse(JSON.stringify(malformed)));
+    assert.deepEqual(result.questions, draft.questions);
+    assert.match(result.warnings.at(-1), /1 条/);
+    assert.equal(result.used_ai, true);
+    assert.equal(await enhanceDraftWithAi(draft, { ...config, enabled: false }, assert.fail), draft);
+  });
+
+  const storage = memoryStorage();
+  const apiClient = createOfflineApi({ storage });
+  const selected = { ...draft, flashcards: draft.flashcards.map((card, index) => ({ ...card, selected: index === 0 })) };
+  const initial = loadOfflineDb({ storage });
+  const offline = { isOffline: true, apiClient };
+  await check("离线真实入库仅写勾选条目，保留来源和 FSRS 状态", async () => {
+    const result = await commitWechatDraft(selected, offline);
+    assert.deepEqual(result, { inserted_notes: 1, inserted_flashcards: 1, inserted_questions: 1, skipped_duplicates: 0, warnings: [], mode: "offline" });
+    const db = loadOfflineDb({ storage });
+    assert.equal(db.knowledge_notes.length, initial.knowledge_notes.length + 1);
+    assert.equal(db.flashcards.length, initial.flashcards.length + 1);
+    assert.equal(db.questions.length, initial.questions.length + 1);
+    assert.match(db.questions.at(-1).uid, /^wechat-question-[0-9a-f]{16}$/);
+    assert.equal(db.flashcards.at(-1).source_ref, "备考群");
+    assert.ok(db.flashcards.at(-1).fsrs_state);
+    assert.equal(db.knowledge_notes.at(-1).raw_text_md, selected.notes[0].raw_text_md);
+  });
+  await check("重建离线 API 后重复导入仍跳过三类持久化 UID", async () => {
+    const retry = parse(chat, { source_name: "同一内容重命名" });
+    retry.flashcards[1].selected = false;
+    const result = await commitWechatDraft(retry, { ...offline, apiClient: createOfflineApi({ storage }) });
+    assert.deepEqual(result, { inserted_notes: 0, inserted_flashcards: 0, inserted_questions: 0, skipped_duplicates: 3, warnings: [], mode: "offline" });
+  });
+  await check("空选择直接返回，全部 API 零调用", async () => {
+    const result = await commitWechatDraft({ ...draft, notes: [], flashcards: [], questions: [] }, {
+      isOffline: false, apiClient: { previewImportFile: assert.fail, confirmImport: assert.fail },
+    });
+    assert.equal(result.mode, "backend");
+    assert.equal(result.skipped_duplicates, 0);
+  });
+  await check("在线通过真实 API 前端入口传送兼容包并汇总后端回执", async () => {
+    const calls = [];
+    await withGlobal("fetch", async (url, request) => {
+      calls.push(url);
+      if (url.endsWith("/packages/preview")) {
+        const file = request.body.get("file");
+        assert.match(file.name, /\.zsb\.json$/);
+        const payload = JSON.parse(await file.text());
+        const db = loadOfflineDb({ storage });
+        assert.equal(payload.questions[0].uid, db.questions.at(-1).uid);
+        assert.equal(payload.knowledge_notes[0].uid, db.knowledge_notes.at(-1).uid);
+        assert.equal(payload.flashcards.length, 1);
+        assert.equal(payload.flashcards[0].uid, db.flashcards.at(-1).uid);
+        return Response.json({ import_batch_id: "wechat-test-batch", warnings: ["后端预览提示"] });
+      }
+      assert.deepEqual(JSON.parse(request.body), { import_batch_id: "wechat-test-batch", duplicate_policy: "skip" });
+      return Response.json({ inserted: { knowledge_notes: 1, questions: 1 }, skipped: { flashcards: 1 } });
+    }, async () => {
+      assert.deepEqual(await commitWechatDraft(selected, { isOffline: false }), {
+        mode: "backend", inserted_notes: 1, inserted_flashcards: 0, inserted_questions: 1,
+        skipped_duplicates: 1, warnings: ["后端预览提示"],
+      });
+    });
+    assert.deepEqual(calls, ["/api/v1/packages/preview", "/api/v1/packages/confirm"]);
+  });
+  console.log("\n" + passed + " checks passed.");
+} finally {
+  rmSync(build, { recursive: true, force: true });
+}

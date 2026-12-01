@@ -17,6 +17,7 @@ import { useThemeStore } from "@/stores/theme";
 interface WorkbenchNodeSpec {
   id: WorkbenchNodeId;
   code: string;
+  shortTitle: string;
   dimSpec: string;
   annotation: string;
   kind: "core" | "subject" | "module";
@@ -53,6 +54,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "core",
     code: "图〇",
+    shortTitle: "主核",
     dimSpec: "Ø500 · 考期中枢",
     annotation: "统摄四科 · 倒计时准绳",
     kind: "core",
@@ -68,6 +70,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "math1",
     code: "甲-01",
+    shortTitle: "高数",
     dimSpec: "Ø150 · 专业综合",
     annotation: "双棱穿插 · 极限微积分",
     kind: "subject",
@@ -83,6 +86,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "it_intro",
     code: "甲-02",
+    shortTitle: "信息",
     dimSpec: "Ø150 · 专业综合",
     annotation: "对偶多面 · 信息系统论",
     kind: "subject",
@@ -98,6 +102,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "politics",
     code: "甲-03",
+    shortTitle: "政治",
     dimSpec: "Ø100 · 公共必背",
     annotation: "方尖圭表 · 纲要脉络",
     kind: "subject",
@@ -113,6 +118,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "english",
     code: "甲-04",
+    shortTitle: "英语",
     dimSpec: "Ø100 · 公共必考",
     annotation: "对称双翼 · 词法句构",
     kind: "subject",
@@ -129,6 +135,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "practice",
     code: "乙-01",
+    shortTitle: "刷题",
     dimSpec: "H:120 · 真题演算",
     annotation: "六棱笔柱 · 刷题实操",
     kind: "module",
@@ -144,6 +151,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "mock",
     code: "乙-02",
+    shortTitle: "模考",
     dimSpec: "∠360° · 限时全真",
     annotation: "罗盘规矩 · 500分模考",
     kind: "module",
@@ -159,6 +167,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "knowledge",
     code: "乙-03",
+    shortTitle: "图谱",
     dimSpec: "N:拓扑 · 考纲星图",
     annotation: "群星测绘 · 知识脉络",
     kind: "module",
@@ -174,6 +183,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "flashcards",
     code: "乙-04",
+    shortTitle: "背卡",
     dimSpec: "Δt · FSRS 记忆",
     annotation: "层叠简牍 · 抗遗忘复诵",
     kind: "module",
@@ -189,6 +199,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "wrong",
     code: "乙-05",
+    shortTitle: "错题",
     dimSpec: "⚠ 剖裂 · 根因复盘",
     annotation: "双锥剖裂 · 朱砂定错",
     kind: "module",
@@ -204,6 +215,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "ai",
     code: "乙-06",
+    shortTitle: "AI",
     dimSpec: "↗ 中继 · 批改提效",
     annotation: "三轨标点 · 智能助研",
     kind: "module",
@@ -219,6 +231,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "share",
     code: "乙-07",
+    shortTitle: "共享",
     dimSpec: "Ø合匣 · 资料流转",
     annotation: "双台合匣 · 题包互通",
     kind: "module",
@@ -302,6 +315,18 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
   const [hoveredId, setHoveredId] = useState<WorkbenchNodeId | null>(null);
   const labelHoveredRef = useRef<WorkbenchNodeId | null>(null);
+  const wakeLoopRef = useRef<(() => void) | null>(null);
+  const [isCompactViewport, setIsCompactViewport] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth < 680 || window.innerHeight < 520 : false
+  );
+
+  useEffect(() => {
+    const syncCompact = () => {
+      setIsCompactViewport(window.innerWidth < 680 || window.innerHeight < 520);
+    };
+    window.addEventListener("resize", syncCompact);
+    return () => window.removeEventListener("resize", syncCompact);
+  }, []);
 
   const subjectByCode = useMemo(() => {
     const map = new Map<string, SubjectSummary>();
@@ -374,6 +399,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     isDark,
     isHome,
     isKnowledgePage,
+    isCompactViewport,
     activeRouteNode,
     focusedNodeId,
     divingNodeId,
@@ -389,6 +415,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     isDark,
     isHome,
     isKnowledgePage,
+    isCompactViewport,
     activeRouteNode,
     focusedNodeId,
     divingNodeId,
@@ -406,8 +433,14 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
   useEffect(() => {
     if (resetCameraTick > 0) {
       camResetRef.current?.();
+      wakeLoopRef.current?.();
     }
   }, [resetCameraTick]);
+
+  // 路由、主题、聚焦或脉冲变化时唤醒 3D 循环（子页落位后将自动休眠零耗电）
+  useEffect(() => {
+    wakeLoopRef.current?.();
+  }, [isHome, isKnowledgePage, isDark, divingNodeId, focusedNodeId, pulseEvent]);
 
   // 离开首页时清理首页聚焦态
   useEffect(() => {
@@ -655,12 +688,13 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       });
     });
 
-    // 4. 轨道相机与视口自适应焦距控制
+    // 4. 轨道相机与视口自适应焦距控制（兼顾竖屏手机通透视野与桌面宽屏）
     const getAdaptiveRadius = (w: number, h: number) => {
-      const aspect = Math.max(0.75, w / Math.max(1, h));
+      const aspect = Math.max(0.45, w / Math.max(1, h));
       const base = 22.0;
       const factor = aspect < 1.56 ? 1.56 / aspect : 1;
-      return Math.min(34.5, Math.max(21.5, base * Math.pow(factor, 0.86)));
+      const maxR = aspect < 0.78 ? 41.0 : 34.5;
+      return Math.min(maxR, Math.max(21.5, base * Math.pow(factor, 0.72)));
     };
     const defaultTarget = new THREE.Vector3(0, 0.25, 0);
     const defaultTheta = 0.03;
@@ -688,15 +722,24 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       camState.goalRadius = defaultRadius;
     };
 
-    // 指针交互（轨道拖拽 + 点击拾取 + 双击直入）
+    // 指针交互（单指轨道拖拽 + 双指捏合缩放 + 点击拾取 + 双击直入）
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
+    const activePointers = new Map<number, { x: number; y: number }>();
     let draggingOrbit = false;
+    let pinching = false;
+    let lastPinchDist = 0;
     let pointerDownPos = { x: 0, y: 0 };
     let lastPointer = { x: 0, y: 0 };
     let movedDist = 0;
     let lastClickNode: WorkbenchNodeId | null = null;
     let lastClickTs = 0;
+
+    const getPinchDistance = () => {
+      const pts = Array.from(activePointers.values());
+      if (pts.length < 2) return 0;
+      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    };
 
     const pickNode = (clientX: number, clientY: number): NodeRuntime | null => {
       const rect = renderer.domElement.getBoundingClientRect();
@@ -710,7 +753,16 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
     const onPointerDown = (e: PointerEvent) => {
       if (!liveRef.current.isHome || liveRef.current.divingNodeId) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size >= 2) {
+        pinching = true;
+        draggingOrbit = false;
+        lastPinchDist = getPinchDistance();
+        movedDist = 999;
+        return;
+      }
       draggingOrbit = true;
+      pinching = false;
       movedDist = 0;
       pointerDownPos = { x: e.clientX, y: e.clientY };
       lastPointer = { x: e.clientX, y: e.clientY };
@@ -718,6 +770,18 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
     const onPointerMove = (e: PointerEvent) => {
       if (!liveRef.current.isHome) return;
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (pinching && activePointers.size >= 2) {
+        const nextDist = getPinchDistance();
+        if (lastPinchDist > 0 && nextDist > 0) {
+          const delta = lastPinchDist - nextDist;
+          camState.goalRadius = Math.max(9.0, Math.min(44, camState.goalRadius + delta * 0.055));
+        }
+        lastPinchDist = nextDist;
+        return;
+      }
       if (draggingOrbit) {
         const dx = e.clientX - lastPointer.x;
         const dy = e.clientY - lastPointer.y;
@@ -727,6 +791,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         camState.goalPhi = Math.max(0.42, Math.min(2.15, camState.goalPhi - dy * 0.0046));
         return;
       }
+      if (e.pointerType === "touch") return;
       if (labelHoveredRef.current) {
         renderer.domElement.style.cursor = "pointer";
         return;
@@ -740,11 +805,16 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     };
 
     const onPointerUp = (e: PointerEvent) => {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) {
+        pinching = false;
+        lastPinchDist = 0;
+      }
       if (!draggingOrbit) return;
       draggingOrbit = false;
       if (!liveRef.current.isHome || liveRef.current.divingNodeId) return;
       const totalMove = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (totalMove < 6 && movedDist < 8) {
+      if (totalMove < 8 && movedDist < 10) {
         const picked = pickNode(e.clientX, e.clientY);
         if (picked) {
           const now = performance.now();
@@ -761,13 +831,14 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     const onWheel = (e: WheelEvent) => {
       if (!liveRef.current.isHome || liveRef.current.divingNodeId) return;
       e.preventDefault();
-      camState.goalRadius = Math.max(9.5, Math.min(34, camState.goalRadius + e.deltaY * 0.012));
+      camState.goalRadius = Math.max(9.0, Math.min(44, camState.goalRadius + e.deltaY * 0.012));
     };
 
     const domEl = renderer.domElement;
     domEl.style.width = "100%";
     domEl.style.height = "100%";
     domEl.style.display = "block";
+    domEl.style.touchAction = "none";
     const onContextLost = (e: Event) => {
       e.preventDefault();
     };
@@ -775,6 +846,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     domEl.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
     domEl.addEventListener("wheel", onWheel, { passive: false });
 
     const onResize = () => {
@@ -787,12 +859,13 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       if (liveRef.current.isHome && !liveRef.current.focusedNodeId && !liveRef.current.divingNodeId) {
         camState.goalRadius = defaultRadius;
       }
+      wakeLoopRef.current?.();
     };
     window.addEventListener("resize", onResize);
     const ro = new ResizeObserver(onResize);
     ro.observe(container);
 
-    // 动画主循环：含 2.1 秒执笔落墨开场动画 + 静谧微旋 + 悬停描线生长
+    // 动画主循环：含 2.1 秒执笔落墨开场动画 + 静谧微旋 + 子页自动休眠零 GPU 占用
     const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     let lastDark = liveRef.current.isDark;
     let lastFocusKey = "";
@@ -800,8 +873,32 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     let pulseEnergy = 0;
     let introDone = prefersReducedMotion;
     let rafId = 0;
+    let subpageSettleFrames = 0;
+    let disposed = false;
     const clock = new THREE.Clock();
     const projVec = new THREE.Vector3();
+
+    const wakeLoop = () => {
+      if (disposed || document.hidden) return;
+      subpageSettleFrames = 0;
+      if (!rafId) {
+        clock.getDelta();
+        rafId = requestAnimationFrame(animate);
+      }
+    };
+    wakeLoopRef.current = wakeLoop;
+
+    const onVisibilityChange = () => {
+      if (document.hidden) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      } else {
+        wakeLoop();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     if (prefersReducedMotion) {
       nodeRuntimes.forEach((rt) => rt.sculpture.setDrawProgress(1));
@@ -815,11 +912,23 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     const easeOutCubic = (x: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
 
     const animate = () => {
-      rafId = requestAnimationFrame(animate);
+      rafId = 0;
+      if (disposed || document.hidden) return;
       const live = liveRef.current;
 
-      // 在 /knowledge 页时把 100% WebGL 算力让给 KnowledgeGraph3D
+      // 在 /knowledge 页时彻底休眠，把 100% WebGL 算力让给 KnowledgeGraph3D
       if (live.isKnowledgePage) return;
+
+      // 进入常规子页落位 16 帧后休眠，保留清晰静态底影，零后台 GPU 消耗
+      const shouldSleepAfterFrame = !live.isHome && !live.divingNodeId && subpageSettleFrames >= 16;
+      if (!shouldSleepAfterFrame) {
+        rafId = requestAnimationFrame(animate);
+      }
+      if (!live.isHome && !live.divingNodeId) {
+        subpageSettleFrames += 1;
+      } else {
+        subpageSettleFrames = 0;
+      }
 
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
@@ -1017,22 +1126,25 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           labelEl.style.pointerEvents = "none";
           continue;
         }
+        const compact = live.isCompactViewport;
         projVec.copy(rt.sculpture.root.position);
-        projVec.y -= rt.spec.morphology === "core" ? 2.05 : 1.5;
+        projVec.y -= rt.spec.morphology === "core" ? (compact ? 1.85 : 2.05) : compact ? 1.38 : 1.5;
         projVec.project(camera);
         if (projVec.z > 1) {
           labelEl.style.opacity = "0";
           labelEl.style.pointerEvents = "none";
           continue;
         }
-        const lw = labelEl.offsetWidth || 144;
-        const lh = labelEl.offsetHeight || 30;
-        const padX = lw / 2 + 14;
+        const lw = labelEl.offsetWidth || (compact ? 56 : 144);
+        const lh = labelEl.offsetHeight || (compact ? 22 : 30);
+        const padX = lw / 2 + (compact ? 8 : 14);
+        const topBound = compact ? 74 : 62;
+        const bottomPad = compact ? 74 : 58;
         const rawX = (projVec.x * 0.5 + 0.5) * width;
         const rawY = (-projVec.y * 0.5 + 0.5) * height;
         const sx = Math.max(padX, Math.min(width - padX, rawX));
-        const maxY = Math.max(66, height - 58 - lh);
-        const sy = Math.max(62, Math.min(maxY, rawY));
+        const maxY = Math.max(topBound, height - bottomPad - lh);
+        const sy = Math.max(topBound, Math.min(maxY, rawY));
         const isHot = live.hoveredId === rt.spec.id || live.focusedNodeId === rt.spec.id;
         projectedLabels.push({
           el: labelEl,
@@ -1046,25 +1158,39 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         });
       }
 
+      const compactGapX = live.isCompactViewport ? 4 : 8;
+      const compactGapY = live.isCompactViewport ? 4 : 6;
+      const topLimit = live.isCompactViewport ? 74 : 62;
+      const bottomMargin = live.isCompactViewport ? 74 : 58;
       for (let iter = 0; iter < 12; iter++) {
         let moved = false;
         for (let i = 0; i < projectedLabels.length; i++) {
           for (let j = i + 1; j < projectedLabels.length; j++) {
             const a = projectedLabels[i];
             const b = projectedLabels[j];
-            const overlapX = (a.w + b.w) * 0.5 + 8 - Math.abs(a.x - b.x);
-            const overlapY = (a.h + b.h) * 0.5 + 6 - Math.abs((a.y + a.h * 0.5) - (b.y + b.h * 0.5));
+            const overlapX = (a.w + b.w) * 0.5 + compactGapX - Math.abs(a.x - b.x);
+            const overlapY = (a.h + b.h) * 0.5 + compactGapY - Math.abs((a.y + a.h * 0.5) - (b.y + b.h * 0.5));
             if (overlapX > 0 && overlapY > 0) {
               moved = true;
-              const push = overlapY * 0.54;
-              const aMaxY = Math.max(62, height - 58 - a.h);
-              const bMaxY = Math.max(62, height - 58 - b.h);
+              const pushY = overlapY * 0.54;
+              const aMaxY = Math.max(topLimit, height - bottomMargin - a.h);
+              const bMaxY = Math.max(topLimit, height - bottomMargin - b.h);
               if (a.y <= b.y) {
-                a.y = Math.max(62, a.y - push);
-                b.y = Math.min(bMaxY, b.y + push);
+                a.y = Math.max(topLimit, a.y - pushY);
+                b.y = Math.min(bMaxY, b.y + pushY);
               } else {
-                b.y = Math.max(62, b.y - push);
-                a.y = Math.min(aMaxY, a.y + push);
+                b.y = Math.max(topLimit, b.y - pushY);
+                a.y = Math.min(aMaxY, a.y + pushY);
+              }
+              if (live.isCompactViewport && overlapX < overlapY * 1.4) {
+                const pushX = overlapX * 0.25;
+                if (a.x <= b.x) {
+                  a.x = Math.max(a.w / 2 + 8, a.x - pushX);
+                  b.x = Math.min(width - b.w / 2 - 8, b.x + pushX);
+                } else {
+                  b.x = Math.max(b.w / 2 + 8, b.x - pushX);
+                  a.x = Math.min(width - a.w / 2 - 8, a.x + pushX);
+                }
               }
             }
           }
@@ -1160,16 +1286,20 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       renderer.render(scene, camera);
     };
 
-    animate();
+    wakeLoop();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      disposed = true;
+      wakeLoopRef.current = null;
+      if (rafId) cancelAnimationFrame(rafId);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       ro.disconnect();
       window.removeEventListener("resize", onResize);
       domEl.removeEventListener("webglcontextlost", onContextLost);
       domEl.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
       domEl.removeEventListener("wheel", onWheel);
       nodeRuntimes.forEach((rt) => rt.sculpture.dispose());
       edgeGeos.forEach((g) => g.dispose());
@@ -1223,13 +1353,13 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         isKnowledgePage ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      {/* 持久化 Three.js 真 3D 文物素描线图画布 */}
+      {/* 持久化 Three.js 真 3D 文物素描线图画布（子页移除实时 blur 滤镜并自动休眠） */}
       <div
         ref={containerRef}
-        className={`w-full h-full transition-[filter,opacity] duration-500 ${
+        className={`w-full h-full transition-opacity duration-300 ${
           isHome
             ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-35 dark:opacity-45 blur-[1px]"
+            : "pointer-events-none opacity-25 dark:opacity-35"
         }`}
       />
 
@@ -1318,17 +1448,25 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
             >
               {/* 顶部极细测绘引线短须（连接石膏体与签注） */}
               <span
-                className={`block mx-auto w-px h-1.5 sm:h-2.5 transition-colors duration-200 ${
+                className={`block mx-auto w-px transition-colors duration-200 ${
+                  isCompactViewport ? "h-1" : "h-2.5"
+                } ${
                   isHot || hasAlert ? "bg-[var(--zsb-seal-red)]" : "bg-[var(--zsb-ink)]/35"
                 }`}
                 aria-hidden="true"
               />
 
-              {/* 图纸签注主体：去圆角毛玻璃，宣纸底 + 0.5px 墨线框 + 编号块 */}
+              {/* 图纸签注主体：手机端精简短标防遮挡 3D 模型，桌面端保留完整图录签注 */}
               <span
-                className={`relative inline-flex items-center gap-1.5 min-h-[30px] max-sm:min-h-[33px] px-2 py-1 transition-all duration-200 ${
+                className={`relative inline-flex items-center transition-colors duration-200 ${
+                  isCompactViewport
+                    ? "gap-1 min-h-[21px] px-1.5 py-0.5"
+                    : "gap-1.5 min-h-[30px] px-2 py-1"
+                } ${
                   isHot
                     ? "bg-[var(--zsb-surface)] border border-[var(--zsb-ink)] text-[var(--zsb-ink)]"
+                    : isCompactViewport
+                    ? "bg-[var(--zsb-canvas)]/78 border border-[var(--zsb-border-strong)]/65 hover:border-[var(--zsb-ink)]"
                     : "bg-[var(--zsb-canvas)]/88 border border-[var(--zsb-border-strong)]/80 hover:border-[var(--zsb-ink)]"
                 }`}
               >
@@ -1340,44 +1478,66 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
                   </>
                 )}
 
-                {/* 图录编号（如 图〇 / 甲-01 / 乙-05） */}
-                <span
-                  className={`font-mono-index text-[10px] px-1 py-0.5 leading-none border-r border-[var(--zsb-border)] pr-1.5 ${
-                    isHot || spec.id === "wrong" || hasAlert
-                      ? "text-[var(--zsb-seal-red)] font-semibold"
-                      : "text-[var(--zsb-text-muted)]"
-                  }`}
-                >
-                  {spec.code}
-                </span>
+                {/* 图录编号（仅桌面宽屏展示，手机端隐藏避免挡模型） */}
+                {!isCompactViewport && (
+                  <span
+                    className={`font-mono-index text-[10px] px-1 py-0.5 leading-none border-r border-[var(--zsb-border)] pr-1.5 ${
+                      isHot || spec.id === "wrong" || hasAlert
+                        ? "text-[var(--zsb-seal-red)] font-semibold"
+                        : "text-[var(--zsb-text-muted)]"
+                    }`}
+                  >
+                    {spec.code}
+                  </span>
+                )}
+
+                {isCompactViewport && (spec.id === "core" || hasAlert) && (
+                  <span
+                    className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${
+                      hasAlert ? "bg-[var(--zsb-seal-red)]" : "bg-[var(--zsb-accent)]"
+                    }`}
+                  />
+                )}
 
                 <span
                   className={`font-editorial whitespace-nowrap leading-none ${
-                    spec.kind === "core"
+                    isCompactViewport
+                      ? spec.kind === "core"
+                        ? "text-[11px] font-bold"
+                        : "text-[10.5px] font-semibold"
+                      : spec.kind === "core"
                       ? "text-[13.5px] font-bold"
                       : spec.kind === "subject"
                       ? "text-[12.5px] font-semibold"
                       : "text-[12px] font-medium"
                   } text-[var(--zsb-ink)]`}
                 >
-                  {spec.title}
+                  {isCompactViewport ? spec.shortTitle : spec.title}
                 </span>
 
-                {badge && (
+                {badge && (!isCompactViewport || badge.alert) && (
                   <span
-                    className={`font-mono-index text-[10px] px-1 py-0.5 leading-none whitespace-nowrap ${
+                    className={`font-mono-index leading-none whitespace-nowrap ${
+                      isCompactViewport ? "text-[9px] px-0.5" : "text-[10px] px-1 py-0.5"
+                    } ${
                       badge.alert
                         ? "border border-[var(--zsb-seal-red)]/60 text-[var(--zsb-seal-red)] font-semibold"
                         : "text-[var(--zsb-text-secondary)]"
                     }`}
                   >
-                    {badge.text}
+                    {isCompactViewport
+                      ? spec.id === "flashcards"
+                        ? dueCount
+                        : spec.id === "wrong"
+                        ? totalWrong
+                        : "!"
+                      : badge.text}
                   </span>
                 )}
               </span>
 
-              {/* 悬停/聚焦展开：测绘尺寸 + 手写注解 */}
-              {isHot && (
+              {/* 悬停/聚焦展开：测绘尺寸 + 手写注解（手机端仅聚焦时显示紧凑单行） */}
+              {isHot && !isCompactViewport && (
                 <span className="block mt-1 px-1.5 py-0.5 bg-[var(--zsb-canvas)]/92 border-l-2 border-[var(--zsb-seal-red)] text-[10.5px] text-[var(--zsb-text-secondary)] whitespace-nowrap leading-snug">
                   <span className="font-mono-index text-[var(--zsb-ink)] mr-1.5">{spec.dimSpec}</span>
                   <span className="font-editorial">{spec.annotation}</span>
@@ -1391,10 +1551,10 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         <div
           ref={subjectRingRef}
           style={{ opacity: 0, pointerEvents: "none" }}
-          className="absolute top-0 left-0 will-change-transform transition-opacity duration-200 z-20"
+          className="absolute top-0 left-0 will-change-transform transition-opacity duration-200 z-20 max-w-[calc(100vw-24px)]"
         >
           {focusedSpec?.kind === "subject" && (
-            <div className="zsb-facet-panel px-2.5 py-2 flex items-center gap-1.5">
+            <div className="zsb-facet-panel px-2 py-1.5 flex flex-wrap items-center justify-center gap-1.5">
               <button
                 type="button"
                 onClick={() =>

@@ -3,7 +3,10 @@ import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
+import { initBakedPaperTextures } from "./lib/paperTexture";
 import "./index.css";
+
+initBakedPaperTextures();
 
 const queryClient = new QueryClient({
   defaultOptions: {

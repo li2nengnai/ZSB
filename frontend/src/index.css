@@ -84,7 +84,6 @@
       radial-gradient(48rem 36rem at 92% 94%, rgba(166, 58, 45, 0.04), transparent 62%),
       radial-gradient(38rem 28rem at 86% 12%, rgba(168, 100, 36, 0.05), transparent 60%);
     background-size: 26px 26px, 100% 100%, 100% 100%, 100% 100%;
-    background-attachment: fixed;
   }
 
   .dark body {
@@ -128,27 +127,29 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* 粗糙手工棉纸与建筑绘图桌纤维肌理（多层 feTurbulence + feDiffuseLighting 微凹凸浮雕） */
+/* 手工棉纸与建筑绘图桌纤维肌理（启动预烘焙静态 256px 纹理贴图，零实时 SVG 滤镜开销） */
 .zsb-grain {
   position: relative;
   background-color: var(--zsb-canvas);
   background-image:
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 280 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='rag'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.042' numOctaves='4' result='noise' stitchTiles='stitch'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23fff8ec' surfaceScale='1.35'%3E%3CfeDistantLight azimuth='48' elevation='62'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23rag)' opacity='0.22'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='fiber'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.18'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fiber)' opacity='0.115'/%3E%3C/svg%3E"),
-    radial-gradient(64rem 46rem at 10% 8%, rgba(255, 251, 240, 0.62), transparent 64%),
-    radial-gradient(56rem 42rem at 90% 90%, rgba(160, 128, 86, 0.18), transparent 64%),
-    radial-gradient(circle at 50% 50%, transparent 52%, rgba(92, 72, 48, 0.085) 100%);
+    var(--zsb-paper-tile-light, none),
+    radial-gradient(64rem 46rem at 10% 8%, rgba(255, 251, 240, 0.58), transparent 64%),
+    radial-gradient(56rem 42rem at 90% 90%, rgba(160, 128, 86, 0.16), transparent 64%),
+    radial-gradient(circle at 50% 50%, transparent 52%, rgba(92, 72, 48, 0.08) 100%);
+  background-size: 256px 256px, 100% 100%, 100% 100%, 100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat, no-repeat;
 }
 
 .dark .zsb-grain {
   background-image:
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 280 280' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='ragD'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.045' numOctaves='4' result='noise' stitchTiles='stitch'/%3E%3CfeDiffuseLighting in='noise' lighting-color='%23d8cbb6' surfaceScale='0.9'%3E%3CfeDistantLight azimuth='45' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23ragD)' opacity='0.055'/%3E%3C/svg%3E"),
-    url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='fiberD'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23fiberD)' opacity='0.085'/%3E%3C/svg%3E"),
+    var(--zsb-paper-tile-dark, none),
     radial-gradient(54rem 38rem at 86% 12%, rgba(99, 217, 188, 0.055), transparent 60%),
     radial-gradient(48rem 34rem at 14% 88%, rgba(235, 185, 112, 0.055), transparent 60%);
+  background-size: 256px 256px, 100% 100%, 100% 100%;
+  background-repeat: repeat, no-repeat, no-repeat;
 }
 
-/* 手稿笔记式面板（去毛玻璃/重阴影/大圆角：宣纸底 + 0.5px~1px 墨线框 + 四角规矩 + 微抖动描边） */
+/* 手稿笔记式面板（宣纸底 + 墨线框 + 内规矩细线，零 SVG 位移滤镜确保 iOS 满帧） */
 @layer components {
   .zsb-facet-panel {
     position: relative;
@@ -163,10 +164,9 @@
     content: "";
     pointer-events: none;
     position: absolute;
-    inset: -1px;
-    border: 1px solid rgba(44, 34, 26, 0.22);
-    border-radius: 2px;
-    filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='wobble'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='2' result='n'/%3E%3CfeDisplacementMap in='SourceGraphic' in2='n' scale='1.4'/%3E%3C/filter%3E%3C/svg%3E#wobble");
+    inset: 2px;
+    border: 0.5px solid rgba(44, 34, 26, 0.14);
+    border-radius: 1px;
   }
 
   .zsb-spatial-hud {
@@ -337,8 +337,9 @@
     position: relative;
     background-color: var(--zsb-surface);
     background-image:
-      url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cf'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cf)' opacity='0.065'/%3E%3C/svg%3E"),
+      var(--zsb-paper-tile-light, none),
       linear-gradient(160deg, rgba(255, 253, 248, 0.72) 0%, rgba(242, 234, 219, 0.44) 100%);
+    background-size: 256px 256px, 100% 100%;
     border: 1.5px solid var(--zsb-border);
     border-radius: 11px 4px 12px 5px;
     box-shadow:
@@ -358,8 +359,9 @@
 
   .dark .zsb-card {
     background-image:
-      url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='cfd'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23cfd)' opacity='0.055'/%3E%3C/svg%3E"),
+      var(--zsb-paper-tile-dark, none),
       linear-gradient(160deg, rgba(38, 33, 28, 0.94) 0%, rgba(26, 22, 19, 0.96) 100%);
+    background-size: 256px 256px, 100% 100%;
     border-color: var(--zsb-border);
     box-shadow:
       inset 0 1px 0 rgba(255, 246, 232, 0.06),
@@ -376,10 +378,11 @@
     overflow: hidden;
     background-color: var(--zsb-surface);
     background-image:
-      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='prf'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23prf)' opacity='0.07'/%3E%3C/svg%3E"),
+      var(--zsb-paper-tile-light, none),
       radial-gradient(340px 220px at 96% 4%, rgba(166, 58, 45, 0.045) 0%, transparent 72%),
       radial-gradient(240px 180px at 6% 96%, rgba(168, 100, 36, 0.05) 0%, transparent 70%),
       linear-gradient(175deg, rgba(255, 253, 247, 0.92) 0%, rgba(244, 236, 222, 0.88) 100%);
+    background-size: 256px 256px, 100% 100%, 100% 100%, 100% 100%;
     border: 1.5px solid var(--zsb-border-strong);
     border-radius: 12px 5px 14px 6px;
     box-shadow:
@@ -390,10 +393,11 @@
 
   .dark .zsb-prism-card {
     background-image:
-      url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='prfd'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.84' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23prfd)' opacity='0.055'/%3E%3C/svg%3E"),
+      var(--zsb-paper-tile-dark, none),
       radial-gradient(340px 220px at 96% 4%, rgba(217, 107, 89, 0.055) 0%, transparent 72%),
       radial-gradient(240px 180px at 6% 96%, rgba(228, 178, 107, 0.045) 0%, transparent 70%),
       linear-gradient(175deg, rgba(36, 31, 27, 0.96) 0%, rgba(25, 21, 18, 0.97) 100%);
+    background-size: 256px 256px, 100% 100%, 100% 100%, 100% 100%;
     border-color: var(--zsb-border);
     box-shadow:
       3px 4px 0 rgba(0, 0, 0, 0.6),
@@ -678,6 +682,33 @@
 
 .no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+/* 触屏设备（iPhone 竖/横屏与平板）隐藏桌面键盘键帽并降载重型毛玻璃 */
+@media (hover: none), (pointer: coarse) {
+  .zsb-keycap {
+    display: none !important;
+  }
+
+  .zsb-exam-sheet {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(251, 247, 238, 0.96);
+  }
+
+  .dark .zsb-exam-sheet {
+    background: rgba(24, 22, 19, 0.96);
+  }
+}
+
+/* 子页一体化实底吸顶导航条：根治 iOS 横屏旋转后 fixed 顶栏与状态栏穿帮 */
+.zsb-sticky-subbar {
+  background: rgba(235, 227, 211, 0.96);
+  border-bottom: 1px solid var(--zsb-border);
+}
+
+.dark .zsb-sticky-subbar {
+  background: rgba(21, 19, 16, 0.96);
 }
 
 /* iOS / 窄屏触控舒适度：确保核心控件在手机端具备足够拇指点击热区 */

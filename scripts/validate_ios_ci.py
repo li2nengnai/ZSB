@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate the M4 iOS unsigned-IPA CI pipeline, release publishing, and prerequisites.
+"""Validate the M4/M5 iOS unsigned-IPA CI pipeline, release publishing, and prerequisites.
 
 This validator intentionally uses only the Python standard library.  It does
 not require PyYAML, so it also works in the project's minimal CI images.
@@ -122,6 +122,69 @@ def validate_workflow(errors: list[str]) -> None:
     for pattern, description in structure_markers:
         if not re.search(pattern, text):
             errors.append(f"{WORKFLOW_REL}: cannot find {description}")
+
+
+DOCUMENT_TYPE_UTIS = (
+    "com.adobe.pdf",
+    "org.openxmlformats.wordprocessingml.document",
+    "public.plain-text",
+    "net.daringfireball.markdown",
+    "public.json",
+    "org.openxmlformats.spreadsheetml.sheet",
+    "public.image",
+)
+
+
+def validate_ios_document_types(errors: list[str]) -> None:
+    """M5: WeChat "open in other app" import needs iOS document type declarations."""
+    text = read_text(WORKFLOW_REL, errors)
+    if text is None:
+        return
+
+    before = len(errors)
+    required = [
+        "LSSupportsOpeningDocumentsInPlace",
+        "UIFileSharingEnabled",
+        "CFBundleDocumentTypes",
+        "CFBundleTypeName",
+        "LSHandlerRank",
+        "LSItemContentTypes",
+        "Alternate",
+    ]
+    missing = [token for token in required if token not in text]
+    if missing:
+        errors.append(
+            f"{WORKFLOW_REL}: missing iOS document-type marker(s): "
+            f"{', '.join(repr(t) for t in missing)}"
+        )
+
+    missing_utis = [uti for uti in DOCUMENT_TYPE_UTIS if uti not in text]
+    if missing_utis:
+        errors.append(
+            f"{WORKFLOW_REL}: missing iOS document UTI(s): "
+            f"{', '.join(repr(t) for t in missing_utis)}"
+        )
+
+    for flag in ("LSSupportsOpeningDocumentsInPlace", "UIFileSharingEnabled"):
+        if not re.search(rf'"{flag}"\s*\]\s*=\s*True', text):
+            errors.append(f"{WORKFLOW_REL}: {flag} must be enabled with True")
+
+    expected = len(DOCUMENT_TYPE_UTIS)
+    alternate_ranks = len(re.findall(r'"LSHandlerRank"\s*:\s*"Alternate"', text))
+    type_names = len(re.findall(r'"CFBundleTypeName"\s*:', text))
+    content_types = len(re.findall(r'"LSItemContentTypes"\s*:', text))
+    if alternate_ranks < expected or type_names < expected or content_types < expected:
+        errors.append(
+            f"{WORKFLOW_REL}: CFBundleDocumentTypes must declare {expected} entries, found "
+            f"CFBundleTypeName={type_names}, LSItemContentTypes={content_types}, "
+            f"LSHandlerRank=Alternate {alternate_ranks}"
+        )
+
+    if len(errors) == before:
+        print(
+            f"[PASS] {WORKFLOW_REL}: document types, file sharing and "
+            f"{expected} iOS UTIs are declared"
+        )
 
 
 def _step_block(text: str, name: str) -> str | None:
@@ -314,8 +377,9 @@ def validate_docs(errors: list[str]) -> None:
 def main() -> int:
     errors: list[str] = []
 
-    print("Validating M4 iOS CI prerequisites and release publishing...")
+    print("Validating M4/M5 iOS CI prerequisites and release publishing...")
     validate_workflow(errors)
+    validate_ios_document_types(errors)
     validate_release_pipeline(errors)
     validate_tauri_config(errors)
     validate_lib_rs(errors)

@@ -176,11 +176,38 @@ export function CrystalSpecimenStage({
     let curHover = 0.28;
     let introDone = prefersReducedMotion;
     let rafId = 0;
+    let isVisible = true;
     const clock = new THREE.Clock();
 
+    const scheduleFrame = () => {
+      if (!rafId && isVisible) {
+        clock.getDelta();
+        rafId = requestAnimationFrame(loop);
+      }
+    };
+
+    const io =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              const visible = entries.some((entry) => entry.isIntersecting);
+              isVisible = visible;
+              if (visible) {
+                scheduleFrame();
+              } else if (rafId) {
+                cancelAnimationFrame(rafId);
+                rafId = 0;
+              }
+            },
+            { threshold: 0.02 }
+          )
+        : null;
+    io?.observe(host);
+
     const loop = () => {
+      rafId = 0;
+      if (!isVisible || dom.parentElement !== host) return;
       rafId = requestAnimationFrame(loop);
-      if (dom.parentElement !== host) return;
       const dt = Math.min(clock.getDelta(), 0.05);
       const t = clock.elapsedTime;
       const live = liveRef.current;
@@ -231,10 +258,11 @@ export function CrystalSpecimenStage({
       renderer.render(scene, camera);
     };
 
-    loop();
+    scheduleFrame();
 
     return () => {
-      cancelAnimationFrame(rafId);
+      if (rafId) cancelAnimationFrame(rafId);
+      io?.disconnect();
       ro.disconnect();
       dom.removeEventListener("pointerenter", onEnter);
       dom.removeEventListener("pointerleave", onLeave);

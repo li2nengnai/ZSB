@@ -20,6 +20,7 @@ import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { LanSyncPanel } from "@/components/LanSyncPanel";
 import { StudyFlowBar } from "@/components/StudyFlowBar";
 import { UpdateCheckerPanel } from "@/components/UpdateCheckerPanel";
+import { WechatImportWorkbench } from "@/components/WechatImportWorkbench";
 import type { CrystalPalette } from "@/lib/crystalThree";
 import { exportOfflinePackageJson } from "@/lib/offlineEngine";
 import { useSpatialStore } from "@/stores/spatial";
@@ -184,6 +185,9 @@ export function ImportExportPage() {
 
       {/* M4：纯本地独立运行状态 & GitHub Release 一键检查更新 */}
       <UpdateCheckerPanel />
+
+      {/* M5：微信资料全通路导入台（聊天记录 / 微信收藏 / iOS 用其他应用打开 / 电脑微信目录） */}
+      <WechatImportWorkbench onImportSuccess={() => setPulseTick((n) => n + 1)} />
 
       {/* 顶部 3D 晶体胶囊观测台 */}
       <div className="zsb-facet-panel p-4 md:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">

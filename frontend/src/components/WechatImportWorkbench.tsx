@@ -1,0 +1,1018 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
+import {
+  AlertTriangle,
+  BookOpen,
+  Brain,
+  Check,
+  CheckCircle2,
+  ClipboardPaste,
+  FileText,
+  FolderSearch,
+  Image as ImageIcon,
+  KeyRound,
+  Loader2,
+  MessageSquareText,
+  Network,
+  RefreshCw,
+  Settings2,
+  Sparkles,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { isStandaloneOfflineMode } from "@/api/client";
+import { api } from "@/api/endpoints";
+import {
+  hasTauriBridge,
+  payloadToFile,
+  readLocalImportFile,
+  scanLocalWechatFiles,
+} from "@/lib/tauriWechatBridge";
+import {
+  clearMobileAiConfig,
+  commitWechatDraft,
+  enhanceDraftWithAi,
+  extractFromFile,
+  loadMobileAiConfig,
+  parseWechatTextToDraft,
+  saveMobileAiConfig,
+  type LocalWechatFileEntry,
+  type MobileAiConfig,
+  type WechatCommitResult,
+  type WechatImportDraft,
+  type WechatSourceKind,
+  type WechatSubjectCode,
+} from "@/lib/wechatImport";
+import { useSpatialStore } from "@/stores/spatial";
+import { useWechatInboxStore } from "@/stores/wechatInbox";
+
+const SUBJECT_OPTIONS: Array<{ code: WechatSubjectCode; label: string }> = [
+  { code: "politics", label: "政治" },
+  { code: "english", label: "英语" },
+  { code: "math1", label: "高等数学（一）" },
+  { code: "it_intro", label: "信息技术概论" },
+];
+
+const DEFAULT_AI_CONFIG: MobileAiConfig = {
+  enabled: false,
+  provider: "openai_compatible",
+  base_url: "https://api.openai.com/v1",
+  api_key: "",
+  model: "gpt-4o-mini",
+};
+
+type EntryTab = "paste" | "file" | "pc_dir";
+type PreviewBucket = "notes" | "flashcards" | "questions";
+
+function formatBytes(size: number): string {
+  if (size < 1024) return `${size} B`;
+  if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+  return `${(size / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function formatDateTime(ms: number): string {
+  if (!ms) return "";
+  try {
+    const d = new Date(ms);
+    return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(
+      d.getMinutes()
+    ).padStart(2, "0")}`;
+  } catch {
+    return "";
+  }
+}
+
+interface WechatImportWorkbenchProps {
+  onImportSuccess?: () => void;
+}
+
+export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbenchProps) {
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+  const triggerPulse = useSpatialStore((s) => s.triggerPulse);
+  const pendingFiles = useWechatInboxStore((s) => s.pendingFiles);
+  const shiftPendingFile = useWechatInboxStore((s) => s.shiftFile);
+
+  const isMobileOffline = isStandaloneOfflineMode();
+  const canScanPcWechat = hasTauriBridge() && !isMobileOffline;
+
+  const [tab, setTab] = useState<EntryTab>("paste");
+  const [pasteText, setPasteText] = useState("");
+  const [pasteKind, setPasteKind] = useState<"chat_text" | "favorites">("chat_text");
+  const [subjectOverride, setSubjectOverride] = useState<WechatSubjectCode | "">("");
+
+  const [draft, setDraft] = useState<WechatImportDraft | null>(null);
+  const [previewBucket, setPreviewBucket] = useState<PreviewBucket>("notes");
+  const [busyMsg, setBusyMsg] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [commitResult, setCommitResult] = useState<WechatCommitResult | null>(null);
+  const [zsbJsonHandledMsg, setZsbJsonHandledMsg] = useState<string | null>(null);
+
+  // PC 端本地微信目录扫描状态
+  const [customDir, setCustomDir] = useState("");
+  const [pcFiles, setPcFiles] = useState<LocalWechatFileEntry[]>([]);
+  const [pcFilter, setPcFilter] = useState("");
+  const [scanningPc, setScanningPc] = useState(false);
+
+  // 可选手机/本地 BYOK AI 配置抽屉
+  const [aiPanelOpen, setAiPanelOpen] = useState(false);
+  const [aiCfg, setAiCfg] = useState<MobileAiConfig>(() => loadMobileAiConfig() ?? DEFAULT_AI_CONFIG);
+  const [aiSavedNotice, setAiSavedNotice] = useState<string | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const pickBestBucket = (next: WechatImportDraft): PreviewBucket => {
+    if (next.questions.length > 0) return "questions";
+    if (next.flashcards.length > 0) return "flashcards";
+    return "notes";
+  };
+
+  const applyDraft = useCallback((next: WechatImportDraft) => {
+    setDraft(next);
+    setPreviewBucket(pickBestBucket(next));
+    setCommitResult(null);
+    setZsbJsonHandledMsg(null);
+    setErrorMsg(null);
+  }, []);
+
+  const parseFileObject = useCallback(
+    async (file: File, sourceKind: WechatSourceKind) => {
+      setBusyMsg(`正在解析 ${file.name}…`);
+      setErrorMsg(null);
+      setCommitResult(null);
+      setZsbJsonHandledMsg(null);
+      try {
+        const extracted = await extractFromFile(file);
+        if (extracted.kind === "zsb_json") {
+          const preview = await api.previewImportFile(file, true);
+          const confirmed = await api.confirmImport(
+            { import_batch_id: preview.import_batch_id, duplicate_policy: "skip" },
+            true
+          );
+          const insertedTotal = Object.values(confirmed.inserted ?? {}).reduce((a, b) => a + b, 0);
+          const skippedTotal = Object.values(confirmed.skipped ?? {}).reduce((a, b) => a + b, 0);
+          setDraft(null);
+          setZsbJsonHandledMsg(
+            `已识别 ZSB 标准共享包「${file.name}」并直导入库：新增 ${insertedTotal} 条，跳过重复 ${skippedTotal} 条。`
+          );
+          triggerPulse("import");
+          void qc.invalidateQueries({ queryKey: ["subjects"] });
+          void qc.invalidateQueries({ queryKey: ["knowledge-graph"] });
+          void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
+          onImportSuccess?.();
+          return;
+        }
+
+        const nextDraft = parseWechatTextToDraft({
+          text: extracted.text,
+          source_kind: extracted.kind === "image" ? "image" : sourceKind,
+          source_name: file.name,
+          subject_override: subjectOverride || undefined,
+          image_data_url: extracted.image_data_url,
+        });
+        if (extracted.warnings.length > 0) {
+          nextDraft.warnings = [...extracted.warnings, ...nextDraft.warnings];
+        }
+        applyDraft(nextDraft);
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : "文件解析失败");
+      } finally {
+        setBusyMsg(null);
+      }
+    },
+    [applyDraft, onImportSuccess, qc, subjectOverride, triggerPulse]
+  );
+
+  // 自动消费 iOS 微信「用其他应用打开」送入的文件队列
+  useEffect(() => {
+    if (pendingFiles.length === 0 || busyMsg) return;
+    const head = shiftPendingFile();
+    if (!head) return;
+    setTab("file");
+    try {
+      const file = payloadToFile(head);
+      void parseFileObject(file, "ios_open_in");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "读取微信传入文件失败");
+    }
+  }, [busyMsg, parseFileObject, pendingFiles.length, shiftPendingFile]);
+
+  const handleParsePasted = (overrideText?: string, kindOverride?: WechatSourceKind) => {
+    const text = (overrideText ?? pasteText).trim();
+    if (!text) {
+      setErrorMsg("请先粘贴微信聊天记录或微信收藏文字");
+      return;
+    }
+    const next = parseWechatTextToDraft({
+      text,
+      source_kind: kindOverride ?? pasteKind,
+      source_name: pasteKind === "favorites" ? "微信收藏粘贴" : "微信聊天记录粘贴",
+      subject_override: subjectOverride || undefined,
+    });
+    applyDraft(next);
+  };
+
+  const handleReadClipboard = async () => {
+    setErrorMsg(null);
+    if (!navigator.clipboard?.readText) {
+      setErrorMsg("当前环境不支持自动读剪贴板，请直接长按下方输入框粘贴");
+      return;
+    }
+    try {
+      const text = await navigator.clipboard.readText();
+      if (!text.trim()) {
+        setErrorMsg("剪贴板里没有文字内容，请先在微信长按复制后再点这里");
+        return;
+      }
+      setPasteText(text);
+      handleParsePasted(text, "clipboard");
+    } catch {
+      setErrorMsg("系统未授予自动读取剪贴板权限，请直接在下方输入框长按粘贴");
+    }
+  };
+
+  const handleScanPcWechat = async () => {
+    setScanningPc(true);
+    setErrorMsg(null);
+    try {
+      const list = await scanLocalWechatFiles(customDir || undefined, 80);
+      setPcFiles(list);
+      if (list.length === 0) {
+        setErrorMsg("未在默认微信路径找到学习文件，可手动填入你的 WeChat Files 目录再扫描");
+      }
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "扫描本机微信目录失败");
+    } finally {
+      setScanningPc(false);
+    }
+  };
+
+  const handleImportPcFile = async (entry: LocalWechatFileEntry) => {
+    setBusyMsg(`正在读取 ${entry.name}…`);
+    setErrorMsg(null);
+    try {
+      const payload = await readLocalImportFile(entry.path);
+      const file = payloadToFile(payload);
+      await parseFileObject(file, "wechat_pc_dir");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "读取本地文件失败");
+      setBusyMsg(null);
+    }
+  };
+
+  const handleAiEnhance = async () => {
+    if (!draft) return;
+    if (!aiCfg.api_key.trim()) {
+      setAiPanelOpen(true);
+      setErrorMsg("请先填写你自己的 AI API Key（仅存本机，不上传），即可启用识图 OCR 与智能拆题");
+      return;
+    }
+    setBusyMsg("AI 正在识图与智能拆题，请稍候…");
+    setErrorMsg(null);
+    try {
+      const effectiveCfg: MobileAiConfig = { ...aiCfg, enabled: true };
+      saveMobileAiConfig(effectiveCfg);
+      setAiCfg(effectiveCfg);
+      const enhanced = await enhanceDraftWithAi(draft, effectiveCfg);
+      applyDraft(enhanced);
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "AI 智能增强失败，已保留离线规则结果");
+    } finally {
+      setBusyMsg(null);
+    }
+  };
+
+  const handleSaveAiCfg = () => {
+    saveMobileAiConfig(aiCfg);
+    setAiSavedNotice("已安全保存至本机浏览器存储");
+    window.setTimeout(() => setAiSavedNotice(null), 2200);
+  };
+
+  const handleClearAiCfg = () => {
+    clearMobileAiConfig();
+    setAiCfg(loadMobileAiConfig() ?? DEFAULT_AI_CONFIG);
+    setAiSavedNotice("已清除本机 AI Key");
+    window.setTimeout(() => setAiSavedNotice(null), 2200);
+  };
+
+  const handleChangeDraftSubject = (nextSubject: WechatSubjectCode) => {
+    setDraft((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        detected_subject_code: nextSubject,
+        notes: prev.notes.map((n) => ({ ...n, subject_code: nextSubject })),
+        flashcards: prev.flashcards.map((c) => ({ ...c, subject_code: nextSubject })),
+        questions: prev.questions.map((q) => ({ ...q, subject_code: nextSubject })),
+      };
+    });
+  };
+
+  const handleCommit = async () => {
+    if (!draft) return;
+    setBusyMsg("正在写入本地备考库并执行 UID 去重…");
+    setErrorMsg(null);
+    try {
+      const res = await commitWechatDraft(draft);
+      setCommitResult(res);
+      setDraft(null);
+      triggerPulse("import");
+      void qc.invalidateQueries({ queryKey: ["subjects"] });
+      void qc.invalidateQueries({ queryKey: ["knowledge-graph"] });
+      void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
+      onImportSuccess?.();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "入库失败");
+    } finally {
+      setBusyMsg(null);
+    }
+  };
+
+  const selectedCounts = useMemo(() => {
+    if (!draft) return { notes: 0, flashcards: 0, questions: 0, total: 0 };
+    const notes = draft.notes.filter((n) => n.selected).length;
+    const flashcards = draft.flashcards.filter((c) => c.selected).length;
+    const questions = draft.questions.filter((q) => q.selected).length;
+    return { notes, flashcards, questions, total: notes + flashcards + questions };
+  }, [draft]);
+
+  const filteredPcFiles = useMemo(() => {
+    const q = pcFilter.trim().toLowerCase();
+    if (!q) return pcFiles;
+    return pcFiles.filter(
+      (f) =>
+        f.name.toLowerCase().includes(q) ||
+        f.ext.toLowerCase().includes(q) ||
+        f.source_hint.toLowerCase().includes(q)
+    );
+  }, [pcFiles, pcFilter]);
+
+  return (
+    <section id="wechat-import-panel" className="zsb-facet-panel p-4 sm:p-5 md:p-6 space-y-4">
+      {/* 头部标题与 AI 增强配置入口 */}
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-mono-index text-[10px] px-2 py-0.5 bg-[var(--zsb-sage)]/15 text-[var(--zsb-sage)] border border-[var(--zsb-sage)]/35 font-semibold">
+              WECHAT DIRECT INGEST · 离线规则优先
+            </span>
+            <span className="font-mono-index text-[10px] text-[var(--zsb-text-muted)]">
+              聊天记录 · 微信收藏 · PDF / Word / 图片
+            </span>
+          </div>
+          <h2 className="font-editorial text-[17.5px] sm:text-[19px] font-bold text-[var(--zsb-ink)] flex items-center gap-2">
+            <MessageSquareText className="w-4 h-4 text-[var(--zsb-sage)] shrink-0" />
+            微信资料全通路导入台
+          </h2>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setAiPanelOpen((v) => !v)}
+          className={`zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5 ${
+            aiCfg.api_key.trim() ? "border-[var(--zsb-accent)]/60 text-[var(--zsb-accent)]" : ""
+          }`}
+        >
+          <Settings2 className="w-3.5 h-3.5" />
+          <span>{aiCfg.api_key.trim() ? "AI 识图已就绪" : "可选 AI 识图设置"}</span>
+        </button>
+      </div>
+
+      {/* 可选 BYOK AI 增强配置抽屉（零硬编码密钥，仅存本机） */}
+      {aiPanelOpen && (
+        <div className="p-3.5 rounded-[4px] border border-[var(--zsb-border-strong)] bg-[var(--zsb-surface-soft)]/80 space-y-3 text-[12px]">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="font-semibold text-[var(--zsb-ink)] inline-flex items-center gap-1.5">
+              <KeyRound className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+              自带 AI Key（仅存本机 localStorage，支持截图 OCR 与智能拆题）
+            </div>
+            <span className="text-[11px] text-[var(--zsb-text-muted)]">不填也不影响 100% 离线规则解析</span>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <label className="space-y-1">
+              <span className="text-[11px] text-[var(--zsb-text-secondary)]">接口协议</span>
+              <select
+                value={aiCfg.provider}
+                onChange={(e) => {
+                  const provider = e.target.value as MobileAiConfig["provider"];
+                  setAiCfg((prev) => ({
+                    ...prev,
+                    provider,
+                    base_url:
+                      provider === "gemini"
+                        ? "https://generativelanguage.googleapis.com/v1beta"
+                        : "https://api.openai.com/v1",
+                    model: provider === "gemini" ? "gemini-2.5-flash" : "gpt-4o-mini",
+                  }));
+                }}
+                className="zsb-input w-full px-2.5 py-1.5 text-[12px]"
+              >
+                <option value="openai_compatible">OpenAI 兼容接口</option>
+                <option value="gemini">Google Gemini REST</option>
+              </select>
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-[11px] text-[var(--zsb-text-secondary)]">Base URL</span>
+              <input
+                type="url"
+                value={aiCfg.base_url}
+                onChange={(e) => setAiCfg((prev) => ({ ...prev, base_url: e.target.value }))}
+                placeholder="https://api.openai.com/v1"
+                className="zsb-input w-full px-2.5 py-1.5 text-[12px] font-mono-index"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-[11px] text-[var(--zsb-text-secondary)]">模型名</span>
+              <input
+                type="text"
+                value={aiCfg.model}
+                onChange={(e) => setAiCfg((prev) => ({ ...prev, model: e.target.value }))}
+                placeholder="gpt-4o-mini / gemini-2.5-flash"
+                className="zsb-input w-full px-2.5 py-1.5 text-[12px] font-mono-index"
+              />
+            </label>
+
+            <label className="space-y-1">
+              <span className="text-[11px] text-[var(--zsb-text-secondary)]">API Key</span>
+              <input
+                type="password"
+                value={aiCfg.api_key}
+                onChange={(e) => setAiCfg((prev) => ({ ...prev, api_key: e.target.value, enabled: Boolean(e.target.value.trim()) }))}
+                placeholder="sk-... 或 AIza..."
+                className="zsb-input w-full px-2.5 py-1.5 text-[12px] font-mono-index"
+              />
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={handleSaveAiCfg} className="zsb-btn-ink px-3 py-1.5 text-[11.5px]">
+                保存到本机
+              </button>
+              <button
+                type="button"
+                onClick={handleClearAiCfg}
+                className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1 text-[var(--zsb-coral)]"
+              >
+                <Trash2 className="w-3 h-3" /> 清除 Key
+              </button>
+            </div>
+            {aiSavedNotice && <span className="text-[11.5px] text-[var(--zsb-sage)] font-medium">{aiSavedNotice}</span>}
+          </div>
+        </div>
+      )}
+
+      {/* 三通路切换栏 + 默认科目覆盖 */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="inline-flex flex-wrap rounded-[4px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 p-0.5 text-[12px]">
+          {(
+            [
+              ["paste", "剪贴板 / 聊天收藏", ClipboardPaste],
+              ["file", "微信文件 / 截图", Upload],
+              ["pc_dir", "电脑微信目录", FolderSearch],
+            ] as const
+          ).map(([key, label, Icon]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => {
+                setTab(key);
+                setErrorMsg(null);
+              }}
+              className={`px-2.5 sm:px-3 py-1.5 rounded-[3px] font-medium transition inline-flex items-center gap-1.5 ${
+                tab === key
+                  ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+                  : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2 text-[12px]">
+          <span className="text-[var(--zsb-text-muted)] whitespace-nowrap">科目识别：</span>
+          <select
+            value={subjectOverride}
+            onChange={(e) => setSubjectOverride(e.target.value as WechatSubjectCode | "")}
+            className="zsb-input px-2.5 py-1 text-[12px]"
+          >
+            <option value="">自动识别四科</option>
+            {SUBJECT_OPTIONS.map((s) => (
+              <option key={s.code} value={s.code}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* 通路 1：微信聊天记录 / 微信收藏一键剪贴板粘贴 */}
+      {tab === "paste" && (
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handleReadClipboard()}
+              disabled={Boolean(busyMsg)}
+              className="zsb-btn-ink px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5"
+            >
+              <ClipboardPaste className="w-3.5 h-3.5" />
+              一键读取剪贴板并解析
+            </button>
+
+            <div className="inline-flex rounded-[3px] border border-[var(--zsb-border)] overflow-hidden text-[11.5px]">
+              <button
+                type="button"
+                onClick={() => setPasteKind("chat_text")}
+                className={`px-2.5 py-1 ${
+                  pasteKind === "chat_text"
+                    ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-medium"
+                    : "bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)]"
+                }`}
+              >
+                微信聊天记录
+              </button>
+              <button
+                type="button"
+                onClick={() => setPasteKind("favorites")}
+                className={`px-2.5 py-1 ${
+                  pasteKind === "favorites"
+                    ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-medium"
+                    : "bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)]"
+                }`}
+              >
+                微信收藏笔记
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            value={pasteText}
+            onChange={(e) => setPasteText(e.target.value)}
+            rows={5}
+            placeholder={
+              "在微信聊天或「微信收藏」中长按复制文字，粘贴到这里。\n支持自动识别：\n1) 带编号选择题/判断题（如 1. 题干 A. ... B. ... 答案：A）\n2) 问答与背卡（如 Q: ... A: ... 或 术语：解释）\n3) 考点笔记长文（自动清洗发送人与时间戳）"
+            }
+            className="zsb-input w-full p-3 text-[12.5px] leading-relaxed resize-y"
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
+              当前字数：{pasteText.length} 字 · 零网络即可离线拆解
+            </span>
+            <div className="flex items-center gap-2">
+              {pasteText && (
+                <button
+                  type="button"
+                  onClick={() => setPasteText("")}
+                  className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px]"
+                >
+                  清空
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => handleParsePasted()}
+                disabled={!pasteText.trim() || Boolean(busyMsg)}
+                className="zsb-btn-soft px-3.5 py-1.5 text-[12px] font-semibold border-[var(--zsb-ink)]/50"
+              >
+                离线智能拆解预览
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 通路 2：iOS 微信「用其他应用打开」+ 本地文件/截图选择 */}
+      {tab === "file" && (
+        <div className="space-y-3">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".pdf,.docx,.txt,.md,.csv,.html,.htm,.json,.png,.jpg,.jpeg,.webp,.heic"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void parseFileObject(f, "file");
+              e.target.value = "";
+            }}
+            className="hidden"
+          />
+
+          <div
+            onClick={() => fileInputRef.current?.click()}
+            className="zsb-crystal-stage p-5 sm:p-6 text-center cursor-pointer space-y-2.5 hover:border-[var(--zsb-accent)] transition"
+          >
+            <div className="w-10 h-10 mx-auto rounded-[6px] border border-[var(--zsb-sage)]/40 bg-[var(--zsb-sage)]/12 flex items-center justify-center text-[var(--zsb-sage)]">
+              <Upload className="w-5 h-5" />
+            </div>
+            <div className="font-editorial text-[14.5px] font-bold text-[var(--zsb-ink)]">
+              点击选择微信保存的文件、题图截图或 .zsb.json
+            </div>
+            <div className="text-[11.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
+              支持 <code className="font-mono-index">.docx / .pdf / .txt / .md / .html / .csv / .json / 图片</code>
+            </div>
+            <div className="inline-block px-2.5 py-1 rounded-[3px] bg-[var(--zsb-surface)]/90 border border-[var(--zsb-border)] text-[11px] text-[var(--zsb-text-muted)]">
+              iPhone 快捷技巧：在微信打开文件 → 右上角 <strong className="text-[var(--zsb-ink)]">···</strong> →「用其他应用打开」→ 选 <strong className="text-[var(--zsb-accent)]">ZSB Studio</strong> 直接带入解析
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 通路 3：电脑端微信本地目录批量扫描 */}
+      {tab === "pc_dir" && (
+        <div className="space-y-3">
+          {!canScanPcWechat ? (
+            <div className="p-4 rounded-[4px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 text-[12px] text-[var(--zsb-text-secondary)] leading-relaxed">
+              <div className="font-semibold text-[var(--zsb-ink)] mb-1">仅电脑桌面端支持直接扫描本地微信目录</div>
+              iOS 系统沙盒不允许直接读取微信私有文件夹。在 iPhone 上请切换到「微信文件 / 截图」标签，在微信里点文件右上角 <strong>··· → 用其他应用打开 → ZSB Studio</strong>，或直接复制文字一键粘贴导入。
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="text"
+                  value={customDir}
+                  onChange={(e) => setCustomDir(e.target.value)}
+                  placeholder="留空自动探测本机 WeChat Files / xwechat_files，或粘贴自定义路径"
+                  className="zsb-input flex-1 min-w-[220px] px-3 py-1.5 text-[12px] font-mono-index"
+                />
+                <button
+                  type="button"
+                  onClick={() => void handleScanPcWechat()}
+                  disabled={scanningPc}
+                  className="zsb-btn-ink px-3.5 py-1.5 text-[12px] inline-flex items-center gap-1.5"
+                >
+                  {scanningPc ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <RefreshCw className="w-3.5 h-3.5" />}
+                  扫描微信文件
+                </button>
+              </div>
+
+              {pcFiles.length > 0 && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <input
+                      type="text"
+                      value={pcFilter}
+                      onChange={(e) => setPcFilter(e.target.value)}
+                      placeholder="按文件名或格式过滤（如 高数 / pdf / docx）…"
+                      className="zsb-input flex-1 max-w-xs px-2.5 py-1 text-[11.5px]"
+                    />
+                    <span className="font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
+                      共 {filteredPcFiles.length} 个最近学习文件
+                    </span>
+                  </div>
+
+                  <div className="max-h-60 overflow-y-auto border border-[var(--zsb-border)] divide-y divide-[var(--zsb-border)] bg-[var(--zsb-surface)]/70">
+                    {filteredPcFiles.map((item) => (
+                      <div
+                        key={item.path}
+                        className="px-3 py-2 flex items-center justify-between gap-2 hover:bg-[var(--zsb-surface-soft)]/80"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] font-medium text-[var(--zsb-ink)] truncate">{item.name}</div>
+                          <div className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)] flex flex-wrap items-center gap-2">
+                            <span className="uppercase text-[var(--zsb-accent)]">{item.ext}</span>
+                            <span>{formatBytes(item.size_bytes)}</span>
+                            <span>{item.source_hint}</span>
+                            <span>{formatDateTime(item.modified_ms)}</span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => void handleImportPcFile(item)}
+                          disabled={Boolean(busyMsg)}
+                          className="zsb-btn-soft px-2.5 py-1 text-[11.5px] shrink-0"
+                        >
+                          解析预览
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      )}
+
+      {/* 状态提示条 */}
+      {busyMsg && (
+        <div className="px-3 py-2 rounded-[4px] border border-[var(--zsb-accent)]/40 bg-[var(--zsb-accent-soft)] text-[12px] text-[var(--zsb-ink)] inline-flex items-center gap-2">
+          <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--zsb-accent)]" />
+          <span>{busyMsg}</span>
+        </div>
+      )}
+
+      {errorMsg && (
+        <div className="px-3 py-2 rounded-[4px] border border-[var(--zsb-coral)]/50 bg-[var(--zsb-coral-soft)] text-[12px] text-[var(--zsb-coral)] flex items-start gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {zsbJsonHandledMsg && (
+        <div className="px-3.5 py-2.5 rounded-[4px] border border-[var(--zsb-sage)]/50 bg-[var(--zsb-sage)]/12 text-[12.5px] text-[var(--zsb-ink)] flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-[var(--zsb-sage)] shrink-0" />
+          <span>{zsbJsonHandledMsg}</span>
+        </div>
+      )}
+
+      {/* 入库成功回执 */}
+      {commitResult && (
+        <div className="p-4 rounded-[4px] border border-[var(--zsb-sage)]/50 bg-[var(--zsb-sage)]/10 space-y-2.5">
+          <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[var(--zsb-ink)]">
+            <CheckCircle2 className="w-4 h-4 text-[var(--zsb-sage)]" />
+            微信资料已成功入库（{commitResult.mode === "offline" ? "本地离线库" : "桌面数据库"}）
+          </div>
+          <div className="flex flex-wrap gap-3 font-mono-index text-[12px] text-[var(--zsb-text-secondary)]">
+            <span>知识笔记 +{commitResult.inserted_notes}</span>
+            <span>FSRS 背卡 +{commitResult.inserted_flashcards}</span>
+            <span>刷题题库 +{commitResult.inserted_questions}</span>
+            {commitResult.skipped_duplicates > 0 && (
+              <span className="text-[var(--zsb-text-muted)]">自动跳过重复 {commitResult.skipped_duplicates}</span>
+            )}
+          </div>
+          {commitResult.warnings.length > 0 && (
+            <div className="text-[11.5px] text-[var(--zsb-warm)]">{commitResult.warnings.join("；")}</div>
+          )}
+          <div className="flex flex-wrap gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => navigate("/practice")}
+              className="zsb-btn-ink px-3 py-1.5 text-[11.5px] inline-flex items-center gap-1"
+            >
+              <BookOpen className="w-3.5 h-3.5" /> 去刷题
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/flashcards")}
+              className="zsb-btn-soft px-3 py-1.5 text-[11.5px] inline-flex items-center gap-1"
+            >
+              <Brain className="w-3.5 h-3.5" /> 去背卡
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate("/knowledge")}
+              className="zsb-btn-soft px-3 py-1.5 text-[11.5px] inline-flex items-center gap-1"
+            >
+              <Network className="w-3.5 h-3.5" /> 看知识图谱笔记
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* 入库前可视化预览与微调工作台 */}
+      {draft && (
+        <div className="border-t border-[var(--zsb-border-strong)] pt-4 space-y-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2.5">
+            <div className="space-y-0.5">
+              <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[var(--zsb-ink)]">
+                <FileText className="w-4 h-4 text-[var(--zsb-accent)]" />
+                <span>拆解预览：{draft.source_name}</span>
+                <span className="font-mono-index text-[10.5px] px-1.5 py-0.5 border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)] text-[var(--zsb-text-secondary)]">
+                  {draft.used_ai ? "AI 增强结果" : "离线规则解析"}
+                </span>
+              </div>
+              <div className="font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
+                已提取 {draft.extracted_char_count} 字 · 已勾选 {selectedCounts.total} 条待入库
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={draft.detected_subject_code}
+                onChange={(e) => handleChangeDraftSubject(e.target.value as WechatSubjectCode)}
+                className="zsb-input px-2.5 py-1 text-[12px]"
+                title="批量调整本次草稿所属科目"
+              >
+                {SUBJECT_OPTIONS.map((s) => (
+                  <option key={s.code} value={s.code}>
+                    归属：{s.label}
+                  </option>
+                ))}
+              </select>
+
+              <button
+                type="button"
+                onClick={() => void handleAiEnhance()}
+                disabled={Boolean(busyMsg)}
+                className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1 border-[var(--zsb-accent)]/50 text-[var(--zsb-accent)]"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                {draft.image_data_url ? "AI OCR 识图拆题" : "AI 智能精拆"}
+              </button>
+            </div>
+          </div>
+
+          {draft.warnings.length > 0 && (
+            <div className="px-3 py-2 rounded-[3px] border border-[var(--zsb-warm)]/40 bg-[var(--zsb-warm)]/10 text-[11.5px] text-[var(--zsb-ink-soft)] space-y-0.5">
+              {draft.warnings.map((w, i) => (
+                <div key={i}>• {w}</div>
+              ))}
+            </div>
+          )}
+
+          {draft.image_data_url && (
+            <div className="flex flex-wrap items-center gap-3 p-2.5 border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/60">
+              <img
+                src={draft.image_data_url}
+                alt={draft.source_name}
+                className="w-20 h-20 object-cover border border-[var(--zsb-border)]"
+              />
+              <div className="text-[12px] text-[var(--zsb-text-secondary)] space-y-1 flex-1 min-w-[180px]">
+                <div className="font-semibold text-[var(--zsb-ink)] inline-flex items-center gap-1">
+                  <ImageIcon className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                  已载入微信图片/截图
+                </div>
+                <div>可点击上方「AI OCR 识图拆题」自动提取文字与题目，或直接作为图卡笔记入库归档。</div>
+              </div>
+            </div>
+          )}
+
+          {/* 三类产物切换条 */}
+          <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
+            {(
+              [
+                ["questions", `刷题题目 (${selectedCounts.questions}/${draft.questions.length})`],
+                ["flashcards", `FSRS 背卡 (${selectedCounts.flashcards}/${draft.flashcards.length})`],
+                ["notes", `知识笔记 (${selectedCounts.notes}/${draft.notes.length})`],
+              ] as const
+            ).map(([bucket, label]) => (
+              <button
+                key={bucket}
+                type="button"
+                onClick={() => setPreviewBucket(bucket)}
+                className={`px-2.5 py-1 rounded-[3px] border transition ${
+                  previewBucket === bucket
+                    ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] border-[var(--zsb-ink)] font-semibold"
+                    : "bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)] border-[var(--zsb-border)]"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          {/* 列表明细（可勾选微调） */}
+          <div className="max-h-72 overflow-y-auto space-y-2 pr-1">
+            {previewBucket === "questions" &&
+              (draft.questions.length === 0 ? (
+                <div className="text-[12px] text-[var(--zsb-text-muted)] py-3">
+                  未在文本中识别到标准编号题目（可尝试点击「AI 智能精拆」或查看知识笔记/背卡）。
+                </div>
+              ) : (
+                draft.questions.map((q) => (
+                  <label
+                    key={q.temp_id}
+                    className="flex items-start gap-2.5 p-2.5 border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/80 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={q.selected}
+                      onChange={(e) =>
+                        setDraft((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                questions: prev.questions.map((item) =>
+                                  item.temp_id === q.temp_id ? { ...item, selected: e.target.checked } : item
+                                ),
+                              }
+                            : prev
+                        )
+                      }
+                      className="mt-1"
+                    />
+                    <div className="min-w-0 flex-1 space-y-1 text-[12px]">
+                      <div className="font-medium text-[var(--zsb-ink)] whitespace-pre-wrap">{q.stem_md}</div>
+                      {q.options_json && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-[var(--zsb-text-secondary)]">
+                          {Object.entries(q.options_json).map(([k, v]) => (
+                            <div key={k} className="truncate">
+                              <strong className="font-mono-index">{k}.</strong> {v}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                      <div className="font-mono-index text-[10.5px] text-[var(--zsb-sage)]">
+                        题型：{q.q_type} · 答案：{JSON.stringify(q.answer_json)}
+                      </div>
+                    </div>
+                  </label>
+                ))
+              ))}
+
+            {previewBucket === "flashcards" &&
+              (draft.flashcards.length === 0 ? (
+                <div className="text-[12px] text-[var(--zsb-text-muted)] py-3">
+                  未识别到成对问答/术语背卡（使用「概念：解释」或「Q:/A:」格式可自动拆分）。
+                </div>
+              ) : (
+                draft.flashcards.map((c) => (
+                  <label
+                    key={c.temp_id}
+                    className="flex items-start gap-2.5 p-2.5 border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/80 cursor-pointer"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={c.selected}
+                      onChange={(e) =>
+                        setDraft((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                flashcards: prev.flashcards.map((item) =>
+                                  item.temp_id === c.temp_id ? { ...item, selected: e.target.checked } : item
+                                ),
+                              }
+                            : prev
+                        )
+                      }
+                      className="mt-1"
+                    />
+                    <div className="min-w-0 flex-1 space-y-1 text-[12px]">
+                      <div className="font-semibold text-[var(--zsb-ink)]">{c.front_md}</div>
+                      <div className="text-[var(--zsb-text-secondary)] whitespace-pre-wrap">{c.back_md}</div>
+                    </div>
+                  </label>
+                ))
+              ))}
+
+            {previewBucket === "notes" &&
+              draft.notes.map((n) => (
+                <div
+                  key={n.temp_id}
+                  className="flex items-start gap-2.5 p-2.5 border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/80"
+                >
+                  <input
+                    type="checkbox"
+                    checked={n.selected}
+                    onChange={(e) =>
+                      setDraft((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              notes: prev.notes.map((item) =>
+                                item.temp_id === n.temp_id ? { ...item, selected: e.target.checked } : item
+                              ),
+                            }
+                          : prev
+                      )
+                    }
+                    className="mt-1.5"
+                  />
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <input
+                      type="text"
+                      value={n.title}
+                      onChange={(e) =>
+                        setDraft((prev) =>
+                          prev
+                            ? {
+                                ...prev,
+                                notes: prev.notes.map((item) =>
+                                  item.temp_id === n.temp_id ? { ...item, title: e.target.value } : item
+                                ),
+                              }
+                            : prev
+                        )
+                      }
+                      className="zsb-input w-full px-2 py-1 text-[12.5px] font-semibold"
+                    />
+                    <div className="text-[11.5px] text-[var(--zsb-text-secondary)] line-clamp-4 whitespace-pre-wrap">
+                      {n.raw_text_md}
+                    </div>
+                  </div>
+                </div>
+              ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => setDraft(null)}
+              className="zsb-btn-soft px-3 py-1.5 text-[12px]"
+            >
+              取消本次预览
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleCommit()}
+              disabled={selectedCounts.total === 0 || Boolean(busyMsg)}
+              className="zsb-btn-ink px-4 py-2 text-[12.5px] inline-flex items-center gap-1.5 disabled:opacity-50"
+            >
+              <Check className="w-4 h-4" />
+              确认入库（{selectedCounts.total} 条，自动去重）
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

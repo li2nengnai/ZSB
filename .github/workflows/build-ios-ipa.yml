@@ -174,6 +174,7 @@ jobs:
           fi
 
           # Enable iOS Local Network permission & LAN HTTP ATS exception for desktop LAN sync
+          # Document types / file sharing let WeChat "Open in other app" hand files to ZSB Studio.
           python3 - "$APP_PATH/Info.plist" <<'PY'
           import plistlib, sys
           from pathlib import Path
@@ -185,6 +186,45 @@ jobs:
           data["NSLocalNetworkUsageDescription"] = (
               "ZSB Studio 需要访问本地局域网，用于与同一 Wi-Fi 下的电脑端同步备考进度与题库数据。"
           )
+          data["LSSupportsOpeningDocumentsInPlace"] = True
+          data["UIFileSharingEnabled"] = True
+          data["CFBundleDocumentTypes"] = [
+              {
+                  "CFBundleTypeName": "PDF Document",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["com.adobe.pdf"],
+              },
+              {
+                  "CFBundleTypeName": "Word DOCX Document",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["org.openxmlformats.wordprocessingml.document"],
+              },
+              {
+                  "CFBundleTypeName": "Plain Text Document",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["public.plain-text"],
+              },
+              {
+                  "CFBundleTypeName": "Markdown Document",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["net.daringfireball.markdown"],
+              },
+              {
+                  "CFBundleTypeName": "JSON / ZSB Package",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["public.json"],
+              },
+              {
+                  "CFBundleTypeName": "Excel XLSX Document",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["org.openxmlformats.spreadsheetml.sheet"],
+              },
+              {
+                  "CFBundleTypeName": "Image",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["public.image"],
+              },
+          ]
           p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_BINARY))
           PY
 

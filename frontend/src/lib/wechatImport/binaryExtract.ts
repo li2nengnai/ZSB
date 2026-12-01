@@ -1,0 +1,443 @@
+import type { ExtractedBinaryDocument } from "./types";
+
+const MAX_INFLATED_BYTES = 10 * 1024 * 1024;
+const utf8 = new TextDecoder();
+const latin1 = new TextDecoder("latin1");
+const imageTypes: Record<string, string> = {
+  png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", heic: "image/heic",
+};
+
+export async function extractFromFile(
+  file: File | { name: string; bytes: Uint8Array; mime?: string },
+): Promise<ExtractedBinaryDocument> {
+  const name = file.name;
+  const ext = name.toLowerCase().split(".").pop() ?? "";
+  const result: ExtractedBinaryDocument = { kind: "text", file_name: name, ext, text: "", warnings: [] };
+  try {
+    const bytes = "bytes" in file && file.bytes instanceof Uint8Array ? file.bytes
+      : new Uint8Array(await (file as File).arrayBuffer());
+    if (Object.prototype.hasOwnProperty.call(imageTypes, ext)) {
+      let binary = "";
+      for (let offset = 0; offset < bytes.length; offset += 8192) {
+        binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+      }
+      return { ...result, kind: "image", image_data_url: `data:${imageTypes[ext]};base64,${btoa(binary)}` };
+    }
+    if (ext === "docx") {
+      result.text = await extractDocx(bytes);
+    } else if (ext === "pdf") {
+      result.text = await extractPdf(bytes, result.warnings);
+    } else if (/^(txt|md|csv|html?|json)$/.test(ext)) {
+      result.text = decodeText(bytes).replace(/\r\n?/g, "\n");
+      if (/^html?$/.test(ext)) result.text = htmlText(result.text);
+      if (ext === "json" && isZsbPackage(result.text)) result.kind = "zsb_json";
+      else if (name.toLowerCase().endsWith(".zsb.json")) result.warnings.push("文件不符合 .zsb.json 题库包格式，已按文本读取。");
+    } else {
+      result.warnings.push(`不支持的文件类型：${ext || name}`);
+      return result;
+    }
+    if (!result.text.trim() && result.warnings.length === 0) result.warnings.push("文件没有可提取的文本。");
+  } catch (error) {
+    result.warnings.push(`无法读取 ${name}：${error instanceof Error ? error.message : String(error)}`);
+  }
+  return result;
+}
+
+function decodeText(bytes: Uint8Array) {
+  const text = utf8.decode(bytes);
+  if (!text.includes("\ufffd")) return text;
+  try {
+    return new TextDecoder("gb18030", { fatal: true }).decode(bytes);
+  } catch {
+    return text;
+  }
+}
+
+const entities: Record<string, string> = {
+  amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "–", mdash: "—", middot: "·", hellip: "…",
+  lsquo: "‘", rsquo: "’", ldquo: "“", rdquo: "”", times: "×", divide: "÷", le: "≤", ge: "≥", infin: "∞",
+};
+
+function decodeEntities(text: string) {
+  return text.replace(/&(#x[\da-f]+|#\d+|[a-z]+);/gi, (entity, name: string) => {
+    if (name[0] !== "#") return Object.prototype.hasOwnProperty.call(entities, name) ? entities[name] : entity;
+    const code = /^#x/i.test(name) ? parseInt(name.slice(2), 16) : Number(name.slice(1));
+    return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : "�";
+  });
+}
+
+function htmlText(html: string) {
+  return decodeEntities(html
+    .replace(/<!--[\s\S]*?-->|<(head|script|style|template)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, "")
+    .replace(/<\/?(?:br|p|div|section|article|h[1-6]|li|ul|ol|tr|table|blockquote|pre|hr)\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi, "\n")
+    .replace(/<\/t[dh]\s*>/gi, "\t")
+    .replace(/<!doctype[^>]*>|<\/?[a-z][\w:-]*(?:[^>"']|"[^"]*"|'[^']*')*>/gi, ""))
+    .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function isZsbPackage(text: string) {
+  try {
+    const value = JSON.parse(text);
+    return value?.meta && typeof value.meta.title === "string" && value.meta.title.trim()
+      && (value.schema_version ?? "1.0") === "1.0"
+      && typeof value.exported_at === "string" && Number.isFinite(Date.parse(value.exported_at));
+  } catch {
+    return false;
+  }
+}
+
+async function extractDocx(bytes: Uint8Array) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const u16 = (at: number) => view.getUint16(at, true);
+  const u32 = (at: number) => view.getUint32(at, true);
+  let end = bytes.length - 22;
+  while (end >= Math.max(0, bytes.length - 22 - 65535)) {
+    if (u32(end) === 0x06054b50 && end + 22 + u16(end + 20) === bytes.length) break;
+    end--;
+  }
+  if (end < Math.max(0, bytes.length - 22 - 65535)) throw new Error("DOCX ZIP 目录缺失");
+  const entries = u16(end + 10);
+  const centralStart = u32(end + 16);
+  const centralEnd = centralStart + u32(end + 12);
+  if (u16(end + 4) || u16(end + 6) || u16(end + 8) !== entries || centralEnd > end) {
+    throw new Error("DOCX ZIP 中央目录无效");
+  }
+  let at = centralStart;
+  for (let entry = 0; entry < entries; entry++) {
+    if (at + 46 > centralEnd || u32(at) !== 0x02014b50) throw new Error("DOCX ZIP 条目无效");
+    const flags = u16(at + 8), method = u16(at + 10), checksum = u32(at + 16);
+    const compressedSize = u32(at + 20), size = u32(at + 24), local = u32(at + 42);
+    const nameEnd = at + 46 + u16(at + 28);
+    const name = utf8.decode(bytes.subarray(at + 46, nameEnd));
+    at = nameEnd + u16(at + 30) + u16(at + 32);
+    if (at > centralEnd) throw new Error("DOCX ZIP 条目越界");
+    if (name !== "word/document.xml") continue;
+    if (size > MAX_INFLATED_BYTES) throw new Error("DOCX 解压超过 10 MB 上限");
+    if (flags & 1 || local + 30 > centralStart || u32(local) !== 0x04034b50 || method !== u16(local + 8)) {
+      throw new Error("DOCX ZIP 本地条目无效或已加密");
+    }
+    const start = local + 30 + u16(local + 26) + u16(local + 28);
+    if (start + compressedSize > centralStart) throw new Error("DOCX ZIP 数据越界");
+    const compressed = bytes.subarray(start, start + compressedSize);
+    if (method !== 0 && method !== 8) throw new Error("DOCX ZIP 压缩方式不受支持");
+    const xml = method === 0 ? compressed : await decompress(compressed, "deflate-raw", size);
+    if (xml.length !== size || crc32(xml) !== checksum) throw new Error("DOCX ZIP 大小或 CRC 校验失败");
+    return wordText(utf8.decode(xml));
+  }
+  throw new Error("DOCX 缺少 word/document.xml");
+}
+
+function crc32(bytes: Uint8Array) {
+  let crc = -1;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+  }
+  return (crc ^ -1) >>> 0;
+}
+
+function wordText(xml: string) {
+  const document = xml.match(/<(?:([\w.-]+):)?document\b/);
+  if (!document) throw new Error("DOCX 文档 XML 无效");
+  const prefix = document[1] ? document[1].replace(/\./g, "\\.") + ":" : "";
+  const token = new RegExp(`<${prefix}t(?:\\s[^>]*)?>([\\s\\S]*?)</${prefix}t\\s*>|<${prefix}(tab|br|cr)\\b[^>]*/>|<(/?)${prefix}(p|tc|tr)\\b[^>]*>`, "g");
+  const lines: string[] = [];
+  const rows: { cells: string[]; paragraphs: string[] }[] = [];
+  let paragraph = "";
+  for (const [, text, control, closing, tag] of xml.matchAll(token)) {
+    const row = rows[rows.length - 1];
+    if (text !== undefined) paragraph += decodeEntities(text);
+    else if (control) paragraph += control === "tab" ? "\t" : "\n";
+    else if (tag === "p" && closing) {
+      (row?.paragraphs ?? lines).push(paragraph);
+      paragraph = "";
+    } else if (tag === "tc" && closing && row) {
+      row.cells.push(row.paragraphs.join("\n"));
+      row.paragraphs.length = 0;
+    } else if (tag === "tr" && !closing) {
+      rows.push({ cells: [], paragraphs: [] });
+    } else if (tag === "tr" && row) {
+      rows.pop();
+      (rows[rows.length - 1]?.paragraphs ?? lines).push(row.cells.join("\t"));
+    }
+  }
+  return lines.join("\n").trim();
+}
+
+async function decompress(bytes: Uint8Array, format: "deflate" | "deflate-raw", limit: number) {
+  let stream: DecompressionStream | undefined;
+  if (typeof DecompressionStream !== "undefined") {
+    try {
+      stream = new DecompressionStream(format);
+    } catch {
+      // Older WebKit versions expose DecompressionStream without deflate-raw.
+    }
+  }
+  if (!stream) return format === "deflate" ? inflateZlib(bytes, limit) : inflateRaw(bytes, limit);
+  const reader = new Blob([Uint8Array.from(bytes)]).stream().pipeThrough(stream).getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (true) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    size += value.length;
+    if (size > limit) {
+      await reader.cancel();
+      throw new Error("解压超过允许的大小（最多 10 MB）");
+    }
+    chunks.push(value);
+  }
+  const output = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    output.set(chunk, offset);
+    offset += chunk.length;
+  }
+  return output;
+}
+
+function inflateZlib(bytes: Uint8Array, limit: number) {
+  const header = (bytes[0] << 8) | bytes[1];
+  if (bytes.length < 6 || (bytes[0] & 15) !== 8 || (bytes[0] >> 4) > 7 || header % 31 || (bytes[1] & 32)) {
+    throw new Error("无效的 zlib 流");
+  }
+  const output = inflateRaw(bytes.subarray(2, -4), limit);
+  let a = 1, b = 0;
+  for (const value of output) {
+    a = (a + value) % 65521;
+    b = (b + a) % 65521;
+  }
+  const checksum = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(bytes.length - 4);
+  if (((b << 16 | a) >>> 0) !== checksum) throw new Error("zlib 校验失败");
+  return output;
+}
+
+const lengthBases = [3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 15, 17, 19, 23, 27, 31, 35, 43, 51, 59, 67, 83, 99, 115, 131, 163, 195, 227, 258];
+const codeLengthOrder = [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15];
+
+function huffman(lengths: number[]) {
+  const counts = Array<number>(16).fill(0);
+  for (const length of lengths) if (length) counts[length]++;
+  const first = counts.map(() => 0);
+  for (let bits = 1; bits <= 15; bits++) {
+    first[bits] = (first[bits - 1] + counts[bits - 1]) << 1;
+    if (first[bits] + counts[bits] > 1 << bits) throw new Error("无效的 DEFLATE Huffman 树");
+  }
+  const codes = new Map<number, number>();
+  lengths.forEach((length, symbol) => {
+    if (length) codes.set((1 << length) | first[length]++, symbol);
+  });
+  return codes;
+}
+
+const fixedLiterals = huffman(Array.from({ length: 288 }, (_, symbol) => symbol < 144 ? 8 : symbol < 256 ? 9 : symbol < 280 ? 7 : 8));
+const fixedDistances = huffman(Array<number>(32).fill(5));
+
+function inflateRaw(bytes: Uint8Array, limit: number) {
+  let offset = 0, pending = 0, available = 0, size = 0;
+  let output = new Uint8Array(Math.min(limit, 4096));
+  function read(bits: number) {
+    while (available < bits) {
+      if (offset >= bytes.length) throw new Error("DEFLATE 数据截断");
+      pending |= bytes[offset++] << available;
+      available += 8;
+    }
+    const value = pending & ((1 << bits) - 1);
+    pending >>>= bits;
+    available -= bits;
+    return value;
+  }
+  function symbol(tree: Map<number, number>) {
+    let code = 1;
+    for (let bits = 1; bits <= 15; bits++) {
+      code = (code << 1) | read(1);
+      const value = tree.get(code);
+      if (value !== undefined) return value;
+    }
+    throw new Error("无效的 DEFLATE Huffman 编码");
+  }
+  function reserve(length: number) {
+    if (size + length > limit) throw new Error("解压超过允许的大小（最多 10 MB）");
+    if (size + length <= output.length) return;
+    const next = new Uint8Array(Math.min(limit, Math.max(size + length, output.length * 2)));
+    next.set(output);
+    output = next;
+  }
+  let last: number;
+  do {
+    last = read(1);
+    const type = read(2);
+    if (type === 0) {
+      read(available % 8);
+      const length = read(16);
+      if ((length ^ 0xffff) !== read(16)) throw new Error("无效的 DEFLATE 数据块长度");
+      reserve(length);
+      for (let i = 0; i < length; i++) output[size++] = read(8);
+      continue;
+    }
+    if (type === 3) throw new Error("不支持的 DEFLATE 数据块");
+    let literals = fixedLiterals, distances = fixedDistances;
+    if (type === 2) {
+      const literalCount = read(5) + 257, distanceCount = read(5) + 1, codeCount = read(4) + 4;
+      const alphabet = Array<number>(19).fill(0);
+      for (let i = 0; i < codeCount; i++) alphabet[codeLengthOrder[i]] = read(3);
+      const tree = huffman(alphabet);
+      const lengths: number[] = [];
+      while (lengths.length < literalCount + distanceCount) {
+        const code = symbol(tree);
+        if (code < 16) lengths.push(code);
+        else {
+          const previous = code === 16 ? lengths[lengths.length - 1] : 0;
+          const repeat = code === 18 ? 11 + read(7) : 3 + read(code === 16 ? 2 : 3);
+          if (previous === undefined || lengths.length + repeat > literalCount + distanceCount) {
+            throw new Error("无效的 DEFLATE 重复编码");
+          }
+          for (let i = 0; i < repeat; i++) lengths.push(previous);
+        }
+      }
+      literals = huffman(lengths.slice(0, literalCount));
+      distances = huffman(lengths.slice(literalCount));
+    }
+    while (true) {
+      const code = symbol(literals);
+      if (code === 256) break;
+      if (code < 256) {
+        reserve(1);
+        output[size++] = code;
+        continue;
+      }
+      const index = code - 257;
+      if (index >= lengthBases.length) throw new Error("无效的 DEFLATE 长度编码");
+      const length = lengthBases[index] + read(index === 28 ? 0 : Math.max(0, (index >> 2) - 1));
+      const distanceCode = symbol(distances);
+      if (distanceCode > 29) throw new Error("无效的 DEFLATE 距离编码");
+      const extra = Math.max(0, (distanceCode >> 1) - 1);
+      const distance = (distanceCode < 4 ? distanceCode : ((2 + (distanceCode & 1)) << extra)) + 1 + read(extra);
+      if (distance > size) throw new Error("无效的 DEFLATE 回溯距离");
+      reserve(length);
+      for (let i = 0; i < length; i++, size++) output[size] = output[size - distance];
+    }
+  } while (!last);
+  return output.subarray(0, size);
+}
+
+async function extractPdf(bytes: Uint8Array, warnings: string[]) {
+  const pdf = latin1.decode(bytes);
+  if (!pdf.startsWith("%PDF-")) throw new Error("PDF 文件头无效");
+  const streams = /\b\d+\s+\d+\s+obj\s*(<<(?:(?!\bendobj\b)[\s\S])*?>>)\s*stream(?:\r\n|\n|\r)/g;
+  const pages: string[] = [];
+  let remaining = MAX_INFLATED_BYTES;
+  let unreadable = false;
+  for (let match = streams.exec(pdf); match; match = streams.exec(pdf)) {
+    const [, dictionary] = match;
+    const start = streams.lastIndex;
+    const length = dictionary.match(/\/Length\s+(\d+)\b(?!\s+\d+\s+R)/)?.[1];
+    let end = length === undefined ? -1 : start + Number(length);
+    if (end < start || !/^\s*endstream\b/.test(pdf.slice(end, end + 32))) {
+      end = pdf.indexOf("endstream", start);
+      if (end === -1) { unreadable = true; break; }
+      if (bytes[end - 1] === 10) end--;
+      if (bytes[end - 1] === 13) end--;
+    }
+    streams.lastIndex = end;
+    if (/\/Subtype\s*\/Image\b|\/Type\s*\/(?:ObjStm|XRef)\b/.test(dictionary)) continue;
+    const filter = dictionary.match(/\/Filter\s*(\[[^\]]*\]|\/\w+)/)?.[1];
+    if (filter && !/^(?:\[\s*)?\/(?:FlateDecode|Fl)(?:\s*\])?$/.test(filter)) {
+      unreadable = true;
+      continue;
+    }
+    try {
+      const raw = bytes.subarray(start, end);
+      const content = filter ? await decompress(raw, "deflate", remaining) : raw;
+      if (content.length > remaining) throw new Error("PDF 文本流超过 10 MB 上限");
+      remaining -= content.length;
+      const text = pdfText(latin1.decode(content), content);
+      if (text) pages.push(text);
+    } catch {
+      unreadable = true;
+    }
+  }
+  if (unreadable) warnings.push("部分 PDF 内容流无法解析，原因可能是压缩格式不受支持、文件损坏或超过 10 MB 上限。");
+  if (!pages.length) warnings.push("PDF 未提取到文字，可能是扫描版或使用了自定义字体编码。可将页面转为图片后启用 AI OCR。");
+  return pages.join("\n\n");
+}
+
+function pdfText(stream: string, bytes: Uint8Array) {
+  const tokens = /%[^\r\n]*|\s+|\/[^\s()[\]<>/%]+|<[^<>]*>|<<|>>|[()[\]<>'"]|[^\s()[\]<>/%'"]+|[/%]/g;
+  const lines: string[] = [];
+  let inText = false, line = "", operand: string | undefined;
+  let pieces: string[] | undefined;
+  function newLine() {
+    if (line.trim()) lines.push(line.trim());
+    line = "";
+  }
+  for (let match = tokens.exec(stream); match; match = tokens.exec(stream)) {
+    const token = match[0];
+    if (/^[%\s]/.test(token)) continue;
+    if (token === "(") {
+      const literal = pdfLiteral(bytes, tokens.lastIndex);
+      tokens.lastIndex = literal.end;
+      if (inText) operand = pdfString(literal.bytes);
+    } else if (token.startsWith("<") && token.endsWith(">") && /^<[\da-f\s]*>$/i.test(token)) {
+      if (inText) {
+        const hex = token.slice(1, -1).replace(/\s/g, "");
+        operand = pdfString(Uint8Array.from((hex.length % 2 ? hex + "0" : hex).match(/../g) ?? [], (pair) => parseInt(pair, 16)));
+      }
+    } else if (token === "BT") {
+      inText = true;
+      operand = undefined;
+      pieces = undefined;
+    } else if (inText) {
+      if (token === "[") pieces = [];
+      else if (token === "ET") { newLine(); inText = false; }
+      else if (token === "TJ") {
+        line += pieces?.join("") ?? "";
+        pieces = undefined;
+      }
+      else if (token === "Tj" || token === "'" || token === '"') {
+        if (token !== "Tj") newLine();
+        line += operand ?? "";
+      } else if (/^(T\*|Td|TD|Tm)$/.test(token)) newLine();
+      else if (pieces && /^-\d+(?:\.\d+)?$/.test(token) && Number(token) <= -120) pieces.push(" ");
+      if (token !== "]") operand = undefined;
+    }
+    if (pieces && operand !== undefined) {
+      pieces.push(operand);
+      operand = undefined;
+    }
+  }
+  return lines.join("\n");
+}
+
+function pdfLiteral(input: Uint8Array, start: number) {
+  const bytes: number[] = [];
+  let depth = 1, end = start;
+  while (end < input.length && depth) {
+    const byte = input[end++];
+    if (byte === 92) {
+      const escaped = input[end++];
+      if (escaped === 10 || escaped === 13) {
+        if (escaped === 13 && input[end] === 10) end++;
+      } else if (escaped >= 48 && escaped <= 55) {
+        let octal = escaped - 48;
+        for (let digit = 1; digit < 3 && input[end] >= 48 && input[end] <= 55; digit++) octal = octal * 8 + input[end++] - 48;
+        bytes.push(octal & 255);
+      } else {
+        const control = "nrtbf".indexOf(String.fromCharCode(escaped));
+        bytes.push(control === -1 ? escaped : [10, 13, 9, 8, 12][control]);
+      }
+    } else {
+      if (byte === 40) depth++;
+      if (byte === 41) depth--;
+      if (depth) bytes.push(byte);
+    }
+  }
+  return { bytes: Uint8Array.from(bytes), end };
+}
+
+function pdfString(bytes: Uint8Array) {
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
+  let text = "";
+  for (const byte of bytes) text += String.fromCharCode(byte);
+  return text;
+}
