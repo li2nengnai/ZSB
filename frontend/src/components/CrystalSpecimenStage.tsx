@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import {
+  addSculpturalLights,
   buildCrystalSculpture,
   createCirclePoints,
   getSketchColors,
@@ -78,6 +79,7 @@ export function CrystalSpecimenStage({
     const h = host.clientHeight || 176;
 
     const scene = new THREE.Scene();
+    const lightRig = addSculpturalLights(scene, liveRef.current.isDark);
     const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 60);
     camera.position.set(0, 0.48, 5.4);
     camera.lookAt(0, 0, 0);
@@ -129,6 +131,10 @@ export function CrystalSpecimenStage({
 
     const dom = renderer.domElement;
     dom.style.cursor = "grab";
+    dom.style.touchAction = "none";
+
+    let velYaw = 0;
+    let velPitch = 0;
 
     const onEnter = () => {
       hovered = true;
@@ -142,12 +148,18 @@ export function CrystalSpecimenStage({
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
+      velYaw = 0;
+      velPitch = 0;
       dom.style.cursor = "grabbing";
     };
     const onMove = (e: PointerEvent) => {
       if (!dragging) return;
-      targetYaw += (e.clientX - lastX) * 0.012;
-      targetPitch = Math.max(-0.85, Math.min(0.85, targetPitch + (e.clientY - lastY) * 0.01));
+      const dx = (e.clientX - lastX) * 0.012;
+      const dy = (e.clientY - lastY) * 0.01;
+      targetYaw += dx;
+      targetPitch = Math.max(-1.25, Math.min(1.25, targetPitch + dy));
+      velYaw = dx;
+      velPitch = dy;
       lastX = e.clientX;
       lastY = e.clientY;
     };
@@ -224,6 +236,7 @@ export function CrystalSpecimenStage({
       if (live.isDark !== lastDark) {
         lastDark = live.isDark;
         const c = getSketchColors(live.isDark);
+        lightRig.setTheme(live.isDark);
         sculpture.setTheme(live.isDark);
         baseMat.color.setHex(c.guide);
       }
@@ -233,8 +246,16 @@ export function CrystalSpecimenStage({
       }
       const p = pulseRef.current;
 
-      if (!dragging && !prefersReducedMotion) {
-        targetYaw += dt * (hovered ? 0.28 : 0.14) * (1 + p * 2.6);
+      if (!dragging) {
+        if (Math.abs(velYaw) > 0.0004 || Math.abs(velPitch) > 0.0004) {
+          targetYaw += velYaw;
+          targetPitch = Math.max(-1.25, Math.min(1.25, targetPitch + velPitch));
+          const damp = Math.exp(-dt * 5.2);
+          velYaw *= damp;
+          velPitch *= damp;
+        } else if (!prefersReducedMotion) {
+          targetYaw += dt * (hovered ? 0.28 : 0.14) * (1 + p * 2.6);
+        }
       }
       userYaw += (targetYaw - userYaw) * Math.min(1, dt * 8);
       userPitch += (targetPitch - userPitch) * Math.min(1, dt * 8);
@@ -273,6 +294,7 @@ export function CrystalSpecimenStage({
         host.removeChild(dom);
       }
       sculpture.dispose();
+      lightRig.dispose();
       baseGeo.dispose();
       baseMat.dispose();
     };

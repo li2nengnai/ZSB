@@ -1,5 +1,11 @@
 import type { LocalWechatFileEntry, PendingOpenFilePayload } from "./wechatImport/types";
 
+export interface DesktopWechatRootInfo {
+  path: string;
+  source_hint: string;
+  exists: boolean;
+}
+
 interface TauriInternalsLike {
   invoke?: <T = unknown>(cmd: string, args?: Record<string, unknown>) => Promise<T>;
 }
@@ -45,6 +51,38 @@ export async function readLocalImportFile(path: string): Promise<PendingOpenFile
     throw new Error("当前运行在浏览器模式，请直接使用文件选择器导入");
   }
   return invoke<PendingOpenFilePayload>("read_local_import_file", { path });
+}
+
+export async function getDesktopWechatRoots(): Promise<DesktopWechatRootInfo[]> {
+  const invoke = getTauriInvoke();
+  if (!invoke) return [];
+  try {
+    const roots = await invoke<DesktopWechatRootInfo[]>("get_desktop_wechat_roots");
+    return Array.isArray(roots) ? roots : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function readLocalImportFilesBatch(paths: string[]): Promise<PendingOpenFilePayload[]> {
+  const invoke = getTauriInvoke();
+  if (!invoke || paths.length === 0) return [];
+  const batch = paths.slice(0, 20);
+  try {
+    const files = await invoke<PendingOpenFilePayload[]>("read_local_import_files_batch", { paths: batch });
+    return Array.isArray(files) ? files : [];
+  } catch {
+    // Older desktop builds expose only the single-file command.
+    const files: PendingOpenFilePayload[] = [];
+    for (const path of batch) {
+      try {
+        files.push(await readLocalImportFile(path));
+      } catch {
+        // Match the native batch command's treatment of unreadable files.
+      }
+    }
+    return files;
+  }
 }
 
 export function payloadToFile(payload: PendingOpenFilePayload): File {

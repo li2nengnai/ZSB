@@ -279,6 +279,16 @@ def validate_release_pipeline(errors: list[str]) -> None:
         if forbidden in text:
             errors.append(f"{WORKFLOW_REL}: third-party release action is not allowed: {forbidden}")
 
+    for windows_only in (
+        "ZSB-Studio-windows-setup.exe",
+        "windows-update-manifest.json",
+        "windows-latest",
+    ):
+        if windows_only in text:
+            errors.append(
+                f"{WORKFLOW_REL}: iOS workflow must not touch Windows release assets: {windows_only}"
+            )
+
     release_errors = [
         error
         for error in errors

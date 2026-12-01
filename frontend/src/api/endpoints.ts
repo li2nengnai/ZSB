@@ -1,4 +1,4 @@
-import { API_ORIGIN, apiFetch, ApiClientError, isStandaloneOfflineMode } from "./client";
+import { API_ORIGIN, apiFetch, ApiClientError, isStandaloneOfflineMode, setAutoOfflineFallback } from "./client";
 import { offlineApi } from "@/lib/offlineEngine";
 import type {
   AdmissionSchoolOut,
@@ -526,11 +526,31 @@ const httpApi = {
   },
 };
 
+function isNetworkError(error: unknown): boolean {
+  if (error instanceof ApiClientError) return false;
+  return error instanceof TypeError || (error instanceof Error &&
+    /failed to fetch|fetch failed|network\s*error|load failed|connection refused|econnrefused/i.test(error.message));
+}
+
 export const api: typeof httpApi = new Proxy(httpApi, {
   get(target, prop, receiver) {
-    if (isStandaloneOfflineMode() && prop in offlineApi) {
-      return Reflect.get(offlineApi, prop, offlineApi);
+    const remote = Reflect.get(target, prop, receiver);
+    if (!Object.hasOwn(offlineApi, prop)) return remote;
+    const offline = Reflect.get(offlineApi, prop, offlineApi);
+    if (typeof remote !== "function" || typeof offline !== "function") {
+      return isStandaloneOfflineMode() ? offline : remote;
     }
-    return Reflect.get(target, prop, receiver);
+
+    return (...args: unknown[]) => {
+      if (isStandaloneOfflineMode()) return offline(...args);
+
+      const result = remote(...args);
+      if (!(result instanceof Promise)) return result;
+      return result.catch((error: unknown) => {
+        if (!isNetworkError(error)) throw error;
+        setAutoOfflineFallback(true);
+        return offline(...args);
+      });
+    };
   },
 });

@@ -1,9 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import * as THREE from "three";
-import { ArrowRight, Brain, Flame, Network, Play } from "lucide-react";
+import {
+  Brain,
+  ClipboardCheck,
+  FileUp,
+  Flame,
+  GraduationCap,
+  Network,
+  Play,
+  Target,
+} from "lucide-react";
 import type { ExamProfile, SubjectSummary } from "@/api/types";
 import {
+  addSculpturalLights,
   buildCrystalSculpture,
   createCirclePoints,
   getSketchColors,
@@ -39,16 +49,55 @@ interface WorkbenchEdgeSpec {
   primary?: boolean;
 }
 
-const NEUTRAL_PALETTE: CrystalPalette = {
-  shellLight: 0xefe8d8,
-  shellDark: 0x131618,
-  coreLight: 0x2c221a,
-  coreDark: 0xe8e1d4,
-  edgeLight: 0x2c221a,
-  edgeDark: 0xe8e1d4,
-  accentHexLight: "#2C221A",
-  accentHexDark: "#E8E1D4",
-};
+function makeMineralPalette(
+  shellLight: number,
+  shellDark: number,
+  coreLight: number,
+  coreDark: number,
+  accentHexLight: string,
+  accentHexDark: string
+): CrystalPalette {
+  return {
+    shellLight,
+    shellDark,
+    coreLight,
+    coreDark,
+    edgeLight: 0x2c221a,
+    edgeDark: 0xe8e1d4,
+    accentHexLight,
+    accentHexDark,
+  };
+}
+
+const CORE_PALETTE = makeMineralPalette(0xf6eee0, 0x2a2422, 0xb53b2e, 0xe8705e, "#B53B2E", "#E8705E");
+const MATH_PALETTE = makeMineralPalette(0xe8f0ea, 0x1d2b28, 0x226655, 0x5ed6b7, "#226655", "#5ED6B7");
+const IT_PALETTE = makeMineralPalette(0xe7eff4, 0x1b2731, 0x2b6e8a, 0x6ec9ea, "#2B6E8A", "#6EC9EA");
+const POLITICS_PALETTE = makeMineralPalette(0xf4eae4, 0x2d2120, 0xa63a2d, 0xe06d5a, "#A63A2D", "#E06D5A");
+const ENGLISH_PALETTE = makeMineralPalette(0xf4eee0, 0x2c261d, 0x8f5a2b, 0xe4b26b, "#8F5A2B", "#E4B26B");
+const AMETHYST_PALETTE = makeMineralPalette(0xeeeaf4, 0x262233, 0x665292, 0xbca8e8, "#665292", "#BCA8E8");
+const CRIMSON_PALETTE = makeMineralPalette(0xf6e9ec, 0x311e24, 0xc93b57, 0xf4607b, "#C93B57", "#F4607B");
+const AMBER_PALETTE = makeMineralPalette(0xf5efe2, 0x2e271c, 0xc27a1e, 0xefa546, "#C27A1E", "#EFA546");
+const TEAL_PALETTE = makeMineralPalette(0xe8f1ee, 0x1d2a29, 0x46736a, 0x8cc2b7, "#46736A", "#8CC2B7");
+
+interface BranchActionSpec {
+  slot: number;
+  label: string;
+  targetNodeId: WorkbenchNodeId;
+  route: string;
+  colorLight: number;
+  colorDark: number;
+  accentCss: string;
+  badgeText?: string;
+  iconKey: "play" | "network" | "brain" | "flame" | "target" | "mock" | "wechat" | "policy";
+}
+
+// 4 条真三维螺旋/四面体扩散方向（同时在 X/Y/Z 三个维度立体散开，旋转 360° 具有强空间层次）
+const BRANCH_3D_VECTORS: ReadonlyArray<[number, number, number]> = [
+  [-2.95, 1.85, 1.95],
+  [3.05, 1.65, -1.85],
+  [-2.65, -1.85, -2.05],
+  [2.85, -1.65, 2.1],
+];
 
 const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
@@ -56,82 +105,82 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
     code: "图〇",
     shortTitle: "主核",
     dimSpec: "Ø500 · 考期中枢",
-    annotation: "统摄四科 · 倒计时准绳",
+    annotation: "单击触发 3D 分支扩散 · 全局指挥",
     kind: "core",
     title: "500分考期主核",
     subtitle: "全局指挥 · 倒计时",
     morphology: "core",
     position: [0, 0.35, 0],
-    scale: 1.08,
+    scale: 1.12,
     drawDelay: 0.0,
-    palette: NEUTRAL_PALETTE,
+    palette: CORE_PALETTE,
   },
-  // 内环四科石膏体（甲部：四科考纲）
+  // 内球层四科立体晶雕（甲部：四科考纲，具备明显前后 Z 轴景深）
   {
     id: "math1",
     code: "甲-01",
     shortTitle: "高数",
     dimSpec: "Ø150 · 专业综合",
-    annotation: "双棱穿插 · 极限微积分",
+    annotation: "双棱穿插 · 单击扩散四维备考分支",
     kind: "subject",
     subjectCode: "math1",
     title: "高等数学（一）",
     subtitle: "专业综合 · 150分",
     morphology: "octa",
-    position: [-4.85, 2.05, 1.35],
-    scale: 0.96,
-    drawDelay: 0.14,
-    palette: NEUTRAL_PALETTE,
+    position: [-4.6, 2.15, 2.65],
+    scale: 0.98,
+    drawDelay: 0.12,
+    palette: MATH_PALETTE,
   },
   {
     id: "it_intro",
     code: "甲-02",
     shortTitle: "信息",
     dimSpec: "Ø150 · 专业综合",
-    annotation: "对偶多面 · 信息系统论",
+    annotation: "对偶多面 · 单击扩散四维备考分支",
     kind: "subject",
     subjectCode: "it_intro",
     title: "信息技术概论",
     subtitle: "专业综合 · 150分",
     morphology: "icosa",
-    position: [4.95, 2.0, 1.25],
-    scale: 0.96,
-    drawDelay: 0.2,
-    palette: NEUTRAL_PALETTE,
+    position: [4.85, 2.25, -2.15],
+    scale: 0.98,
+    drawDelay: 0.18,
+    palette: IT_PALETTE,
   },
   {
     id: "politics",
     code: "甲-03",
     shortTitle: "政治",
     dimSpec: "Ø100 · 公共必背",
-    annotation: "方尖圭表 · 纲要脉络",
+    annotation: "方尖圭表 · 单击扩散四维备考分支",
     kind: "subject",
     subjectCode: "politics",
     title: "政治",
     subtitle: "公共必背 · 100分",
     morphology: "obelisk",
-    position: [-4.95, -1.85, 1.35],
-    scale: 0.94,
-    drawDelay: 0.26,
-    palette: NEUTRAL_PALETTE,
+    position: [-4.75, -1.95, -2.35],
+    scale: 0.96,
+    drawDelay: 0.24,
+    palette: POLITICS_PALETTE,
   },
   {
     id: "english",
     code: "甲-04",
     shortTitle: "英语",
     dimSpec: "Ø100 · 公共必考",
-    annotation: "对称双翼 · 词法句构",
+    annotation: "对称双翼 · 单击扩散四维备考分支",
     kind: "subject",
     subjectCode: "english",
     title: "英语",
     subtitle: "公共必考 · 100分",
     morphology: "dodeca",
-    position: [5.0, -1.9, 1.1],
-    scale: 0.92,
-    drawDelay: 0.32,
-    palette: NEUTRAL_PALETTE,
+    position: [4.8, -1.85, 2.55],
+    scale: 0.95,
+    drawDelay: 0.3,
+    palette: ENGLISH_PALETTE,
   },
-  // 外环七大功能模块（乙部：研习闭环）
+  // 外球层七大功能晶雕（乙部：360° 立体星轨分布）
   {
     id: "practice",
     code: "乙-01",
@@ -143,10 +192,10 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
     title: "考场刷题",
     subtitle: "真题演练 · 草稿演算",
     morphology: "prism",
-    position: [-8.1, 2.25, 1.45],
+    position: [-8.3, 2.45, -1.45],
     scale: 0.94,
-    drawDelay: 0.4,
-    palette: NEUTRAL_PALETTE,
+    drawDelay: 0.36,
+    palette: MATH_PALETTE,
   },
   {
     id: "mock",
@@ -159,10 +208,10 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
     title: "500分模考",
     subtitle: "全真限时 · 分项评估",
     morphology: "compass",
-    position: [-0.6, 4.45, -1.85],
-    scale: 0.92,
-    drawDelay: 0.45,
-    palette: NEUTRAL_PALETTE,
+    position: [-0.45, 4.75, -3.65],
+    scale: 0.94,
+    drawDelay: 0.42,
+    palette: POLITICS_PALETTE,
   },
   {
     id: "knowledge",
@@ -175,10 +224,10 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
     title: "3D 知识图谱",
     subtitle: "考纲脉络 · 晶簇星图",
     morphology: "cluster",
-    position: [8.15, 2.15, 1.25],
+    position: [8.2, 2.35, 2.25],
     scale: 0.94,
-    drawDelay: 0.5,
-    palette: NEUTRAL_PALETTE,
+    drawDelay: 0.48,
+    palette: IT_PALETTE,
   },
   {
     id: "flashcards",
@@ -191,10 +240,10 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
     title: "FSRS 背卡",
     subtitle: "抗遗忘 · 3D 翻牌",
     morphology: "deck",
-    position: [0.55, -2.1, 4.05],
-    scale: 0.92,
-    drawDelay: 0.55,
-    palette: NEUTRAL_PALETTE,
+    position: [0.45, -2.45, 5.15],
+    scale: 0.94,
+    drawDelay: 0.54,
+    palette: AMETHYST_PALETTE,
   },
   {
     id: "wrong",
@@ -207,10 +256,10 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
     title: "错题攻克",
     subtitle: "薄弱晶簇 · 根因复盘",
     morphology: "fracture",
-    position: [-7.1, -2.25, 3.3],
-    scale: 0.92,
-    drawDelay: 0.6,
-    palette: NEUTRAL_PALETTE,
+    position: [-7.35, -2.55, 3.85],
+    scale: 0.94,
+    drawDelay: 0.58,
+    palette: CRIMSON_PALETTE,
   },
   {
     id: "ai",
@@ -223,26 +272,26 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
     title: "AI 工坊",
     subtitle: "截图录题 · 批改提效",
     morphology: "relay",
-    position: [7.55, -2.15, -0.35],
-    scale: 0.92,
-    drawDelay: 0.64,
-    palette: NEUTRAL_PALETTE,
+    position: [7.85, -2.35, -3.45],
+    scale: 0.94,
+    drawDelay: 0.62,
+    palette: AMBER_PALETTE,
   },
   {
     id: "share",
     code: "乙-07",
     shortTitle: "共享",
-    dimSpec: "Ø合匣 · 资料流转",
-    annotation: "双台合匣 · 题包互通",
+    dimSpec: "Ø合匣 · 微信导入",
+    annotation: "双台合匣 · 微信资料互通",
     kind: "module",
     route: "/import-export",
     title: "资料共享",
-    subtitle: "晶体胶囊 · 导入导出",
+    subtitle: "微信导入 · 题包互通",
     morphology: "capsule",
-    position: [5.45, 4.55, -3.1],
-    scale: 0.88,
-    drawDelay: 0.68,
-    palette: NEUTRAL_PALETTE,
+    position: [5.45, 4.35, -5.05],
+    scale: 0.9,
+    drawDelay: 0.66,
+    palette: TEAL_PALETTE,
   },
 ];
 
@@ -309,8 +358,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const labelElsRef = useRef<Map<WorkbenchNodeId, HTMLButtonElement>>(new Map());
+  const labelSizesRef = useRef<Map<WorkbenchNodeId, { w: number; h: number }>>(new Map());
   const edgeLabelElsRef = useRef<Map<string, HTMLSpanElement>>(new Map());
-  const subjectRingRef = useRef<HTMLDivElement | null>(null);
+  const branchElsRef = useRef<Map<number, HTMLButtonElement>>(new Map());
   const diveTimerRef = useRef<number | null>(null);
 
   const [hoveredId, setHoveredId] = useState<WorkbenchNodeId | null>(null);
@@ -367,14 +417,120 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     [navigate, setDivingNodeId, setFocusedNodeId]
   );
 
+  const focusedSpec = focusedNodeId ? NODE_BY_ID.get(focusedNodeId) : null;
+  const focusedSubject =
+    focusedSpec?.kind === "subject" && focusedSpec.subjectCode
+      ? subjectByCode.get(focusedSpec.subjectCode)
+      : undefined;
+
+  const activeBranches = useMemo<BranchActionSpec[]>(() => {
+    if (!focusedSpec) return [];
+    if (focusedSpec.kind === "subject") {
+      const qs = focusedSubject ? `?subject=${focusedSubject.id}` : "";
+      return [
+        {
+          slot: 0,
+          label: "考场刷题",
+          targetNodeId: "practice",
+          route: `/practice${qs}`,
+          colorLight: 0x226655,
+          colorDark: 0x5ed6b7,
+          accentCss: "#226655",
+          badgeText: focusedSubject ? `${focusedSubject.question_count}题` : undefined,
+          iconKey: "play",
+        },
+        {
+          slot: 1,
+          label: "3D 图谱",
+          targetNodeId: "knowledge",
+          route: `/knowledge${qs}`,
+          colorLight: 0x2b6e8a,
+          colorDark: 0x6ec9ea,
+          accentCss: "#2B6E8A",
+          iconKey: "network",
+        },
+        {
+          slot: 2,
+          label: "FSRS 背卡",
+          targetNodeId: "flashcards",
+          route: `/flashcards${qs}`,
+          colorLight: 0x665292,
+          colorDark: 0xbca8e8,
+          accentCss: "#665292",
+          badgeText: focusedSubject && focusedSubject.due_card_count > 0 ? `${focusedSubject.due_card_count}` : undefined,
+          iconKey: "brain",
+        },
+        {
+          slot: 3,
+          label: "错题攻克",
+          targetNodeId: "wrong",
+          route: `/wrong-book${qs}`,
+          colorLight: 0xc93b57,
+          colorDark: 0xf4607b,
+          accentCss: "#C93B57",
+          badgeText: focusedSubject && focusedSubject.wrong_count > 0 ? `${focusedSubject.wrong_count}` : undefined,
+          iconKey: "flame",
+        },
+      ];
+    }
+    if (focusedSpec.kind === "core") {
+      return [
+        {
+          slot: 0,
+          label: "30天冲刺",
+          targetNodeId: "core",
+          route: "/plan",
+          colorLight: 0xa63a2d,
+          colorDark: 0xe06d5a,
+          accentCss: "#A63A2D",
+          iconKey: "target",
+        },
+        {
+          slot: 1,
+          label: "500分模考",
+          targetNodeId: "mock",
+          route: "/mock-exam",
+          colorLight: 0xb84933,
+          colorDark: 0xf08c75,
+          accentCss: "#B84933",
+          iconKey: "mock",
+        },
+        {
+          slot: 2,
+          label: "微信导入",
+          targetNodeId: "share",
+          route: "/import-export?tab=wechat",
+          colorLight: 0x226655,
+          colorDark: 0x5ed6b7,
+          accentCss: "#226655",
+          iconKey: "wechat",
+        },
+        {
+          slot: 3,
+          label: "河北志愿",
+          targetNodeId: "core",
+          route: "/policy",
+          colorLight: 0x8f5a2b,
+          colorDark: 0xe4b26b,
+          accentCss: "#8F5A2B",
+          iconKey: "policy",
+        },
+      ];
+    }
+    return [];
+  }, [focusedSpec, focusedSubject]);
+
   const handleNodeInteract = useCallback(
     (nodeId: WorkbenchNodeId, isDoubleClick = false) => {
       const spec = NODE_BY_ID.get(nodeId);
       if (!spec) return;
 
       if (spec.kind === "core") {
+        if (isDoubleClick) {
+          toggleBriefing();
+          return;
+        }
         setFocusedNodeId(focusedNodeId === "core" ? null : "core");
-        toggleBriefing();
         return;
       }
 
@@ -395,6 +551,25 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     [diveIntoRoute, focusedNodeId, setFocusedNodeId, subjectByCode, toggleBriefing]
   );
 
+  // 缓存标签尺寸（仅在视口或题数变化时测量，杜绝动画循环内每帧触发 720 次 DOM 强制重排）
+  useEffect(() => {
+    const measure = () => {
+      labelElsRef.current.forEach((el, id) => {
+        const w = el.offsetWidth;
+        const h = el.offsetHeight;
+        if (w > 0 && h > 0) {
+          labelSizesRef.current.set(id, { w, h });
+        }
+      });
+    };
+    const raf = requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", measure);
+    };
+  }, [isCompactViewport, subjects, dueCount, totalWrong, countdownDays]);
+
   const liveRef = useRef({
     isDark,
     isHome,
@@ -408,7 +583,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     pulseEvent,
     totalWrong,
     dueCount,
+    activeBranches,
     handleNodeInteract,
+    diveIntoRoute,
     setFocusedNodeId,
   });
   liveRef.current = {
@@ -424,7 +601,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     pulseEvent,
     totalWrong,
     dueCount,
+    activeBranches,
     handleNodeInteract,
+    diveIntoRoute,
     setFocusedNodeId,
   };
 
@@ -466,6 +645,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     const initColors = getSketchColors(liveRef.current.isDark);
 
     const scene = new THREE.Scene();
+    const lightRig = addSculpturalLights(scene, liveRef.current.isDark);
     const fog = new THREE.FogExp2(initColors.paper, liveRef.current.isDark ? 0.011 : 0.0075);
     scene.fog = fog;
 
@@ -688,6 +868,127 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       });
     });
 
+    // 3.5 真 3D 径向分支扩散系统（点击学科晶簇或主核，4 颗立体卫星晶簇沿 3D 空间弹簧扩散展开）
+    interface Branch3DSlot {
+      slot: number;
+      dirVec: THREE.Vector3;
+      satGroup: THREE.Group;
+      satMesh: THREE.Mesh;
+      satMat: THREE.MeshStandardMaterial;
+      satEdgeMat: THREE.LineBasicMaterial;
+      satRingMat: THREE.LineBasicMaterial;
+      hitMesh: THREE.Mesh;
+      arcGeo: THREE.BufferGeometry;
+      arcMat: THREE.LineBasicMaterial;
+      arcLine: THREE.Line;
+      pulseMesh: THREE.Mesh;
+      pulseMat: THREE.MeshBasicMaterial;
+      worldPos: THREE.Vector3;
+    }
+
+    const branchRootGroup = new THREE.Group();
+    branchRootGroup.visible = false;
+    scene.add(branchRootGroup);
+
+    const branchGeos: THREE.BufferGeometry[] = [];
+    const branchMats: THREE.Material[] = [];
+    const branchHitMeshes: THREE.Object3D[] = [];
+    const branchSlotByHit = new Map<THREE.Object3D, number>();
+    const branchSlots: Branch3DSlot[] = [];
+    const sharedSatGeo = new THREE.OctahedronGeometry(0.42, 0);
+    const sharedSatEdgeGeo = new THREE.EdgesGeometry(sharedSatGeo, 12);
+    const sharedSatRingGeo = new THREE.BufferGeometry().setFromPoints(createCirclePoints(0.64, 40, "xy"));
+    const sharedSatHitGeo = new THREE.SphereGeometry(0.92, 8, 8);
+    const sharedPulseGeo = new THREE.OctahedronGeometry(0.095, 0);
+    branchGeos.push(sharedSatGeo, sharedSatEdgeGeo, sharedSatRingGeo, sharedSatHitGeo, sharedPulseGeo);
+
+    const ARC_SEGMENTS = 24;
+    BRANCH_3D_VECTORS.forEach((vec, slot) => {
+      const satGroup = new THREE.Group();
+      const satMat = new THREE.MeshStandardMaterial({
+        color: initColors.cinnabar,
+        emissive: initColors.cinnabar,
+        emissiveIntensity: liveRef.current.isDark ? 0.36 : 0.16,
+        roughness: 0.34,
+        metalness: 0.24,
+        flatShading: true,
+        transparent: true,
+        opacity: 0.92,
+      });
+      const satMesh = new THREE.Mesh(sharedSatGeo, satMat);
+      satGroup.add(satMesh);
+
+      const satEdgeMat = new THREE.LineBasicMaterial({
+        color: initColors.ink,
+        transparent: true,
+        opacity: 0.9,
+      });
+      satGroup.add(new THREE.LineSegments(sharedSatEdgeGeo, satEdgeMat));
+
+      const satRingMat = new THREE.LineBasicMaterial({
+        color: initColors.cinnabar,
+        transparent: true,
+        opacity: 0.55,
+      });
+      const satRing = new THREE.Line(sharedSatRingGeo, satRingMat);
+      satRing.rotation.x = Math.PI / 2.6;
+      satGroup.add(satRing);
+
+      const hitMat = new THREE.MeshBasicMaterial({ visible: false });
+      const hitMesh = new THREE.Mesh(sharedSatHitGeo, hitMat);
+      satGroup.add(hitMesh);
+
+      branchRootGroup.add(satGroup);
+      branchHitMeshes.push(hitMesh);
+      branchSlotByHit.set(hitMesh, slot);
+
+      const arcPositions = new Float32Array((ARC_SEGMENTS + 1) * 3);
+      const arcGeo = new THREE.BufferGeometry();
+      arcGeo.setAttribute("position", new THREE.BufferAttribute(arcPositions, 3));
+      const arcMat = new THREE.LineBasicMaterial({
+        color: initColors.cinnabar,
+        transparent: true,
+        opacity: 0.78,
+        depthWrite: false,
+      });
+      const arcLine = new THREE.Line(arcGeo, arcMat);
+      branchRootGroup.add(arcLine);
+
+      const pulseMat = new THREE.MeshBasicMaterial({
+        color: initColors.cinnabar,
+        transparent: true,
+        opacity: 0.95,
+      });
+      const pulseMesh = new THREE.Mesh(sharedPulseGeo, pulseMat);
+      branchRootGroup.add(pulseMesh);
+
+      branchGeos.push(arcGeo);
+      branchMats.push(satMat, satEdgeMat, satRingMat, hitMat, arcMat, pulseMat);
+      branchSlots.push({
+        slot,
+        dirVec: new THREE.Vector3(...vec),
+        satGroup,
+        satMesh,
+        satMat,
+        satEdgeMat,
+        satRingMat,
+        hitMesh,
+        arcGeo,
+        arcMat,
+        arcLine,
+        pulseMesh,
+        pulseMat,
+        worldPos: new THREE.Vector3(),
+      });
+    });
+
+    let branchExpand = 0;
+    let branchAnchorId: WorkbenchNodeId | null = null;
+    const branchOriginTmp = new THREE.Vector3();
+    const branchCtrlTmp = new THREE.Vector3();
+    const branchPtTmp = new THREE.Vector3();
+    const subpageOffsetTmp = new THREE.Vector3(0, -0.35, 0);
+
     // 4. 轨道相机与视口自适应焦距控制（兼顾竖屏手机通透视野与桌面宽屏）
     const getAdaptiveRadius = (w: number, h: number) => {
       const aspect = Math.max(0.45, w / Math.max(1, h));
@@ -722,7 +1023,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       camState.goalRadius = defaultRadius;
     };
 
-    // 指针交互（单指轨道拖拽 + 双指捏合缩放 + 点击拾取 + 双击直入）
+    // 指针交互（360° 自由轨道拖拽 + 甩动惯性阻尼 + 双指捏合缩放 + 点击拾取 + 3D 分支点击 + 双击空白复位）
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
     const activePointers = new Map<number, { x: number; y: number }>();
@@ -732,13 +1033,28 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     let pointerDownPos = { x: 0, y: 0 };
     let lastPointer = { x: 0, y: 0 };
     let movedDist = 0;
+    let velTheta = 0;
+    let velPhi = 0;
     let lastClickNode: WorkbenchNodeId | null = null;
     let lastClickTs = 0;
+    let lastEmptyTapTs = 0;
 
     const getPinchDistance = () => {
       const pts = Array.from(activePointers.values());
       if (pts.length < 2) return 0;
       return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    };
+
+    const pickBranchSlot = (clientX: number, clientY: number): number | null => {
+      if (!branchRootGroup.visible || branchExpand < 0.25) return null;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNdc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointerNdc, camera);
+      const hits = raycaster.intersectObjects(branchHitMeshes, false);
+      if (hits.length === 0) return null;
+      const slot = branchSlotByHit.get(hits[0].object);
+      return slot !== undefined ? slot : null;
     };
 
     const pickNode = (clientX: number, clientY: number): NodeRuntime | null => {
@@ -753,19 +1069,30 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
     const onPointerDown = (e: PointerEvent) => {
       if (!liveRef.current.isHome || liveRef.current.divingNodeId) return;
+      if (e.button === 2) {
+        camResetRef.current?.();
+        velTheta = 0;
+        velPhi = 0;
+        return;
+      }
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers.size >= 2) {
         pinching = true;
         draggingOrbit = false;
         lastPinchDist = getPinchDistance();
         movedDist = 999;
+        velTheta = 0;
+        velPhi = 0;
         return;
       }
       draggingOrbit = true;
       pinching = false;
       movedDist = 0;
+      velTheta = 0;
+      velPhi = 0;
       pointerDownPos = { x: e.clientX, y: e.clientY };
       lastPointer = { x: e.clientX, y: e.clientY };
+      renderer.domElement.style.cursor = "grabbing";
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -777,7 +1104,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         const nextDist = getPinchDistance();
         if (lastPinchDist > 0 && nextDist > 0) {
           const delta = lastPinchDist - nextDist;
-          camState.goalRadius = Math.max(9.0, Math.min(44, camState.goalRadius + delta * 0.055));
+          camState.goalRadius = Math.max(7.5, Math.min(46, camState.goalRadius + delta * 0.055));
         }
         lastPinchDist = nextDist;
         return;
@@ -787,12 +1114,20 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         const dy = e.clientY - lastPointer.y;
         lastPointer = { x: e.clientX, y: e.clientY };
         movedDist += Math.hypot(dx, dy);
-        camState.goalTheta -= dx * 0.0052;
-        camState.goalPhi = Math.max(0.42, Math.min(2.15, camState.goalPhi - dy * 0.0046));
+        const dTheta = -dx * 0.0062;
+        const dPhi = -dy * 0.0054;
+        camState.goalTheta += dTheta;
+        camState.goalPhi = Math.max(0.16, Math.min(Math.PI - 0.16, camState.goalPhi + dPhi));
+        velTheta = velTheta * 0.45 + dTheta * 0.55;
+        velPhi = velPhi * 0.45 + dPhi * 0.55;
         return;
       }
       if (e.pointerType === "touch") return;
       if (labelHoveredRef.current) {
+        renderer.domElement.style.cursor = "pointer";
+        return;
+      }
+      if (pickBranchSlot(e.clientX, e.clientY) !== null) {
         renderer.domElement.style.cursor = "pointer";
         return;
       }
@@ -812,9 +1147,20 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       }
       if (!draggingOrbit) return;
       draggingOrbit = false;
+      renderer.domElement.style.cursor = "grab";
       if (!liveRef.current.isHome || liveRef.current.divingNodeId) return;
       const totalMove = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
       if (totalMove < 8 && movedDist < 10) {
+        velTheta = 0;
+        velPhi = 0;
+        const branchSlot = pickBranchSlot(e.clientX, e.clientY);
+        if (branchSlot !== null) {
+          const action = liveRef.current.activeBranches[branchSlot];
+          if (action) {
+            liveRef.current.diveIntoRoute(action.targetNodeId, action.route);
+            return;
+          }
+        }
         const picked = pickNode(e.clientX, e.clientY);
         if (picked) {
           const now = performance.now();
@@ -823,15 +1169,44 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           lastClickTs = now;
           liveRef.current.handleNodeInteract(picked.spec.id, isDbl);
         } else {
-          liveRef.current.setFocusedNodeId(null);
+          const now = performance.now();
+          if (now - lastEmptyTapTs < 360) {
+            camResetRef.current?.();
+            liveRef.current.setFocusedNodeId(null);
+            lastEmptyTapTs = 0;
+          } else {
+            lastEmptyTapTs = now;
+            liveRef.current.setFocusedNodeId(null);
+          }
         }
+      }
+    };
+
+    const onContextMenu = (e: MouseEvent) => {
+      if (liveRef.current.isHome) {
+        e.preventDefault();
+      }
+    };
+
+    const onKeyOrbit = (e: KeyboardEvent) => {
+      if (!liveRef.current.isHome || liveRef.current.divingNodeId) return;
+      const tag = (document.activeElement?.tagName ?? "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key === "ArrowLeft") {
+        camState.goalTheta -= 0.18;
+      } else if (e.key === "ArrowRight") {
+        camState.goalTheta += 0.18;
+      } else if (e.key === "ArrowUp") {
+        camState.goalPhi = Math.max(0.16, camState.goalPhi - 0.12);
+      } else if (e.key === "ArrowDown") {
+        camState.goalPhi = Math.min(Math.PI - 0.16, camState.goalPhi + 0.12);
       }
     };
 
     const onWheel = (e: WheelEvent) => {
       if (!liveRef.current.isHome || liveRef.current.divingNodeId) return;
       e.preventDefault();
-      camState.goalRadius = Math.max(9.0, Math.min(44, camState.goalRadius + e.deltaY * 0.012));
+      camState.goalRadius = Math.max(7.5, Math.min(46, camState.goalRadius + e.deltaY * 0.014));
     };
 
     const domEl = renderer.domElement;
@@ -843,10 +1218,12 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       e.preventDefault();
     };
     domEl.addEventListener("webglcontextlost", onContextLost);
+    domEl.addEventListener("contextmenu", onContextMenu);
     domEl.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
+    window.addEventListener("keydown", onKeyOrbit);
     domEl.addEventListener("wheel", onWheel, { passive: false });
 
     const onResize = () => {
@@ -964,6 +1341,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       // 明暗主题即时同步（宣纸褐墨 <-> 青黑粉白银）
       if (live.isDark !== lastDark) {
         lastDark = live.isDark;
+        lightRig.setTheme(live.isDark);
         fog.color.setHex(colors.paper);
         fog.density = live.isDark ? 0.011 : 0.0075;
         for (const rt of nodeRuntimes) {
@@ -975,6 +1353,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         for (const er of edgeRuntimes) {
           er.lineMat.color.setHex(er.spec.primary ? colors.inkMuted : colors.guide);
           er.arrowMat.color.setHex(colors.inkMuted);
+        }
+        for (const bs of branchSlots) {
+          bs.satEdgeMat.color.setHex(colors.ink);
         }
       }
 
@@ -1001,7 +1382,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         } else if (!live.isHome && live.activeRouteNode) {
           const targetRt = runtimeById.get(live.activeRouteNode);
           if (targetRt) {
-            camState.goalTarget.copy(targetRt.basePos).add(new THREE.Vector3(0, -0.35, 0));
+            camState.goalTarget.copy(targetRt.basePos).add(subpageOffsetTmp);
             camState.goalRadius = 6.6;
             camState.goalPhi = 1.36;
           }
@@ -1009,30 +1390,35 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           const targetRt = runtimeById.get(live.focusedNodeId);
           if (targetRt) {
             camState.goalTarget.copy(targetRt.basePos);
-            camState.goalRadius = targetRt.spec.kind === "core" ? 13.5 : 10.6;
-            const angle = Math.atan2(targetRt.basePos.x, targetRt.basePos.z);
-            camState.goalTheta = angle * 0.55;
+            camState.goalRadius = live.isCompactViewport ? 14.8 : targetRt.spec.kind === "core" ? 13.8 : 11.4;
             camState.goalPhi = 1.24;
           }
         } else if (live.isHome) {
           camState.goalTarget.copy(defaultTarget);
           camState.goalRadius = defaultRadius;
-          camState.goalTheta = defaultTheta;
           camState.goalPhi = defaultPhi;
         }
       }
 
-      // 克制静谧的正面微呼吸视角（支持用户 360° 自由拖拽）
-      if (!draggingOrbit && !live.divingNodeId && !prefersReducedMotion) {
-        if (live.isHome && live.autoRotate && !live.focusedNodeId) {
-          camState.goalTheta = defaultTheta + Math.sin(t * 0.16) * 0.22;
-        } else if (!live.isHome) {
-          camState.goalTheta += dt * 0.025;
+      // 自由 360° 甩动惯性阻尼 + 永不回弹的缓慢巡航微旋
+      if (!draggingOrbit && !pinching && !live.divingNodeId) {
+        if (Math.abs(velTheta) > 0.00025 || Math.abs(velPhi) > 0.00025) {
+          camState.goalTheta += velTheta;
+          camState.goalPhi = Math.max(0.16, Math.min(Math.PI - 0.16, camState.goalPhi + velPhi));
+          const damp = Math.exp(-dt * 4.8);
+          velTheta *= damp;
+          velPhi *= damp;
+        } else if (!prefersReducedMotion) {
+          if (live.isHome && live.autoRotate) {
+            camState.goalTheta += dt * (live.focusedNodeId ? 0.042 : 0.055);
+          } else if (!live.isHome) {
+            camState.goalTheta += dt * 0.025;
+          }
         }
       }
 
       // 阻尼平滑插值相机
-      const lerpAmt = live.divingNodeId ? Math.min(1, dt * 8.5) : Math.min(1, dt * 5.0);
+      const lerpAmt = live.divingNodeId ? Math.min(1, dt * 8.5) : draggingOrbit ? Math.min(1, dt * 14.0) : Math.min(1, dt * 6.2);
       camState.target.lerp(camState.goalTarget, lerpAmt);
       camState.theta += (camState.goalTheta - camState.theta) * lerpAmt;
       camState.phi += (camState.goalPhi - camState.phi) * lerpAmt;
@@ -1135,8 +1521,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           labelEl.style.pointerEvents = "none";
           continue;
         }
-        const lw = labelEl.offsetWidth || (compact ? 56 : 144);
-        const lh = labelEl.offsetHeight || (compact ? 22 : 30);
+        const cachedSize = labelSizesRef.current.get(rt.spec.id);
+        const lw = cachedSize?.w ?? (compact ? 56 : 144);
+        const lh = cachedSize?.h ?? (compact ? 22 : 30);
         const padX = lw / 2 + (compact ? 8 : 14);
         const topBound = compact ? 74 : 62;
         const bottomPad = compact ? 74 : 58;
@@ -1206,30 +1593,132 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         item.el.style.pointerEvents = "auto";
       }
 
-      // 投影聚焦学科的操作菜单
-      const ringEl = subjectRingRef.current;
-      if (ringEl) {
-        const focusedRt =
-          live.isHome && live.focusedNodeId && !live.divingNodeId
-            ? runtimeById.get(live.focusedNodeId)
-            : null;
-        if (focusedRt && focusedRt.spec.kind === "subject") {
-          projVec.copy(focusedRt.sculpture.root.position);
-          projVec.y += 1.75;
-          projVec.project(camera);
-          if (projVec.z < 1) {
-            const sx = (projVec.x * 0.5 + 0.5) * width;
-            const sy = (-projVec.y * 0.5 + 0.5) * height;
-            ringEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
-            ringEl.style.opacity = "1";
-            ringEl.style.pointerEvents = "auto";
-          } else {
-            ringEl.style.opacity = "0";
-            ringEl.style.pointerEvents = "none";
+      // 更新真 3D 径向分支扩散动画（卫星晶簇 + 3D 弧形光纤 + 脉冲粒子 + 随相机同步旋转的 3D 投影胶囊）
+      const wantBranches = live.isHome && !live.divingNodeId && live.activeBranches.length > 0 && live.focusedNodeId;
+      if (wantBranches && live.focusedNodeId !== branchAnchorId) {
+        branchAnchorId = live.focusedNodeId;
+        branchExpand = 0.02;
+      }
+      const targetExpand = wantBranches ? 1 : 0;
+      branchExpand += (targetExpand - branchExpand) * Math.min(1, dt * 7.8);
+
+      const anchorRt = branchAnchorId ? runtimeById.get(branchAnchorId) : null;
+      if (anchorRt && branchExpand > 0.02) {
+        branchRootGroup.visible = true;
+        branchOriginTmp.copy(anchorRt.sculpture.root.position);
+        const radiusScale = live.isCompactViewport ? 0.92 : 1.08;
+        const eased = 1 - Math.pow(1 - Math.min(1, branchExpand), 3);
+
+        for (let i = 0; i < branchSlots.length; i++) {
+          const bs = branchSlots[i];
+          const action = live.activeBranches[i];
+          const btnEl = branchElsRef.current.get(i);
+          if (!action) {
+            bs.satGroup.visible = false;
+            bs.arcLine.visible = false;
+            bs.pulseMesh.visible = false;
+            if (btnEl) {
+              btnEl.style.opacity = "0";
+              btnEl.style.pointerEvents = "none";
+            }
+            continue;
           }
-        } else {
-          ringEl.style.opacity = "0";
-          ringEl.style.pointerEvents = "none";
+
+          bs.satGroup.visible = true;
+          bs.arcLine.visible = true;
+          bs.pulseMesh.visible = eased > 0.25;
+
+          const accentHex = live.isDark ? action.colorDark : action.colorLight;
+          bs.satMat.color.setHex(accentHex);
+          bs.satMat.emissive.setHex(accentHex);
+          bs.satMat.emissiveIntensity = live.isDark ? 0.42 : 0.18;
+          bs.satMat.opacity = 0.92 * eased;
+          bs.satEdgeMat.opacity = 0.9 * eased;
+          bs.satRingMat.color.setHex(accentHex);
+          bs.satRingMat.opacity = 0.56 * eased;
+          bs.arcMat.color.setHex(accentHex);
+          bs.arcMat.opacity = 0.78 * eased;
+          bs.pulseMat.color.setHex(accentHex);
+          bs.pulseMat.opacity = 0.95 * eased;
+
+          // 卫星位置沿 3D 螺旋矢量随 eased 弹性向外扩散，并带微弱轨道浮动
+          const orbitAngle = prefersReducedMotion ? 0 : t * 0.22 + i * 0.35;
+          const cosA = Math.cos(orbitAngle * 0.25);
+          const sinA = Math.sin(orbitAngle * 0.25);
+          const rx = bs.dirVec.x * cosA - bs.dirVec.z * sinA;
+          const rz = bs.dirVec.x * sinA + bs.dirVec.z * cosA;
+          const ry = bs.dirVec.y + (prefersReducedMotion ? 0 : Math.sin(t * 1.4 + i * 1.6) * 0.14);
+
+          bs.worldPos.set(
+            branchOriginTmp.x + rx * radiusScale * eased,
+            branchOriginTmp.y + ry * radiusScale * eased,
+            branchOriginTmp.z + rz * radiusScale * eased
+          );
+          bs.satGroup.position.copy(bs.worldPos);
+          bs.satGroup.scale.setScalar(0.35 + 0.65 * eased);
+          if (!prefersReducedMotion) {
+            bs.satMesh.rotation.y += dt * 0.85;
+            bs.satMesh.rotation.x += dt * 0.35;
+          }
+
+          // 动态刷新 3D 二次贝塞尔分支光纤弧线（零 GC，直接写 Float32Array）
+          branchCtrlTmp
+            .copy(branchOriginTmp)
+            .add(bs.worldPos)
+            .multiplyScalar(0.5);
+          branchCtrlTmp.y += 0.78 * eased;
+
+          const posAttr = bs.arcGeo.getAttribute("position") as THREE.BufferAttribute;
+          const arr = posAttr.array as Float32Array;
+          for (let s = 0; s <= ARC_SEGMENTS; s++) {
+            const u = s / ARC_SEGMENTS;
+            const inv = 1 - u;
+            const p0 = inv * inv;
+            const p1 = 2 * inv * u;
+            const p2 = u * u;
+            arr[s * 3] = p0 * branchOriginTmp.x + p1 * branchCtrlTmp.x + p2 * bs.worldPos.x;
+            arr[s * 3 + 1] = p0 * branchOriginTmp.y + p1 * branchCtrlTmp.y + p2 * bs.worldPos.y;
+            arr[s * 3 + 2] = p0 * branchOriginTmp.z + p1 * branchCtrlTmp.z + p2 * bs.worldPos.z;
+          }
+          posAttr.needsUpdate = true;
+
+          // 沿 3D 光纤向外流动的脉冲微晶
+          const uPulse = (t * 0.65 + i * 0.25) % 1;
+          const invP = 1 - uPulse;
+          branchPtTmp.set(
+            invP * invP * branchOriginTmp.x + 2 * invP * uPulse * branchCtrlTmp.x + uPulse * uPulse * bs.worldPos.x,
+            invP * invP * branchOriginTmp.y + 2 * invP * uPulse * branchCtrlTmp.y + uPulse * uPulse * bs.worldPos.y,
+            invP * invP * branchOriginTmp.z + 2 * invP * uPulse * branchCtrlTmp.z + uPulse * uPulse * bs.worldPos.z
+          );
+          bs.pulseMesh.position.copy(branchPtTmp);
+
+          if (btnEl) {
+            projVec.copy(bs.worldPos);
+            projVec.y -= 0.78;
+            projVec.project(camera);
+            if (projVec.z < 1 && eased > 0.2) {
+              const sx = Math.max(46, Math.min(width - 46, (projVec.x * 0.5 + 0.5) * width));
+              const sy = Math.max(76, Math.min(height - 76, (-projVec.y * 0.5 + 0.5) * height));
+              const sc = Math.max(0.86, Math.min(1.06, 1.12 - projVec.z * 0.16));
+              btnEl.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, 0) scale(${sc.toFixed(3)})`;
+              btnEl.style.opacity = String(Math.min(1, eased * 1.15));
+              btnEl.style.pointerEvents = "auto";
+              btnEl.style.zIndex = String(Math.round((1 - projVec.z) * 20) + 32);
+            } else {
+              btnEl.style.opacity = "0";
+              btnEl.style.pointerEvents = "none";
+            }
+          }
+        }
+      } else {
+        branchRootGroup.visible = false;
+        if (!wantBranches) branchAnchorId = null;
+        for (let i = 0; i < branchSlots.length; i++) {
+          const btnEl = branchElsRef.current.get(i);
+          if (btnEl) {
+            btnEl.style.opacity = "0";
+            btnEl.style.pointerEvents = "none";
+          }
         }
       }
 
@@ -1296,16 +1785,21 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       ro.disconnect();
       window.removeEventListener("resize", onResize);
       domEl.removeEventListener("webglcontextlost", onContextLost);
+      domEl.removeEventListener("contextmenu", onContextMenu);
       domEl.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);
+      window.removeEventListener("keydown", onKeyOrbit);
       domEl.removeEventListener("wheel", onWheel);
       nodeRuntimes.forEach((rt) => rt.sculpture.dispose());
+      branchGeos.forEach((g) => g.dispose());
+      branchMats.forEach((m) => m.dispose());
       edgeGeos.forEach((g) => g.dispose());
       edgeMats.forEach((m) => m.dispose());
       stageGeos.forEach((g) => g.dispose());
       stageMats.forEach((m) => m.dispose());
+      lightRig.dispose();
       renderer.dispose();
     };
   }, []);
@@ -1341,11 +1835,26 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     return null;
   };
 
-  const focusedSpec = focusedNodeId ? NODE_BY_ID.get(focusedNodeId) : null;
-  const focusedSubject =
-    focusedSpec?.kind === "subject" && focusedSpec.subjectCode
-      ? subjectByCode.get(focusedSpec.subjectCode)
-      : undefined;
+  const renderBranchIcon = (iconKey: BranchActionSpec["iconKey"]) => {
+    switch (iconKey) {
+      case "play":
+        return <Play className="w-3 h-3 shrink-0" />;
+      case "network":
+        return <Network className="w-3 h-3 shrink-0" />;
+      case "brain":
+        return <Brain className="w-3 h-3 shrink-0" />;
+      case "flame":
+        return <Flame className="w-3 h-3 shrink-0 text-[var(--zsb-seal-red)]" />;
+      case "target":
+        return <Target className="w-3 h-3 shrink-0" />;
+      case "mock":
+        return <ClipboardCheck className="w-3 h-3 shrink-0" />;
+      case "wechat":
+        return <FileUp className="w-3 h-3 shrink-0" />;
+      case "policy":
+        return <GraduationCap className="w-3 h-3 shrink-0" />;
+    }
+  };
 
   return (
     <div
@@ -1395,8 +1904,8 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           </div>
           {/* 右下角手稿注记落款 */}
           <div className="hidden md:block fixed right-6 bottom-16 text-right font-mono-index text-[10px] text-[var(--zsb-text-muted)] opacity-70 leading-relaxed">
-            <div>实棱：可见轮廓 · 虚棱：隐面透视</div>
-            <div>悬停节点显尺寸 · 单击聚焦或进入</div>
+            <div>左键拖拽 360° 自由旋转 · 滚轮缩放 · 右键/双击空白复位</div>
+            <div>单击学科或主核触发 3D 分支扩散 · 点击卫星晶簇直达</div>
           </div>
         </div>
       )}
@@ -1547,68 +2056,41 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           );
         })}
 
-        {/* 学科石膏体聚焦时展开的操作条（直达刷题/图谱/背卡/错题） */}
-        <div
-          ref={subjectRingRef}
-          style={{ opacity: 0, pointerEvents: "none" }}
-          className="absolute top-0 left-0 will-change-transform transition-opacity duration-200 z-20 max-w-[calc(100vw-24px)]"
-        >
-          {focusedSpec?.kind === "subject" && (
-            <div className="zsb-facet-panel px-2 py-1.5 flex flex-wrap items-center justify-center gap-1.5">
-              <button
-                type="button"
-                onClick={() =>
-                  diveIntoRoute(
-                    "practice",
-                    focusedSubject ? `/practice?subject=${focusedSubject.id}` : "/practice"
-                  )
-                }
-                className="px-2.5 py-1.5 zsb-btn-ink text-[11.5px] inline-flex items-center gap-1 whitespace-nowrap"
-              >
-                <Play className="w-3 h-3" /> 刷题
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  diveIntoRoute(
-                    "knowledge",
-                    focusedSubject ? `/knowledge?subject=${focusedSubject.id}` : "/knowledge"
-                  )
-                }
-                className="px-2.5 py-1.5 zsb-btn-soft text-[11.5px] inline-flex items-center gap-1 whitespace-nowrap"
-              >
-                <Network className="w-3 h-3" /> 图谱
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  diveIntoRoute(
-                    "flashcards",
-                    focusedSubject ? `/flashcards?subject=${focusedSubject.id}` : "/flashcards"
-                  )
-                }
-                className="px-2.5 py-1.5 zsb-btn-soft text-[11.5px] inline-flex items-center gap-1 whitespace-nowrap"
-              >
-                <Brain className="w-3 h-3" />
-                背卡 {focusedSubject?.due_card_count ?? 0}
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  diveIntoRoute(
-                    "wrong",
-                    focusedSubject ? `/wrong-book?subject=${focusedSubject.id}` : "/wrong-book"
-                  )
-                }
-                className="px-2.5 py-1.5 zsb-btn-soft text-[11.5px] inline-flex items-center gap-1 whitespace-nowrap"
-              >
-                <Flame className="w-3 h-3 text-[var(--zsb-seal-red)]" />
-                错题 {focusedSubject?.wrong_count ?? 0}
-              </button>
-              <ArrowRight className="w-3 h-3 text-[var(--zsb-text-muted)] ml-0.5 hidden sm:block" />
-            </div>
-          )}
-        </div>
+        {/* 真 3D 扩散卫星分支标签（随 3D 卫星晶簇 360° 同步空间旋转） */}
+        {[0, 1, 2, 3].map((slot) => {
+          const action = activeBranches[slot];
+          return (
+            <button
+              key={`branch-3d-${slot}`}
+              type="button"
+              ref={(el) => {
+                if (el) branchElsRef.current.set(slot, el);
+                else branchElsRef.current.delete(slot);
+              }}
+              onClick={() => {
+                if (action) diveIntoRoute(action.targetNodeId, action.route);
+              }}
+              style={{ opacity: 0, pointerEvents: "none" }}
+              className="absolute top-0 left-0 will-change-transform select-none cursor-pointer transition-opacity duration-150 focus:outline-none"
+            >
+              {action && (
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[var(--zsb-surface)]/95 border border-[var(--zsb-ink)]/70 shadow-sm hover:border-[var(--zsb-seal-red)] text-[11px] font-medium text-[var(--zsb-ink)] whitespace-nowrap">
+                  <span
+                    className="w-1.5 h-1.5 rounded-full shrink-0"
+                    style={{ backgroundColor: action.accentCss }}
+                  />
+                  {renderBranchIcon(action.iconKey)}
+                  <span>{action.label}</span>
+                  {action.badgeText && (
+                    <span className="font-mono-index text-[10px] px-1 py-0.2 rounded bg-[var(--zsb-surface-soft)] text-[var(--zsb-text-secondary)]">
+                      {action.badgeText}
+                    </span>
+                  )}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
     </div>
   );

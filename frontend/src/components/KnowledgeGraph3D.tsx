@@ -214,7 +214,7 @@ function createStudioEnvMap(renderer: THREE.WebGLRenderer, isDark: boolean): THR
   return rt;
 }
 
-/** 构造层次化初始 3D 种子坐标，避免冷启动纠缠 */
+/** 构造真 3D 球面层级辐射扩散坐标（黄金角球面主干 + 3D 锥面分支放射，立体纵深分明） */
 function buildInitialPositions(nodes: GraphNode[]): Map<number, THREE.Vector3> {
   const map = new Map<number, THREE.Vector3>();
   const roots = nodes.filter((n) => !n.parent_id || !nodes.some((p) => p.id === n.parent_id));
@@ -229,44 +229,91 @@ function buildInitialPositions(nodes: GraphNode[]): Map<number, THREE.Vector3> {
   }
 
   const rootCount = Math.max(roots.length, 1);
-  const rootRadius = rootCount === 1 ? 0 : 6.4;
+  const rootRadius = rootCount === 1 ? 0 : 6.6;
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+
+  // 在给定法向周边的 3D 球冠/锥面做立体分支扩散
+  const placeBranchRing3D = (
+    parentPos: THREE.Vector3,
+    outwardDir: THREE.Vector3,
+    items: GraphNode[],
+    baseDist: number,
+    coneSpread: number,
+    depth: number
+  ) => {
+    const dir = outwardDir.lengthSq() > 0.001 ? outwardDir.clone().normalize() : new THREE.Vector3(0, 1, 0);
+    const refUp = Math.abs(dir.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
+    const tangentA = new THREE.Vector3().crossVectors(dir, refUp).normalize();
+    const tangentB = new THREE.Vector3().crossVectors(dir, tangentA).normalize();
+
+    items.forEach((child, idx) => {
+      const frac = items.length === 1 ? 0.5 : idx / items.length;
+      const azimuth = frac * Math.PI * 2 + depth * 0.75;
+      // 交错高低仰角，确保子分支真正沿 3D 立体球冠散开而非共面
+      const elev = coneSpread * (0.62 + 0.38 * ((idx % 3) / 2));
+      const sinE = Math.sin(elev);
+      const cosE = Math.cos(elev);
+      const branchDir = new THREE.Vector3()
+        .addScaledVector(dir, cosE)
+        .addScaledVector(tangentA, Math.cos(azimuth) * sinE)
+        .addScaledVector(tangentB, Math.sin(azimuth) * sinE)
+        .normalize();
+
+      const dist = baseDist + (idx % 2) * 0.72;
+      const pos = parentPos.clone().addScaledVector(branchDir, dist);
+      map.set(child.id, pos);
+
+      const nextKids = childrenMap.get(child.id) ?? [];
+      if (nextKids.length > 0 && depth < 4) {
+        placeBranchRing3D(pos, branchDir, nextKids, Math.max(2.3, baseDist * 0.68), Math.min(1.12, coneSpread + 0.12), depth + 1);
+      }
+    });
+  };
 
   roots.forEach((root, idx) => {
-    const angle = (idx / rootCount) * Math.PI * 2 + 0.35;
-    const rx = Math.cos(angle) * rootRadius;
-    const rz = Math.sin(angle) * rootRadius;
-    const ry = ((idx % 3) - 1) * 1.35;
-    map.set(root.id, new THREE.Vector3(rx, ry, rz));
+    let rootPos: THREE.Vector3;
+    let outDir: THREE.Vector3;
+    if (rootCount === 1) {
+      rootPos = new THREE.Vector3(0, 0, 0);
+      outDir = new THREE.Vector3(0, 1, 0);
+    } else {
+      // Fibonacci 3D 球面均匀分布，避免所有主节点挤在单一水平面上
+      const yNorm = 1 - ((idx + 0.5) / rootCount) * 2;
+      const ringR = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
+      const theta = goldenAngle * idx;
+      outDir = new THREE.Vector3(Math.cos(theta) * ringR, yNorm * 0.72, Math.sin(theta) * ringR).normalize();
+      rootPos = outDir.clone().multiplyScalar(rootRadius);
+    }
+    map.set(root.id, rootPos);
 
     const kids = childrenMap.get(root.id) ?? [];
-    kids.forEach((kid, kIdx) => {
-      const spread = Math.max(0.68, Math.min(1.1, (Math.PI * 1.45) / Math.max(kids.length, 1)));
-      const kAngle = angle + (kIdx - (kids.length - 1) / 2) * spread;
-      const orbit = 3.5 + (kIdx % 2) * 0.85;
-      const kx = rx + Math.cos(kAngle) * orbit;
-      const kz = rz + Math.sin(kAngle) * orbit;
-      const ky = ry + (kIdx % 2 === 0 ? 1.45 : -1.35);
-      map.set(kid.id, new THREE.Vector3(kx, ky, kz));
-
-      const gKids = childrenMap.get(kid.id) ?? [];
-      gKids.forEach((gk, gIdx) => {
-        const gAngle = kAngle + (gIdx - (gKids.length - 1) / 2) * 0.65;
-        map.set(
-          gk.id,
-          new THREE.Vector3(
-            kx + Math.cos(gAngle) * 2.25,
-            ky + (gIdx % 2 === 0 ? 0.95 : -0.95),
-            kz + Math.sin(gAngle) * 2.25
-          )
-        );
-      });
-    });
+    if (kids.length > 0) {
+      if (rootCount === 1) {
+        // 单根学科图谱：子节点直接按 3D Fibonacci 球面全向扩散
+        kids.forEach((kid, kIdx) => {
+          const yNorm = 1 - ((kIdx + 0.5) / Math.max(kids.length, 1)) * 2;
+          const r = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
+          const th = goldenAngle * kIdx;
+          const kDir = new THREE.Vector3(Math.cos(th) * r, yNorm * 0.82, Math.sin(th) * r).normalize();
+          const kPos = kDir.clone().multiplyScalar(4.4 + (kIdx % 2) * 0.85);
+          map.set(kid.id, kPos);
+          const gKids = childrenMap.get(kid.id) ?? [];
+          if (gKids.length > 0) {
+            placeBranchRing3D(kPos, kDir, gKids, 2.75, 0.92, 2);
+          }
+        });
+      } else {
+        placeBranchRing3D(rootPos, outDir, kids, 3.85, 0.88, 1);
+      }
+    }
   });
 
   nodes.forEach((n, idx) => {
     if (!map.has(n.id)) {
-      const a = (idx / Math.max(nodes.length, 1)) * Math.PI * 2;
-      map.set(n.id, new THREE.Vector3(Math.cos(a) * 5.2, ((idx % 5) - 2) * 0.9, Math.sin(a) * 5.2));
+      const yNorm = 1 - ((idx + 0.5) / Math.max(nodes.length, 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - yNorm * yNorm));
+      const th = goldenAngle * idx;
+      map.set(n.id, new THREE.Vector3(Math.cos(th) * r * 5.6, yNorm * 4.2, Math.sin(th) * r * 5.6));
     }
   });
 
@@ -1083,9 +1130,25 @@ export function KnowledgeGraph3D({
       pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     };
 
+    const activePointers = new Map<number, { x: number; y: number }>();
+    let pinching = false;
+    let lastPinchDist = 0;
+    const getPinchDist = () => {
+      const pts = Array.from(activePointers.values());
+      return pts.length >= 2 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0;
+    };
+
     const onContextMenu = (e: MouseEvent) => e.preventDefault();
 
     const onPointerDown = (e: PointerEvent) => {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (activePointers.size >= 2) {
+        pinching = true;
+        interactionMode = "none";
+        lastPinchDist = getPinchDist();
+        dragMoved = true;
+        return;
+      }
       updatePointer(e.clientX, e.clientY);
       pointerDownX = e.clientX;
       pointerDownY = e.clientY;
@@ -1122,6 +1185,17 @@ export function KnowledgeGraph3D({
     };
 
     const onPointerMove = (e: PointerEvent) => {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+      if (pinching && activePointers.size >= 2) {
+        const nextDist = getPinchDist();
+        if (lastPinchDist > 0 && nextDist > 0) {
+          desiredRadius = Math.max(5.0, Math.min(34, desiredRadius + (lastPinchDist - nextDist) * 0.045));
+        }
+        lastPinchDist = nextDist;
+        return;
+      }
       updatePointer(e.clientX, e.clientY);
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
@@ -1133,9 +1207,9 @@ export function KnowledgeGraph3D({
         const dT = -dx * 0.0068;
         const dP = -dy * 0.0068;
         theta += dT;
-        phi = Math.max(0.2, Math.min(Math.PI - 0.2, phi + dP));
-        velTheta = dT * 0.82;
-        velPhi = dP * 0.82;
+        phi = Math.max(0.16, Math.min(Math.PI - 0.16, phi + dP));
+        velTheta = dT * 0.84;
+        velPhi = dP * 0.84;
         lastX = e.clientX;
         lastY = e.clientY;
       } else if (interactionMode === "pan") {
@@ -1155,6 +1229,7 @@ export function KnowledgeGraph3D({
         lastX = e.clientX;
         lastY = e.clientY;
       } else {
+        if (e.pointerType === "touch") return;
         raycaster.setFromCamera(pointer, camera);
         const hits = raycaster.intersectObjects(hitMeshes, false);
         const hitVis = hits.length > 0 ? visualByHit.get(hits[0].object) : undefined;
@@ -1168,7 +1243,12 @@ export function KnowledgeGraph3D({
       }
     };
 
-    const onPointerUp = () => {
+    const onPointerUp = (e?: PointerEvent) => {
+      if (e) activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) {
+        pinching = false;
+        lastPinchDist = 0;
+      }
       if (interactionMode === "drag-node" && draggedVisual) {
         const clickedNode = draggedVisual.node;
         const wasClick = !dragMoved;
@@ -1198,11 +1278,13 @@ export function KnowledgeGraph3D({
       desiredRadius = Math.max(5.0, Math.min(34, desiredRadius + e.deltaY * 0.011));
     };
 
+    renderer.domElement.style.touchAction = "none";
     renderer.domElement.addEventListener("contextmenu", onContextMenu);
     renderer.domElement.addEventListener("pointerdown", onPointerDown);
     renderer.domElement.addEventListener("dblclick", onDoubleClick);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
+    window.addEventListener("pointercancel", onPointerUp);
     renderer.domElement.addEventListener("wheel", onWheel, { passive: false });
 
     const resizeObserver = new ResizeObserver(() => {
@@ -1649,6 +1731,7 @@ export function KnowledgeGraph3D({
       renderer.domElement.removeEventListener("dblclick", onDoubleClick);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
+      window.removeEventListener("pointercancel", onPointerUp);
       renderer.domElement.removeEventListener("wheel", onWheel);
 
       envLightRT.dispose();

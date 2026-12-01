@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -21,13 +21,16 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { isStandaloneOfflineMode } from "@/api/client";
+import { isIosTauriRuntime } from "@/api/client";
 import { api } from "@/api/endpoints";
 import {
+  getDesktopWechatRoots,
   hasTauriBridge,
   payloadToFile,
   readLocalImportFile,
+  readLocalImportFilesBatch,
   scanLocalWechatFiles,
+  type DesktopWechatRootInfo,
 } from "@/lib/tauriWechatBridge";
 import {
   clearMobileAiConfig,
@@ -88,14 +91,15 @@ interface WechatImportWorkbenchProps {
 }
 
 export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbenchProps) {
+  const location = useLocation();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const triggerPulse = useSpatialStore((s) => s.triggerPulse);
   const pendingFiles = useWechatInboxStore((s) => s.pendingFiles);
+  const enqueuePendingFiles = useWechatInboxStore((s) => s.enqueueFiles);
   const shiftPendingFile = useWechatInboxStore((s) => s.shiftFile);
 
-  const isMobileOffline = isStandaloneOfflineMode();
-  const canScanPcWechat = hasTauriBridge() && !isMobileOffline;
+  const canScanPcWechat = hasTauriBridge() && !isIosTauriRuntime();
 
   const [tab, setTab] = useState<EntryTab>("paste");
   const [pasteText, setPasteText] = useState("");
@@ -109,9 +113,11 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
   const [commitResult, setCommitResult] = useState<WechatCommitResult | null>(null);
   const [zsbJsonHandledMsg, setZsbJsonHandledMsg] = useState<string | null>(null);
 
-  // PC 端本地微信目录扫描状态
+  // PC 端本地微信目录扫描状态（含注册表探测到的真实非 C 盘目录与多选批量导入）
   const [customDir, setCustomDir] = useState("");
+  const [pcRoots, setPcRoots] = useState<DesktopWechatRootInfo[]>([]);
   const [pcFiles, setPcFiles] = useState<LocalWechatFileEntry[]>([]);
+  const [selectedPcPaths, setSelectedPcPaths] = useState<Set<string>>(new Set());
   const [pcFilter, setPcFilter] = useState("");
   const [scanningPc, setScanningPc] = useState(false);
 
@@ -232,19 +238,100 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
     }
   };
 
-  const handleScanPcWechat = async () => {
+  // 自动加载桌面端探测到的真实微信存储目录（含注册表非 C 盘自定义目录）
+  useEffect(() => {
+    if (!canScanPcWechat || tab !== "pc_dir") return;
+    let cancelled = false;
+    void getDesktopWechatRoots().then((roots) => {
+      if (!cancelled) setPcRoots(roots);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [canScanPcWechat, tab]);
+
+  // 响应全局快捷键 Ctrl+Shift+V（?autopaste=1），自动读取剪贴板微信文本
+  const autoPasteHandledRef = useRef<string>("");
+  useEffect(() => {
+    const sp = new URLSearchParams(location.search);
+    if (sp.get("autopaste") === "1" && autoPasteHandledRef.current !== location.search) {
+      autoPasteHandledRef.current = location.search;
+      setTab("paste");
+      if (navigator.clipboard?.readText) {
+        void navigator.clipboard
+          .readText()
+          .then((text) => {
+            if (text.trim()) {
+              setPasteText(text);
+              const next = parseWechatTextToDraft({
+                text: text.trim(),
+                source_kind: "clipboard",
+                source_name: "快捷键剪贴板粘贴",
+                subject_override: subjectOverride || undefined,
+              });
+              applyDraft(next);
+            }
+          })
+          .catch(() => {
+            // ignore clipboard permission prompt dismissal
+          });
+      }
+    }
+  }, [applyDraft, location.search, subjectOverride]);
+
+  const handleScanPcWechat = async (dirOverride?: string) => {
     setScanningPc(true);
     setErrorMsg(null);
+    setSelectedPcPaths(new Set());
     try {
-      const list = await scanLocalWechatFiles(customDir || undefined, 80);
+      const targetDir = (dirOverride ?? customDir).trim() || undefined;
+      const list = await scanLocalWechatFiles(targetDir, 100);
       setPcFiles(list);
       if (list.length === 0) {
-        setErrorMsg("未在默认微信路径找到学习文件，可手动填入你的 WeChat Files 目录再扫描");
+        setErrorMsg("未在当前微信路径找到学习文件，可点选上方探测目录或手动填入 WeChat Files 路径再扫描");
       }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "扫描本机微信目录失败");
     } finally {
       setScanningPc(false);
+    }
+  };
+
+  const togglePcFileSelection = (filePath: string) => {
+    setSelectedPcPaths((prev) => {
+      const next = new Set(prev);
+      if (next.has(filePath)) next.delete(filePath);
+      else if (next.size < 20) next.add(filePath);
+      return next;
+    });
+  };
+
+  const handleBatchImportPcFiles = async () => {
+    const paths = Array.from(selectedPcPaths);
+    if (paths.length === 0) return;
+    if (paths.length === 1) {
+      const single = pcFiles.find((f) => f.path === paths[0]);
+      if (single) {
+        await handleImportPcFile(single);
+        setSelectedPcPaths(new Set());
+      }
+      return;
+    }
+    setBusyMsg(`正在批量读取 ${paths.length} 份微信资料…`);
+    setErrorMsg(null);
+    try {
+      const payloads = await readLocalImportFilesBatch(paths);
+      if (payloads.length === 0) {
+        setErrorMsg("选中的文件均无法读取或超过 15MB 上限");
+        return;
+      }
+      setSelectedPcPaths(new Set());
+      enqueuePendingFiles(payloads);
+      setTab("file");
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "批量读取本地微信文件失败");
+    } finally {
+      setBusyMsg(null);
     }
   };
 
@@ -639,7 +726,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
                   type="text"
                   value={customDir}
                   onChange={(e) => setCustomDir(e.target.value)}
-                  placeholder="留空自动探测本机 WeChat Files / xwechat_files，或粘贴自定义路径"
+                  placeholder="留空自动读取注册表真实微信路径（含非 C 盘 WeChat Files / xwechat_files）"
                   className="zsb-input flex-1 min-w-[220px] px-3 py-1.5 text-[12px] font-mono-index"
                 />
                 <button
@@ -653,9 +740,29 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
                 </button>
               </div>
 
+              {pcRoots.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <span className="text-[var(--zsb-text-muted)]">已探测目录：</span>
+                  {pcRoots.map((root) => (
+                    <button
+                      key={root.path}
+                      type="button"
+                      onClick={() => {
+                        setCustomDir(root.path);
+                        void handleScanPcWechat(root.path);
+                      }}
+                      title={root.path}
+                      className="px-2 py-0.5 rounded-[3px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/80 hover:border-[var(--zsb-accent)] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)] transition max-w-[260px] truncate"
+                    >
+                      {root.source_hint} · <span className="font-mono-index opacity-80">{root.path}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+
               {pcFiles.length > 0 && (
                 <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <input
                       type="text"
                       value={pcFilter}
@@ -663,36 +770,60 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
                       placeholder="按文件名或格式过滤（如 高数 / pdf / docx）…"
                       className="zsb-input flex-1 max-w-xs px-2.5 py-1 text-[11.5px]"
                     />
-                    <span className="font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
-                      共 {filteredPcFiles.length} 个最近学习文件
-                    </span>
+                    <div className="flex items-center gap-2">
+                      {selectedPcPaths.size > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => void handleBatchImportPcFiles()}
+                          disabled={Boolean(busyMsg)}
+                          className="zsb-btn-ink px-2.5 py-1 text-[11.5px] inline-flex items-center gap-1"
+                        >
+                          <Upload className="w-3 h-3" />
+                          批量导入已选 ({selectedPcPaths.size})
+                        </button>
+                      )}
+                      <span className="font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
+                        共 {filteredPcFiles.length} 个最近学习文件
+                      </span>
+                    </div>
                   </div>
 
                   <div className="max-h-60 overflow-y-auto border border-[var(--zsb-border)] divide-y divide-[var(--zsb-border)] bg-[var(--zsb-surface)]/70">
-                    {filteredPcFiles.map((item) => (
-                      <div
-                        key={item.path}
-                        className="px-3 py-2 flex items-center justify-between gap-2 hover:bg-[var(--zsb-surface-soft)]/80"
-                      >
-                        <div className="min-w-0">
-                          <div className="text-[12.5px] font-medium text-[var(--zsb-ink)] truncate">{item.name}</div>
-                          <div className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)] flex flex-wrap items-center gap-2">
-                            <span className="uppercase text-[var(--zsb-accent)]">{item.ext}</span>
-                            <span>{formatBytes(item.size_bytes)}</span>
-                            <span>{item.source_hint}</span>
-                            <span>{formatDateTime(item.modified_ms)}</span>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => void handleImportPcFile(item)}
-                          disabled={Boolean(busyMsg)}
-                          className="zsb-btn-soft px-2.5 py-1 text-[11.5px] shrink-0"
+                    {filteredPcFiles.map((item) => {
+                      const checked = selectedPcPaths.has(item.path);
+                      return (
+                        <div
+                          key={item.path}
+                          className="px-3 py-2 flex items-center justify-between gap-2 hover:bg-[var(--zsb-surface-soft)]/80"
                         >
-                          解析预览
-                        </button>
-                      </div>
-                    ))}
+                          <label className="flex items-center gap-2.5 min-w-0 cursor-pointer flex-1">
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => togglePcFileSelection(item.path)}
+                              className="w-3.5 h-3.5 accent-[var(--zsb-accent)] shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <div className="text-[12.5px] font-medium text-[var(--zsb-ink)] truncate">{item.name}</div>
+                              <div className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)] flex flex-wrap items-center gap-2">
+                                <span className="uppercase text-[var(--zsb-accent)]">{item.ext}</span>
+                                <span>{formatBytes(item.size_bytes)}</span>
+                                <span>{item.source_hint}</span>
+                                <span>{formatDateTime(item.modified_ms)}</span>
+                              </div>
+                            </div>
+                          </label>
+                          <button
+                            type="button"
+                            onClick={() => void handleImportPcFile(item)}
+                            disabled={Boolean(busyMsg)}
+                            className="zsb-btn-soft px-2.5 py-1 text-[11.5px] shrink-0"
+                          >
+                            解析预览
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}

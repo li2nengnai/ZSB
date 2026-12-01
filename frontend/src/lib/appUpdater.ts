@@ -1,7 +1,16 @@
+import { detectRuntimePlatform, type RuntimePlatform } from "../api/client";
 import {
-  APP_VERSION, GITHUB_LATEST_RELEASE_API, GITHUB_RELEASES_PAGE_URL,
-  IOS_IPA_FILENAME, UPDATE_MANIFEST_FILENAME,
+  APP_VERSION, GITHUB_LATEST_RELEASE_API, GITHUB_RELEASES_PAGE_URL, GITHUB_REPO_SLUG,
+  IOS_IPA_FILENAME, UPDATE_MANIFEST_FILENAME, WINDOWS_EXE_FILENAME, WINDOWS_UPDATE_MANIFEST_FILENAME,
 } from "./appVersion";
+
+export interface UpdateAssetInfo {
+  platform: "ios" | "windows";
+  filename: string;
+  downloadUrl: string;
+  sha256: string | null;
+  sizeBytes: number | null;
+}
 
 export interface UpdateCheckResult {
   status: "up_to_date" | "update_available" | "error";
@@ -14,6 +23,10 @@ export interface UpdateCheckResult {
   ipaDownloadUrl: string | null;
   ipaSha256: string | null;
   ipaSizeBytes: number | null;
+  windowsDownloadUrl: string | null;
+  windowsSha256: string | null;
+  windowsSizeBytes: number | null;
+  recommendedAsset: UpdateAssetInfo | null;
   errorMessage: string | null;
 }
 
@@ -77,37 +90,111 @@ function errorResult(currentVersion: string, errorMessage: string): UpdateCheckR
   return {
     status: "error", currentVersion, latestVersion: null, latestTag: null, publishedAt: null,
     releaseNotes: "", releaseUrl: GITHUB_RELEASES_PAGE_URL, ipaDownloadUrl: null,
-    ipaSha256: null, ipaSizeBytes: null, errorMessage,
+    ipaSha256: null, ipaSizeBytes: null, windowsDownloadUrl: null, windowsSha256: null,
+    windowsSizeBytes: null, recommendedAsset: null, errorMessage,
   };
 }
 
-export function parseGitHubReleasePayload(payload: unknown, currentVersion = APP_VERSION): UpdateCheckResult {
+const assetSpecs = {
+  ios: { platform: "ios", filename: IOS_IPA_FILENAME, extension: /\.ipa$/i,
+    manifest: UPDATE_MANIFEST_FILENAME, manifestPrefix: "ipa" },
+  windows: { platform: "windows", filename: WINDOWS_EXE_FILENAME, extension: /\.(exe|msi)$/i,
+    manifest: WINDOWS_UPDATE_MANIFEST_FILENAME, manifestPrefix: "exe" },
+} as const;
+
+type AssetSpec = typeof assetSpecs[keyof typeof assetSpecs];
+type ReleaseAsset = Omit<UpdateAssetInfo, "downloadUrl"> & { downloadUrl: string | null };
+
+function findReleaseAsset(assets: ReturnType<typeof releaseAssets>, spec: AssetSpec): ReleaseAsset | null {
+  const asset = assets.find((entry) => entry.name === spec.filename)
+    ?? assets.find((entry) => typeof entry.name === "string" && spec.extension.test(entry.name));
+  if (typeof asset?.name !== "string") return null;
+  return {
+    platform: spec.platform, filename: asset.name, downloadUrl: https(asset.browser_download_url),
+    sha256: sha256(asset.digest), sizeBytes: assetSize(asset.size),
+  };
+}
+
+function applyAssets(result: UpdateCheckResult, platform: RuntimePlatform,
+  ios: ReleaseAsset | null, windows: ReleaseAsset | null): UpdateCheckResult {
+  const asset = platform === "ios" ? ios : platform === "windows" ? windows : null;
+  return {
+    ...result,
+    ipaDownloadUrl: ios?.downloadUrl ?? null, ipaSha256: ios?.sha256 ?? null, ipaSizeBytes: ios?.sizeBytes ?? null,
+    windowsDownloadUrl: windows?.downloadUrl ?? null, windowsSha256: windows?.sha256 ?? null,
+    windowsSizeBytes: windows?.sizeBytes ?? null,
+    recommendedAsset: asset?.downloadUrl ? { ...asset, downloadUrl: asset.downloadUrl } : null,
+  };
+}
+
+function parseRelease(payload: unknown, currentVersion: string) {
   const release = asObject(payload);
   const latestTag = typeof release.tag_name === "string" ? release.tag_name.trim() : "";
   let comparison: -1 | 0 | 1;
   try {
     comparison = compareSemver(currentVersion, latestTag);
   } catch {
-    return errorResult(currentVersion, "GitHub Release 版本号格式无效");
+    return { result: errorResult(currentVersion, "GitHub Release 版本号格式无效"), assets: [], ios: null, windows: null };
   }
   const assets = releaseAssets(release);
-  const ipa = assets.find((asset) => asset.name === IOS_IPA_FILENAME)
-    ?? assets.find((asset) => typeof asset.name === "string" && /\.ipa$/i.test(asset.name));
-  return {
+  const result: UpdateCheckResult = {
     status: comparison < 0 ? "update_available" : "up_to_date",
     currentVersion, latestVersion: latestTag.replace(/^v/i, ""), latestTag,
     publishedAt: typeof release.published_at === "string" ? release.published_at : null,
     releaseNotes: typeof release.body === "string" ? release.body : "",
     releaseUrl: https(release.html_url) ?? GITHUB_RELEASES_PAGE_URL,
-    ipaDownloadUrl: https(ipa?.browser_download_url), ipaSha256: sha256(ipa?.digest),
-    ipaSizeBytes: assetSize(ipa?.size), errorMessage: null,
+    ipaDownloadUrl: null, ipaSha256: null, ipaSizeBytes: null,
+    windowsDownloadUrl: null, windowsSha256: null, windowsSizeBytes: null, recommendedAsset: null, errorMessage: null,
   };
+  return { result, assets, ios: findReleaseAsset(assets, assetSpecs.ios), windows: findReleaseAsset(assets, assetSpecs.windows) };
+}
+
+export function parseGitHubReleasePayload(payload: unknown, currentVersion = APP_VERSION): UpdateCheckResult {
+  const { result, ios, windows } = parseRelease(payload, currentVersion);
+  return applyAssets(result, detectRuntimePlatform(), ios, windows);
+}
+
+async function readAssetManifest(
+  assets: ReturnType<typeof releaseAssets>, spec: AssetSpec, asset: ReleaseAsset | null,
+  result: UpdateCheckResult, fetcher: typeof fetch, signal: AbortSignal,
+): Promise<ReleaseAsset | null> {
+  const manifestUrl = https(assets.find((entry) => entry.name === spec.manifest)?.browser_download_url);
+  if (!manifestUrl) return asset;
+  try {
+    const response = await fetcher(manifestUrl, { signal });
+    if (!response.ok) return asset;
+    const manifest = asObject(await response.json());
+    if (manifest.tag !== result.latestTag || manifest.version !== result.latestVersion) return asset;
+    if ((spec.platform === "windows" || manifest.platform !== undefined) && manifest.platform !== spec.platform) return asset;
+
+    const filename = asset?.filename ?? spec.filename;
+    const manifestFilename = manifest[`${spec.manifestPrefix}_filename`];
+    if ((spec.platform === "windows" || manifestFilename !== undefined) && manifestFilename !== filename) return asset;
+    const downloadUrl = https(manifest.download_url);
+    const expectedUrl = asset?.downloadUrl ??
+      `https://github.com/${GITHUB_REPO_SLUG}/releases/download/${encodeURIComponent(result.latestTag!)}/${encodeURIComponent(filename)}`;
+    if (downloadUrl !== expectedUrl) return asset;
+
+    const digest = sha256(manifest[`${spec.manifestPrefix}_sha256`]);
+    const sizeBytes = assetSize(manifest[`${spec.manifestPrefix}_size_bytes`]);
+    if (spec.platform === "windows" && (!digest || sizeBytes === null)) return asset;
+    if ((digest && asset?.sha256 && asset.sha256 !== digest) ||
+      (sizeBytes !== null && asset?.sizeBytes != null && asset.sizeBytes !== sizeBytes)) return asset;
+
+    return {
+      platform: spec.platform, filename, downloadUrl,
+      sha256: asset?.sha256 ?? digest, sizeBytes: asset?.sizeBytes ?? sizeBytes,
+    };
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return asset;
+  }
 }
 
 export async function checkForAppUpdate(options: {
-  currentVersion?: string; timeoutMs?: number; fetcher?: typeof fetch;
+  currentVersion?: string; timeoutMs?: number; fetcher?: typeof fetch; platform?: RuntimePlatform;
 } = {}): Promise<UpdateCheckResult> {
-  const { currentVersion = APP_VERSION, timeoutMs = 8_000, fetcher = fetch } = options;
+  const { currentVersion = APP_VERSION, timeoutMs = 8_000, fetcher = fetch, platform = detectRuntimePlatform() } = options;
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return errorResult(currentVersion, "当前设备离线，请连接网络后重试");
   }
@@ -122,28 +209,13 @@ export async function checkForAppUpdate(options: {
     }
     if (!response.ok) return errorResult(currentVersion, `GitHub 检查更新失败（HTTP ${response.status}）`);
     const payload: unknown = await response.json();
-    const result = parseGitHubReleasePayload(payload, currentVersion);
+    const { result, assets, ios, windows } = parseRelease(payload, currentVersion);
     if (result.status === "error") return result;
-    const assets = releaseAssets(asObject(payload));
-    const manifestUrl = https(assets.find((asset) => asset.name === UPDATE_MANIFEST_FILENAME)?.browser_download_url);
-    if (manifestUrl) {
-      try {
-        const manifestResponse = await fetcher(manifestUrl, { signal: controller.signal });
-        if (manifestResponse.ok) {
-          const manifest = asObject(await manifestResponse.json());
-          const manifestDownload = https(manifest.download_url);
-          if (manifest.tag === result.latestTag && manifest.version === result.latestVersion
-            && (!result.ipaDownloadUrl || manifestDownload === result.ipaDownloadUrl)) {
-            result.ipaDownloadUrl ??= manifestDownload;
-            result.ipaSha256 ??= sha256(manifest.ipa_sha256);
-            result.ipaSizeBytes ??= assetSize(manifest.ipa_size_bytes);
-          }
-        }
-      } catch (error) {
-        if (controller.signal.aborted) throw error;
-      }
-    }
-    return result;
+    const [iosUpdate, windowsUpdate] = await Promise.all([
+      readAssetManifest(assets, assetSpecs.ios, ios, result, fetcher, controller.signal),
+      readAssetManifest(assets, assetSpecs.windows, windows, result, fetcher, controller.signal),
+    ]);
+    return applyAssets(result, platform, iosUpdate, windowsUpdate);
   } catch (error) {
     if (controller.signal.aborted) return errorResult(currentVersion, "检查更新超时，请稍后重试");
     return errorResult(currentVersion, error instanceof SyntaxError

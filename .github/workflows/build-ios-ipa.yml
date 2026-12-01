@@ -375,9 +375,12 @@ jobs:
             gh release upload "$TAG" "${ASSETS[@]}" --clobber
           else
             echo "Creating release $TAG"
-            gh release create "$TAG" "${ASSETS[@]}" \
+            if ! gh release create "$TAG" "${ASSETS[@]}" \
               --title "ZSB Studio ${TAG}" \
-              --notes "纯本地独立运行 + 一键检查更新（未签名 IPA，需使用 AltStore / SideStore / Sideloadly 自签安装）"
+              --notes "纯本地独立运行 + 一键检查更新（未签名 IPA，需使用 AltStore / SideStore / Sideloadly 自签安装）"; then
+              echo "Release $TAG was created concurrently (for example by the Windows workflow); appending iOS assets with --clobber"
+              gh release upload "$TAG" "${ASSETS[@]}" --clobber
+            fi
           fi
 
           gh release view "$TAG" --json tagName,url,assets

@@ -1,0 +1,226 @@
+name: Build Windows Desktop Installer
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-desktop-nsis-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-windows-desktop:
+    name: Build Windows NSIS installer
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      CI: "true"
+      CARGO_TERM_COLOR: always
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Rust build artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: frontend/src-tauri -> target
+          key: windows-desktop-nsis
+
+      - name: Install frontend dependencies
+        run: npm --prefix frontend ci
+
+      - name: Build frontend production bundle
+        run: npm --prefix frontend run build
+
+      - name: Build Windows NSIS installer
+        run: npm --prefix frontend run tauri build -- --bundles nsis
+
+      - name: Normalize installer as dist/ZSB-Studio-windows-setup.exe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $bundleDir = "frontend/src-tauri/target/release/bundle/nsis"
+          if (-not (Test-Path -LiteralPath $bundleDir -PathType Container)) {
+            throw "NSIS bundle directory not found: $bundleDir"
+          }
+          $candidates = @(
+            Get-ChildItem -LiteralPath $bundleDir -Filter "*-setup.exe" -File |
+              Sort-Object -Property LastWriteTime -Descending
+          )
+          if ($candidates.Count -eq 0) {
+            throw "No *-setup.exe installer found under $bundleDir"
+          }
+          $installer = $candidates[0]
+          Write-Host "Selected installer: $($installer.FullName)"
+          New-Item -ItemType Directory -Force -Path "dist" | Out-Null
+          $target = Join-Path "dist" "ZSB-Studio-windows-setup.exe"
+          Copy-Item -LiteralPath $installer.FullName -Destination $target -Force
+          $size = (Get-Item -LiteralPath $target).Length
+          if ($size -le 0) {
+            throw "Copied installer is empty: $target"
+          }
+          "WINDOWS_EXE_SIZE_BYTES=$size" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Normalized installer: $target ($size bytes)"
+
+      - name: Generate SHA-256 checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $target = "dist/ZSB-Studio-windows-setup.exe"
+          if (-not (Test-Path -LiteralPath $target -PathType Leaf)) {
+            throw "Installer not found: $target"
+          }
+          $hash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($hash -notmatch "^[0-9a-f]{64}$") {
+            throw "Unexpected SHA-256 digest: $hash"
+          }
+          $checksum = "$hash  ZSB-Studio-windows-setup.exe"
+          Set-Content -LiteralPath "$target.sha256" -Value $checksum -Encoding ascii
+          "WINDOWS_EXE_SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "SHA-256: $hash"
+          Get-Content -LiteralPath "$target.sha256"
+
+      - name: Resolve release tag and version
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $config = Get-Content -LiteralPath "frontend/src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json
+          $configVersion = [string]$config.version
+          if ([string]::IsNullOrWhiteSpace($configVersion)) {
+            throw "frontend/src-tauri/tauri.conf.json does not declare a version"
+          }
+          if ($env:GITHUB_REF -like "refs/tags/*") {
+            $tag = $env:GITHUB_REF_NAME
+            if ($tag -ne "v$configVersion") {
+              throw "Release tag '$tag' does not match frontend/src-tauri/tauri.conf.json version '$configVersion'. Bump the app version before tagging."
+            }
+          } else {
+            $tag = "v$configVersion"
+          }
+          if ($tag -notmatch "^v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?$") {
+            throw "Unsupported release tag '$tag'; expected vMAJOR.MINOR.PATCH"
+          }
+          $version = $tag.Substring(1)
+          if ($version -ne $configVersion) {
+            throw "Resolved version '$version' does not match frontend/src-tauri/tauri.conf.json version '$configVersion'"
+          }
+          "WINDOWS_BUILD_TAG=$tag" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "WINDOWS_BUILD_VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "Release tag: $tag (version $version)"
+
+      - name: Generate windows-update-manifest.json
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          # Windows PowerShell 5.1 defaults native-command pipes to ASCII; force
+          # BOM-less UTF-8 so the Chinese release notes survive even if the shell host changes.
+          $OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+          $python = @'
+          import json
+          import os
+          import re
+          from datetime import datetime, timezone
+
+          tag = os.environ["WINDOWS_BUILD_TAG"]
+          version = os.environ["WINDOWS_BUILD_VERSION"]
+          exe_sha256 = os.environ["WINDOWS_EXE_SHA256"].strip().lower()
+          exe_size_bytes = int(os.environ["WINDOWS_EXE_SIZE_BYTES"])
+          server = os.environ["GITHUB_SERVER_URL"].rstrip("/")
+          repository = os.environ["GITHUB_REPOSITORY"]
+          exe_filename = "ZSB-Studio-windows-setup.exe"
+
+          manifest = {
+              "version": version,
+              "tag": tag,
+              "platform": "windows",
+              "published_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "exe_filename": exe_filename,
+              "exe_sha256": exe_sha256,
+              "exe_size_bytes": exe_size_bytes,
+              "download_url": f"{server}/{repository}/releases/download/{tag}/{exe_filename}",
+              "release_url": f"{server}/{repository}/releases/tag/{tag}",
+              "notes": "Windows 桌面安装包（智能双模离线 + 微信全局导入 + 3D 升级）",
+          }
+          expected = {
+              "version", "tag", "platform", "published_at", "exe_filename",
+              "exe_sha256", "exe_size_bytes", "download_url", "release_url", "notes",
+          }
+          assert set(manifest) == expected, f"unexpected manifest keys: {set(manifest) ^ expected}"
+          assert manifest["platform"] == "windows", manifest["platform"]
+          assert re.fullmatch(r"[0-9a-f]{64}", exe_sha256), "exe_sha256 must be 64 lowercase hex chars"
+          assert exe_size_bytes > 0, "exe_size_bytes must be positive"
+          with open("dist/windows-update-manifest.json", "w", encoding="utf-8") as handle:
+              json.dump(manifest, handle, ensure_ascii=False, indent=2)
+              handle.write("\n")
+          print(json.dumps(manifest, ensure_ascii=False, indent=2))
+          '@
+          $python | python -
+
+      - name: Verify release assets and manifest consistency
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = "dist/ZSB-Studio-windows-setup.exe"
+          $checksum = "dist/ZSB-Studio-windows-setup.exe.sha256"
+          $manifestPath = "dist/windows-update-manifest.json"
+          foreach ($path in @($exe, $checksum, $manifestPath)) {
+            if (-not (Test-Path -LiteralPath $path -PathType Leaf)) {
+              throw "Missing release asset: $path"
+            }
+          }
+          $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
+          $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $size = (Get-Item -LiteralPath $exe).Length
+          if ($manifest.platform -ne "windows") { throw "manifest.platform must be 'windows'" }
+          if ($manifest.exe_filename -ne "ZSB-Studio-windows-setup.exe") { throw "manifest.exe_filename is invalid" }
+          if ($manifest.exe_sha256 -ne $hash) { throw "manifest.exe_sha256 does not match the installer" }
+          if ([int64]$manifest.exe_size_bytes -ne $size) { throw "manifest.exe_size_bytes does not match the installer" }
+          $checksumHash = ((Get-Content -LiteralPath $checksum -Raw) -split "\s+")[0].Trim().ToLowerInvariant()
+          if ($checksumHash -ne $hash) { throw "Checksum file does not match the installer" }
+          Write-Host "Manifest verified: $hash ($size bytes)"
+
+      - name: Upload Windows installer artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZSB-Studio-windows-${{ github.run_number }}
+          path: |
+            dist/ZSB-Studio-windows-setup.exe
+            dist/ZSB-Studio-windows-setup.exe.sha256
+            dist/windows-update-manifest.json
+          retention-days: 30
+          if-no-files-found: error
+
+      - name: Publish Windows assets to the tag release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: ZSB Studio ${{ github.ref_name }}
+          files: |
+            dist/ZSB-Studio-windows-setup.exe
+            dist/ZSB-Studio-windows-setup.exe.sha256
+            dist/windows-update-manifest.json
+          overwrite_files: true
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

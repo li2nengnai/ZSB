@@ -22,15 +22,42 @@ import {
   Wand2,
   X,
 } from "lucide-react";
-import { isStandaloneOfflineMode } from "@/api/client";
+import {
+  getRuntimeModeLabel,
+  isStandaloneOfflineMode,
+  subscribeRuntimeMode,
+} from "@/api/client";
 import { api } from "@/api/endpoints";
 import { SpatialUniverse3D } from "@/components/SpatialUniverse3D";
 import { APP_TAG } from "@/lib/appVersion";
 import { hasTauriBridge, takePendingOpenFiles } from "@/lib/tauriWechatBridge";
+import type { PendingOpenFilePayload } from "@/lib/wechatImport/types";
 import { useSpatialStore } from "@/stores/spatial";
 import { useThemeStore } from "@/stores/theme";
 import { useWechatInboxStore } from "@/stores/wechatInbox";
 import { useWorkspaceStore } from "@/stores/workspace";
+
+const DROP_ALLOWED_EXTS = new Set([
+  "pdf", "docx", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg", "webp", "heic",
+]);
+
+async function fileToPendingPayload(file: File): Promise<PendingOpenFilePayload | null> {
+  const ext = file.name.toLowerCase().split(".").pop() ?? "";
+  if (!DROP_ALLOWED_EXTS.has(ext) || file.size === 0 || file.size > 15 * 1024 * 1024) {
+    return null;
+  }
+  const buf = new Uint8Array(await file.arrayBuffer());
+  let binary = "";
+  for (let i = 0; i < buf.length; i += 8192) {
+    binary += String.fromCharCode(...buf.subarray(i, i + 8192));
+  }
+  return {
+    name: file.name,
+    mime: file.type || "application/octet-stream",
+    base64: btoa(binary),
+    size_bytes: file.size,
+  };
+}
 
 const MODULE_LINKS = [
   { to: "/plan", label: "计划冲刺", short: "计划", icon: Target, dot: "#A63A2D", dotDark: "#D96B59", carrySubject: false },
@@ -89,6 +116,69 @@ export function Layout() {
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");
   const [cmdIndex, setCmdIndex] = useState(0);
+  const [dragOverlayActive, setDragOverlayActive] = useState(false);
+  const [, setRuntimeTick] = useState(0);
+
+  // 订阅桌面智能双模切换事件，实时更新顶栏状态灯与提示
+  useEffect(() => {
+    return subscribeRuntimeMode(() => setRuntimeTick((n) => n + 1));
+  }, []);
+
+  // 桌面全局文件拖放：在任意页面从微信/资源管理器拖入文件即自动送入微信导入台
+  useEffect(() => {
+    let dragDepth = 0;
+    const hasFiles = (e: DragEvent) =>
+      Array.from(e.dataTransfer?.types ?? []).includes("Files");
+
+    const onDragEnter = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth += 1;
+      setDragOverlayActive(true);
+    };
+    const onDragOver = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = "copy";
+    };
+    const onDragLeave = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) setDragOverlayActive(false);
+    };
+    const onDrop = async (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      dragDepth = 0;
+      setDragOverlayActive(false);
+      const rawFiles = Array.from(e.dataTransfer?.files ?? []).slice(0, 12);
+      if (rawFiles.length === 0) return;
+      const payloads: PendingOpenFilePayload[] = [];
+      for (const f of rawFiles) {
+        try {
+          const p = await fileToPendingPayload(f);
+          if (p) payloads.push(p);
+        } catch {
+          // skip unreadable files
+        }
+      }
+      if (payloads.length > 0) {
+        enqueueWechatFiles(payloads);
+        navigate("/import-export?tab=wechat");
+      }
+    };
+
+    window.addEventListener("dragenter", onDragEnter);
+    window.addEventListener("dragover", onDragOver);
+    window.addEventListener("dragleave", onDragLeave);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragenter", onDragEnter);
+      window.removeEventListener("dragover", onDragOver);
+      window.removeEventListener("dragleave", onDragLeave);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, [enqueueWechatFiles, navigate]);
 
   const isHome = location.pathname === "/" || location.pathname === "";
   const currentSubjectQs = useMemo(() => {
@@ -111,7 +201,7 @@ export function Layout() {
     if (!isHome) setBriefingOpen(false);
   }, [isHome, setBriefingOpen]);
 
-  // 全局快捷键：Ctrl+K 打开检索；子页按 ESC 丝滑拉远返回 3D 星图
+  // 全局快捷键：Ctrl+K 打开检索；Ctrl+Shift+V 一键直达微信剪贴板导入；子页按 ESC 丝滑拉远返回 3D 星图
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -119,6 +209,14 @@ export function Layout() {
         setCmdOpen((v) => !v);
         setCmdIndex(0);
         return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "v") {
+        const activeTag = (document.activeElement?.tagName ?? "").toLowerCase();
+        if (activeTag !== "input" && activeTag !== "textarea") {
+          e.preventDefault();
+          navigate("/import-export?tab=wechat&autopaste=1");
+          return;
+        }
       }
       if (e.key === "Escape") {
         if (cmdOpen) {
@@ -177,6 +275,7 @@ export function Layout() {
   const quickActions = useMemo(() => {
     const base = [
       { id: "nav-home", title: "3D 万物工作台", subtitle: "星图总览", to: "/" },
+      { id: "nav-wechat-import", title: "微信资料导入", subtitle: "Ctrl+Shift+V", to: "/import-export?tab=wechat" },
       ...MODULE_LINKS.map((item) => ({
         id: `nav-${item.to}`,
         title: item.label,
@@ -256,7 +355,7 @@ export function Layout() {
               type="button"
               onClick={() => navigate("/import-export#app-update-panel")}
               className="zsb-spatial-hud h-[36px] px-2 sm:px-2.5 flex items-center gap-1 text-[11px] sm:text-[11.5px] font-mono-index text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-accent)] whitespace-nowrap"
-              title={isStandaloneOfflineMode() ? `纯本地独立运行 · ${APP_TAG}（点击检查更新）` : `${APP_TAG} · 检查更新`}
+              title={`${getRuntimeModeLabel()} · ${APP_TAG}（点击检查更新）`}
             >
               <ArrowUpCircle className="w-3.5 h-3.5 text-[var(--zsb-accent)] shrink-0" />
               <span>{APP_TAG}</span>
@@ -481,6 +580,31 @@ export function Layout() {
           </motion.div>
         </AnimatePresence>
       </main>
+
+      {/* 桌面全局文件拖拽导入遮罩 */}
+      <AnimatePresence>
+        {dragOverlayActive && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.14 }}
+            className="fixed inset-0 z-50 bg-[var(--zsb-canvas)]/80 backdrop-blur-[6px] flex items-center justify-center p-6 pointer-events-none"
+          >
+            <div className="zsb-facet-panel max-w-md w-full p-8 text-center space-y-3 border-2 border-dashed border-[var(--zsb-accent)]">
+              <div className="w-12 h-12 mx-auto rounded-[8px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] flex items-center justify-center">
+                <FileUp className="w-6 h-6" />
+              </div>
+              <div className="font-editorial text-[18px] font-bold text-[var(--zsb-ink)]">
+                松手导入微信学习资料
+              </div>
+              <p className="text-[12.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
+                支持从电脑微信或文件夹直接拖入 <code className="font-mono-index">.docx / .pdf / .txt / .md / 图片 / .zsb.json</code>（单次最多 12 份，单文件 ≤ 15MB）
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Ctrl+K 全局空间检索指令面板 */}
       <AnimatePresence>

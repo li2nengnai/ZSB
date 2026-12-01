@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
@@ -10,18 +10,24 @@ import {
   Download,
   ExternalLink,
   HardDrive,
+  Monitor,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
   Smartphone,
   Sparkles,
+  Wifi,
 } from "lucide-react";
 import {
+  detectRuntimePlatform,
+  getRuntimeEngineMode,
   getRuntimeModeLabel,
+  isAutoOfflineFallbackActive,
   isForceOfflineEnabled,
   isIosTauriRuntime,
   isStandaloneOfflineMode,
   setForceOfflineMode,
+  subscribeRuntimeMode,
 } from "@/api/client";
 import { checkForAppUpdate, type UpdateCheckResult } from "@/lib/appUpdater";
 import { APP_TAG, APP_VERSION, GITHUB_RELEASES_PAGE_URL, GITHUB_REPO_SLUG } from "@/lib/appVersion";
@@ -50,9 +56,13 @@ function formatDate(iso: string | null): string {
 export function UpdateCheckerPanel() {
   const qc = useQueryClient();
   const loadWorkspace = useWorkspaceStore((s) => s.loadWorkspace);
+  const retryBackendConnection = useWorkspaceStore((s) => s.retryBackendConnection);
 
   const iosRuntime = useMemo(() => isIosTauriRuntime(), []);
+  const runtimePlatform = useMemo(() => detectRuntimePlatform(), []);
   const [offlineActive, setOfflineActive] = useState(() => isStandaloneOfflineMode());
+  const [autoFallback, setAutoFallback] = useState(() => isAutoOfflineFallbackActive());
+  const [retryingBackend, setRetryingBackend] = useState(false);
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<UpdateCheckResult | null>(null);
   const [copiedSha, setCopiedSha] = useState(false);
@@ -60,6 +70,14 @@ export function UpdateCheckerPanel() {
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
   const [statsTick, setStatsTick] = useState(0);
+
+  useEffect(() => {
+    return subscribeRuntimeMode(() => {
+      setOfflineActive(isStandaloneOfflineMode());
+      setAutoFallback(isAutoOfflineFallbackActive());
+      setStatsTick((n) => n + 1);
+    });
+  }, []);
 
   const dbSummary = useMemo(() => {
     if (!offlineActive) return null;
@@ -116,13 +134,39 @@ export function UpdateCheckerPanel() {
     const next = !isForceOfflineEnabled();
     setForceOfflineMode(next);
     setOfflineActive(isStandaloneOfflineMode());
+    setAutoFallback(isAutoOfflineFallbackActive());
     setConfirmReset(false);
     setStatsTick((n) => n + 1);
     void qc.invalidateQueries();
     void loadWorkspace();
   };
 
+  const handleRetryBackend = async () => {
+    setRetryingBackend(true);
+    try {
+      const ok = await retryBackendConnection();
+      setOfflineActive(isStandaloneOfflineMode());
+      setAutoFallback(isAutoOfflineFallbackActive());
+      setStatsTick((n) => n + 1);
+      if (ok) {
+        setResetNotice("已成功重新连接桌面本地 FastAPI 后端。");
+        void qc.invalidateQueries();
+      } else {
+        setResetNotice("未检测到运行中的本地后端，继续使用纯本地离线引擎。");
+      }
+      window.setTimeout(() => setResetNotice(null), 3500);
+    } finally {
+      setRetryingBackend(false);
+    }
+  };
+
   const runtimeLabel = getRuntimeModeLabel();
+  const engineMode = getRuntimeEngineMode();
+  const primaryAsset = result?.recommendedAsset ?? null;
+  const primaryDownloadUrl = primaryAsset?.downloadUrl ?? (iosRuntime ? result?.ipaDownloadUrl : result?.windowsDownloadUrl ?? result?.ipaDownloadUrl) ?? null;
+  const primarySha = primaryAsset?.sha256 ?? (primaryAsset?.platform === "windows" ? result?.windowsSha256 : result?.ipaSha256) ?? null;
+  const primarySize = primaryAsset?.sizeBytes ?? (primaryAsset?.platform === "windows" ? result?.windowsSizeBytes : result?.ipaSizeBytes) ?? null;
+  const isWindowsPrimary = primaryAsset ? primaryAsset.platform === "windows" : !iosRuntime && Boolean(result?.windowsDownloadUrl);
 
   return (
     <section
@@ -134,7 +178,7 @@ export function UpdateCheckerPanel() {
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-mono-index text-[11px] font-semibold">
-              <Smartphone className="w-3.5 h-3.5" />
+              {iosRuntime ? <Smartphone className="w-3.5 h-3.5" /> : <Monitor className="w-3.5 h-3.5" />}
               ZSB Studio {APP_TAG}
             </span>
             <span
@@ -153,9 +197,11 @@ export function UpdateCheckerPanel() {
             </span>
           </div>
           <p className="text-[12.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
-            {offlineActive
-              ? "纯本地独立运行：刷题判分、FSRS-5 背卡、500 分模考、3D 知识图谱与河北政策志愿均在设备本地离线完成，无需连接电脑后端。"
-              : "当前连接桌面本地引擎；iOS 端安装后默认纯本地独立运行，也可在下方按需使用局域网同步。"}
+            {engineMode === "desktop_offline_fallback" || engineMode === "web_offline_fallback"
+              ? "智能双模已自动兜底：当前未检测到本地 Python 后端，已无缝切换至内置本地引擎，所有刷题、背卡、模考、3D 图谱与微信导入均离线可用。"
+              : offlineActive
+              ? "纯本地独立运行：刷题判分、FSRS-5 背卡、500 分模考、3D 知识图谱与河北政策志愿均在设备本地离线完成，无需连接后端。"
+              : "当前直连桌面本地后端；若脱离开发环境独立启动桌面安装包，将自动无缝降级为内置本地引擎。"}
           </p>
         </div>
 
@@ -217,7 +263,7 @@ export function UpdateCheckerPanel() {
                   </span>
                 </div>
                 <div className="flex items-center gap-2 font-mono-index text-[11px] text-[var(--zsb-text-secondary)]">
-                  {result.ipaSizeBytes && <span>IPA {formatBytes(result.ipaSizeBytes)}</span>}
+                  {primarySize && <span>{isWindowsPrimary ? "EXE" : "IPA"} {formatBytes(primarySize)}</span>}
                   {result.publishedAt && <span>{formatDate(result.publishedAt)}</span>}
                 </div>
               </div>
@@ -228,13 +274,13 @@ export function UpdateCheckerPanel() {
                 </div>
               )}
 
-              {result.ipaSha256 && (
+              {primarySha && (
                 <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-index text-[var(--zsb-text-secondary)]">
                   <ShieldCheck className="w-3.5 h-3.5 text-[var(--zsb-sage)] shrink-0" />
-                  <span className="break-all">SHA-256: {result.ipaSha256}</span>
+                  <span className="break-all">SHA-256: {primarySha}</span>
                   <button
                     type="button"
-                    onClick={() => void handleCopySha(result.ipaSha256!)}
+                    onClick={() => void handleCopySha(primarySha)}
                     className="zsb-btn-soft px-2 py-0.5 text-[11px] inline-flex items-center gap-1"
                   >
                     {copiedSha ? <Check className="w-3 h-3 text-[var(--zsb-sage)]" /> : <Copy className="w-3 h-3" />}
@@ -244,26 +290,41 @@ export function UpdateCheckerPanel() {
               )}
 
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                {result.ipaDownloadUrl && (
+                {primaryDownloadUrl && (
                   <>
                     <a
-                      href={result.ipaDownloadUrl}
+                      href={primaryDownloadUrl}
                       target={iosRuntime ? undefined : "_blank"}
                       rel="noreferrer"
                       className="zsb-btn-ink px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5"
                     >
                       <Download className="w-3.5 h-3.5" />
-                      一键下载最新 .ipa
+                      {isWindowsPrimary ? "一键下载最新 Windows 安装包 (.exe)" : "一键下载最新 .ipa"}
                     </a>
                     <button
                       type="button"
-                      onClick={() => void handleCopyDownloadUrl(result.ipaDownloadUrl!)}
+                      onClick={() => void handleCopyDownloadUrl(primaryDownloadUrl)}
                       className="zsb-btn-soft px-3 py-2 text-[12px] inline-flex items-center gap-1.5"
                     >
                       {copiedUrl ? <Check className="w-3.5 h-3.5 text-[var(--zsb-sage)]" /> : <Copy className="w-3.5 h-3.5" />}
-                      {copiedUrl ? "已复制下载链接" : "复制直链（Safari / AltStore 打开）"}
+                      {copiedUrl
+                        ? "已复制下载链接"
+                        : isWindowsPrimary
+                        ? "复制安装包直链"
+                        : "复制直链（Safari / AltStore 打开）"}
                     </button>
                   </>
+                )}
+                {!iosRuntime && isWindowsPrimary && result.ipaDownloadUrl && (
+                  <a
+                    href={result.ipaDownloadUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="zsb-btn-soft px-3 py-2 text-[12px] inline-flex items-center gap-1.5"
+                  >
+                    <Smartphone className="w-3.5 h-3.5" />
+                    同步下载 iOS .ipa
+                  </a>
                 )}
                 <a
                   href={result.releaseUrl}
@@ -363,13 +424,25 @@ export function UpdateCheckerPanel() {
                 </div>
               )}
 
-              {!iosRuntime && (
+              {!iosRuntime && autoFallback && (
+                <button
+                  type="button"
+                  onClick={() => void handleRetryBackend()}
+                  disabled={retryingBackend}
+                  className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5"
+                >
+                  <Wifi className={`w-3.5 h-3.5 ${retryingBackend ? "animate-pulse" : ""}`} />
+                  {retryingBackend ? "正在探测后端..." : "重试连接本地后端"}
+                </button>
+              )}
+
+              {!iosRuntime && isForceOfflineEnabled() && (
                 <button
                   type="button"
                   onClick={handleToggleOfflinePreview}
                   className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px]"
                 >
-                  切回桌面后端模式
+                  退出手动离线预览（{runtimePlatform === "windows" ? "恢复智能双模" : "切回桌面后端"}）
                 </button>
               )}
             </div>

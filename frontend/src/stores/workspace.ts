@@ -1,12 +1,17 @@
 import { create } from "zustand";
+import {
+  isForceOfflineEnabled, isIosTauriRuntime, isStandaloneOfflineMode, probeDesktopBackend, subscribeRuntimeMode,
+} from "@/api/client";
 import { api } from "@/api/endpoints";
 import type { PracticeMode, WorkspaceState } from "@/api/types";
+import { offlineApi } from "@/lib/offlineEngine";
 
 interface WorkspaceStore {
   loaded: boolean;
   state: WorkspaceState | null;
   backendOnline: boolean;
   loadWorkspace: () => Promise<void>;
+  retryBackendConnection: () => Promise<boolean>;
   savePartial: (patch: Partial<WorkspaceState>) => Promise<void>;
   setLastRoute: (route: string) => void;
   setPracticeCursor: (subjectId: number, cursor: { index: number; mode: PracticeMode; node_id?: number | null }) => void;
@@ -34,20 +39,34 @@ function writeLocalFallback(state: WorkspaceState): void {
 }
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+let initialBackendProbe: Promise<boolean> | undefined;
+
+function canConnectBackend(): boolean {
+  return !isIosTauriRuntime() && !isForceOfflineEnabled();
+}
 
 export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
   loaded: false,
   state: readLocalFallback(),
-  backendOnline: true,
+  backendOnline: !isStandaloneOfflineMode(),
 
   loadWorkspace: async () => {
     try {
-      const ws = await api.getWorkspaceState();
-      writeLocalFallback(ws);
-      set({ state: ws, loaded: true, backendOnline: true });
+      if (canConnectBackend()) await (initialBackendProbe ??= probeDesktopBackend());
+      const state = await api.getWorkspaceState();
+      writeLocalFallback(state);
+      set({ state, loaded: true, backendOnline: !isStandaloneOfflineMode() });
     } catch {
       set({ loaded: true, backendOnline: false });
     }
+  },
+
+  retryBackendConnection: async () => {
+    if (!canConnectBackend()) return false;
+    initialBackendProbe = probeDesktopBackend();
+    const online = await initialBackendProbe;
+    await get().loadWorkspace();
+    return online && get().backendOnline;
   },
 
   savePartial: async (patch) => {
@@ -69,13 +88,17 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     writeLocalFallback(merged);
     set({ state: merged });
 
+    // A queued offline edit belongs to the local workspace even if reconnect finishes first.
+    const saveOffline = isStandaloneOfflineMode();
     if (debounceTimer) clearTimeout(debounceTimer);
     debounceTimer = setTimeout(async () => {
       try {
-        const saved = await api.updateWorkspaceState(patch);
+        const saved = await (saveOffline ? offlineApi : api).updateWorkspaceState(patch);
+        if (saveOffline && !isStandaloneOfflineMode()) return;
         writeLocalFallback(saved);
-        set({ state: saved, backendOnline: true });
+        set({ state: saved, backendOnline: !isStandaloneOfflineMode() });
       } catch {
+        if (saveOffline && !isStandaloneOfflineMode()) return;
         set({ backendOnline: false });
       }
     }, 300);
@@ -111,3 +134,9 @@ export const useWorkspaceStore = create<WorkspaceStore>((set, get) => ({
     });
   },
 }));
+
+subscribeRuntimeMode(() => {
+  if (isStandaloneOfflineMode() && useWorkspaceStore.getState().backendOnline) {
+    useWorkspaceStore.setState({ backendOnline: false });
+  }
+});

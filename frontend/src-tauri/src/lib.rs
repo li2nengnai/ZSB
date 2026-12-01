@@ -1,5 +1,7 @@
 use serde::Serialize;
 #[cfg(not(mobile))]
+use std::collections::HashSet;
+#[cfg(not(mobile))]
 use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 #[cfg(not(mobile))]
@@ -20,6 +22,8 @@ const BACKEND_ADDR: &str = "127.0.0.1:8000";
 #[cfg(target_os = "windows")]
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 const MAX_IMPORT_FILE_BYTES: u64 = 15 * 1024 * 1024;
+#[cfg(not(mobile))]
+const MAX_IMPORT_BATCH_FILES: usize = 20;
 const ALLOWED_EXTS: &[&str] = &[
     "pdf", "docx", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg",
     "webp", "heic",
@@ -42,6 +46,13 @@ struct PendingOpenFilePayload {
     base64: String,
     size_bytes: u64,
     source_path: Option<String>,
+}
+
+#[derive(Serialize)]
+struct DesktopWechatRootInfo {
+    path: String,
+    source_hint: &'static str,
+    exists: bool,
 }
 
 #[derive(Default)]
@@ -158,65 +169,193 @@ fn take_pending_open_files(state: tauri::State<'_, PendingOpenFiles>) -> Vec<Pen
     }
 }
 
+#[cfg(all(not(mobile), target_os = "windows"))]
+fn windows_wechat_root(documents: Option<&Path>) -> Option<PathBuf> {
+    use std::ffi::c_void;
+    use std::ptr;
+
+    #[link(name = "advapi32")]
+    extern "system" {
+        fn RegGetValueW(
+            key: *mut c_void,
+            sub_key: *const u16,
+            value: *const u16,
+            flags: u32,
+            value_type: *mut u32,
+            data: *mut c_void,
+            size_bytes: *mut u32,
+        ) -> i32;
+    }
+
+    const HKEY_CURRENT_USER: i32 = 0x80000001_u32 as i32;
+    const RRF_RT_REG_SZ: u32 = 0x00000002;
+    const RRF_RT_REG_EXPAND_SZ: u32 = 0x00000004;
+    let key: Vec<u16> = "Software\\Tencent\\WeChat\0".encode_utf16().collect();
+    let name: Vec<u16> = "FileSavePath\0".encode_utf16().collect();
+    let mut value = vec![0u16; 32_768];
+    let mut size_bytes = (value.len() * std::mem::size_of::<u16>()) as u32;
+    // RegGetValueW takes terminated UTF-16 strings and the output buffer size in bytes.
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER as isize as *mut c_void,
+            key.as_ptr(),
+            name.as_ptr(),
+            RRF_RT_REG_SZ | RRF_RT_REG_EXPAND_SZ,
+            ptr::null_mut(),
+            value.as_mut_ptr().cast(),
+            &mut size_bytes,
+        )
+    };
+    if status != 0 {
+        return None;
+    }
+    let path = String::from_utf16(&value[..value.iter().position(|&unit| unit == 0)?]).ok()?;
+    if path.trim().eq_ignore_ascii_case("MyDocument:") {
+        return documents.map(Path::to_path_buf);
+    }
+    let path = PathBuf::from(path.trim());
+    path.is_absolute().then_some(path)
+}
+
 #[cfg(not(mobile))]
-fn collect_candidate_roots(custom_dir: Option<String>) -> Vec<(PathBuf, String)> {
+#[derive(Clone, Copy)]
+enum WechatRootKind {
+    #[cfg(target_os = "windows")]
+    Registry,
+    Wechat3,
+    Wechat4,
+    Downloads,
+}
+
+#[cfg(not(mobile))]
+impl WechatRootKind {
+    fn source_hint(self) -> &'static str {
+        match self {
+            #[cfg(target_os = "windows")]
+            Self::Registry => "微信注册表存储目录",
+            Self::Wechat3 => "微信 3.x 聊天文件",
+            Self::Wechat4 => "微信 4.x 聊天文件",
+            Self::Downloads => "系统下载目录",
+        }
+    }
+}
+
+#[cfg(not(mobile))]
+fn unique_path_key(path: &Path) -> PathBuf {
+    let path = path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    #[cfg(target_os = "windows")]
+    let path = PathBuf::from(path.to_string_lossy().to_lowercase());
+    path
+}
+
+#[cfg(not(mobile))]
+fn desktop_wechat_roots(app: &tauri::AppHandle) -> Vec<(PathBuf, WechatRootKind)> {
     let mut roots = Vec::new();
-    if let Some(dir) = custom_dir {
-        let trimmed = dir.trim();
-        if !trimmed.is_empty() {
-            let p = PathBuf::from(trimmed);
-            if p.is_dir() {
-                roots.push((p, "自定义目录".to_string()));
-            }
-            return roots;
-        }
+    let documents = app.path().document_dir().ok();
+    #[cfg(target_os = "windows")]
+    if let Some(path) = windows_wechat_root(documents.as_deref()) {
+        roots.push((path, WechatRootKind::Registry));
     }
-
-    let home = std::env::var_os("USERPROFILE")
-        .or_else(|| std::env::var_os("HOME"))
-        .map(PathBuf::from);
-
-    if let Some(home_dir) = home {
-        let docs = home_dir.join("Documents");
-        // Windows 微信 3.x: Documents\WeChat Files\<wxid>\FileStorage\File
-        let wx3 = docs.join("WeChat Files");
-        if let Ok(entries) = std::fs::read_dir(&wx3) {
-            for entry in entries.flatten() {
-                let p = entry.path();
-                if !p.is_dir() {
-                    continue;
-                }
-                let fs_file = p.join("FileStorage").join("File");
-                if fs_file.is_dir() {
-                    roots.push((fs_file, "微信 3.x 聊天文件".to_string()));
-                }
-                let fs_fav = p.join("FileStorage").join("Fav");
-                if fs_fav.is_dir() {
-                    roots.push((fs_fav, "微信 3.x 收藏附件".to_string()));
-                }
-            }
-        }
-        // Windows 微信 4.x: Documents\xwechat_files\<wxid>\msg\file
-        let wx4 = docs.join("xwechat_files");
-        if let Ok(entries) = std::fs::read_dir(&wx4) {
-            for entry in entries.flatten() {
-                let p = entry.path();
-                if !p.is_dir() {
-                    continue;
-                }
-                let msg_file = p.join("msg").join("file");
-                if msg_file.is_dir() {
-                    roots.push((msg_file, "微信 4.x 聊天文件".to_string()));
-                }
-            }
-        }
-        // 兜底：常用下载目录
-        let downloads = home_dir.join("Downloads");
-        if downloads.is_dir() {
-            roots.push((downloads, "系统下载目录".to_string()));
-        }
+    if let Some(path) = documents {
+        roots.push((path.join("WeChat Files"), WechatRootKind::Wechat3));
+        roots.push((path.join("xwechat_files"), WechatRootKind::Wechat4));
     }
+    if let Ok(path) = app.path().download_dir() {
+        roots.push((path, WechatRootKind::Downloads));
+    }
+    let mut seen = HashSet::new();
+    roots.retain(|(path, _)| seen.insert(unique_path_key(path)));
     roots
+}
+
+#[cfg(not(mobile))]
+fn collect_account_dirs(
+    root: &Path,
+    layouts: &[(&str, &'static str)],
+    roots: &mut Vec<(PathBuf, &'static str)>,
+) {
+    let Ok(entries) = std::fs::read_dir(root) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        for &(relative_path, hint) in layouts {
+            let file_dir = entry.path().join(relative_path);
+            if file_dir.is_dir() {
+                roots.push((file_dir, hint));
+            }
+        }
+    }
+}
+
+#[cfg(not(mobile))]
+fn collect_candidate_roots(
+    app: &tauri::AppHandle,
+    custom_dir: Option<String>,
+) -> Vec<(PathBuf, &'static str)> {
+    if let Some(dir) = custom_dir
+        .as_deref()
+        .map(str::trim)
+        .filter(|dir| !dir.is_empty())
+    {
+        let path = PathBuf::from(dir);
+        return path
+            .is_dir()
+            .then_some((path, "自定义目录"))
+            .into_iter()
+            .collect();
+    }
+
+    let wx3 = [
+        ("FileStorage/File", "微信 3.x 聊天文件"),
+        ("FileStorage/Fav", "微信 3.x 收藏附件"),
+    ];
+    let wx4 = [("msg/file", "微信 4.x 聊天文件")];
+    let mut roots = Vec::new();
+    for (path, kind) in desktop_wechat_roots(app) {
+        match kind {
+            WechatRootKind::Wechat3 => collect_account_dirs(&path, &wx3, &mut roots),
+            WechatRootKind::Wechat4 => collect_account_dirs(&path, &wx4, &mut roots),
+            WechatRootKind::Downloads => roots.push((path, kind.source_hint())),
+            #[cfg(target_os = "windows")]
+            WechatRootKind::Registry => {
+                let start = roots.len();
+                collect_account_dirs(&path.join("WeChat Files"), &wx3, &mut roots);
+                collect_account_dirs(&path.join("xwechat_files"), &wx4, &mut roots);
+                let documents = app.path().document_dir().ok();
+                // FileSavePath can name a storage parent. Avoid recursively scanning the whole drive or Documents.
+                if path.parent().is_some() && documents.as_deref() != Some(path.as_path()) {
+                    collect_account_dirs(&path, &wx3, &mut roots);
+                    collect_account_dirs(&path, &wx4, &mut roots);
+                    if roots.len() == start && path.is_dir() {
+                        roots.push((path, kind.source_hint()));
+                    }
+                }
+            }
+        }
+    }
+    let mut seen = HashSet::new();
+    roots.retain(|(path, _)| seen.insert(unique_path_key(path)));
+    roots
+}
+
+#[tauri::command]
+fn get_desktop_wechat_roots(app: tauri::AppHandle) -> Vec<DesktopWechatRootInfo> {
+    #[cfg(mobile)]
+    {
+        let _ = app;
+        Vec::new()
+    }
+    #[cfg(not(mobile))]
+    {
+        desktop_wechat_roots(&app)
+            .into_iter()
+            .map(|(path, kind)| DesktopWechatRootInfo {
+                path: path.to_string_lossy().into_owned(),
+                source_hint: kind.source_hint(),
+                exists: path.is_dir(),
+            })
+            .collect()
+    }
 }
 
 #[cfg(not(mobile))]
@@ -225,9 +364,10 @@ fn walk_wechat_dir(
     source_hint: &str,
     depth: usize,
     visited: &mut usize,
+    scanned_dirs: &mut HashSet<PathBuf>,
     out: &mut Vec<LocalWechatFileEntry>,
 ) {
-    if depth > 5 || *visited >= 3000 {
+    if depth > 5 || *visited >= 3000 || !scanned_dirs.insert(unique_path_key(dir)) {
         return;
     }
     let Ok(entries) = std::fs::read_dir(dir) else {
@@ -243,7 +383,7 @@ fn walk_wechat_dir(
             continue;
         };
         if meta.is_dir() {
-            walk_wechat_dir(&path, source_hint, depth + 1, visited, out);
+            walk_wechat_dir(&path, source_hint, depth + 1, visited, scanned_dirs, out);
             continue;
         }
         if !meta.is_file() || meta.len() == 0 || meta.len() > MAX_IMPORT_FILE_BYTES {
@@ -277,21 +417,30 @@ fn walk_wechat_dir(
 
 #[tauri::command]
 fn scan_wechat_files(
+    app: tauri::AppHandle,
     custom_dir: Option<String>,
     limit: Option<usize>,
 ) -> Result<Vec<LocalWechatFileEntry>, String> {
     #[cfg(mobile)]
     {
-        let _ = (custom_dir, limit);
+        let _ = (app, custom_dir, limit);
         return Ok(Vec::new());
     }
     #[cfg(not(mobile))]
     {
-        let roots = collect_candidate_roots(custom_dir);
+        let roots = collect_candidate_roots(&app, custom_dir);
         let mut results = Vec::new();
         let mut visited = 0usize;
+        let mut scanned_dirs = HashSet::new();
         for (root, hint) in roots {
-            walk_wechat_dir(&root, &hint, 0, &mut visited, &mut results);
+            walk_wechat_dir(
+                &root,
+                hint,
+                0,
+                &mut visited,
+                &mut scanned_dirs,
+                &mut results,
+            );
         }
         results.sort_by(|a, b| b.modified_ms.cmp(&a.modified_ms));
         results.truncate(limit.unwrap_or(60).min(200));
@@ -311,6 +460,21 @@ fn read_local_import_file(path: String) -> Result<PendingOpenFilePayload, String
         let target = PathBuf::from(path.trim());
         read_allowed_file_payload(&target)
     }
+}
+
+#[tauri::command]
+fn read_local_import_files_batch(paths: Vec<String>) -> Vec<PendingOpenFilePayload> {
+    #[cfg(mobile)]
+    {
+        let _ = paths;
+        Vec::new()
+    }
+    #[cfg(not(mobile))]
+    paths
+        .into_iter()
+        .take(MAX_IMPORT_BATCH_FILES)
+        .filter_map(|path| read_local_import_file(path).ok())
+        .collect()
 }
 
 #[cfg(not(mobile))]
@@ -427,9 +591,19 @@ pub fn run() {
             .invoke_handler(tauri::generate_handler![
                 take_pending_open_files,
                 scan_wechat_files,
-                read_local_import_file
+                read_local_import_file,
+                get_desktop_wechat_roots,
+                read_local_import_files_batch
             ])
             .setup(|app| {
+                let pending = std::env::args_os()
+                    .skip(1)
+                    .filter_map(|path| read_allowed_file_payload(Path::new(&path)).ok())
+                    .collect();
+                if let Ok(mut guard) = app.state::<PendingOpenFiles>().0.lock() {
+                    *guard = pending;
+                }
+
                 let db_path = resolve_db_path();
                 if let Some(child) = spawn_local_backend(&db_path) {
                     let state = app.state::<BackendChild>();
@@ -461,7 +635,9 @@ pub fn run() {
             .invoke_handler(tauri::generate_handler![
                 take_pending_open_files,
                 scan_wechat_files,
-                read_local_import_file
+                read_local_import_file,
+                get_desktop_wechat_roots,
+                read_local_import_files_batch
             ])
             .build(tauri::generate_context!())
             .expect("error while building ZSB Studio iOS Tauri application");
