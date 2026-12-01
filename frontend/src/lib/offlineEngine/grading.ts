@@ -22,6 +22,9 @@ function normalize(text: string, caseSensitive = false): string {
 export function gradeQuestion(question: Gradable, userAnswer: Record<string, unknown>): {
   grading_status: GradingStatus; score_obtained: number; max_score: number;
 } {
+  if (Object.keys(question.answer_json).length === 0) {
+    return { grading_status: "pending_review", score_obtained: 0, max_score: 1 };
+  }
   const answer = question.answer_json;
   let fraction = 0;
   switch (question.q_type) {

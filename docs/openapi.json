@@ -663,6 +663,44 @@
             }
           },
           {
+            "name": "source_origin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "builtin_seed",
+                    "official_research",
+                    "user_import",
+                    "ai_completed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Origin"
+            }
+          },
+          {
+            "name": "needs_review",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Needs Review"
+            }
+          },
+          {
             "name": "only_wrong",
             "in": "query",
             "required": false,
@@ -998,6 +1036,98 @@
                     "type": "boolean"
                   },
                   "title": "Response Delete Question Api V1 Questions  Id  Delete"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/questions/{id}/verify-ai": {
+      "post": {
+        "tags": [
+          "questions"
+        ],
+        "summary": "Verify Ai",
+        "operationId": "verify_ai_api_v1_questions__id__verify_ai_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuestionFullOut"
                 }
               }
             }
@@ -1808,6 +1938,236 @@
         }
       }
     },
+    "/api/v1/flashcards": {
+      "get": {
+        "tags": [
+          "flashcards"
+        ],
+        "summary": "List Cards",
+        "operationId": "list_cards_api_v1_flashcards_get",
+        "parameters": [
+          {
+            "name": "subject_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Subject Id"
+            }
+          },
+          {
+            "name": "source_origin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "builtin_seed",
+                    "official_research",
+                    "user_import",
+                    "ai_completed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Origin"
+            }
+          },
+          {
+            "name": "needs_review",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Needs Review"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FlashcardOut"
+                  },
+                  "title": "Response List Cards Api V1 Flashcards Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "flashcards"
+        ],
+        "summary": "Create Card",
+        "operationId": "create_card_api_v1_flashcards_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FlashcardCreateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlashcardOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/flashcards/due": {
       "get": {
         "tags": [
@@ -1909,97 +2269,6 @@
               }
             },
             "description": "Request Entity Too Large"
-          },
-          "422": {
-            "description": "Validation Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/v1/flashcards": {
-      "post": {
-        "tags": [
-          "flashcards"
-        ],
-        "summary": "Create Card",
-        "operationId": "create_card_api_v1_flashcards_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/FlashcardCreateIn"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FlashcardOut"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorOut"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorOut"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorOut"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorOut"
-                }
-              }
-            }
-          },
-          "413": {
-            "description": "Request Entity Too Large",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ApiErrorOut"
-                }
-              }
-            }
           },
           "422": {
             "description": "Validation Error",
@@ -2625,6 +2894,44 @@
                 }
               ],
               "title": "Node Id"
+            }
+          },
+          {
+            "name": "source_origin",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "builtin_seed",
+                    "official_research",
+                    "user_import",
+                    "ai_completed"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Origin"
+            }
+          },
+          {
+            "name": "needs_review",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Needs Review"
             }
           }
         ],
@@ -8403,10 +8710,534 @@
           }
         }
       }
+    },
+    "/api/v1/import-reports": {
+      "get": {
+        "tags": [
+          "import-records"
+        ],
+        "summary": "List Reports",
+        "operationId": "list_reports_api_v1_import_reports_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ImportReport"
+                  },
+                  "type": "array",
+                  "title": "Response List Reports Api V1 Import Reports Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "import-records"
+        ],
+        "summary": "Save Report",
+        "operationId": "save_report_api_v1_import_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportReport"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportReport"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request Entity Too Large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import-reports/{id}/save-note": {
+      "post": {
+        "tags": [
+          "import-records"
+        ],
+        "summary": "Save Report Note",
+        "operationId": "save_report_note_api_v1_import_reports__id__save_note_post",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/import-inbox": {
+      "get": {
+        "tags": [
+          "import-records"
+        ],
+        "summary": "List Inbox",
+        "operationId": "list_inbox_api_v1_import_inbox_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ImportInboxItem"
+                  },
+                  "title": "Response List Inbox Api V1 Import Inbox Get"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "import-records"
+        ],
+        "summary": "Save Inbox",
+        "operationId": "save_inbox_api_v1_import_inbox_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportInboxItem"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportInboxItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "import-records"
+        ],
+        "summary": "Delete Inbox",
+        "operationId": "delete_inbox_api_v1_import_inbox_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiErrorOut"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ActionSuggestion": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "route": {
+            "type": "string",
+            "title": "Route"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "route"
+        ],
+        "title": "ActionSuggestion"
+      },
       "AdmissionSchoolOut": {
         "properties": {
           "id": {
@@ -11289,6 +12120,28 @@
       },
       "FlashcardCreateIn": {
         "properties": {
+          "source_origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "builtin_seed",
+                  "official_research",
+                  "user_import",
+                  "ai_completed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Origin"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
           "uid": {
             "anyOf": [
               {
@@ -11412,6 +12265,22 @@
       },
       "FlashcardOut": {
         "properties": {
+          "source_origin": {
+            "type": "string",
+            "enum": [
+              "builtin_seed",
+              "official_research",
+              "user_import",
+              "ai_completed"
+            ],
+            "title": "Source Origin",
+            "default": "builtin_seed"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -11534,6 +12403,34 @@
       },
       "FlashcardPatchIn": {
         "properties": {
+          "source_origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "builtin_seed",
+                  "official_research",
+                  "user_import",
+                  "ai_completed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Origin"
+          },
+          "needs_review": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Review"
+          },
           "front_md": {
             "anyOf": [
               {
@@ -12131,6 +13028,11 @@
             "const": "skip",
             "title": "Duplicate Policy",
             "default": "skip"
+          },
+          "include_inserted_ids": {
+            "type": "boolean",
+            "title": "Include Inserted Ids",
+            "default": false
           }
         },
         "type": "object",
@@ -12154,6 +13056,23 @@
             },
             "type": "object",
             "title": "Skipped"
+          },
+          "inserted_ids": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "type": "array"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inserted Ids"
           }
         },
         "type": "object",
@@ -12162,6 +13081,52 @@
           "skipped"
         ],
         "title": "ImportConfirmOut"
+      },
+      "ImportInboxItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "source_kind": {
+            "type": "string",
+            "title": "Source Kind"
+          },
+          "subject_code": {
+            "type": "string",
+            "title": "Subject Code"
+          },
+          "raw_text": {
+            "type": "string",
+            "title": "Raw Text"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "source_name",
+          "source_kind",
+          "subject_code",
+          "raw_text",
+          "reason"
+        ],
+        "title": "ImportInboxItem"
       },
       "ImportPreviewOut": {
         "properties": {
@@ -12223,6 +13188,169 @@
           "duplicate_counts"
         ],
         "title": "ImportPreviewOut"
+      },
+      "ImportReport": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "source_kind": {
+            "type": "string",
+            "title": "Source Kind"
+          },
+          "file_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "File Count"
+          },
+          "ai_enhanced": {
+            "type": "boolean",
+            "title": "Ai Enhanced"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/ImportStats"
+          },
+          "knowledge_summary_md": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Knowledge Summary Md"
+          },
+          "subject_breakdown": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectBreakdown"
+            },
+            "type": "array",
+            "title": "Subject Breakdown"
+          },
+          "highlights": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Highlights"
+          },
+          "action_suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionSuggestion"
+            },
+            "type": "array",
+            "title": "Action Suggestions"
+          },
+          "inserted_note_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Inserted Note Ids"
+          },
+          "inserted_question_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Inserted Question Ids"
+          },
+          "inserted_flashcard_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Inserted Flashcard Ids"
+          },
+          "pending_questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending Questions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "source_name",
+          "source_kind",
+          "file_count",
+          "ai_enhanced",
+          "stats",
+          "knowledge_summary_md",
+          "subject_breakdown",
+          "highlights",
+          "action_suggestions",
+          "inserted_note_ids",
+          "inserted_question_ids",
+          "inserted_flashcard_ids"
+        ],
+        "title": "ImportReport"
+      },
+      "ImportStats": {
+        "properties": {
+          "inserted_notes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inserted Notes"
+          },
+          "inserted_flashcards": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inserted Flashcards"
+          },
+          "inserted_questions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inserted Questions"
+          },
+          "exact_duplicates": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Exact Duplicates"
+          },
+          "near_duplicates_merged": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Near Duplicates Merged"
+          },
+          "near_duplicates_skipped": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Near Duplicates Skipped"
+          },
+          "ai_completed_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Ai Completed Count"
+          },
+          "inbox_quarantined": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Inbox Quarantined"
+          }
+        },
+        "type": "object",
+        "required": [
+          "inserted_notes",
+          "inserted_flashcards",
+          "inserted_questions",
+          "exact_duplicates",
+          "near_duplicates_merged",
+          "near_duplicates_skipped",
+          "ai_completed_count",
+          "inbox_quarantined"
+        ],
+        "title": "ImportStats"
       },
       "KnowledgeEdgeCreateIn": {
         "properties": {
@@ -12527,6 +13655,28 @@
       },
       "KnowledgeNoteCreateIn": {
         "properties": {
+          "source_origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "builtin_seed",
+                  "official_research",
+                  "user_import",
+                  "ai_completed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Origin"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
           "uid": {
             "anyOf": [
               {
@@ -12613,6 +13763,22 @@
       },
       "KnowledgeNoteOut": {
         "properties": {
+          "source_origin": {
+            "type": "string",
+            "enum": [
+              "builtin_seed",
+              "official_research",
+              "user_import",
+              "ai_completed"
+            ],
+            "title": "Source Origin",
+            "default": "builtin_seed"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -12704,6 +13870,34 @@
       },
       "KnowledgeNoteUpdateIn": {
         "properties": {
+          "source_origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "builtin_seed",
+                  "official_research",
+                  "user_import",
+                  "ai_completed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Origin"
+          },
+          "needs_review": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Review"
+          },
           "node_id": {
             "anyOf": [
               {
@@ -13111,6 +14305,22 @@
       },
       "QuestionBlindOut": {
         "properties": {
+          "source_origin": {
+            "type": "string",
+            "enum": [
+              "builtin_seed",
+              "official_research",
+              "user_import",
+              "ai_completed"
+            ],
+            "title": "Source Origin",
+            "default": "builtin_seed"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -13212,11 +14422,32 @@
           "verification_status",
           "tags_json"
         ],
-        "title": "QuestionBlindOut",
-        "description": "练习/模拟取题专用：物理不包含答案、解析、采分点"
+        "title": "QuestionBlindOut"
       },
       "QuestionCreateIn": {
         "properties": {
+          "source_origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "builtin_seed",
+                  "official_research",
+                  "user_import",
+                  "ai_completed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Origin"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
           "uid": {
             "anyOf": [
               {
@@ -13336,6 +14567,22 @@
       },
       "QuestionFullOut": {
         "properties": {
+          "source_origin": {
+            "type": "string",
+            "enum": [
+              "builtin_seed",
+              "official_research",
+              "user_import",
+              "ai_completed"
+            ],
+            "title": "Source Origin",
+            "default": "builtin_seed"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
           "id": {
             "type": "integer",
             "title": "Id"
@@ -13505,6 +14752,34 @@
       },
       "QuestionUpdateIn": {
         "properties": {
+          "source_origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "builtin_seed",
+                  "official_research",
+                  "user_import",
+                  "ai_completed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Origin"
+          },
+          "needs_review": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Needs Review"
+          },
           "node_id": {
             "anyOf": [
               {
@@ -14216,6 +15491,53 @@
         ],
         "title": "SprintWeakNodeOut"
       },
+      "SubjectBreakdown": {
+        "properties": {
+          "subject_code": {
+            "type": "string",
+            "title": "Subject Code"
+          },
+          "notes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Notes"
+          },
+          "questions": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Questions"
+          },
+          "flashcards": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Flashcards"
+          },
+          "covered_chapters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Covered Chapters"
+          },
+          "missing_chapters": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Chapters"
+          }
+        },
+        "type": "object",
+        "required": [
+          "subject_code",
+          "notes",
+          "questions",
+          "flashcards",
+          "covered_chapters",
+          "missing_chapters"
+        ],
+        "title": "SubjectBreakdown"
+      },
       "SubjectConfigItem": {
         "properties": {
           "subject_code": {
@@ -14499,6 +15821,27 @@
       },
       "SyncChangesPayload": {
         "properties": {
+          "import_reports": {
+            "items": {
+              "$ref": "#/components/schemas/SyncedImportReport"
+            },
+            "type": "array",
+            "title": "Import Reports"
+          },
+          "import_inbox": {
+            "items": {
+              "$ref": "#/components/schemas/SyncedImportInboxItem"
+            },
+            "type": "array",
+            "title": "Import Inbox"
+          },
+          "provenance": {
+            "items": {
+              "$ref": "#/components/schemas/SyncedProvenance"
+            },
+            "type": "array",
+            "title": "Provenance"
+          },
           "attempt_logs": {
             "items": {
               "$ref": "#/components/schemas/SyncAttemptLogItem"
@@ -15347,6 +16690,242 @@
         ],
         "title": "SyncWrongBookItem"
       },
+      "SyncedImportInboxItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "source_kind": {
+            "type": "string",
+            "title": "Source Kind"
+          },
+          "subject_code": {
+            "type": "string",
+            "title": "Subject Code"
+          },
+          "raw_text": {
+            "type": "string",
+            "title": "Raw Text"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "deleted": {
+            "type": "boolean",
+            "title": "Deleted",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "source_name",
+          "source_kind",
+          "subject_code",
+          "raw_text",
+          "reason",
+          "updated_at"
+        ],
+        "title": "SyncedImportInboxItem"
+      },
+      "SyncedImportReport": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Id"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "source_name": {
+            "type": "string",
+            "title": "Source Name"
+          },
+          "source_kind": {
+            "type": "string",
+            "title": "Source Kind"
+          },
+          "file_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "File Count"
+          },
+          "ai_enhanced": {
+            "type": "boolean",
+            "title": "Ai Enhanced"
+          },
+          "stats": {
+            "$ref": "#/components/schemas/ImportStats"
+          },
+          "knowledge_summary_md": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Knowledge Summary Md"
+          },
+          "subject_breakdown": {
+            "items": {
+              "$ref": "#/components/schemas/SubjectBreakdown"
+            },
+            "type": "array",
+            "title": "Subject Breakdown"
+          },
+          "highlights": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Highlights"
+          },
+          "action_suggestions": {
+            "items": {
+              "$ref": "#/components/schemas/ActionSuggestion"
+            },
+            "type": "array",
+            "title": "Action Suggestions"
+          },
+          "inserted_note_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Inserted Note Ids"
+          },
+          "inserted_question_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Inserted Question Ids"
+          },
+          "inserted_flashcard_ids": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Inserted Flashcard Ids"
+          },
+          "pending_questions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Pending Questions"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "note_uids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Note Uids"
+          },
+          "question_uids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Question Uids"
+          },
+          "flashcard_uids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Flashcard Uids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "created_at",
+          "source_name",
+          "source_kind",
+          "file_count",
+          "ai_enhanced",
+          "stats",
+          "knowledge_summary_md",
+          "subject_breakdown",
+          "highlights",
+          "action_suggestions",
+          "inserted_note_ids",
+          "inserted_question_ids",
+          "inserted_flashcard_ids",
+          "updated_at"
+        ],
+        "title": "SyncedImportReport"
+      },
+      "SyncedProvenance": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "questions",
+              "flashcards",
+              "knowledge_notes"
+            ],
+            "title": "Kind"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "uid": {
+            "type": "string",
+            "title": "Uid"
+          },
+          "source_origin": {
+            "type": "string",
+            "enum": [
+              "builtin_seed",
+              "official_research",
+              "user_import",
+              "ai_completed"
+            ],
+            "title": "Source Origin"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "updated_at",
+          "uid",
+          "source_origin",
+          "needs_review"
+        ],
+        "title": "SyncedProvenance"
+      },
       "TextAnnotation": {
         "properties": {
           "kind": {
@@ -15843,6 +17422,28 @@
       },
       "ZsbPackageFlashcard": {
         "properties": {
+          "source_origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "builtin_seed",
+                  "official_research",
+                  "user_import",
+                  "ai_completed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Origin"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
           "uid": {
             "type": "string",
             "maxLength": 128,
@@ -16049,6 +17650,28 @@
       },
       "ZsbPackageNote": {
         "properties": {
+          "source_origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "builtin_seed",
+                  "official_research",
+                  "user_import",
+                  "ai_completed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Origin"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
           "uid": {
             "type": "string",
             "maxLength": 128,
@@ -16131,6 +17754,28 @@
       },
       "ZsbPackageQuestion": {
         "properties": {
+          "source_origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "builtin_seed",
+                  "official_research",
+                  "user_import",
+                  "ai_completed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Origin"
+          },
+          "needs_review": {
+            "type": "boolean",
+            "title": "Needs Review",
+            "default": false
+          },
           "uid": {
             "type": "string",
             "maxLength": 128,
@@ -16302,6 +17947,20 @@
             },
             "type": "array",
             "title": "Knowledge Edges"
+          },
+          "import_reports": {
+            "items": {
+              "$ref": "#/components/schemas/SyncedImportReport"
+            },
+            "type": "array",
+            "title": "Import Reports"
+          },
+          "import_inbox": {
+            "items": {
+              "$ref": "#/components/schemas/SyncedImportInboxItem"
+            },
+            "type": "array",
+            "title": "Import Inbox"
           }
         },
         "type": "object",

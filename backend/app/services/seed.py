@@ -41,9 +41,14 @@ async def seed_if_empty(app: FastAPI) -> None:
                 ),
             ])
         if await db.scalar(select(Subject.id).limit(1)) is None:
-            for path in sorted(SEED_DIR.glob("*.zsb.json")):
-                source = parse_package(json.loads(path.read_text(encoding="utf-8")))
-                await apply_package(db, source, persist=True)
+            paths = sorted(SEED_DIR.glob("*.zsb.json"))
+        else:
+            paths = [SEED_DIR / "hebei_2026_core_pack.zsb.json"]
+        for path in paths:
+            if not path.is_file():
+                continue
+            source = parse_package(json.loads(path.read_text(encoding="utf-8")))
+            await apply_package(db, source, persist=True)
         await _seed_admission(db, SEED_DIR / "policy_hebei_reference.json")
         await db.commit()
 

@@ -112,6 +112,7 @@ function extractQuestions(lines: string[], subject: WechatSubjectCode, source: s
     let qType = block.type;
     let answer: Record<string, unknown> | undefined;
     if (Object.keys(options).length >= 2 && (!qType || qType === "single" || qType === "multiple")) {
+      qType ??= "single";
       const keys = rawAnswer.normalize("NFKC").toUpperCase().match(answerKeys)?.[1].match(/[A-H]/g);
       const unique = [...new Set(keys ?? [])];
       if (unique.length && unique.every((key) => !!options[key])) {
@@ -129,11 +130,11 @@ function extractQuestions(lines: string[], subject: WechatSubjectCode, source: s
     } else if (rawAnswer && (qType === "essay" || qType === "calc")) {
       answer = { reference_md: rawAnswer };
     }
-    if (qType && answer && stemText) {
+    if (qType && stemText) {
       questions.push({
         temp_id: "question-" + (questions.length + 1), selected: true, subject_code: subject, source_ref: source,
         q_type: qType, stem_md: stemText, options_json: Object.keys(options).length ? options : null,
-        answer_json: answer, analysis_md: analysis.join("\n"), difficulty: 3,
+        answer_json: answer ?? {}, analysis_md: analysis.join("\n"), difficulty: 3,
       });
       for (const { index } of block.entries) used.add(index);
     }

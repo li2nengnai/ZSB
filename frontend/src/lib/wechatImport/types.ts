@@ -1,4 +1,4 @@
-import type { Flashcard, KnowledgeNote, QuestionFull } from "../../api/types";
+import type { Flashcard, ImportReport, KnowledgeNote, Provenance, QuestionFull } from "../../api/types";
 
 export type WechatSubjectCode = "politics" | "english" | "math1" | "it_intro";
 
@@ -34,7 +34,7 @@ export interface WechatDraftFlashcard {
   source_ref: string;
 }
 
-export interface WechatDraftQuestion {
+export interface WechatDraftQuestion extends Partial<Provenance> {
   temp_id: string;
   selected: boolean;
   subject_code: WechatSubjectCode;
@@ -69,6 +69,7 @@ export interface WechatCommitResult {
   skipped_duplicates: number;
   warnings: string[];
   mode: "offline" | "backend";
+  report?: ImportReport;
 }
 
 export type MobileAiProvider = "openai_compatible" | "gemini";

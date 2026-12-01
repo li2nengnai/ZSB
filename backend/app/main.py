@@ -11,6 +11,7 @@ from app.routers import (
     exams,
     flashcards,
     knowledge,
+    import_records,
     packages,
     plan,
     policy,
@@ -59,7 +60,7 @@ def create_app() -> FastAPI:
     async def health() -> dict[str, str]:
         return {"status": "ok", "version": "2.0.0-m2"}
 
-    for module in (policy, questions, practice, wrong_book, flashcards, knowledge, workspace, packages, exams, ai, plan, admission, sync):
+    for module in (policy, questions, practice, wrong_book, flashcards, knowledge, workspace, packages, exams, ai, plan, admission, sync, import_records):
         app.include_router(module.router, prefix="/api/v1")
     return app
 

@@ -71,15 +71,18 @@ NODE_FIELDS = (
 )
 EDGE_FIELDS = ("id", "subject_id", "source_node_id", "target_node_id", "relation_type", "label")
 QUESTION_FIELDS = (
+    "source_origin", "needs_review",
     "id", "uid", "subject_id", "subject_code", "node_id", "node_uid", "q_type",
     "stem_md", "options_json", "answer_json", "analysis_md", "difficulty",
     "source_type", "source_year", "tags_json", "version",
 )
 FLASHCARD_FIELDS = (
+    "source_origin", "needs_review",
     "id", "uid", "subject_id", "node_id", "source_question_id", "card_type",
     "front_md", "back_md", "mnemonic_hint", "tags_json",
 )
 NOTE_FIELDS = (
+    "source_origin", "needs_review",
     "id", "uid", "subject_id", "node_id", "title", "raw_text_md",
     "annotations_json", "mnemonic_text", "confusable_pairs_json",
 )
@@ -295,6 +298,8 @@ def build_questions(packages, subject_ids, nodes_by_uid, errors):
             row = pick(item, QUESTION_FIELDS, {
                 "id": len(rows) + 1,
                 "subject_id": subject_id,
+                "source_origin": item.get("source_origin", "builtin_seed"),
+                "needs_review": item.get("needs_review", False),
                 "node_id": node["id"] if node else None,
                 "node_uid": node_uid,
                 "source_type": classify_source(item.get("source_ref")),
@@ -343,6 +348,8 @@ def build_flashcards(packages, subject_ids, nodes_by_uid, questions_by_uid, erro
             rows.append(pick(item, FLASHCARD_FIELDS, {
                 "id": len(rows) + 1,
                 "subject_id": subject_id,
+                "source_origin": item.get("source_origin", "builtin_seed"),
+                "needs_review": item.get("needs_review", False),
                 "node_id": node["id"] if node else None,
                 "source_question_id": question["id"] if question else None,
                 "tags_json": list(item.get("tags") or []),
@@ -378,6 +385,8 @@ def build_notes(packages, subject_ids, nodes_by_uid, errors):
             rows.append(pick(item, NOTE_FIELDS, {
                 "id": len(rows) + 1,
                 "subject_id": subject_id,
+                "source_origin": item.get("source_origin", "builtin_seed"),
+                "needs_review": item.get("needs_review", False),
                 "node_id": node["id"] if node else None,
                 "annotations_json": list(item.get("annotations_json") or []),
                 "confusable_pairs_json": list(item.get("confusable_pairs_json") or []),
@@ -511,6 +520,7 @@ def main() -> int:
 
         bundle = {
             "bundle_version": "1.0",
+            "hebei_syllabus_2026": load_json(SEED_DIR / "hebei_syllabus_2026.json"),
             "generated_from": [path.name for path in package_paths],
             "exam_profiles": [
                 {**profile, "subject_configs_json": [dict(config) for config in SUBJECT_CONFIGS]}

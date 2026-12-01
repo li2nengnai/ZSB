@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -17,6 +17,12 @@ import {
 import { api } from "@/api/endpoints";
 import type { Flashcard } from "@/api/types";
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
+import {
+  PROVENANCE_FILTER_OPTIONS,
+  ProvenanceBadge,
+  matchesProvenanceFilter,
+  type ProvenanceFilterValue,
+} from "@/components/ProvenanceBadge";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import type { CrystalPalette } from "@/lib/crystalThree";
 import { useSpatialStore } from "@/stores/spatial";
@@ -54,6 +60,16 @@ export function FlashcardsPage() {
   const [subjectId, setSubjectId] = useState<number | undefined>(
     searchParams.get("subject") ? Number(searchParams.get("subject")) : undefined
   );
+  const [provenanceFilter, setProvenanceFilter] = useState<ProvenanceFilterValue>("all");
+  const targetCardIds = useMemo(() => {
+    const raw = searchParams.get("card_ids");
+    if (!raw) return null;
+    const ids = raw
+      .split(",")
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    return ids.length ? new Set(ids) : null;
+  }, [searchParams]);
   const [revealed, setRevealed] = useState(false);
   const [showHint, setShowHint] = useState(false);
   const [reviewId, setReviewId] = useState<string>(newReviewId);
@@ -78,10 +94,24 @@ export function FlashcardsPage() {
     retry: false,
   });
 
-  const { data: dueCards = [], isLoading } = useQuery({
-    queryKey: ["due-flashcards", subjectId],
-    queryFn: () => api.getDueFlashcards(subjectId),
+  const { data: rawDueCards = [], isLoading } = useQuery({
+    queryKey: ["due-flashcards", subjectId, targetCardIds ? [...targetCardIds].join(",") : ""],
+    queryFn: async () => {
+      if (targetCardIds) {
+        const all = await api.listFlashcards({ subject_id: subjectId });
+        return all.filter((c) => targetCardIds.has(c.id));
+      }
+      return api.getDueFlashcards(subjectId);
+    },
   });
+
+  const dueCards = useMemo(
+    () =>
+      provenanceFilter === "all"
+        ? rawDueCards
+        : rawDueCards.filter((c) => matchesProvenanceFilter(c, provenanceFilter)),
+    [rawDueCards, provenanceFilter]
+  );
 
   const currentCard = dueCards[0] ?? null;
   const activeSubId = subjectId ?? currentCard?.subject_id ?? subjects[0]?.id;
@@ -208,12 +238,24 @@ export function FlashcardsPage() {
           <select
             value={subjectId ?? ""}
             onChange={(e) => setSubjectId(e.target.value ? Number(e.target.value) : undefined)}
-            className="zsb-input px-2.5 py-1.5 text-[13px] max-w-[160px]"
+            className="zsb-input px-2.5 py-1.5 text-[13px] max-w-[140px]"
           >
             <option value="">全部 ({dueCards.length})</option>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} ({s.due_card_count})
+              </option>
+            ))}
+          </select>
+          <select
+            value={provenanceFilter}
+            onChange={(e) => setProvenanceFilter(e.target.value as ProvenanceFilterValue)}
+            className="zsb-input px-2 py-1.5 text-[12px] max-w-[105px]"
+            title="按来源筛选背卡"
+          >
+            {PROVENANCE_FILTER_OPTIONS.filter((o) => o.value !== "needs_review").map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
               </option>
             ))}
           </select>
@@ -243,6 +285,19 @@ export function FlashcardsPage() {
               caption="FSRS-5 紫晶叠堆 · 拖拽旋转"
               className="h-44 w-full"
             />
+
+            <select
+              value={provenanceFilter}
+              onChange={(e) => setProvenanceFilter(e.target.value as ProvenanceFilterValue)}
+              className="zsb-input w-full px-2.5 py-1.5 text-[12px]"
+              title="按内容来源筛选背卡"
+            >
+              {PROVENANCE_FILTER_OPTIONS.filter((o) => o.value !== "needs_review").map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  来源：{opt.label}
+                </option>
+              ))}
+            </select>
 
             <div className="grid grid-cols-3 gap-2 text-center">
               <div className="rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 py-2 px-1.5">
@@ -457,11 +512,16 @@ export function FlashcardsPage() {
                   >
                     <div className="pointer-events-none absolute inset-x-0 top-0 h-[1px] bg-[var(--zsb-border-strong)]" />
                     <div className="flex items-center justify-between text-[11.5px] pb-3 border-b border-[var(--zsb-border)]">
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <span className="w-2 h-2 rounded-[1px] bg-[var(--zsb-seal-red)]" />
                         <span className="font-mono-index uppercase font-semibold text-[var(--zsb-ink)]">
                           {currentCard.card_type}
                         </span>
+                        <ProvenanceBadge
+                          sourceOrigin={currentCard.source_origin}
+                          needsReview={currentCard.needs_review}
+                          compact
+                        />
                         {activeSubName && (
                           <span className="font-mono-index text-[var(--zsb-text-muted)]">· {activeSubName}</span>
                         )}

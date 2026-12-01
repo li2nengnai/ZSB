@@ -42,6 +42,7 @@ SUBJECT_CONFIGS = [
 ]
 
 BUNDLE_FIELDS = (
+    "hebei_syllabus_2026",
     "bundle_version", "generated_from", "exam_profiles", "subjects",
     "knowledge_nodes", "knowledge_edges", "questions", "flashcards", "notes",
     "major_mappings", "schools", "score_lines", "manifest",
@@ -61,15 +62,18 @@ NODE_FIELDS = (
 )
 EDGE_FIELDS = ("id", "subject_id", "source_node_id", "target_node_id", "relation_type", "label")
 QUESTION_FIELDS = (
+    "source_origin", "needs_review",
     "id", "uid", "subject_id", "subject_code", "node_id", "node_uid", "q_type",
     "stem_md", "options_json", "answer_json", "analysis_md", "difficulty",
     "source_type", "source_year", "tags_json", "version",
 )
 FLASHCARD_FIELDS = (
+    "source_origin", "needs_review",
     "id", "uid", "subject_id", "node_id", "source_question_id", "card_type",
     "front_md", "back_md", "mnemonic_hint", "tags_json",
 )
 NOTE_FIELDS = (
+    "source_origin", "needs_review",
     "id", "uid", "subject_id", "node_id", "title", "raw_text_md",
     "annotations_json", "mnemonic_text", "confusable_pairs_json",
 )

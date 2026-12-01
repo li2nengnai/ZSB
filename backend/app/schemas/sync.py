@@ -167,7 +167,13 @@ class SyncWorkspaceStateItem(BaseModel):
     updated_at: datetime
 
 
+from app.schemas.import_records import SyncedImportInboxItem, SyncedImportReport, SyncedProvenance
+
+
 class SyncChangesPayload(BaseModel):
+    import_reports: list[SyncedImportReport] = Field(default_factory=list)
+    import_inbox: list[SyncedImportInboxItem] = Field(default_factory=list)
+    provenance: list[SyncedProvenance] = Field(default_factory=list)
     attempt_logs: list[SyncAttemptLogItem] = Field(default_factory=list)
     wrong_book: list[SyncWrongBookItem] = Field(default_factory=list)
     fsrs_states: list[SyncFsrsStateItem] = Field(default_factory=list)

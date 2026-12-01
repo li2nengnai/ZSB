@@ -4,6 +4,8 @@ from fastapi import APIRouter, Query
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
+from app.schemas.common import SourceOrigin
+from app.services.core import infer_source
 from app.models import AttemptLog, Question, WrongBook
 from app.schemas.common import PageResult, QType
 from app.schemas.question import QuestionCreateIn, QuestionFilterMode, QuestionFullOut, QuestionUpdateIn
@@ -28,6 +30,8 @@ async def list_questions(
     node_id: int | None = None,
     q_type: QType | None = None,
     filter_mode: QuestionFilterMode | None = None,
+    source_origin: SourceOrigin | None = None,
+    needs_review: bool | None = None,
     only_wrong: bool = False,
     random: bool = False,
     page: Annotated[int, Query(ge=1)] = 1,
@@ -40,6 +44,10 @@ async def list_questions(
         query = query.where(Question.node_id == node_id)
     if q_type is not None:
         query = query.where(Question.q_type == q_type)
+    if source_origin is not None:
+        query = query.where(Question.source_origin == source_origin)
+    if needs_review is not None:
+        query = query.where(Question.needs_review == needs_review)
     mode = filter_mode or ("wrong" if only_wrong else "all")
     if mode == "wrong":
         query = query.where(select(WrongBook.id).where(
@@ -58,9 +66,10 @@ async def list_questions(
 @router.post("", response_model=QuestionFullOut, status_code=201)
 async def create_question(payload: QuestionCreateIn, db: DB):
     values = payload.model_dump()
-    validate_answer(payload.q_type, payload.answer_json, values["scoring_points_json"])
+    validate_answer(payload.q_type, payload.answer_json, values["scoring_points_json"], payload.needs_review)
     await check_subject(db, payload.subject_id, payload.node_id)
     values["uid"] = new_uid(payload.uid)
+    values["source_origin"] = payload.source_origin or infer_source(values["uid"])
     question = Question(**values, current_version=1, content_hash=content_hash(values))
     db.add(question)
     try:
@@ -86,13 +95,24 @@ async def update_question(id: int, payload: QuestionUpdateIn, db: DB):
     changed_core = any(field in changes and changes[field] != previous[field] for field in CORE_FIELDS)
     if changed_core:
         updated = previous | changes
-        validate_answer(updated["q_type"], updated["answer_json"], updated["scoring_points_json"])
+        validate_answer(updated["q_type"], updated["answer_json"], updated["scoring_points_json"], changes.get("needs_review", question.needs_review))
         question.current_version += 1
         question.content_hash = content_hash(updated)
     for field, value in changes.items():
         setattr(question, field, value)
     if changed_core:
         add_version(db, question)
+    await commit(db)
+    return question
+
+
+@router.post("/{id}/verify-ai", response_model=QuestionFullOut)
+async def verify_ai(id: int, db: DB):
+    await begin_write(db)
+    question = await require(db, Question, id)
+    question.needs_review = False
+    if question.source_origin == "ai_completed":
+        question.source_origin = "user_import"
     await commit(db)
     return question
 

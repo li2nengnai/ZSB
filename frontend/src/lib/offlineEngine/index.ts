@@ -4,14 +4,14 @@ import type {
   AdmissionTargetOverviewOut, DailyPlanOut, ExamPaperOut, ExamReportOut,
   ExamSessionOut, Flashcard, FocusStatsOut, FsrsState, ImportConfirmResponse, ImportPreviewResponse,
   KnowledgeEdge, KnowledgeGraphData, KnowledgeNodeTree, KnowledgeNote, PracticeSubmitResponse,
-  QuestionFull, ScoreLineRecordOut, SprintOverviewOut, SyncChangesPayload, SyncPairClaimOut,
+  ImportReport, SyncedImportReport, SyncedImportInboxItem, SyncedProvenance, Provenance, ProvenanceFilters, QuestionFull, ScoreLineRecordOut, SprintOverviewOut, SyncChangesPayload, SyncPairClaimOut,
   SyncPingOut, SyncPullOut, SyncPushOut, WorkspaceState, WrongBookErrorTag, WrongBookItem,
 } from "../../api/types";
 import { APP_VERSION } from "../appVersion";
 import { DAY_MS, newFsrsState, previewFsrsIntervals, scheduleFsrs5 } from "./fsrs5";
 import { gradeQuestion, scoringPoints } from "./grading";
 import {
-  getOfflineStorageStats, loadOfflineDb, resetOfflineDb, saveOfflineDb,
+  provenance, getOfflineStorageStats, loadOfflineDb, resetOfflineDb, saveOfflineDb,
   type AdmissionTarget, type Attempt, type DailyPlan, type KnowledgeNode, type OfflineDatabase,
   type OfflineStorageOptions, type StoredExamSession, type WrongEntry,
 } from "./storage";
@@ -35,6 +35,9 @@ const nextId = (rows: { id: number }[]) => rows.reduce((max, row) => Math.max(ma
 const sum = <T>(rows: T[], value: (row: T) => number) => rows.reduce((total, row) => total + value(row), 0);
 const stampOrder = (a: string, b: string) => Date.parse(a) - Date.parse(b);
 const matches = <T>(value: T, filter?: T) => filter === undefined || value === filter;
+const matchesProvenance = (row: Provenance & { subject_id: number; node_id: number | null }, params?: ProvenanceFilters) =>
+  matches(row.source_origin, params?.source_origin) && matches(row.needs_review, params?.needs_review)
+    && matches(row.subject_id, params?.subject_id) && matches(row.node_id, params?.node_id);
 const toHex = (bytes: Uint8Array) => Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 const newUid = () => toHex(crypto.getRandomValues(new Uint8Array(16)));
 
@@ -55,6 +58,7 @@ function checkNode(db: OfflineDatabase, subjectId: number, nodeId?: number | nul
 
 function questionAt(db: OfflineDatabase, id: number, version: number): QuestionFull {
   return db.questions.find((row) => row.id === id && row.current_version === version)
+    ?? db.question_versions.find((row) => row.id === id && row.current_version === version)
     ?? fail(404, "ERR_QUESTION_VERSION", "题目版本不存在");
 }
 
@@ -282,13 +286,37 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
       const wrongIds = new Set(mode === "wrong" ? db.wrong_book.map((row) => row.question_id) : []);
       const answeredIds = new Set(mode === "unanswered" ? db.attempt_logs.map((row) => row.question_id) : []);
       const candidates = db.questions.filter((question) =>
-        matches(question.subject_id, params.subject_id) && matches(question.node_id, params.node_id)
+        matchesProvenance(question, params)
         && matches(question.q_type, params.q_type) && !answeredIds.has(question.id)
         && (mode !== "wrong" || wrongIds.has(question.id)),
       );
       const offset = (page - 1) * page_size;
       const ordered = params.random ? shuffle(candidates) : candidates.sort(byId);
       return { total: ordered.length, page, page_size, items: ordered.slice(offset, offset + page_size) };
+    },
+    async updateQuestion(id, body) {
+      return write((db, now) => {
+        const row = requireRow(db.questions, id, "题目");
+        const next = { ...row, ...body };
+        if (!next.stem_md.trim() || !validAnswerOrPending(next.q_type, next.answer_json, next.needs_review)) {
+          fail(400, "ERR_INVALID_ANSWER", "题干或答案格式无效");
+        }
+        const core = ["stem_md", "options_json", "answer_json", "analysis_md"] as const;
+        if (core.some((field) => JSON.stringify(row[field]) !== JSON.stringify(next[field]))) {
+          db.question_versions.push({ ...row });
+          next.current_version++;
+        }
+        Object.assign(row, next, { updated_at: now.toISOString() });
+        return row;
+      });
+    },
+    async verifyQuestionAi(id) {
+      return write((db, now) => {
+        const row = requireRow(db.questions, id, "题目");
+        Object.assign(row, { needs_review: false, updated_at: now.toISOString(),
+          source_origin: row.source_origin === "ai_completed" ? "user_import" : row.source_origin });
+        return row;
+      });
     },
     async createPracticeSession(body) {
       const db = load();
@@ -401,6 +429,11 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
       if (subjectId !== undefined) requireRow(db.subjects, subjectId, "科目");
       return buildTree(db, subjectId);
     },
+    async listFlashcards(params) {
+      const now = clock();
+      return load().flashcards.filter((row) => matchesProvenance(row, params)).sort(byId)
+        .map((card) => cardOutput(card, now));
+    },
     async getDueFlashcards(subjectId) {
       const db = load();
       if (subjectId !== undefined) requireRow(db.subjects, subjectId, "科目");
@@ -474,7 +507,7 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
     },
     async deleteKnowledgeEdge(id) { return write((db) => removeRow(db.knowledge_edges, id, "关联边")); },
     async getKnowledgeNotes(params) {
-      return load().knowledge_notes.filter((row) => matches(row.subject_id, params?.subject_id) && matches(row.node_id, params?.node_id))
+      return load().knowledge_notes.filter((row) => matchesProvenance(row, params))
         .sort((a, b) => stampOrder(b.updated_at, a.updated_at) || byId(b, a));
     },
     async createKnowledgeNote(body) {
@@ -483,7 +516,8 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
         checkNode(db, body.subject_id, body.node_id);
         const row: KnowledgeNote = { ...body, id: nextId(db.knowledge_notes), uid: newUid(),
           node_id: body.node_id ?? null, mnemonic_text: body.mnemonic_text ?? "", confusable_pairs_json: body.confusable_pairs_json ?? [],
-          verification_status: "unverified", updated_at: now.toISOString(), source_ref: "", license: "" };
+          verification_status: "unverified", updated_at: now.toISOString(), source_ref: "", license: "",
+          source_origin: body.source_origin ?? "builtin_seed", needs_review: body.needs_review ?? false };
         validateAnnotations(row);
         db.knowledge_notes.push(row);
         return row;
@@ -493,7 +527,7 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
       return write((db, now) => {
         const row = requireRow(db.knowledge_notes, id, "批注笔记");
         updateDefined(row, body, ["node_id", "title", "raw_text_md", "annotations_json", "mnemonic_text",
-          "confusable_pairs_json", "source_ref", "license", "verification_status"], ["node_id"]);
+          "confusable_pairs_json", "source_ref", "license", "verification_status", "source_origin", "needs_review"], ["node_id"]);
         checkNode(db, row.subject_id, row.node_id);
         validateAnnotations(row);
         row.updated_at = now.toISOString();
@@ -522,10 +556,65 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
           }
           const card = createCard(db, now, { subject_id: current.subject_id, node_id: current.node_id,
             card_type, front_md, back_md, mnemonic_hint: current.mnemonic_text },
-          { uid: uid ?? newUid(), source_note_id: noteId, source_ref: current.source_ref, license: current.license });
+          { uid: uid ?? newUid(), source_note_id: noteId, source_ref: current.source_ref, license: current.license, ...provenance(current) });
           card_ids.push(card.id);
         }
         return { created_count: card_ids.length, skipped_count, card_ids };
+      });
+    },
+    async listImportReports() {
+      const db = load();
+      return db.import_reports.map((report) => localReport(db, report));
+    },
+    async saveImportReport(report) {
+      return write((db, now) => {
+        const previous = db.import_reports.find((row) => row.id === report.id);
+        const stored: SyncedImportReport = { ...report, updated_at: now.toISOString(),
+          note_uids: reportUids(db.knowledge_notes, report.inserted_note_ids, previous?.note_uids),
+          question_uids: reportUids(db.questions, report.inserted_question_ids, previous?.question_uids),
+          flashcard_uids: reportUids(db.flashcards, report.inserted_flashcard_ids, previous?.flashcard_uids),
+        };
+        db.import_reports = mergeImportRows(db.import_reports.filter((row) => row.id !== report.id), [stored])
+          .sort(reportOrder).slice(0, 50);
+        return localReport(db, stored);
+      });
+    },
+    async saveImportReportNote(id) {
+      return write((db, now) => {
+        const report = db.import_reports.find((row) => row.id === id)
+          ?? fail(404, "ERR_NOT_FOUND", "导入报告不存在");
+        const uid = "import-report-" + id;
+        const existing = db.knowledge_notes.find((row) => row.uid === uid);
+        if (existing) return { note_id: existing.id };
+        const code = report.subject_breakdown[0]?.subject_code;
+        const subject = (code ? db.subjects.find((row) => row.code === code) : db.subjects.slice().sort(byOrder)[0])
+          ?? fail(400, "ERR_UNKNOWN_SUBJECT", "报告科目不存在");
+        const note_id = nextId(db.knowledge_notes);
+        db.knowledge_notes.push({ id: note_id, uid, subject_id: subject.id, node_id: null,
+          title: ("导入报告：" + report.source_name).slice(0, 256), raw_text_md: report.knowledge_summary_md,
+          annotations_json: [], mnemonic_text: "", confusable_pairs_json: [], verification_status: "unverified",
+          updated_at: now.toISOString(), source_ref: report.source_name, license: "", source_origin: "user_import",
+          needs_review: false });
+        return { note_id };
+      });
+    },
+    async listImportInbox() {
+      return load().import_inbox.filter((row) => !row.deleted)
+        .sort((a, b) => stampOrder(b.updated_at, a.updated_at) || a.id.localeCompare(b.id))
+        .map(({ updated_at, deleted, ...item }) => item);
+    },
+    async saveImportInboxItem(item) {
+      return write((db, now) => {
+        replaceInbox(db, { ...item, updated_at: now.toISOString(), deleted: false });
+        return item;
+      });
+    },
+    async deleteImportInboxItem(id) {
+      return write((db, now) => {
+        const row = db.import_inbox.find((item) => item.id === id)
+          ?? fail(404, "ERR_NOT_FOUND", "待整理条目不存在");
+        replaceInbox(db, { ...row, updated_at: now.toISOString(), deleted: true });
+        return { deleted: true };
       });
     },
     async getWorkspaceState() { return load().workspace_state; },
@@ -570,7 +659,10 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
     },
     async confirmImport(body): Promise<ImportConfirmResponse> {
       const input = imports.get(body.import_batch_id) ?? fail(404, "ERR_IMPORT_BATCH", "导入预览已失效，请重新选择文件");
-      return write((db, now) => applyPackage(db, input, now));
+      return write((db, now) => {
+        const { inserted, skipped, inserted_ids } = applyPackage(db, input, now);
+        return body.include_inserted_ids ? { inserted, skipped, inserted_ids } : { inserted, skipped };
+      });
     },
     getExportPackageUrl(params) { return "data:application/json;charset=utf-8," + encodeURIComponent(exportJson(params)); },
     exportOfflinePackageData: exportData,
@@ -781,8 +873,23 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
     pingLanSync: (host, token) => apiFetch<SyncPingOut>(lan(host, "ping"), { headers: { "X-ZSB-Sync-Token": token } }),
     pullLanSyncChanges: (host, token, since) => apiFetch<SyncPullOut>(lan(host, "changes" + (since ? "?since=" + encodeURIComponent(since) : "")),
       { headers: { "X-ZSB-Sync-Token": token } }),
-    pushLanSyncChanges: (host, token, body) => apiFetch<SyncPushOut>(lan(host, "push"),
-      { method: "POST", headers: { "X-ZSB-Sync-Token": token }, body: JSON.stringify(body) }),
+    pushLanSyncChanges(host, token, body) {
+      if (!body.payload) {
+        return apiFetch<SyncPushOut>(lan(host, "push"),
+          { method: "POST", headers: { "X-ZSB-Sync-Token": token }, body: JSON.stringify(body) });
+      }
+      const db = load();
+      const provenanceRows = (["questions", "flashcards", "knowledge_notes"] as const).flatMap((kind) =>
+        db[kind].flatMap((row): SyncedProvenance[] => row.updated_at && (row.source_origin !== "builtin_seed" || row.needs_review)
+          ? [{ kind, uid: row.uid, updated_at: row.updated_at, ...provenance(row) }] : []));
+      const payload = { ...body.payload,
+        import_reports: mergeImportRows(body.payload.import_reports ?? [], db.import_reports),
+        import_inbox: mergeImportRows(body.payload.import_inbox ?? [], db.import_inbox),
+        provenance: [...body.payload.provenance ?? [], ...provenanceRows],
+      };
+      return apiFetch<SyncPushOut>(lan(host, "push"),
+        { method: "POST", headers: { "X-ZSB-Sync-Token": token }, body: JSON.stringify({ ...body, payload }) });
+    },
     resetOfflineDatabase() {
       resetOfflineDb(options);
       imports.clear();
@@ -818,6 +925,13 @@ const isStudyDate = (value: unknown): value is string =>
   isStamp(value) && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
 function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now: Date) {
+  mergeImportRecords(db, payload);
+  for (const entry of payload.provenance ?? []) {
+    const row = db[entry.kind].find((item) => item.uid === entry.uid);
+    if (row && (!row.updated_at || stampOrder(entry.updated_at, row.updated_at) > 0)) {
+      Object.assign(row, provenance(entry), { updated_at: entry.updated_at });
+    }
+  }
   const questionByUid = new Map(db.questions.map((row) => [row.uid, row]));
   const cardByUid = new Map(db.flashcards.map((row) => [row.uid, row]));
   const remoteString = (value: unknown) => typeof value === "string" ? value : "";
@@ -932,6 +1046,58 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
 }
 
 
+const reportOrder = (a: ImportReport, b: ImportReport) =>
+  stampOrder(b.created_at, a.created_at) || a.id.localeCompare(b.id);
+
+function reportUids(rows: { id: number; uid: string }[], ids: number[], previous: string[] = []) {
+  const uids = new Map(rows.map((row) => [row.id, row.uid]));
+  return [...new Set([...previous, ...ids.flatMap((id) => uids.has(id) ? [uids.get(id)!] : [])])];
+}
+
+function localReport(db: OfflineDatabase, stored: SyncedImportReport): ImportReport {
+  const { updated_at, note_uids, question_uids, flashcard_uids, ...report } = stored;
+  const ids = (rows: { id: number; uid: string }[], uids: string[]) => {
+    const byUid = new Map(rows.map((row) => [row.uid, row.id]));
+    return uids.flatMap((uid) => byUid.has(uid) ? [byUid.get(uid)!] : []);
+  };
+  const inserted_question_ids = ids(db.questions, question_uids);
+  const inserted_flashcard_ids = ids(db.flashcards, flashcard_uids);
+  const routes = [
+    ["/practice?question_ids=", inserted_question_ids],
+    ["/flashcards?card_ids=", inserted_flashcard_ids],
+  ] as const;
+  return { ...report, inserted_note_ids: ids(db.knowledge_notes, note_uids), inserted_question_ids, inserted_flashcard_ids,
+    action_suggestions: report.action_suggestions.map((action) => {
+      const target = routes.find(([prefix]) => action.route.startsWith(prefix));
+      return target ? { ...action, route: target[0] + target[1].join(",") } : action;
+    }),
+  };
+}
+
+function mergeImportRows<T extends { id: string; updated_at: string }>(current: T[], incoming: T[]) {
+  const byUid = new Map(current.map((row) => [row.id, row]));
+  for (const row of incoming) {
+    const old = byUid.get(row.id);
+    if (!old || stampOrder(row.updated_at, old.updated_at) > 0) byUid.set(row.id, row);
+  }
+  return [...byUid.values()];
+}
+
+function replaceInbox(db: OfflineDatabase, item: SyncedImportInboxItem) {
+  const old = db.import_inbox.find((row) => row.id === item.id);
+  if (old && stampOrder(item.updated_at, old.updated_at) <= 0) {
+    item.updated_at = new Date(Date.parse(old.updated_at) + 1).toISOString();
+  }
+  db.import_inbox = mergeImportRows(db.import_inbox, [item]);
+}
+
+function mergeImportRecords(db: OfflineDatabase, payload: ImportTransfer) {
+  db.import_reports = mergeImportRows(db.import_reports, payload.import_reports ?? []).sort(reportOrder).slice(0, 50);
+  db.import_inbox = mergeImportRows(db.import_inbox, payload.import_inbox ?? []);
+}
+
+type ImportTransfer = { import_reports?: SyncedImportReport[]; import_inbox?: SyncedImportInboxItem[] };
+
 type ExportOptions = Parameters<Api["getExportPackageUrl"]>[0];
 
 function packageData(db: OfflineDatabase, now: Date, options: Partial<ExportOptions> = {}) {
@@ -952,25 +1118,26 @@ function packageData(db: OfflineDatabase, now: Date, options: Partial<ExportOpti
   const profile = db.exam_profiles.find((row) => row.is_default);
   return {
     schema_version: "1.0", exported_at: now.toISOString(),
+    import_reports: db.import_reports, import_inbox: db.import_inbox,
     meta: { title: "ZSB 科目共享包", source_ref: "ZSB 导出", license: "CC-BY-4.0",
       exam_year_ref: profile?.exam_year ?? 2026, joint_group: profile?.joint_group ?? "ligong3" },
     subjects: subjects.map(({ code, name, category, sort_order }) => ({ code, name, category, sort_order })),
     knowledge_nodes: nodes.map(({ id, subject_id, parent_id, ...row }) =>
       ({ ...row, ...scope({ subject_id }), parent_uid: nodeLink(parent_id) })),
     questions: questions.map(({ uid, subject_id, node_id, q_type, stem_md, options_json, answer_json,
-      analysis_md, scoring_points_json, difficulty, source_ref, license, verification_status, tags_json }) => {
+      analysis_md, scoring_points_json, difficulty, source_ref, license, verification_status, tags_json, source_origin, needs_review }) => {
       const points = scoringPoints({ q_type, answer_json, scoring_points_json });
       const answer = q_type === "essay" || q_type === "calc"
         ? { reference_md: answer_json.reference_md, scoring_points: points }
         : q_type === "fill" ? { blanks: answer_json.blanks } : { correct: answer_json.correct };
-      return { uid, ...scope({ subject_id }), node_uid: nodeLink(node_id), q_type, stem_md, options_json,
-        answer_json: answer, analysis_md, scoring_points_json: points, difficulty, source_ref, license,
+      return { uid, source_origin, needs_review, ...scope({ subject_id }), node_uid: nodeLink(node_id), q_type, stem_md, options_json,
+        answer_json: Object.keys(answer_json).length ? answer : {}, analysis_md, scoring_points_json: points, difficulty, source_ref, license,
         verification_status, tags: tags_json };
     }),
     knowledge_notes: notes.map(({ id, subject_id, node_id, updated_at, ...row }) =>
       ({ ...row, ...scope({ subject_id }), node_uid: nodeLink(node_id) })),
     flashcards: include_flashcards ? db.flashcards.filter(inScope).map(({ id, subject_id, node_id, source_question_id,
-      source_note_id, fsrs_state, tags_json, ...row }) => ({ ...row, ...scope({ subject_id }), node_uid: nodeLink(node_id),
+      source_note_id, fsrs_state, tags_json, updated_at, ...row }) => ({ ...row, ...scope({ subject_id }), node_uid: nodeLink(node_id),
       source_question_uid: questionUids.get(source_question_id ?? 0) ?? null,
       source_note_uid: noteUids.get(source_note_id ?? 0) ?? null, tags: tags_json })) : [],
     knowledge_edges: db.knowledge_edges.filter(inScope).map(({ id, subject_id, source_node_id, target_node_id, ...row }) =>
@@ -980,7 +1147,7 @@ function packageData(db: OfflineDatabase, now: Date, options: Partial<ExportOpti
 
 const PACKAGE_KEYS = ["subjects", "knowledge_nodes", "questions", "knowledge_notes", "flashcards", "knowledge_edges"] as const;
 type PackageKey = typeof PACKAGE_KEYS[number];
-type PackageInput = Record<PackageKey, Record<string, unknown>[]>;
+type PackageInput = Record<PackageKey, Record<string, unknown>[]> & ImportTransfer;
 
 function record(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
@@ -996,11 +1163,23 @@ function readPackage(value: unknown): PackageInput {
     || !record(value.meta) || typeof value.meta.title !== "string" || !value.meta.title.trim()) {
     return invalidPackage("题库包格式无效，需要 .zsb.json 1.0 格式");
   }
-  return Object.fromEntries(PACKAGE_KEYS.map((key) => {
+  const input = Object.fromEntries(PACKAGE_KEYS.map((key) => {
     const rows = value[key] ?? [];
     if (!Array.isArray(rows) || !rows.every(record)) invalidPackage(key + " 必须是对象数组");
     return [key, rows];
-  })) as PackageInput;
+  })) as unknown as PackageInput;
+  for (const key of ["import_reports", "import_inbox"] as const) {
+    const rows = value[key] ?? [];
+    if (!Array.isArray(rows) || !rows.every((row) => record(row)
+      && typeof row.id === "string" && isStamp(row.created_at) && isStamp(row.updated_at)
+      && (key === "import_inbox" ? typeof row.deleted === "boolean" && typeof row.raw_text === "string"
+        : typeof row.knowledge_summary_md === "string" && Array.isArray(row.subject_breakdown)
+          && [row.note_uids, row.question_uids, row.flashcard_uids].every(Array.isArray)))) {
+      invalidPackage(key + " 格式无效");
+    }
+    Object.assign(input, { [key]: rows });
+  }
+  return input;
 }
 
 function packageString(row: Record<string, unknown>, key: string): string {
@@ -1031,6 +1210,11 @@ function validQuestionAnswer(type: QuestionFull["q_type"], answer: Record<string
   }
 }
 
+function validAnswerOrPending(type: QuestionFull["q_type"], answer: Record<string, unknown>, pending: boolean) {
+  return validQuestionAnswer(type, answer) || (pending && Object.keys(answer).length === 0
+    && ["single", "multiple", "judge", "fill", "essay", "calc"].includes(type));
+}
+
 function validScoringPoints(value: unknown) {
   return Array.isArray(value) && value.every((point) =>
     record(point) && typeof point.keyword === "string" && typeof point.score === "number"
@@ -1040,6 +1224,7 @@ function validScoringPoints(value: unknown) {
 function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
   const counts = Object.fromEntries(PACKAGE_KEYS.map((key) => [key, 0])) as Record<PackageKey, number>;
   const inserted = { ...counts }, skipped = { ...counts };
+  const inserted_ids: Record<string, number[]> = {};
   const stamp = now.toISOString();
   const subjectId = (row: Record<string, unknown>) => db.subjects.find((subject) => subject.code === row.subject_code)?.id
     ?? fail(400, "ERR_IMPORT_REFERENCE", "科目不存在：" + String(row.subject_code));
@@ -1052,6 +1237,10 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
   const sources = (row: Record<string, unknown>) => ({
     source_ref: optionalPackageField(row, "source_ref", "自编样例"),
     license: optionalPackageField(row, "license", "CC-BY-4.0"),
+    source_origin: optionalPackageField<Provenance["source_origin"]>(row, "source_origin",
+      provenance({ uid: String(row.uid) }).source_origin,
+      (value) => ["builtin_seed", "official_research", "user_import", "ai_completed"].includes(String(value))),
+    needs_review: optionalPackageField(row, "needs_review", false),
   });
   function link(rows: { uid: string; subject_id: number; id: number }[],
     source: Record<string, unknown>, field: string, subject: number) {
@@ -1071,7 +1260,11 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
       const existing = rows.find((item) => item.uid === uid);
       if (existing && existing.subject_id !== subject) fail(400, "ERR_IMPORT_REFERENCE", "UID 已属于其他科目：" + uid);
       if (existing) skipped[key]++;
-      else { rows.push(candidate); inserted[key]++; }
+      else {
+        rows.push(candidate);
+        inserted[key]++;
+        (inserted_ids[key] ??= []).push(candidate.id);
+      }
     }
   }
   for (const row of input.subjects) {
@@ -1095,10 +1288,12 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
   insert("questions", db.questions, (row, base) => {
     const q_type = row.q_type as QuestionFull["q_type"];
     const answer_json = row.answer_json;
-    if (!record(answer_json) || !validQuestionAnswer(q_type, answer_json)) invalidPackage("answer_json 与题型不匹配");
+    const provenance = sources(row);
+    const allowEmpty = provenance.needs_review || provenance.source_origin === "user_import";
+    if (!record(answer_json) || !validAnswerOrPending(q_type, answer_json, allowEmpty)) invalidPackage("answer_json 与题型不匹配");
     const options_json = optionalPackageField<QuestionFull["options_json"]>(row, "options_json", null, (value) =>
       value === null || (record(value) && Object.values(value).every((label) => typeof label === "string")));
-    return { ...base, ...sources(row), q_type, answer_json, options_json,
+    return { ...base, ...provenance, q_type, answer_json, options_json,
       node_id: link(db.knowledge_nodes, row, "node_uid", base.subject_id),
       current_version: 1, stem_md: packageString(row, "stem_md"), difficulty: optionalPackageField(row, "difficulty", 3, integer(1, 5)),
       analysis_md: optionalPackageField(row, "analysis_md", ""),
@@ -1128,7 +1323,7 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
       (value) => ["basic", "cloze", "mnemonic", "vocab", "pair", "qa"].includes(String(value))),
     front_md: packageString(row, "front_md"), back_md: packageString(row, "back_md"),
     mnemonic_hint: optionalPackageField(row, "mnemonic_hint", ""), tags_json: optionalPackageField(row, "tags", [], listOfStrings),
-    fsrs_state: newFsrsState(now),
+    fsrs_state: newFsrsState(now), updated_at: stamp,
   }));
   insert("knowledge_edges", db.knowledge_edges, (row, base) => {
     const source_node_id = link(db.knowledge_nodes, row, "source_node_uid", base.subject_id);
@@ -1140,19 +1335,22 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
       relation_type: optionalPackageField<KnowledgeEdge["relation_type"]>(row, "relation_type", "relates",
         (value) => ["contains", "contrasts", "causes", "mnemonic_group", "relates"].includes(String(value))) };
   });
-  return { inserted, skipped };
+  mergeImportRecords(db, input);
+  return { inserted, skipped, inserted_ids };
 }
 
 function createCard(
   db: OfflineDatabase, now: Date, body: Parameters<Api["createFlashcard"]>[0],
-  source?: Pick<Flashcard, "uid" | "source_note_id" | "source_ref" | "license">,
+  source?: Pick<Flashcard, "uid" | "source_note_id" | "source_ref" | "license" | "source_origin" | "needs_review">,
 ): Flashcard {
   const card: Flashcard = {
     id: nextId(db.flashcards), uid: source?.uid ?? newUid(), subject_id: body.subject_id,
     node_id: body.node_id ?? null, source_question_id: body.source_question_id ?? null,
     source_note_id: source?.source_note_id ?? null, card_type: body.card_type, front_md: body.front_md,
     back_md: body.back_md, mnemonic_hint: body.mnemonic_hint ?? "", tags_json: body.tags_json ?? [],
-    source_ref: source?.source_ref ?? "", license: source?.license ?? "", fsrs_state: newFsrsState(now),
+    source_ref: source?.source_ref ?? "", license: source?.license ?? "",
+    source_origin: source?.source_origin ?? body.source_origin ?? "builtin_seed",
+    needs_review: source?.needs_review ?? body.needs_review ?? false, updated_at: now.toISOString(), fsrs_state: newFsrsState(now),
   };
   db.flashcards.push(card);
   return card;

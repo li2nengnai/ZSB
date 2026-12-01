@@ -24,6 +24,8 @@ class Settings(BaseSettings):
         "tauri://localhost",
         "http://tauri.localhost",
         "https://tauri.localhost",
+        "zsbota://localhost",
+        "http://zsbota.localhost",
     )
     max_upload_bytes_text: int = 10 * 1024 * 1024  # 10 MB (MD/JSON/Excel)
     max_upload_bytes_pdf: int = 20 * 1024 * 1024   # 20 MB (PDF)

@@ -3,6 +3,7 @@ from app.models.ai import AiProvider, AiTaskRoute
 from app.models.base import Base
 from app.models.exam import ExamPaper, ExamSession
 from app.models.flashcard import Flashcard, FsrsReviewLog, FsrsState
+from app.models.import_records import ImportInboxRecord, ImportReportRecord
 from app.models.knowledge import KnowledgeEdge, KnowledgeNote, UserWorkspaceState
 from app.models.policy import ExamProfile, KnowledgeNode, Subject
 from app.models.question import AttemptLog, Question, QuestionVersion, WrongBook
@@ -11,6 +12,8 @@ from app.models.sync import SyncDevice, SyncEventLog, SyncPairingSession
 
 __all__ = [
     "Base",
+    "ImportInboxRecord",
+    "ImportReportRecord",
     "ExamProfile",
     "Subject",
     "KnowledgeNode",

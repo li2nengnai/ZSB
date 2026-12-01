@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, Field
 
+from app.schemas.common import SourceOrigin
 from app.schemas.common import CardType, OrmBase
 
 
@@ -18,6 +19,8 @@ class FsrsStateOut(OrmBase):
 
 
 class FlashcardCreateIn(BaseModel):
+    source_origin: SourceOrigin | None = None
+    needs_review: bool = False
     uid: str | None = None
     subject_id: int
     node_id: int | None = None
@@ -33,6 +36,8 @@ class FlashcardCreateIn(BaseModel):
 
 
 class FlashcardPatchIn(BaseModel):
+    source_origin: SourceOrigin | None = None
+    needs_review: bool | None = None
     front_md: str | None = Field(default=None, min_length=1)
     back_md: str | None = Field(default=None, min_length=1)
     mnemonic_hint: str | None = None
@@ -40,6 +45,8 @@ class FlashcardPatchIn(BaseModel):
 
 
 class FlashcardOut(OrmBase):
+    source_origin: SourceOrigin = "builtin_seed"
+    needs_review: bool = False
     id: int
     uid: str
     subject_id: int

@@ -4,6 +4,8 @@ from fastapi import APIRouter, Query
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
+from app.schemas.common import SourceOrigin
+from app.services.core import infer_source
 from app.models import Flashcard, FsrsReviewLog, FsrsState, KnowledgeNote, Question
 from app.models.base import utc_now
 from app.schemas.flashcard import (
@@ -32,6 +34,19 @@ async def require_card(db: DB, card_id: int) -> Flashcard:
     return card
 
 
+@router.get("", response_model=list[FlashcardOut])
+async def list_cards(db: DB, subject_id: int | None = None,
+                     source_origin: SourceOrigin | None = None, needs_review: bool | None = None):
+    query = select(Flashcard).where(Flashcard.user_id == USER).options(selectinload(Flashcard.fsrs_state))
+    if subject_id is not None:
+        query = query.where(Flashcard.subject_id == subject_id)
+    if source_origin is not None:
+        query = query.where(Flashcard.source_origin == source_origin)
+    if needs_review is not None:
+        query = query.where(Flashcard.needs_review == needs_review)
+    return [card_output(card, card.fsrs_state) for card in await db.scalars(query.order_by(Flashcard.id))]
+
+
 @router.get("/due", response_model=list[FlashcardOut])
 async def due_cards(db: DB, subject_id: int | None = None, limit: Annotated[int, Query(ge=1, le=500)] = 100):
     if subject_id is not None:
@@ -45,7 +60,9 @@ async def create_card(payload: FlashcardCreateIn, db: DB):
     for model, source_id in ((Question, payload.source_question_id), (KnowledgeNote, payload.source_note_id)):
         if source_id is not None and (await require(db, model, source_id)).subject_id != payload.subject_id:
             raise AppError(400, "ERR_SUBJECT_MISMATCH", "卡片来源不属于此科目")
-    card = new_card(**(payload.model_dump() | {"uid": new_uid(payload.uid)}))
+    uid = new_uid(payload.uid)
+    values = payload.model_dump() | {"uid": uid, "source_origin": payload.source_origin or infer_source(uid)}
+    card = new_card(**values)
     db.add(card)
     await commit(db)
     return card_output(card, card.fsrs_state)

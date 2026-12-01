@@ -2,10 +2,10 @@ from datetime import datetime
 from sqlalchemy import DateTime, Float, ForeignKey, Integer, JSON, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.models.base import Base, TimestampMixin, utc_now
+from app.models.base import Base, ProvenanceMixin, TimestampMixin, utc_now
 
 
-class Flashcard(Base, TimestampMixin):
+class Flashcard(Base, TimestampMixin, ProvenanceMixin):
     __tablename__ = "flashcards"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

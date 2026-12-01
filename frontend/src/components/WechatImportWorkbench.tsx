@@ -37,6 +37,7 @@ import {
   scanLocalWechatFiles,
   type DesktopWechatRootInfo,
 } from "@/lib/tauriWechatBridge";
+import { ImportReportPanel } from "@/components/ImportReportPanel";
 import {
   clearMobileAiConfig,
   commitWechatDraft,
@@ -496,6 +497,8 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
       void qc.invalidateQueries({ queryKey: ["subjects"] });
       void qc.invalidateQueries({ queryKey: ["knowledge-graph"] });
       void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
+      void qc.invalidateQueries({ queryKey: ["import-reports"] });
+      void qc.invalidateQueries({ queryKey: ["import-inbox"] });
       onImportSuccess?.();
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "入库失败");
@@ -1337,6 +1340,9 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
           </div>
         </div>
       )}
+
+      {/* AI 导入知识概括报告 & 历史报告 & 待整理收件箱 */}
+      <ImportReportPanel latestReport={commitResult?.report ?? null} />
     </section>
   );
 }

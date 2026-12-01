@@ -1,10 +1,10 @@
 from sqlalchemy import ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.models.base import Base, TimestampMixin
+from app.models.base import Base, ProvenanceMixin, TimestampMixin
 
 
-class KnowledgeNote(Base, TimestampMixin):
+class KnowledgeNote(Base, TimestampMixin, ProvenanceMixin):
     """知识点勾画整理稿（三级勾画 + 口诀 + 易混定语配对表）"""
 
     __tablename__ = "knowledge_notes"

@@ -27,6 +27,7 @@ from app.schemas.sync import (
 from app.security import AppError, is_lan_ipv4
 from app.services.admission_service import TARGET_USER
 from app.services.core import begin_write, commit
+from app.services.import_records import export_provenance, export_records, merge_provenance, merge_records
 from app.services.fsrs import USER, as_utc, local_zone
 
 
@@ -238,6 +239,7 @@ async def _export_progress(db: AsyncSession, since: datetime | None) -> SyncChan
         attempt_logs=attempts, wrong_book=wrong, fsrs_states=states, fsrs_review_logs=reviews,
         daily_study_plans=plans, focus_sessions=focus, admission_targets=targets,
         workspace_state=workspace[0] if workspace else None,
+        provenance=await export_provenance(db, since), **await export_records(db, since),
     )
 
 
@@ -365,6 +367,13 @@ async def _apply_progress(db: AsyncSession, payload: SyncChangesPayload) -> tupl
             db, model, items, keys, user=TARGET_USER if model is AdmissionTarget else USER, reference=reference,
         )
         skipped[name] = len(items) - applied[name]
+    saved = await merge_records(db, payload.import_reports, payload.import_inbox)
+    if payload.provenance:
+        saved["provenance"] = await merge_provenance(db, payload.provenance)
+    for key, count in saved.items():
+        items = getattr(payload, key)
+        if items:
+            applied[key], skipped[key] = count, len(items) - count
     return applied, skipped
 
 

@@ -159,6 +159,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/questions/{id}/verify-ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify Ai */
+        post: operations["verify_ai_api_v1_questions__id__verify_ai_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/practice/session": {
         parameters: {
             query?: never;
@@ -262,6 +279,24 @@ export interface paths {
         patch: operations["patch_wrong_api_v1_wrong_book__id__patch"];
         trace?: never;
     };
+    "/api/v1/flashcards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Cards */
+        get: operations["list_cards_api_v1_flashcards_get"];
+        put?: never;
+        /** Create Card */
+        post: operations["create_card_api_v1_flashcards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/flashcards/due": {
         parameters: {
             query?: never;
@@ -273,23 +308,6 @@ export interface paths {
         get: operations["due_cards_api_v1_flashcards_due_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/flashcards": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create Card */
-        post: operations["create_card_api_v1_flashcards_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1159,10 +1177,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/import-reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Reports */
+        get: operations["list_reports_api_v1_import_reports_get"];
+        put?: never;
+        /** Save Report */
+        post: operations["save_report_api_v1_import_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/import-reports/{id}/save-note": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Save Report Note */
+        post: operations["save_report_note_api_v1_import_reports__id__save_note_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/import-inbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Inbox */
+        get: operations["list_inbox_api_v1_import_inbox_get"];
+        put?: never;
+        /** Save Inbox */
+        post: operations["save_inbox_api_v1_import_inbox_post"];
+        /** Delete Inbox */
+        delete: operations["delete_inbox_api_v1_import_inbox_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActionSuggestion */
+        ActionSuggestion: {
+            /** Label */
+            label: string;
+            /** Route */
+            route: string;
+        };
         /** AdmissionSchoolOut */
         AdmissionSchoolOut: {
             /** Id */
@@ -2242,6 +2321,13 @@ export interface components {
         };
         /** FlashcardCreateIn */
         FlashcardCreateIn: {
+            /** Source Origin */
+            source_origin?: ("builtin_seed" | "official_research" | "user_import" | "ai_completed") | null;
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
             /** Uid */
             uid?: string | null;
             /** Subject Id */
@@ -2292,6 +2378,17 @@ export interface components {
         };
         /** FlashcardOut */
         FlashcardOut: {
+            /**
+             * Source Origin
+             * @default builtin_seed
+             * @enum {string}
+             */
+            source_origin: "builtin_seed" | "official_research" | "user_import" | "ai_completed";
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
             /** Id */
             id: number;
             /** Uid */
@@ -2329,6 +2426,10 @@ export interface components {
         };
         /** FlashcardPatchIn */
         FlashcardPatchIn: {
+            /** Source Origin */
+            source_origin?: ("builtin_seed" | "official_research" | "user_import" | "ai_completed") | null;
+            /** Needs Review */
+            needs_review?: boolean | null;
             /** Front Md */
             front_md?: string | null;
             /** Back Md */
@@ -2548,6 +2649,11 @@ export interface components {
              * @constant
              */
             duplicate_policy: "skip";
+            /**
+             * Include Inserted Ids
+             * @default false
+             */
+            include_inserted_ids: boolean;
         };
         /** ImportConfirmOut */
         ImportConfirmOut: {
@@ -2559,6 +2665,30 @@ export interface components {
             skipped: {
                 [key: string]: number;
             };
+            /** Inserted Ids */
+            inserted_ids?: {
+                [key: string]: number[];
+            } | null;
+        };
+        /** ImportInboxItem */
+        ImportInboxItem: {
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Source Name */
+            source_name: string;
+            /** Source Kind */
+            source_kind: string;
+            /** Subject Code */
+            subject_code: string;
+            /** Raw Text */
+            raw_text: string;
+            /** Reason */
+            reason: string;
         };
         /** ImportPreviewOut */
         ImportPreviewOut: {
@@ -2583,6 +2713,60 @@ export interface components {
             sample_questions?: components["schemas"]["ZsbPackageQuestion"][];
             /** Sample Flashcards */
             sample_flashcards?: components["schemas"]["ZsbPackageFlashcard"][];
+        };
+        /** ImportReport */
+        ImportReport: {
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Source Name */
+            source_name: string;
+            /** Source Kind */
+            source_kind: string;
+            /** File Count */
+            file_count: number;
+            /** Ai Enhanced */
+            ai_enhanced: boolean;
+            stats: components["schemas"]["ImportStats"];
+            /** Knowledge Summary Md */
+            knowledge_summary_md: string;
+            /** Subject Breakdown */
+            subject_breakdown: components["schemas"]["SubjectBreakdown"][];
+            /** Highlights */
+            highlights: string[];
+            /** Action Suggestions */
+            action_suggestions: components["schemas"]["ActionSuggestion"][];
+            /** Inserted Note Ids */
+            inserted_note_ids: number[];
+            /** Inserted Question Ids */
+            inserted_question_ids: number[];
+            /** Inserted Flashcard Ids */
+            inserted_flashcard_ids: number[];
+            /** Pending Questions */
+            pending_questions?: string[];
+        };
+        /** ImportStats */
+        ImportStats: {
+            /** Inserted Notes */
+            inserted_notes: number;
+            /** Inserted Flashcards */
+            inserted_flashcards: number;
+            /** Inserted Questions */
+            inserted_questions: number;
+            /** Exact Duplicates */
+            exact_duplicates: number;
+            /** Near Duplicates Merged */
+            near_duplicates_merged: number;
+            /** Near Duplicates Skipped */
+            near_duplicates_skipped: number;
+            /** Ai Completed Count */
+            ai_completed_count: number;
+            /** Inbox Quarantined */
+            inbox_quarantined: number;
         };
         /** KnowledgeEdgeCreateIn */
         KnowledgeEdgeCreateIn: {
@@ -2713,6 +2897,13 @@ export interface components {
         };
         /** KnowledgeNoteCreateIn */
         KnowledgeNoteCreateIn: {
+            /** Source Origin */
+            source_origin?: ("builtin_seed" | "official_research" | "user_import" | "ai_completed") | null;
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
             /** Uid */
             uid?: string | null;
             /** Subject Id */
@@ -2751,6 +2942,17 @@ export interface components {
         };
         /** KnowledgeNoteOut */
         KnowledgeNoteOut: {
+            /**
+             * Source Origin
+             * @default builtin_seed
+             * @enum {string}
+             */
+            source_origin: "builtin_seed" | "official_research" | "user_import" | "ai_completed";
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
             /** Id */
             id: number;
             /** Uid */
@@ -2786,6 +2988,10 @@ export interface components {
         };
         /** KnowledgeNoteUpdateIn */
         KnowledgeNoteUpdateIn: {
+            /** Source Origin */
+            source_origin?: ("builtin_seed" | "official_research" | "user_import" | "ai_completed") | null;
+            /** Needs Review */
+            needs_review?: boolean | null;
             /** Node Id */
             node_id?: number | null;
             /** Title */
@@ -2924,11 +3130,19 @@ export interface components {
             /** Wrong Book Updated */
             wrong_book_updated: boolean;
         };
-        /**
-         * QuestionBlindOut
-         * @description 练习/模拟取题专用：物理不包含答案、解析、采分点
-         */
+        /** QuestionBlindOut */
         QuestionBlindOut: {
+            /**
+             * Source Origin
+             * @default builtin_seed
+             * @enum {string}
+             */
+            source_origin: "builtin_seed" | "official_research" | "user_import" | "ai_completed";
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
             /** Id */
             id: number;
             /** Uid */
@@ -2966,6 +3180,13 @@ export interface components {
         };
         /** QuestionCreateIn */
         QuestionCreateIn: {
+            /** Source Origin */
+            source_origin?: ("builtin_seed" | "official_research" | "user_import" | "ai_completed") | null;
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
             /** Uid */
             uid?: string | null;
             /** Subject Id */
@@ -3023,6 +3244,17 @@ export interface components {
          * @description 题库管理与背题模式专用：包含完整答案与解析
          */
         QuestionFullOut: {
+            /**
+             * Source Origin
+             * @default builtin_seed
+             * @enum {string}
+             */
+            source_origin: "builtin_seed" | "official_research" | "user_import" | "ai_completed";
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
             /** Id */
             id: number;
             /** Uid */
@@ -3091,6 +3323,10 @@ export interface components {
         };
         /** QuestionUpdateIn */
         QuestionUpdateIn: {
+            /** Source Origin */
+            source_origin?: ("builtin_seed" | "official_research" | "user_import" | "ai_completed") | null;
+            /** Needs Review */
+            needs_review?: boolean | null;
             /** Node Id */
             node_id?: number | null;
             /** Q Type */
@@ -3325,6 +3561,21 @@ export interface components {
             /** Priority Score */
             priority_score: number;
         };
+        /** SubjectBreakdown */
+        SubjectBreakdown: {
+            /** Subject Code */
+            subject_code: string;
+            /** Notes */
+            notes: number;
+            /** Questions */
+            questions: number;
+            /** Flashcards */
+            flashcards: number;
+            /** Covered Chapters */
+            covered_chapters: string[];
+            /** Missing Chapters */
+            missing_chapters: string[];
+        };
         /** SubjectConfigItem */
         SubjectConfigItem: {
             /** Subject Code */
@@ -3475,6 +3726,12 @@ export interface components {
         };
         /** SyncChangesPayload */
         SyncChangesPayload: {
+            /** Import Reports */
+            import_reports?: components["schemas"]["SyncedImportReport"][];
+            /** Import Inbox */
+            import_inbox?: components["schemas"]["SyncedImportInboxItem"][];
+            /** Provenance */
+            provenance?: components["schemas"]["SyncedProvenance"][];
             /** Attempt Logs */
             attempt_logs?: components["schemas"]["SyncAttemptLogItem"][];
             /** Wrong Book */
@@ -3867,6 +4124,104 @@ export interface components {
              */
             updated_at: string;
         };
+        /** SyncedImportInboxItem */
+        SyncedImportInboxItem: {
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Source Name */
+            source_name: string;
+            /** Source Kind */
+            source_kind: string;
+            /** Subject Code */
+            subject_code: string;
+            /** Raw Text */
+            raw_text: string;
+            /** Reason */
+            reason: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /**
+             * Deleted
+             * @default false
+             */
+            deleted: boolean;
+        };
+        /** SyncedImportReport */
+        SyncedImportReport: {
+            /** Id */
+            id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Source Name */
+            source_name: string;
+            /** Source Kind */
+            source_kind: string;
+            /** File Count */
+            file_count: number;
+            /** Ai Enhanced */
+            ai_enhanced: boolean;
+            stats: components["schemas"]["ImportStats"];
+            /** Knowledge Summary Md */
+            knowledge_summary_md: string;
+            /** Subject Breakdown */
+            subject_breakdown: components["schemas"]["SubjectBreakdown"][];
+            /** Highlights */
+            highlights: string[];
+            /** Action Suggestions */
+            action_suggestions: components["schemas"]["ActionSuggestion"][];
+            /** Inserted Note Ids */
+            inserted_note_ids: number[];
+            /** Inserted Question Ids */
+            inserted_question_ids: number[];
+            /** Inserted Flashcard Ids */
+            inserted_flashcard_ids: number[];
+            /** Pending Questions */
+            pending_questions?: string[];
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Note Uids */
+            note_uids?: string[];
+            /** Question Uids */
+            question_uids?: string[];
+            /** Flashcard Uids */
+            flashcard_uids?: string[];
+        };
+        /** SyncedProvenance */
+        SyncedProvenance: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "questions" | "flashcards" | "knowledge_notes";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Uid */
+            uid: string;
+            /**
+             * Source Origin
+             * @enum {string}
+             */
+            source_origin: "builtin_seed" | "official_research" | "user_import" | "ai_completed";
+            /** Needs Review */
+            needs_review: boolean;
+        };
         /** TextAnnotation */
         TextAnnotation: {
             /**
@@ -4042,6 +4397,13 @@ export interface components {
         };
         /** ZsbPackageFlashcard */
         ZsbPackageFlashcard: {
+            /** Source Origin */
+            source_origin?: ("builtin_seed" | "official_research" | "user_import" | "ai_completed") | null;
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
             /** Uid */
             uid: string;
             /** Subject Code */
@@ -4144,6 +4506,13 @@ export interface components {
         };
         /** ZsbPackageNote */
         ZsbPackageNote: {
+            /** Source Origin */
+            source_origin?: ("builtin_seed" | "official_research" | "user_import" | "ai_completed") | null;
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
             /** Uid */
             uid: string;
             /** Subject Code */
@@ -4182,6 +4551,13 @@ export interface components {
         };
         /** ZsbPackageQuestion */
         ZsbPackageQuestion: {
+            /** Source Origin */
+            source_origin?: ("builtin_seed" | "official_research" | "user_import" | "ai_completed") | null;
+            /**
+             * Needs Review
+             * @default false
+             */
+            needs_review: boolean;
             /** Uid */
             uid: string;
             /** Subject Code */
@@ -4265,6 +4641,10 @@ export interface components {
             knowledge_notes?: components["schemas"]["ZsbPackageNote"][];
             /** Knowledge Edges */
             knowledge_edges?: components["schemas"]["ZsbPackageEdge"][];
+            /** Import Reports */
+            import_reports?: components["schemas"]["SyncedImportReport"][];
+            /** Import Inbox */
+            import_inbox?: components["schemas"]["SyncedImportInboxItem"][];
         };
         /** ZsbPackageSubject */
         ZsbPackageSubject: {
@@ -4764,6 +5144,8 @@ export interface operations {
                 node_id?: number | null;
                 q_type?: ("single" | "multiple" | "judge" | "fill" | "essay" | "calc") | null;
                 filter_mode?: ("all" | "unanswered" | "wrong") | null;
+                source_origin?: ("builtin_seed" | "official_research" | "user_import" | "ai_completed") | null;
+                needs_review?: boolean | null;
                 only_wrong?: boolean;
                 random?: boolean;
                 page?: number;
@@ -5018,6 +5400,82 @@ export interface operations {
                     "application/json": {
                         [key: string]: boolean;
                     };
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_ai_api_v1_questions__id__verify_ai_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuestionFullOut"];
                 };
             };
             /** @description Bad Request */
@@ -5628,11 +6086,12 @@ export interface operations {
             };
         };
     };
-    due_cards_api_v1_flashcards_due_get: {
+    list_cards_api_v1_flashcards_get: {
         parameters: {
             query?: {
                 subject_id?: number | null;
-                limit?: number;
+                source_origin?: ("builtin_seed" | "official_research" | "user_import" | "ai_completed") | null;
+                needs_review?: boolean | null;
             };
             header?: never;
             path?: never;
@@ -5725,6 +6184,83 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FlashcardOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    due_cards_api_v1_flashcards_due_get: {
+        parameters: {
+            query?: {
+                subject_id?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlashcardOut"][];
                 };
             };
             /** @description Bad Request */
@@ -6256,6 +6792,8 @@ export interface operations {
             query?: {
                 subject_id?: number | null;
                 node_id?: number | null;
+                source_origin?: ("builtin_seed" | "official_research" | "user_import" | "ai_completed") | null;
+                needs_review?: boolean | null;
             };
             header?: never;
             path?: never;
@@ -10846,6 +11384,444 @@ export interface operations {
             };
             /** @description Unauthorized */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_reports_api_v1_import_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportReport"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+        };
+    };
+    save_report_api_v1_import_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportReport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportReport"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_report_note_api_v1_import_reports__id__save_note_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_inbox_api_v1_import_inbox_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportInboxItem"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+        };
+    };
+    save_inbox_api_v1_import_inbox_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ImportInboxItem"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportInboxItem"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Request Entity Too Large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_inbox_api_v1_import_inbox_delete: {
+        parameters: {
+            query: {
+                id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Bad Request */
+            400: {
                 headers: {
                     [name: string]: unknown;
                 };

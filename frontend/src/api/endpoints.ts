@@ -54,7 +54,7 @@ import type {
   FocusStatsOut,
   FsrsReviewResponse,
   GradingStatus,
-  ImportConfirmResponse,
+  ImportConfirmResponse, ImportInboxItem, ImportReport, Provenance, ProvenanceFilters, QuestionFull, QuestionUpdate,
   ImportPreviewResponse,
   KnowledgeEdge,
   KnowledgeGraphData,
@@ -92,7 +92,7 @@ import type {
 
 const BASE = `${API_ORIGIN}/api/v1`;
 
-function withQuery(url: string, params?: QuestionListParams | WrongBookListParams) {
+function withQuery(url: string, params?: object) {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params ?? {})) {
     if (value !== undefined) search.set(key, String(value));
@@ -142,6 +142,20 @@ const httpApi = {
   // Practice & Grading
   listQuestions: (params?: QuestionListParams) =>
     apiFetch<QuestionPage>(withQuery(`${BASE}/questions`, params)),
+  updateQuestion: (id: number, body: QuestionUpdate) =>
+    apiFetch<QuestionFull>(`${BASE}/questions/${id}`, { method: "PUT", body: JSON.stringify(body) }),
+  verifyQuestionAi: (id: number) =>
+    apiFetch<QuestionFull>(`${BASE}/questions/${id}/verify-ai`, { method: "POST" }),
+  listImportReports: () => apiFetch<ImportReport[]>(`${BASE}/import-reports`),
+  saveImportReport: (body: ImportReport) =>
+    apiFetch<ImportReport>(`${BASE}/import-reports`, { method: "POST", body: JSON.stringify(body) }),
+  saveImportReportNote: (id: string) =>
+    apiFetch<{ note_id: number }>(`${BASE}/import-reports/${encodeURIComponent(id)}/save-note`, { method: "POST" }),
+  listImportInbox: () => apiFetch<ImportInboxItem[]>(`${BASE}/import-inbox`),
+  saveImportInboxItem: (body: ImportInboxItem) =>
+    apiFetch<ImportInboxItem>(`${BASE}/import-inbox`, { method: "POST", body: JSON.stringify(body) }),
+  deleteImportInboxItem: (id: string) =>
+    apiFetch<{ deleted: boolean }>(withQuery(`${BASE}/import-inbox`, { id }), { method: "DELETE" }),
   createPracticeSession: (body: {
     subject_id: number;
     node_id?: number | null;
@@ -198,11 +212,13 @@ const httpApi = {
   },
 
   // Flashcards & FSRS
+  listFlashcards: (params?: ProvenanceFilters) =>
+    apiFetch<Flashcard[]>(withQuery(`${BASE}/flashcards`, params)),
   getDueFlashcards: (subjectId?: number) => {
     const qs = subjectId ? `?subject_id=${subjectId}` : "";
     return apiFetch<Flashcard[]>(`${BASE}/flashcards/due${qs}`);
   },
-  createFlashcard: (body: {
+  createFlashcard: (body: Partial<Provenance> & {
     subject_id: number;
     node_id?: number | null;
     source_question_id?: number | null;
@@ -245,14 +261,9 @@ const httpApi = {
     }),
   deleteKnowledgeEdge: (id: number) =>
     apiFetch<{ deleted: boolean }>(`${BASE}/knowledge/edges/${id}`, { method: "DELETE" }),
-  getKnowledgeNotes: (params?: { subject_id?: number; node_id?: number }) => {
-    const q = new URLSearchParams();
-    if (params?.subject_id) q.set("subject_id", String(params.subject_id));
-    if (params?.node_id) q.set("node_id", String(params.node_id));
-    const qs = q.toString();
-    return apiFetch<KnowledgeNote[]>(`${BASE}/knowledge/notes${qs ? `?${qs}` : ""}`);
-  },
-  createKnowledgeNote: (body: {
+  getKnowledgeNotes: (params?: ProvenanceFilters) =>
+    apiFetch<KnowledgeNote[]>(withQuery(`${BASE}/knowledge/notes`, params)),
+  createKnowledgeNote: (body: Partial<Provenance> & {
     subject_id: number;
     node_id?: number | null;
     title: string;
@@ -313,7 +324,7 @@ const httpApi = {
     }
     return res.json() as Promise<ImportPreviewResponse>;
   },
-  confirmImport: (body: { import_batch_id: string; duplicate_policy: "skip" }, isPackage = false) =>
+  confirmImport: (body: { import_batch_id: string; duplicate_policy: "skip"; include_inserted_ids?: boolean }, isPackage = false) =>
     apiFetch<ImportConfirmResponse>(isPackage ? `${BASE}/packages/confirm` : `${BASE}/import/confirm`, {
       method: "POST",
       body: JSON.stringify(body),

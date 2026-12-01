@@ -493,6 +493,12 @@ export function DashboardPage() {
         style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
         <div className="zsb-spatial-hud px-2 sm:px-3 py-1.5 flex items-center gap-1.5 sm:gap-2.5 text-[11.5px] whitespace-nowrap">
+          {/* 微型测绘刻度尺饰线（呼应首页 1:500 比例尺画风） */}
+          <span className="hidden sm:inline-flex items-end gap-[2px] h-3.5 pr-1.5 border-r border-[var(--zsb-border)]" aria-hidden="true">
+            <span className="w-px h-3 bg-[var(--zsb-ink)]/45" />
+            <span className="w-px h-1.5 bg-[var(--zsb-ink)]/30" />
+            <span className="w-px h-2.5 bg-[var(--zsb-accent)]/75" />
+          </span>
           <button
             type="button"
             onClick={() => diveTo("practice", resumeRoute)}
@@ -502,10 +508,12 @@ export function DashboardPage() {
             <ArrowRight className="w-3 h-3" />
           </button>
 
+          <span className="w-px h-3.5 bg-[var(--zsb-border)] shrink-0" aria-hidden="true" />
+
           <button
             type="button"
             onClick={() => diveTo("flashcards", "/flashcards")}
-            className="px-2 py-1.5 rounded-[5px] text-[var(--zsb-iris)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] inline-flex items-center gap-1 font-mono-index shrink-0"
+            className="px-2 py-1.5 rounded-[2px] text-[var(--zsb-iris)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] inline-flex items-center gap-1 font-mono-index shrink-0"
           >
             <Brain className="w-3.5 h-3.5" />
             <span>待背 {totalDue}</span>
@@ -514,7 +522,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => diveTo("share", "/import-export?tab=wechat")}
-            className="px-2 py-1.5 rounded-[5px] text-[var(--zsb-accent)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] inline-flex items-center gap-1 shrink-0"
+            className="px-2 py-1.5 rounded-[2px] text-[var(--zsb-accent)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] inline-flex items-center gap-1 shrink-0"
           >
             <FileUp className="w-3.5 h-3.5" />
             <span>微信导入</span>
@@ -523,7 +531,7 @@ export function DashboardPage() {
           <button
             type="button"
             onClick={() => setDirectoryOpen(true)}
-            className="px-2 py-1.5 rounded-[5px] text-[var(--zsb-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] inline-flex items-center gap-1 shrink-0"
+            className="px-2 py-1.5 rounded-[2px] text-[var(--zsb-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] inline-flex items-center gap-1 shrink-0"
             title="打开全部功能列表（小屏防误触）"
           >
             <LayoutGrid className="w-3.5 h-3.5" />

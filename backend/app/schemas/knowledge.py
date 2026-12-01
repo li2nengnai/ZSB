@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Any, Literal
 from pydantic import BaseModel, Field
 
+from app.schemas.common import SourceOrigin
 from app.schemas.common import AnnotationKind, EdgeRelationType, OrmBase, VerificationStatus
 
 
@@ -20,6 +21,8 @@ class ConfusablePair(BaseModel):
 
 
 class KnowledgeNoteCreateIn(BaseModel):
+    source_origin: SourceOrigin | None = None
+    needs_review: bool = False
     uid: str | None = None
     subject_id: int
     node_id: int | None = None
@@ -34,6 +37,8 @@ class KnowledgeNoteCreateIn(BaseModel):
 
 
 class KnowledgeNoteUpdateIn(BaseModel):
+    source_origin: SourceOrigin | None = None
+    needs_review: bool | None = None
     node_id: int | None = None
     title: str | None = None
     raw_text_md: str | None = None
@@ -46,6 +51,8 @@ class KnowledgeNoteUpdateIn(BaseModel):
 
 
 class KnowledgeNoteOut(OrmBase):
+    source_origin: SourceOrigin = "builtin_seed"
+    needs_review: bool = False
     id: int
     uid: str
     subject_id: int

@@ -60,34 +60,45 @@ export async function enhanceDraftWithAi(
   const warn = (message: string) => ({ ...draft, warnings: [...draft.warnings, message] });
   const text = [instructions, "科目：" + draft.detected_subject_code, "资料正文：", draft.raw_preview_text].join("\n");
   const image = draft.image_data_url;
+  try {
+    const data = await requestWechatAiJson(text, config, fetchImpl, image);
+    if (!data) return draft;
+    if (Array.isArray(data.notes) && Array.isArray(data.flashcards) && Array.isArray(data.questions)) {
+      return mergeAi(draft, data.notes, data.flashcards, data.questions);
+    }
+    return warn("AI 返回内容无法解析为有效的笔记、背卡和题目 JSON。");
+  } catch (error) {
+    return warn(error instanceof Error ? error.message : "AI 请求失败。");
+  }
+}
+
+export async function requestWechatAiJson(
+  text: string, config = loadMobileAiConfig(), fetchImpl: typeof fetch = globalThis.fetch, image?: string,
+): Promise<Record<string, unknown> | null> {
   const pool = loadAiPoolConfig();
   if (hasActiveAiPool(pool)) {
     const dataUrl = image?.match(/^data:(image\/[\w.+-]+);base64,([a-z\d+/=]+)$/i);
-    if (image && !dataUrl) return warn("AI OCR 无法读取图片数据。");
+    if (image && !dataUrl) throw new Error("AI OCR 无法读取图片数据。");
     try {
-      const { data } = await executeAiPoolJson({
+      return (await executeAiPoolJson({
         prompt: text, images: dataUrl ? [{ mime: dataUrl[1], base64: dataUrl[2] }] : undefined,
-      }, { config: pool, fetchImpl });
-      if (Array.isArray(data.notes) && Array.isArray(data.flashcards) && Array.isArray(data.questions)) {
-        return mergeAi(draft, data.notes, data.flashcards, data.questions);
-      }
-      return warn("AI 返回内容无法解析为有效的笔记、背卡和题目 JSON。");
+      }, { config: pool, fetchImpl })).data;
     } catch {
-      return warn("AI 号池请求失败，请检查节点配置。");
+      if (!config?.enabled) throw new Error("AI 号池请求失败，请检查节点配置。");
     }
   }
-  if (!config?.enabled) return draft;
+  if (!config?.enabled) return null;
   const key = config.api_key.trim(), model = config.model.trim();
   const gemini = config.provider === "gemini";
   const base = config.base_url.trim() || (gemini ? "https://generativelanguage.googleapis.com/v1beta" : "");
-  if (!key || !base || !model) return warn("AI 配置缺少 API 地址、密钥或模型。");
+  if (!key || !base || !model) throw new Error("AI 配置缺少 API 地址、密钥或模型。");
 
   let url: URL;
   try {
     url = new URL(base);
     if (!["https:", "http:"].includes(url.protocol) || url.username || url.password) throw new Error();
   } catch {
-    return warn("AI API 地址无效。");
+    throw new Error("AI API 地址无效。");
   }
   const path = url.pathname.replace(/\/+$/, "");
   const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -98,7 +109,7 @@ export async function enhanceDraftWithAi(
       : root + "/models/" + encodeURIComponent(model.replace(/^models\//, "")) + ":generateContent";
     headers["x-goog-api-key"] = key;
     const data = image?.match(/^data:(image\/[\w.+-]+);base64,([a-z\d+/=]+)$/i);
-    if (image && !data) return warn("AI OCR 无法读取图片数据。");
+    if (image && !data) throw new Error("AI OCR 无法读取图片数据。");
     body = {
       contents: [{ role: "user", parts: [{ text }, ...(data ? [{ inline_data: { mime_type: data[1], data: data[2] } }] : [])] }],
       generationConfig: { responseMimeType: "application/json" },
@@ -118,9 +129,9 @@ export async function enhanceDraftWithAi(
   try {
     response = await fetchImpl(url.href, { method: "POST", headers, body: JSON.stringify(body) });
   } catch {
-    return warn("AI 请求失败，请检查网络和 API 配置。");
+    throw new Error("AI 请求失败，请检查网络和 API 配置。");
   }
-  if (!response.ok) return warn("AI 请求失败（HTTP " + response.status + "）。");
+  if (!response.ok) throw new Error("AI 请求失败（HTTP " + response.status + "）。");
 
   try {
     const data = await response.json();
@@ -130,14 +141,14 @@ export async function enhanceDraftWithAi(
       : data?.choices?.[0]?.message?.content;
     if (!hasText(content)) throw new Error();
     const result: unknown = JSON.parse(content.trim().replace(/^~~~(?:json)?\s*|\s*~~~$|^\x60{3}(?:json)?\s*|\s*\x60{3}$/gi, ""));
-    if (!isRecord(result) || ![result.notes, result.flashcards, result.questions].every(Array.isArray)) throw new Error();
-    return mergeAi(draft, result.notes as unknown[], result.flashcards as unknown[], result.questions as unknown[]);
+    if (!isRecord(result)) throw new Error();
+    return result;
   } catch {
-    return warn("AI 返回内容无法解析为有效的笔记、背卡和题目 JSON。");
+    throw new Error("AI 返回内容无法解析为有效的笔记、背卡和题目 JSON。");
   }
 }
 
-function readQuestion(row: Record<string, unknown>): Pick<
+export function readQuestion(row: Record<string, unknown>): Pick<
   WechatImportDraft["questions"][number], "q_type" | "options_json" | "answer_json" | "difficulty"
 > | undefined {
   const { q_type, answer_json, options_json } = row;
@@ -218,7 +229,8 @@ function mergeAi(draft: WechatImportDraft, noteRows: unknown[], cardRows: unknow
     valid++;
     const item = base(row), stem_md = row.stem_md.trim();
     if (!questions.some((question) => question.subject_code === item.subject_code && question.q_type === parsed.q_type && question.stem_md === stem_md)) {
-      questions.push({ ...item, ...parsed, stem_md, analysis_md: optionalText(row.analysis_md) });
+      questions.push({ ...item, ...parsed, stem_md, analysis_md: optionalText(row.analysis_md),
+        source_origin: "ai_completed", needs_review: true });
     }
   }
   if (invalid) warnings.push("AI 返回 " + invalid + " 条格式无效的条目。");

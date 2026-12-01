@@ -1,5 +1,5 @@
 from datetime import datetime, timezone
-from sqlalchemy import DateTime
+from sqlalchemy import Boolean, DateTime, Text, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 
@@ -18,3 +18,7 @@ class TimestampMixin:
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, onupdate=utc_now, nullable=False
     )
+
+class ProvenanceMixin:
+    source_origin: Mapped[str] = mapped_column(Text, server_default="builtin_seed", nullable=True)
+    needs_review: Mapped[bool] = mapped_column(Boolean, server_default=text("0"), nullable=True)

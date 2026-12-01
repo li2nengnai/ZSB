@@ -33,3 +33,6 @@ class PageResult(BaseModel):
     page: int
     page_size: int
     items: list[Any]
+
+
+SourceOrigin = Literal["builtin_seed", "official_research", "user_import", "ai_completed"]

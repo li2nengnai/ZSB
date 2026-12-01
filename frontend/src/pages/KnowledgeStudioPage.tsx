@@ -37,6 +37,12 @@ import type {
 } from "@/api/types";
 import { KnowledgeGraph3D } from "@/components/KnowledgeGraph3D";
 import { MagneticButton } from "@/components/MagneticButton";
+import {
+  PROVENANCE_FILTER_OPTIONS,
+  ProvenanceBadge,
+  matchesProvenanceFilter,
+  type ProvenanceFilterValue,
+} from "@/components/ProvenanceBadge";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { useWorkspaceStore } from "@/stores/workspace";
 
@@ -165,7 +171,7 @@ export function KnowledgeStudioPage() {
     enabled: subjectId > 0,
   });
 
-  const { data: notes = [] } = useQuery({
+  const { data: rawNotes = [] } = useQuery({
     queryKey: ["knowledge-notes", subjectId, selectedNodeId],
     queryFn: () =>
       api.getKnowledgeNotes({
@@ -174,6 +180,15 @@ export function KnowledgeStudioPage() {
       }),
     enabled: subjectId > 0,
   });
+
+  const [provenanceFilter, setProvenanceFilter] = useState<ProvenanceFilterValue>("all");
+  const notes = useMemo(
+    () =>
+      provenanceFilter === "all"
+        ? rawNotes
+        : rawNotes.filter((n) => matchesProvenanceFilter(n, provenanceFilter)),
+    [rawNotes, provenanceFilter]
+  );
 
   const [activeNoteId, setActiveNoteId] = useState<number | null>(null);
   const activeNote: KnowledgeNote | null =
@@ -845,22 +860,38 @@ export function KnowledgeStudioPage() {
                   </button>
                 </div>
 
-                {notes.length > 0 && tab !== "edges" && (
-                  <select
-                    value={activeNote?.id ?? ""}
-                    onChange={(e) => {
-                      const next = notes.find((n) => n.id === Number(e.target.value)) ?? null;
-                      setActiveNoteId(next?.id ?? null);
-                      if (tab === "editor") loadNoteIntoEditor(next);
-                    }}
-                    className="zsb-input rounded-[5px] px-3 py-1.5 text-[11.5px] font-medium w-full sm:w-auto sm:max-w-[340px] min-w-[210px] truncate"
-                  >
-                    {notes.map((n) => (
-                      <option key={n.id} value={n.id}>
-                        整理稿：{n.title}
-                      </option>
-                    ))}
-                  </select>
+                {tab !== "edges" && (
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <select
+                      value={provenanceFilter}
+                      onChange={(e) => setProvenanceFilter(e.target.value as ProvenanceFilterValue)}
+                      className="zsb-input rounded-[5px] px-2.5 py-1.5 text-[11.5px]"
+                      title="按来源筛选笔记"
+                    >
+                      {PROVENANCE_FILTER_OPTIONS.filter((o) => o.value !== "needs_review").map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                    {notes.length > 0 && (
+                      <select
+                        value={activeNote?.id ?? ""}
+                        onChange={(e) => {
+                          const next = notes.find((n) => n.id === Number(e.target.value)) ?? null;
+                          setActiveNoteId(next?.id ?? null);
+                          if (tab === "editor") loadNoteIntoEditor(next);
+                        }}
+                        className="zsb-input rounded-[5px] px-3 py-1.5 text-[11.5px] font-medium flex-1 sm:flex-none sm:max-w-[300px] min-w-[180px] truncate"
+                      >
+                        {notes.map((n) => (
+                          <option key={n.id} value={n.id}>
+                            整理稿：{n.title}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
                 )}
               </div>
 
@@ -992,9 +1023,15 @@ export function KnowledgeStudioPage() {
 
                         {/* 实体暖白考卷纸感勾画阅读区 */}
                         <div className="rounded-[22px] zsb-paper-grid border border-[rgba(48,38,28,0.08)] dark:border-white/[0.08] p-5 space-y-3 shadow-[0_2px_10px_rgba(42,33,24,0.04)_inset]">
-                          <h3 className="text-[16px] font-semibold text-[#171615] dark:text-[#F7F4EF] pb-2.5 border-b border-[rgba(48,38,28,0.08)] dark:border-white/[0.08]">
-                            {activeNote.title}
-                          </h3>
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[rgba(48,38,28,0.08)] dark:border-white/[0.08]">
+                            <h3 className="text-[16px] font-semibold text-[#171615] dark:text-[#F7F4EF]">
+                              {activeNote.title}
+                            </h3>
+                            <ProvenanceBadge
+                              sourceOrigin={activeNote.source_origin}
+                              needsReview={activeNote.needs_review}
+                            />
+                          </div>
 
                           {maskLevel === 3 && !revealedIds.has("blind-all") ? (
                             <motion.button

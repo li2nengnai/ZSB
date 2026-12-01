@@ -353,6 +353,8 @@ try {
     assert.equal(enhanced.notes.at(-1).title, "AI 笔记");
     assert.deepEqual(enhanced.flashcards.at(-1).tags, ["核心"]);
     assert.deepEqual(enhanced.questions.at(-1).answer_json, { correct: true });
+    assert.equal(enhanced.questions.at(-1).source_origin, "ai_completed");
+    assert.equal(enhanced.questions.at(-1).needs_review, true);
   });
   await check("OpenAI Vision image_url 和重复增强去重", async () => {
     const withImage = parse("", { source_kind: "image", image_data_url: image });
@@ -410,7 +412,9 @@ try {
   const offline = { isOffline: true, apiClient };
   await check("离线真实入库仅写勾选条目，保留来源和 FSRS 状态", async () => {
     const result = await commitWechatDraft(selected, offline);
-    assert.deepEqual(result, { inserted_notes: 1, inserted_flashcards: 1, inserted_questions: 1, skipped_duplicates: 0, warnings: [], mode: "offline" });
+    assert.equal(result.report.inserted_question_ids.length, 1);
+    const { report, ...summary } = result;
+    assert.deepEqual(summary, { inserted_notes: 1, inserted_flashcards: 1, inserted_questions: 1, skipped_duplicates: 0, warnings: [], mode: "offline" });
     const db = loadOfflineDb({ storage });
     assert.equal(db.knowledge_notes.length, initial.knowledge_notes.length + 1);
     assert.equal(db.flashcards.length, initial.flashcards.length + 1);
@@ -424,7 +428,9 @@ try {
     const retry = parse(chat, { source_name: "同一内容重命名" });
     retry.flashcards[1].selected = false;
     const result = await commitWechatDraft(retry, { ...offline, apiClient: createOfflineApi({ storage }) });
-    assert.deepEqual(result, { inserted_notes: 0, inserted_flashcards: 0, inserted_questions: 0, skipped_duplicates: 3, warnings: [], mode: "offline" });
+    const { report, ...summary } = result;
+    assert.equal(report.stats.exact_duplicates + report.stats.near_duplicates_skipped, 3);
+    assert.deepEqual(summary, { inserted_notes: 0, inserted_flashcards: 0, inserted_questions: 0, skipped_duplicates: 3, warnings: [], mode: "offline" });
   });
   await check("空选择直接返回，全部 API 零调用", async () => {
     const result = await commitWechatDraft({ ...draft, notes: [], flashcards: [], questions: [] }, {
@@ -448,15 +454,23 @@ try {
         assert.equal(payload.flashcards[0].uid, db.flashcards.at(-1).uid);
         return Response.json({ import_batch_id: "wechat-test-batch", warnings: ["后端预览提示"] });
       }
-      assert.deepEqual(JSON.parse(request.body), { import_batch_id: "wechat-test-batch", duplicate_policy: "skip" });
-      return Response.json({ inserted: { knowledge_notes: 1, questions: 1 }, skipped: { flashcards: 1 } });
+      if (url.endsWith("/subjects") || url.endsWith("/knowledge/notes") || url.endsWith("/flashcards")) {
+        return Response.json([]);
+      }
+      if (url.includes("/questions?")) return Response.json({ items: [], page_size: 100, total: 0 });
+      if (url.endsWith("/import-reports")) return Response.json(JSON.parse(request.body));
+      assert.deepEqual(JSON.parse(request.body), { import_batch_id: "wechat-test-batch", duplicate_policy: "skip", include_inserted_ids: true });
+      return Response.json({ inserted: { knowledge_notes: 1, questions: 1 }, skipped: { flashcards: 1 },
+        inserted_ids: { questions: [100], knowledge_notes: [101] } });
     }, async () => {
-      assert.deepEqual(await commitWechatDraft(selected, { isOffline: false }), {
+      const { report, ...committed } = await commitWechatDraft(selected, { isOffline: false, ai: async () => null });
+      assert.deepEqual(report.inserted_question_ids, [100]);
+      assert.deepEqual(committed, {
         mode: "backend", inserted_notes: 1, inserted_flashcards: 0, inserted_questions: 1,
         skipped_duplicates: 1, warnings: ["后端预览提示"],
       });
     });
-    assert.deepEqual(calls, ["/api/v1/packages/preview", "/api/v1/packages/confirm"]);
+    assert.deepEqual(calls.slice(-3), ["/api/v1/packages/preview", "/api/v1/packages/confirm", "/api/v1/import-reports"]);
   });
   console.log("\n" + passed + " checks passed.");
 } finally {

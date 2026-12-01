@@ -1611,8 +1611,11 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       }
 
       const isFastOrbit = draggingOrbit || Math.abs(velTheta) > 0.0025 || Math.abs(velPhi) > 0.0025;
-      const pushLerp = Math.min(1, dt * (isFastOrbit ? 6.5 : 10));
-      const deadbandPx = compact ? 1.4 : 0.85;
+      const isMoving =
+        draggingOrbit || Math.abs(velTheta) > 0.00035 || Math.abs(velPhi) > 0.00035 || live.autoRotate;
+      const pushLerp = Math.min(1, dt * (isFastOrbit ? 8.5 : 12));
+      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const idleDeadbandPx = compact ? 0.4 : 0.3;
       for (const item of projectedLabels) {
         const targetPushX = item.x - item.rawX;
         const targetPushY = item.y - item.rawY;
@@ -1621,13 +1624,14 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         const finalX = Math.max(item.padX, Math.min(width - item.padX, item.rawX + item.rt.smoothPushX));
         const finalY = Math.max(topBound, Math.min(item.maxY, item.rawY + item.rt.smoothPushY));
         item.rt.lastOrderY = finalY;
-        // 整像素左上角对齐（取消 translate(-50%) 奇数宽度 .5px 亚像素偏移）+ 滞后死区过滤，彻底消除 iOS 字幕颤栗
-        const targetLeft = Math.round(finalX - item.w * 0.5);
-        const targetTop = Math.round(finalY);
+        // 运动态按物理像素精度逐帧丝滑跟随（iPhone 3x 屏 0.33px 步进，消除 2px 阶梯顿挫）；静止态保留极小防抖死区
+        const targetLeft = Math.round((finalX - item.w * 0.5) * dpr) / dpr;
+        const targetTop = Math.round(finalY * dpr) / dpr;
         const movedEnough =
           !item.rt.hasDomPos ||
-          Math.abs(targetLeft - item.rt.lastDomX) >= deadbandPx ||
-          Math.abs(targetTop - item.rt.lastDomY) >= deadbandPx;
+          isMoving ||
+          Math.abs(targetLeft - item.rt.lastDomX) >= idleDeadbandPx ||
+          Math.abs(targetTop - item.rt.lastDomY) >= idleDeadbandPx;
         if (movedEnough) {
           item.rt.lastDomX = targetLeft;
           item.rt.lastDomY = targetTop;

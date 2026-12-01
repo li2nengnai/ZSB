@@ -14,7 +14,8 @@ from app.security import AppError
 from app.services.fsrs import USER, new_card
 from app.services.grading import add_version, content_hash, validate_answer
 from app.services.notes import validate_annotations
-from app.services.core import digest
+from app.services.import_records import export_records, merge_records
+from app.services.core import digest, infer_source
 
 MODELS = {
     "knowledge_nodes": KnowledgeNode,
@@ -70,7 +71,9 @@ def parse_package(raw) -> PackageInput:
                 if not item.uid.strip():
                     raise AppError(400, "ERR_INVALID_UID", "uid 不能为空")
                 if key == "questions":
-                    validate_answer(item.q_type, item.answer_json, item.scoring_points_json)
+                    # Verification can clear the review flag on an imported question with no answer.
+                    allow_empty = item.needs_review or (item.source_origin or infer_source(item.uid)) == "user_import"
+                    validate_answer(item.q_type, item.answer_json, item.scoring_points_json, allow_empty)
                 elif key == "knowledge_notes":
                     validate_annotations(item.raw_text_md, [a.model_dump() for a in item.annotations_json])
             except AppError as exc:
@@ -83,7 +86,7 @@ def fingerprint(key: str, values: dict) -> str:
         return content_hash(values)
     if key == "flashcards":
         return digest({field: values.get(field) for field in ("card_type", "front_md", "back_md")})
-    return digest({field: value for field, value in values.items() if field != "subject_code"})
+    return digest({field: value for field, value in values.items() if field not in {"subject_code", "source_origin", "needs_review"}})
 
 
 def public_scoring_points(points: list[dict]) -> list[dict]:
@@ -95,6 +98,8 @@ def public_scoring_points(points: list[dict]) -> list[dict]:
 
 def public_answer(question: Question) -> dict:
     answer = question.answer_json
+    if not answer:
+        return {}
     if question.q_type == "fill":
         return {"blanks": [
             {key: blank[key] for key in ("acceptable", "case_sensitive") if key in blank}
@@ -130,7 +135,7 @@ def public_fields(key: str, row, codes: dict, uid_by_id: dict) -> dict:
     return fields
 
 
-async def apply_package(db: AsyncSession, source: PackageInput, *, persist: bool) -> tuple[dict, dict]:
+async def apply_package(db: AsyncSession, source: PackageInput, *, persist: bool, inserted_ids: dict | None = None) -> tuple[dict, dict]:
     package = source.package
     counts = {key: 0 for key in ("subjects", *MODELS)}
     inserted, skipped = counts.copy(), counts.copy()
@@ -204,6 +209,8 @@ async def apply_package(db: AsyncSession, source: PackageInput, *, persist: bool
                 skipped[key] += 1
                 continue
 
+            if "source_origin" in data:
+                data["source_origin"] = item.source_origin or infer_source(item.uid)
             if "tags" in data:
                 data["tags_json"] = data.pop("tags")
             if key == "questions":
@@ -232,10 +239,14 @@ async def apply_package(db: AsyncSession, source: PackageInput, *, persist: bool
     for key in ("questions", "knowledge_notes", "flashcards", "knowledge_edges"):
         fresh = process(key, incoming[key])
         await flush(key)
+        if inserted_ids is not None and persist:
+            inserted_ids[key] = [row.id for row in fresh]
         if key == "questions" and persist:
             for question in fresh:
                 add_version(db, question)
             await flush("question_versions")
+    if persist:
+        await merge_records(db, package.import_reports, package.import_inbox)
     return inserted, skipped
 
 
@@ -268,7 +279,8 @@ async def export_package(db: AsyncSession, codes: list[str] | None, include_ques
     meta = {"title": "ZSB 科目共享包", "source_ref": "ZSB 导出"}
     if profile:
         meta.update(exam_year_ref=profile.exam_year, joint_group=profile.joint_group)
+    import_records = await export_records(db)
     return ZsbPackageSchema.model_validate({
         "exported_at": utc_now(), "meta": meta,
-        "subjects": [vars(subject) for subject in subjects], **payload,
+        "subjects": [vars(subject) for subject in subjects], **payload, **import_records,
     })

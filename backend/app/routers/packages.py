@@ -42,8 +42,8 @@ async def preview_shared_package(request: Request, db: DB, file: Annotated[Uploa
     return await preview(db, file, request.app.state.import_batches, package_only=True)
 
 
-@router.post("/import/confirm", response_model=ImportConfirmOut)
-@router.post("/packages/confirm", response_model=ImportConfirmOut)
+@router.post("/import/confirm", response_model=ImportConfirmOut, response_model_exclude_none=True)
+@router.post("/packages/confirm", response_model=ImportConfirmOut, response_model_exclude_none=True)
 async def confirm(payload: ImportConfirmIn, request: Request, db: DB):
     batches = request.app.state.import_batches
     batch = batches.get(payload.import_batch_id)
@@ -52,7 +52,8 @@ async def confirm(payload: ImportConfirmIn, request: Request, db: DB):
         raise AppError(404, "ERR_IMPORT_BATCH_EXPIRED", "导入预览已过期，请重新上传")
     await begin_write(db)
     try:
-        inserted, skipped = await apply_package(db, batch.source, persist=True)
+        inserted_ids: dict[str, list[int]] | None = {} if payload.include_inserted_ids else None
+        inserted, skipped = await apply_package(db, batch.source, persist=True, inserted_ids=inserted_ids)
         await db.commit()
     except IntegrityError as exc:
         await db.rollback()
@@ -60,4 +61,4 @@ async def confirm(payload: ImportConfirmIn, request: Request, db: DB):
     except AppError:
         await db.rollback()
         raise
-    return ImportConfirmOut(inserted=inserted, skipped=skipped)
+    return ImportConfirmOut(inserted=inserted, skipped=skipped, inserted_ids=inserted_ids)

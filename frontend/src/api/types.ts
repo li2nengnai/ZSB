@@ -69,7 +69,18 @@ export interface ScoringPoint {
   description?: string;
 }
 
-export interface QuestionBlind {
+export type SourceOrigin = "builtin_seed" | "official_research" | "user_import" | "ai_completed";
+
+export interface Provenance {
+  source_origin: SourceOrigin;
+  needs_review: boolean;
+}
+
+export type ProvenanceFilters = Partial<Provenance> & { subject_id?: number; node_id?: number };
+export type QuestionUpdate = Partial<Pick<QuestionFull, "stem_md" | "options_json" | "answer_json"
+  | "analysis_md" | "source_origin" | "needs_review">>;
+
+export interface QuestionBlind extends Provenance {
   id: number;
   uid: string;
   subject_id: number;
@@ -93,7 +104,7 @@ export interface QuestionFull extends QuestionBlind {
   updated_at: string;
 }
 
-export interface QuestionListParams {
+export interface QuestionListParams extends ProvenanceFilters {
   subject_id?: number;
   node_id?: number;
   q_type?: QType;
@@ -179,7 +190,8 @@ export interface FsrsState {
   last_review_at: string | null;
 }
 
-export interface Flashcard {
+export interface Flashcard extends Provenance {
+  updated_at?: string;
   id: number;
   uid: string;
   subject_id: number;
@@ -227,7 +239,7 @@ export interface ConfusablePair {
   note: string;
 }
 
-export interface KnowledgeNote {
+export interface KnowledgeNote extends Provenance {
   id: number;
   uid: string;
   subject_id: number;
@@ -298,6 +310,7 @@ export interface ImportPreviewResponse {
 }
 
 export interface ImportConfirmResponse {
+  inserted_ids?: Record<string, number[]>;
   inserted: Record<string, number>;
   skipped: Record<string, number>;
 }
@@ -667,7 +680,16 @@ export interface SyncPingOut {
   server_time: string;
 }
 
+export interface SyncedProvenance extends Provenance {
+  kind: "questions" | "flashcards" | "knowledge_notes";
+  uid: string;
+  updated_at: string;
+}
+
 export interface SyncChangesPayload {
+  import_reports?: SyncedImportReport[];
+  import_inbox?: SyncedImportInboxItem[];
+  provenance?: SyncedProvenance[];
   attempt_logs: Array<Record<string, unknown>>;
   wrong_book: Array<Record<string, unknown>>;
   fsrs_states: Array<Record<string, unknown>>;
@@ -696,4 +718,62 @@ export interface SyncPushOut {
   applied_counts: Record<string, number>;
   skipped_counts: Record<string, number>;
   server_time: string;
+}
+
+export interface ImportStats {
+  inserted_notes: number;
+  inserted_flashcards: number;
+  inserted_questions: number;
+  exact_duplicates: number;
+  near_duplicates_merged: number;
+  near_duplicates_skipped: number;
+  ai_completed_count: number;
+  inbox_quarantined: number;
+}
+
+export interface ImportReport {
+  id: string;
+  created_at: string;
+  source_name: string;
+  source_kind: string;
+  file_count: number;
+  ai_enhanced: boolean;
+  stats: ImportStats;
+  knowledge_summary_md: string;
+  subject_breakdown: Array<{
+    subject_code: string;
+    notes: number;
+    questions: number;
+    flashcards: number;
+    covered_chapters: string[];
+    missing_chapters: string[];
+  }>;
+  highlights: string[];
+  action_suggestions: Array<{ label: string; route: string }>;
+  inserted_note_ids: number[];
+  inserted_question_ids: number[];
+  inserted_flashcard_ids: number[];
+  pending_questions?: string[];
+}
+
+export interface ImportInboxItem {
+  id: string;
+  created_at: string;
+  source_name: string;
+  source_kind: string;
+  subject_code: string;
+  raw_text: string;
+  reason: string;
+}
+
+export interface SyncedImportReport extends ImportReport {
+  updated_at: string;
+  note_uids: string[];
+  question_uids: string[];
+  flashcard_uids: string[];
+}
+
+export interface SyncedImportInboxItem extends ImportInboxItem {
+  updated_at: string;
+  deleted: boolean;
 }

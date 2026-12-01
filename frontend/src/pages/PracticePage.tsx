@@ -37,6 +37,12 @@ import type {
 import { VectorProgressLine } from "@/components/CrystalPolyhedronIcon";
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { MathFormulaModal } from "@/components/MathFormulaModal";
+import {
+  PROVENANCE_FILTER_OPTIONS,
+  ProvenanceBadge,
+  matchesProvenanceFilter,
+  type ProvenanceFilterValue,
+} from "@/components/ProvenanceBadge";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { ScratchpadCanvas } from "@/components/ScratchpadCanvas";
 import { InkVerdictStamp } from "@/components/SketchCraft";
@@ -121,6 +127,23 @@ export function PracticePage() {
   const [nodeId, setNodeId] = useState<number | null>(null);
   const [onlyWrong, setOnlyWrong] = useState(searchParams.get("only_wrong") === "1");
   const [qTypeFilter, setQTypeFilter] = useState<string>("");
+  const [provenanceFilter, setProvenanceFilter] = useState<ProvenanceFilterValue>(() => {
+    if (searchParams.get("needs_review") === "true") return "needs_review";
+    const src = searchParams.get("source_origin");
+    if (src === "user_import" || src === "official_research" || src === "ai_completed" || src === "builtin_seed") {
+      return src;
+    }
+    return "all";
+  });
+  const targetQuestionIds = useMemo(() => {
+    const raw = searchParams.get("question_ids");
+    if (!raw) return null;
+    const ids = raw
+      .split(",")
+      .map((s) => Number(s.trim()))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    return ids.length ? new Set(ids) : null;
+  }, [searchParams]);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [mobileDrawerTab, setMobileDrawerTab] = useState<"sheet" | "scratchpad" | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -157,11 +180,35 @@ export function PracticePage() {
     enabled: subjectId > 0,
   });
 
-  const rawQuestions = session?.questions ?? [];
-  const questions = useMemo(
-    () => (qTypeFilter ? rawQuestions.filter((q) => q.q_type === qTypeFilter) : rawQuestions),
-    [rawQuestions, qTypeFilter]
-  );
+  const needsGlobalQuestionPool = Boolean(targetQuestionIds || provenanceFilter === "needs_review");
+
+  const { data: globalQuestionPage } = useQuery({
+    queryKey: ["practice-global-pool", provenanceFilter, targetQuestionIds ? [...targetQuestionIds].join(",") : ""],
+    queryFn: () =>
+      api.listQuestions({
+        page: 1,
+        page_size: 100,
+        needs_review: provenanceFilter === "needs_review" ? true : undefined,
+      }),
+    enabled: needsGlobalQuestionPool,
+  });
+
+  const rawQuestions = needsGlobalQuestionPool
+    ? globalQuestionPage?.items ?? session?.questions ?? []
+    : session?.questions ?? [];
+  const questions = useMemo(() => {
+    let list = rawQuestions;
+    if (targetQuestionIds) {
+      list = list.filter((q) => targetQuestionIds.has(q.id));
+    }
+    if (qTypeFilter) {
+      list = list.filter((q) => q.q_type === qTypeFilter);
+    }
+    if (provenanceFilter !== "all") {
+      list = list.filter((q) => matchesProvenanceFilter(q, provenanceFilter));
+    }
+    return list;
+  }, [rawQuestions, targetQuestionIds, qTypeFilter, provenanceFilter]);
   const savedCursor = state?.practice_cursors_json?.[String(subjectId)];
   const [currentIndex, setCurrentIndex] = useState(0);
   // 本轮答题卡状态记录
@@ -175,6 +222,16 @@ export function PracticePage() {
       setCurrentIndex(0);
     }
   }, [subjectId, mode, nodeId, onlyWrong, questions.length]);
+
+  const verifyAiMutation = useMutation({
+    mutationFn: (qId: number) => api.verifyQuestionAi(qId),
+    onSuccess: () => {
+      setToast("已确认核验无误，AI 待核验标记已消除");
+      void qc.invalidateQueries({ queryKey: ["practice-session"] });
+      void qc.invalidateQueries({ queryKey: ["practice-global-pool"] });
+      void qc.invalidateQueries({ queryKey: ["wrong-book"] });
+    },
+  });
 
   const currentQuestion = questions[currentIndex] ?? null;
 
@@ -453,6 +510,19 @@ export function PracticePage() {
           ))}
         </select>
 
+        <select
+          value={provenanceFilter}
+          onChange={(e) => setProvenanceFilter(e.target.value as ProvenanceFilterValue)}
+          className="zsb-clay-pill px-3 py-1.5 text-[12px] focus:outline-none"
+          title="按内容来源筛选"
+        >
+          {PROVENANCE_FILTER_OPTIONS.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+
         <div className="relative isolate inline-flex rounded-[6px] bg-[#EAE6DC] dark:bg-[#1B2225] border border-[rgba(29,42,40,0.13)] dark:border-[rgba(237,242,239,0.12)] p-[3px] text-[12px]">
           {(
             [
@@ -562,13 +632,29 @@ export function PracticePage() {
                         <span className="px-2 py-0.5 rounded-[4px] bg-[var(--zsb-surface-soft)] border border-[var(--zsb-border)] text-[var(--zsb-text-secondary)] font-mono-index text-[11px]">
                           v{currentQuestion.current_version}
                         </span>
+                        <ProvenanceBadge
+                          sourceOrigin={currentQuestion.source_origin}
+                          needsReview={currentQuestion.needs_review}
+                        />
                         <span className="text-[#C28238] dark:text-[#EBB970] text-xs tracking-wider" title="题目难度">
                           {"★".repeat(currentQuestion.difficulty)}
                           <span className="opacity-20">{"★".repeat(5 - currentQuestion.difficulty)}</span>
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-[12px]">
+                      <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
+                        {currentQuestion.needs_review && (
+                          <button
+                            type="button"
+                            disabled={verifyAiMutation.isPending}
+                            onClick={() => verifyAiMutation.mutate(currentQuestion.id)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 zsb-btn-ink text-[11.5px] disabled:opacity-50"
+                            title="核对题干、答案与解析无误后点击消除待核验"
+                          >
+                            <ShieldCheck className="w-3.5 h-3.5" />
+                            确认无误
+                          </button>
+                        )}
                         {mode === "memorize" && (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[5px] bg-[var(--zsb-iris)]/14 border border-[var(--zsb-iris)]/35 text-[var(--zsb-iris)] font-semibold">
                             <Eye className="w-3.5 h-3.5" />

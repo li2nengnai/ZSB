@@ -2,6 +2,8 @@ from fastapi import APIRouter
 from pydantic import ValidationError
 from sqlalchemy import func, select
 
+from app.schemas.common import SourceOrigin
+from app.services.core import infer_source
 from app.models import Flashcard, FsrsState, KnowledgeEdge, KnowledgeNode, KnowledgeNote, Question
 from app.models.base import utc_now
 from app.schemas.knowledge import (
@@ -81,12 +83,17 @@ async def delete_edge(id: int, db: DB) -> dict[str, bool]:
 
 
 @router.get("/notes", response_model=list[KnowledgeNoteOut])
-async def list_notes(db: DB, subject_id: int | None = None, node_id: int | None = None):
+async def list_notes(db: DB, subject_id: int | None = None, node_id: int | None = None,
+                     source_origin: SourceOrigin | None = None, needs_review: bool | None = None):
     query = select(KnowledgeNote)
     if subject_id is not None:
         query = query.where(KnowledgeNote.subject_id == subject_id)
     if node_id is not None:
         query = query.where(KnowledgeNote.node_id == node_id)
+    if source_origin is not None:
+        query = query.where(KnowledgeNote.source_origin == source_origin)
+    if needs_review is not None:
+        query = query.where(KnowledgeNote.needs_review == needs_review)
     return (await db.scalars(query.order_by(KnowledgeNote.updated_at.desc(), KnowledgeNote.id))).all()
 
 
@@ -100,7 +107,9 @@ async def create_note(payload: KnowledgeNoteCreateIn, db: DB):
     await check_subject(db, payload.subject_id, payload.node_id)
     fields = payload.model_dump()
     validate_annotations(fields["raw_text_md"], fields["annotations_json"])
-    note = KnowledgeNote(**(fields | {"uid": new_uid(payload.uid)}))
+    uid = new_uid(payload.uid)
+    fields["source_origin"] = fields["source_origin"] or infer_source(uid)
+    note = KnowledgeNote(**(fields | {"uid": uid}))
     db.add(note)
     await commit(db)
     return note
@@ -157,6 +166,7 @@ async def note_to_cards(id: int, db: DB):
             uid=uid, subject_id=note.subject_id, node_id=note.node_id, source_note_id=note.id,
             card_type=card_type, front_md=front, back_md=back, mnemonic_hint=note.mnemonic_text,
             source_ref=note.source_ref, license=note.license,
+            source_origin=note.source_origin, needs_review=note.needs_review,
         )
         fresh.append(card)
     db.add_all(fresh)

@@ -1,7 +1,9 @@
 from datetime import datetime
 from typing import Any, Literal
+from app.schemas.import_records import SyncedImportInboxItem, SyncedImportReport
 from pydantic import BaseModel, Field
 
+from app.schemas.common import SourceOrigin
 from app.schemas.common import (
     CardType,
     EdgeRelationType,
@@ -39,6 +41,8 @@ class ZsbPackageNode(BaseModel):
 
 
 class ZsbPackageQuestion(BaseModel):
+    source_origin: SourceOrigin | None = None
+    needs_review: bool = False
     uid: str = Field(min_length=1, max_length=128)
     subject_code: str
     node_uid: str | None = None
@@ -56,6 +60,8 @@ class ZsbPackageQuestion(BaseModel):
 
 
 class ZsbPackageFlashcard(BaseModel):
+    source_origin: SourceOrigin | None = None
+    needs_review: bool = False
     uid: str = Field(min_length=1, max_length=128)
     subject_code: str
     node_uid: str | None = None
@@ -71,6 +77,8 @@ class ZsbPackageFlashcard(BaseModel):
 
 
 class ZsbPackageNote(BaseModel):
+    source_origin: SourceOrigin | None = None
+    needs_review: bool = False
     uid: str = Field(min_length=1, max_length=128)
     subject_code: str
     node_uid: str | None = None
@@ -105,6 +113,8 @@ class ZsbPackageSchema(BaseModel):
     flashcards: list[ZsbPackageFlashcard] = Field(default_factory=list)
     knowledge_notes: list[ZsbPackageNote] = Field(default_factory=list)
     knowledge_edges: list[ZsbPackageEdge] = Field(default_factory=list)
+    import_reports: list[SyncedImportReport] = Field(default_factory=list)
+    import_inbox: list[SyncedImportInboxItem] = Field(default_factory=list)
 
 
 class ImportPreviewOut(BaseModel):
@@ -120,8 +130,10 @@ class ImportPreviewOut(BaseModel):
 class ImportConfirmIn(BaseModel):
     import_batch_id: str = Field(min_length=8, max_length=128)
     duplicate_policy: Literal["skip"] = "skip"
+    include_inserted_ids: bool = False
 
 
 class ImportConfirmOut(BaseModel):
     inserted: dict[str, int]
     skipped: dict[str, int]
+    inserted_ids: dict[str, list[int]] | None = None

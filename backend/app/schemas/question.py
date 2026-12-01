@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Any, Literal
 from pydantic import BaseModel, Field
 
+from app.schemas.common import SourceOrigin
 from app.schemas.common import (
     GradingStatus,
     MasteryStatus,
@@ -23,6 +24,8 @@ class ScoringPoint(BaseModel):
 
 
 class QuestionCreateIn(BaseModel):
+    source_origin: SourceOrigin | None = None
+    needs_review: bool = False
     uid: str | None = None
     subject_id: int
     node_id: int | None = None
@@ -40,6 +43,8 @@ class QuestionCreateIn(BaseModel):
 
 
 class QuestionUpdateIn(BaseModel):
+    source_origin: SourceOrigin | None = None
+    needs_review: bool | None = None
     node_id: int | None = None
     q_type: QType | None = None
     stem_md: str | None = None
@@ -55,6 +60,8 @@ class QuestionUpdateIn(BaseModel):
 
 
 class QuestionBlindOut(OrmBase):
+    source_origin: SourceOrigin = "builtin_seed"
+    needs_review: bool = False
     """练习/模拟取题专用：物理不包含答案、解析、采分点"""
 
     id: int

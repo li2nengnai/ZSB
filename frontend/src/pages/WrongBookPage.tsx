@@ -20,6 +20,12 @@ import type {
 } from "@/api/types";
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
+import {
+  PROVENANCE_FILTER_OPTIONS,
+  ProvenanceBadge,
+  matchesProvenanceFilter,
+  type ProvenanceFilterValue,
+} from "@/components/ProvenanceBadge";
 import { WrongBookPrintSheet, formatAnswerBrief } from "@/components/WrongBookPrintSheet";
 import type { CrystalPalette } from "@/lib/crystalThree";
 import { useSpatialStore } from "@/stores/spatial";
@@ -120,6 +126,7 @@ export function WrongBookPage() {
   });
   const [statusFilter, setStatusFilter] = useState<MasteryStatus | "">("");
   const [errorTagFilter, setErrorTagFilter] = useState<WrongBookErrorTag | "">("");
+  const [provenanceFilter, setProvenanceFilter] = useState<ProvenanceFilterValue>("all");
   const [sortBy, setSortBy] = useState<WrongBookSort>("last_wrong_at");
   const [showMobileHeatmap, setShowMobileHeatmap] = useState(false);
   const [noteDrafts, setNoteDrafts] = useState<Record<number, string>>({});
@@ -147,7 +154,7 @@ export function WrongBookPage() {
     enabled: Boolean(activeHeatmapSubject),
   });
 
-  const { data: items = [], isLoading } = useQuery({
+  const { data: rawItems = [], isLoading } = useQuery({
     queryKey: ["wrong-book", subjectId, statusFilter, errorTagFilter, sortBy],
     queryFn: () =>
       api.getWrongBook({
@@ -156,6 +163,21 @@ export function WrongBookPage() {
         error_tag: errorTagFilter || undefined,
         sort_by: sortBy,
       }),
+  });
+
+  const items = useMemo(
+    () =>
+      provenanceFilter === "all"
+        ? rawItems
+        : rawItems.filter((item) => matchesProvenanceFilter(item.question, provenanceFilter)),
+    [rawItems, provenanceFilter]
+  );
+
+  const verifyAiMutation = useMutation({
+    mutationFn: (qId: number) => api.verifyQuestionAi(qId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["wrong-book"] });
+    },
   });
 
   const subjectMap = useMemo(
@@ -308,6 +330,18 @@ export function WrongBookPage() {
                 <option value="wrong_count">错题次数</option>
               </select>
             </div>
+            <select
+              value={provenanceFilter}
+              onChange={(e) => setProvenanceFilter(e.target.value as ProvenanceFilterValue)}
+              className="zsb-input w-full px-2 py-1.5 text-[12px]"
+              title="按内容来源筛选错题"
+            >
+              {PROVENANCE_FILTER_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  来源：{opt.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-0.5">
@@ -478,9 +512,24 @@ export function WrongBookPage() {
                       <span className="text-[var(--zsb-text-muted)] font-mono-index text-[11px]">
                         QUESTION #{item.question_id}
                       </span>
+                      <ProvenanceBadge
+                        sourceOrigin={item.question.source_origin}
+                        needsReview={item.question.needs_review}
+                        compact
+                      />
                     </div>
 
                     <div className="flex flex-wrap items-center gap-1.5">
+                      {item.question.needs_review && (
+                        <button
+                          type="button"
+                          disabled={verifyAiMutation.isPending}
+                          onClick={() => verifyAiMutation.mutate(item.question.id)}
+                          className="px-2.5 py-1 zsb-btn-ink text-[11px] inline-flex items-center gap-1 disabled:opacity-50"
+                        >
+                          确认无误
+                        </button>
+                      )}
                       <button
                         type="button"
                         onClick={() => toCardMutation.mutate(item)}

@@ -80,3 +80,11 @@ async def node_scope(db: AsyncSession, subject_id: int, node_id: int):
     return scope.union_all(
         select(KnowledgeNode.id).join(scope, KnowledgeNode.parent_id == scope.c.id)
     )
+
+
+def infer_source(uid: str) -> str:
+    if uid.startswith("wechat-"):
+        return "user_import"
+    if uid.startswith("hb-research-"):
+        return "official_research"
+    return "builtin_seed"

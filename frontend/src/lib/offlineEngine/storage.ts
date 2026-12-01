@@ -2,13 +2,15 @@ import { ApiClientError } from "../../api/client";
 import type {
   AdmissionSchoolOut, AdmissionTargetOut, DailyPlanOut, ExamPaperOut, ExamProfile,
   ExamSessionOut, Flashcard, FocusSessionOut, FsrsState, KnowledgeEdge, KnowledgeNodeTree,
-  KnowledgeNote, MajorMappingOut, PracticeMode, PracticeSubmitResponse, QuestionFull,
+  KnowledgeNote, Provenance, SyncedImportReport, SyncedImportInboxItem, MajorMappingOut, PracticeMode, PracticeSubmitResponse, QuestionFull,
   ScoreLineRecordOut, SubjectSummary, WorkspaceState, WrongBookItem,
 } from "../../api/types";
 import bundledSeed from "../../data/offlineSeedBundle.json";
 import { newFsrsState } from "./fsrs5";
 
 export const OFFLINE_DB_KEY = "zsb.standalone.db.v1";
+const IMPORT_REPORTS_KEY = "zsb_import_reports_v1";
+const IMPORT_INBOX_KEY = "zsb_import_inbox_v1";
 
 export interface StorageLike {
   getItem(key: string): string | null;
@@ -39,6 +41,10 @@ export type Attempt = Pick<PracticeSubmitResponse, "question_id" | "question_ver
 
 export interface OfflineDatabase {
   schema_version: 1;
+  m10?: true;
+  import_reports: SyncedImportReport[];
+  import_inbox: SyncedImportInboxItem[];
+  question_versions: QuestionFull[];
   exam_profiles: ExamProfile[];
   subjects: Subject[];
   knowledge_nodes: KnowledgeNode[];
@@ -105,6 +111,14 @@ const memoryStorage: StorageLike = {
 };
 const defaultSeed = bundledSeed as OfflineSeedBundle;
 const questionAliases = { single_choice: "single", multiple_choice: "multiple", fill_blank: "fill", short_answer: "essay" } as const;
+export function provenance(row: { uid: string } & Partial<Provenance>): Provenance {
+  return {
+    source_origin: row.source_origin ?? (row.uid.startsWith("wechat-") ? "user_import"
+      : row.uid.startsWith("hb-research-") ? "official_research" : "builtin_seed"),
+    needs_review: row.needs_review ?? false,
+  };
+}
+
 const lineAliases = { control: "provincial_control", filing: "filing_min", admission: "admission_min" } as const;
 
 function activeStorage(storage?: StorageLike): StorageLike {
@@ -115,7 +129,7 @@ function seedDatabase(seed: OfflineSeedBundle, now: Date): OfflineDatabase {
   const stamp = now.toISOString();
   const follows = { source_ref: "", license: "" };
   return {
-    schema_version: 1,
+    schema_version: 1, m10: true, import_reports: [], import_inbox: [], question_versions: [],
     exam_profiles: (seed.exam_profiles ?? []).map((profile) => ({ ...profile, source_ref: profile.source_ref ?? "" })),
     subjects: seed.subjects ?? [],
     knowledge_nodes: seed.knowledge_nodes ?? [],
@@ -124,18 +138,18 @@ function seedDatabase(seed: OfflineSeedBundle, now: Date): OfflineDatabase {
       relation_type: edge.relation_type === "prerequisite" ? "relates" : edge.relation_type,
     })),
     questions: (seed.questions ?? []).map((question) => ({
-      ...follows, node_id: null, options_json: null, difficulty: 3, verification_status: "unverified",
+      ...follows, ...provenance(question), node_id: null, options_json: null, difficulty: 3, verification_status: "unverified",
       tags_json: [], analysis_md: "", scoring_points_json: [], created_at: stamp, updated_at: stamp,
       ...question, q_type: Object.prototype.hasOwnProperty.call(questionAliases, question.q_type)
         ? questionAliases[question.q_type as keyof typeof questionAliases] : question.q_type as QuestionFull["q_type"],
       current_version: question.current_version ?? question.version ?? 1,
     })),
     flashcards: (seed.flashcards ?? []).map((card) => ({
-      ...follows, node_id: null, source_question_id: null, source_note_id: null, mnemonic_hint: "", tags_json: [],
+      ...follows, ...provenance(card), node_id: null, source_question_id: null, source_note_id: null, mnemonic_hint: "", tags_json: [],
       fsrs_state: newFsrsState(now), ...card, card_type: card.card_type === "concept" ? "basic" : card.card_type,
     })),
     knowledge_notes: (seed.notes ?? []).map((note) => ({
-      ...follows, node_id: null, annotations_json: [], mnemonic_text: "", confusable_pairs_json: [],
+      ...follows, ...provenance(note), node_id: null, annotations_json: [], mnemonic_text: "", confusable_pairs_json: [],
       verification_status: "unverified", updated_at: stamp, ...note,
     })),
     major_mappings: seed.major_mappings ?? [],
@@ -162,10 +176,39 @@ function seedDatabase(seed: OfflineSeedBundle, now: Date): OfflineDatabase {
 
 export function loadOfflineDb(options: OfflineStorageOptions = {}): OfflineDatabase {
   try {
-    const saved = activeStorage(options.storage).getItem(OFFLINE_DB_KEY);
+    const storage = activeStorage(options.storage);
+    const saved = storage.getItem(OFFLINE_DB_KEY);
     if (saved === null) return resetOfflineDb(options);
     const value: OfflineDatabase = JSON.parse(saved);
-    if (value?.schema_version === 1) return value;
+    if (value?.schema_version === 1) {
+      const reports = storage.getItem(IMPORT_REPORTS_KEY);
+      const inbox = storage.getItem(IMPORT_INBOX_KEY);
+      value.import_reports = reports === null ? value.import_reports ?? [] : JSON.parse(reports);
+      value.import_inbox = inbox === null ? value.import_inbox ?? [] : JSON.parse(inbox);
+      if (!value.m10) {
+        const seed = seedDatabase(options.seedBundle ?? defaultSeed, options.now?.() ?? new Date());
+        const subjectId = new Map(seed.subjects.map((row) =>
+          [row.id, value.subjects.find((subject) => subject.code === row.code)?.id]));
+        const nodeUid = new Map(seed.knowledge_nodes.map((row) => [row.id, row.uid]));
+        const localNodeId = new Map(value.knowledge_nodes.map((row) => [row.uid, row.id]));
+        for (const key of ["questions", "flashcards", "knowledge_notes"] as const) {
+          const rows = value[key] as (QuestionFull | Flashcard | KnowledgeNote)[];
+          const uids = new Set(rows.map((row) => row.uid));
+          let id = rows.reduce((max, row) => Math.max(max, row.id), 0);
+          rows.forEach((row) => Object.assign(row, provenance(row)));
+          for (const row of seed[key]) {
+            const subject_id = subjectId.get(row.subject_id);
+            if (subject_id === undefined || uids.has(row.uid) || !row.uid.startsWith("hb-research-")) continue;
+            const node_id = row.node_id === null ? null : localNodeId.get(nodeUid.get(row.node_id) ?? "") ?? null;
+            rows.push({ ...row, id: ++id, subject_id, node_id });
+          }
+        }
+        value.question_versions ??= [];
+        value.m10 = true;
+        saveOfflineDb(value, options);
+      }
+      return value;
+    }
   } catch (error) {
     if (error instanceof ApiClientError) throw error;
     throw new ApiClientError(500, "ERR_OFFLINE_STORAGE", "无法读取本地数据库");
@@ -175,7 +218,13 @@ export function loadOfflineDb(options: OfflineStorageOptions = {}): OfflineDatab
 
 export function saveOfflineDb(db: OfflineDatabase, options: OfflineStorageOptions = {}): void {
   try {
-    activeStorage(options.storage).setItem(OFFLINE_DB_KEY, JSON.stringify(db));
+    const storage = activeStorage(options.storage);
+    const { import_reports, import_inbox, ...content } = db;
+    storage.setItem(OFFLINE_DB_KEY, JSON.stringify(content));
+    for (const [key, rows] of [[IMPORT_REPORTS_KEY, import_reports], [IMPORT_INBOX_KEY, import_inbox]] as const) {
+      const serialized = JSON.stringify(rows);
+      if (storage.getItem(key) !== serialized) storage.setItem(key, serialized);
+    }
   } catch {
     throw new ApiClientError(500, "ERR_OFFLINE_STORAGE", "无法保存本地数据库，请检查设备存储空间");
   }

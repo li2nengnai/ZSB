@@ -1,0 +1,577 @@
+{
+  "year": 2026,
+  "chapters": [
+    {
+      "chapter_id": "politics-materialism",
+      "subject_code": "politics",
+      "title": "马克思主义哲学导论、唯物论与辩证法",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "马克思主义哲学",
+        "哲学基本问题",
+        "物质",
+        "意识",
+        "唯物论",
+        "辩证法",
+        "矛盾",
+        "量变",
+        "质变",
+        "否定之否定"
+      ]
+    },
+    {
+      "chapter_id": "politics-epistemology",
+      "subject_code": "politics",
+      "title": "实践、认识与真理",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "实践",
+        "认识",
+        "感性认识",
+        "理性认识",
+        "真理",
+        "认识论",
+        "价值"
+      ]
+    },
+    {
+      "chapter_id": "politics-history",
+      "subject_code": "politics",
+      "title": "人类社会及其发展规律",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "历史唯物主义",
+        "唯物史观",
+        "社会存在",
+        "社会意识",
+        "生产力",
+        "生产关系",
+        "经济基础",
+        "上层建筑",
+        "社会基本矛盾",
+        "人民群众",
+        "群众史观"
+      ]
+    },
+    {
+      "chapter_id": "politics-mao",
+      "subject_code": "politics",
+      "title": "毛泽东思想",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "实事求是",
+        "群众路线",
+        "独立自主",
+        "新民主主义革命",
+        "社会主义改造",
+        "走中国工业化道路"
+      ]
+    },
+    {
+      "chapter_id": "politics-theory",
+      "subject_code": "politics",
+      "title": "中国特色社会主义理论体系概论",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "邓小平理论",
+        "三个代表",
+        "科学发展观",
+        "社会主义初级阶段",
+        "改革开放"
+      ]
+    },
+    {
+      "chapter_id": "politics-xi",
+      "subject_code": "politics",
+      "title": "习近平新时代中国特色社会主义思想概论",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "中国式现代化",
+        "党的领导",
+        "以人民为中心",
+        "高质量发展",
+        "新发展理念",
+        "共同富裕",
+        "全过程人民民主",
+        "法治",
+        "文化自信",
+        "生态文明",
+        "总体国家安全观",
+        "一国两制",
+        "人类命运共同体",
+        "全面从严治党"
+      ]
+    },
+    {
+      "chapter_id": "politics-current",
+      "subject_code": "politics",
+      "title": "时事政治",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "时事政治",
+        "重大时事",
+        "纪念中国人民抗日战争",
+        "全球治理倡议",
+        "十五五规划",
+        "2026年政府工作报告"
+      ]
+    },
+    {
+      "chapter_id": "english-pronunciation",
+      "subject_code": "english",
+      "title": "语音知识",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "语音",
+        "音标",
+        "重音",
+        "清辅音",
+        "浊辅音",
+        "连读",
+        "语调",
+        "读音"
+      ]
+    },
+    {
+      "chapter_id": "english-vocabulary",
+      "subject_code": "english",
+      "title": "核心词汇与词法",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "词汇",
+        "词义",
+        "词性",
+        "构词法",
+        "派生",
+        "转化",
+        "合成",
+        "固定搭配",
+        "形近词",
+        "易混词",
+        "collocation",
+        "3000词",
+        "音节结构"
+      ]
+    },
+    {
+      "chapter_id": "english-grammar",
+      "subject_code": "english",
+      "title": "核心语法与句法",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "语法",
+        "时态",
+        "语态",
+        "非谓语",
+        "定语从句",
+        "状语从句",
+        "名词性从句",
+        "虚拟语气",
+        "倒装",
+        "主谓一致",
+        "条件句",
+        "强调句"
+      ]
+    },
+    {
+      "chapter_id": "english-dialogue",
+      "subject_code": "english",
+      "title": "情景对话与语用",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "情景对话",
+        "礼貌请求",
+        "邀请",
+        "建议",
+        "道歉",
+        "问路",
+        "would you mind",
+        "could you",
+        "跨文化交际",
+        "职场交际",
+        "交际策略"
+      ]
+    },
+    {
+      "chapter_id": "english-discourse",
+      "subject_code": "english",
+      "title": "语篇知识与阅读理解",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "语篇",
+        "主旨",
+        "推断",
+        "篇章结构",
+        "指代",
+        "细节题",
+        "阅读理解",
+        "inference",
+        "main idea",
+        "语篇衔接",
+        "融媒体",
+        "作者态度",
+        "主题句",
+        "上下文猜词"
+      ]
+    },
+    {
+      "chapter_id": "english-cloze",
+      "subject_code": "english",
+      "title": "词汇运用与完形填空",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "完形填空",
+        "选词填空",
+        "固定搭配",
+        "语义复现",
+        "转折",
+        "collocation"
+      ]
+    },
+    {
+      "chapter_id": "english-writing",
+      "subject_code": "english",
+      "title": "写作",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "写作",
+        "应用文",
+        "建议信",
+        "通知",
+        "作文",
+        "Dear",
+        "in conclusion",
+        "120字",
+        "120词",
+        "书面表达"
+      ]
+    },
+    {
+      "chapter_id": "math1-limits",
+      "subject_code": "math1",
+      "title": "函数、极限与连续",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "定义域",
+        "奇偶性",
+        "单调性",
+        "极限",
+        "无穷小",
+        "连续",
+        "间断点",
+        "等价无穷小"
+      ]
+    },
+    {
+      "chapter_id": "math1-derivative",
+      "subject_code": "math1",
+      "title": "一元函数微分学",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "导数",
+        "微分",
+        "隐函数",
+        "高阶导数",
+        "切线",
+        "中值定理",
+        "洛必达",
+        "极值",
+        "凹凸",
+        "拐点",
+        "渐近线"
+      ]
+    },
+    {
+      "chapter_id": "math1-integral",
+      "subject_code": "math1",
+      "title": "一元函数积分学",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "原函数",
+        "不定积分",
+        "定积分",
+        "换元",
+        "分部积分",
+        "牛顿",
+        "反常积分",
+        "旋转体"
+      ]
+    },
+    {
+      "chapter_id": "math1-vectors",
+      "subject_code": "math1",
+      "title": "空间解析几何与向量代数",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "向量",
+        "数量积",
+        "向量积",
+        "空间直线",
+        "平面方程",
+        "曲面",
+        "球面"
+      ]
+    },
+    {
+      "chapter_id": "math1-partial",
+      "subject_code": "math1",
+      "title": "多元函数微分学",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "多元函数",
+        "偏导数",
+        "全微分",
+        "方向导数",
+        "二元极值",
+        "拉格朗日乘数"
+      ]
+    },
+    {
+      "chapter_id": "math1-double",
+      "subject_code": "math1",
+      "title": "二重积分",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "二重积分",
+        "交换积分次序",
+        "极坐标",
+        "积分区域",
+        "直角坐标"
+      ]
+    },
+    {
+      "chapter_id": "math1-curve",
+      "subject_code": "math1",
+      "title": "平面上对坐标的曲线积分",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "曲线积分",
+        "对坐标的曲线积分",
+        "格林公式",
+        "路径无关",
+        "第二类曲线积分"
+      ]
+    },
+    {
+      "chapter_id": "math1-ode",
+      "subject_code": "math1",
+      "title": "常微分方程",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "微分方程",
+        "分离变量",
+        "齐次方程",
+        "积分因子",
+        "特征根",
+        "通解",
+        "初值"
+      ]
+    },
+    {
+      "chapter_id": "math1-series",
+      "subject_code": "math1",
+      "title": "无穷级数",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "数项级数",
+        "幂级数",
+        "收敛半径",
+        "交错级数",
+        "绝对收敛",
+        "泰勒级数"
+      ]
+    },
+    {
+      "chapter_id": "math1-linear-algebra",
+      "subject_code": "math1",
+      "title": "线性代数",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "行列式",
+        "矩阵",
+        "逆矩阵",
+        "矩阵的秩",
+        "初等行变换",
+        "线性方程组",
+        "齐次方程组",
+        "线性相关",
+        "向量组"
+      ]
+    },
+    {
+      "chapter_id": "it_intro-computer",
+      "subject_code": "it_intro",
+      "title": "计算机基础与软硬件系统",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "计算机",
+        "冯·诺依曼",
+        "CPU",
+        "存储器",
+        "硬件",
+        "软件",
+        "内存",
+        "外存",
+        "总线",
+        "性能指标",
+        "BIOS",
+        "DOS",
+        "计算机分类",
+        "输入设备",
+        "输出设备"
+      ]
+    },
+    {
+      "chapter_id": "it_intro-encoding",
+      "subject_code": "it_intro",
+      "title": "数制转换与信息编码",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "二进制",
+        "八进制",
+        "十进制",
+        "十六进制",
+        "进制转换",
+        "原码",
+        "反码",
+        "补码",
+        "ASCII",
+        "Unicode",
+        "汉字编码",
+        "多媒体",
+        "信息单位",
+        "采样率",
+        "量化位数",
+        "图像分辨率",
+        "位图",
+        "压缩编码"
+      ]
+    },
+    {
+      "chapter_id": "it_intro-os",
+      "subject_code": "it_intro",
+      "title": "操作系统、文件与目录管理",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "操作系统",
+        "Windows",
+        "进程",
+        "线程",
+        "文件系统",
+        "目录管理",
+        "扩展名",
+        "文件管理",
+        "系统维护"
+      ]
+    },
+    {
+      "chapter_id": "it_intro-data",
+      "subject_code": "it_intro",
+      "title": "数据库与数据结构",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "数据库",
+        "DBMS",
+        "数据模型",
+        "Access",
+        "MySQL",
+        "数据结构",
+        "线性表",
+        "栈",
+        "队列",
+        "二叉树",
+        "逻辑结构",
+        "存储结构"
+      ]
+    },
+    {
+      "chapter_id": "it_intro-office",
+      "subject_code": "it_intro",
+      "title": "办公自动化（Office 2016）",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "Word",
+        "Excel",
+        "PowerPoint",
+        "邮件合并",
+        "样式",
+        "页眉",
+        "绝对引用",
+        "数据透视表",
+        "VLOOKUP",
+        "幻灯片母版"
+      ]
+    },
+    {
+      "chapter_id": "it_intro-literacy",
+      "subject_code": "it_intro",
+      "title": "信息素养与社会责任",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "信息检索",
+        "隐私保护",
+        "知识产权",
+        "信息伦理",
+        "来源核验",
+        "数字公民"
+      ]
+    },
+    {
+      "chapter_id": "it_intro-network",
+      "subject_code": "it_intro",
+      "title": "计算机网络与信息安全基础",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "IPv4",
+        "子网掩码",
+        "DNS",
+        "DHCP",
+        "TCP",
+        "UDP",
+        "HTTPS",
+        "路由器",
+        "交换机",
+        "加密",
+        "计算机病毒"
+      ]
+    },
+    {
+      "chapter_id": "it_intro-algorithm",
+      "subject_code": "it_intro",
+      "title": "算法与程序设计",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "流程图",
+        "程序设计",
+        "顺序结构",
+        "选择结构",
+        "循环结构",
+        "算法",
+        "时间复杂度",
+        "二分查找"
+      ]
+    },
+    {
+      "chapter_id": "it_intro-newtech",
+      "subject_code": "it_intro",
+      "title": "新一代信息技术",
+      "weight_hint": "考纲覆盖",
+      "keywords": [
+        "物联网",
+        "大数据",
+        "云计算",
+        "人工智能",
+        "区块链",
+        "虚拟现实",
+        "增强现实",
+        "5G"
+      ]
+    }
+  ],
+  "sources": {
+    "politics": "https://file.hebeea.edu.cn/files/article/2025/12/20251226093908_630.pdf",
+    "english": "https://file.hebeea.edu.cn/files/article/2025/12/20251226093913_844.pdf",
+    "math1": "https://file.hebeea.edu.cn/files/article/2025/12/20251229100212_698.pdf",
+    "it_intro": "https://file.hebeea.edu.cn/files/article/2025/12/20251229095452_53.pdf"
+  }
+}

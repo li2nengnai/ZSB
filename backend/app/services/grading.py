@@ -21,7 +21,9 @@ SNAPSHOT_FIELDS = CORE_FIELDS + (
 )
 
 
-def validate_answer(q_type: str, answer: dict, points: list[dict]) -> None:
+def validate_answer(q_type: str, answer: dict, points: list[dict], needs_review: bool = False) -> None:
+    if needs_review and not answer:
+        return
     correct = answer.get("correct")
     if q_type == "single":
         valid = isinstance(correct, str) and bool(correct)
@@ -85,6 +87,8 @@ def _normalized(text: str, case_sensitive: bool) -> str:
 def grade(question: dict, user_answer: dict) -> tuple[str, float, float]:
     q_type = question["q_type"]
     answer = question["answer_json"]
+    if not answer:
+        return "pending_review", 0.0, 1.0
     if q_type in ("essay", "calc"):
         points = question["scoring_points_json"] or answer.get("scoring_points", [])
         return "pending_review", 0.0, sum(point["score"] for point in points) or 1.0

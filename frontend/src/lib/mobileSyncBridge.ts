@@ -156,7 +156,7 @@ export function parsePairUri(input: string): { hostUrl: string; code: string } |
   }
 }
 
-function mergeByKey<T extends Record<string, unknown>>(
+function mergeByKey<T>(
   existing: T[],
   incoming: T[],
   keyFn: (item: T) => string
@@ -186,6 +186,10 @@ export async function pullAndCacheIncrementalSync(
   };
 
   const merged: SyncChangesPayload = {
+    import_reports: mergeByKey(basePayload.import_reports ?? [], pull.payload.import_reports ?? [], (row) => row.id)
+      .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)).slice(0, 50),
+    import_inbox: mergeByKey(basePayload.import_inbox ?? [], pull.payload.import_inbox ?? [], (row) => row.id),
+    provenance: mergeByKey(basePayload.provenance ?? [], pull.payload.provenance ?? [], (row) => row.kind + ":" + row.uid),
     attempt_logs: mergeByKey(
       basePayload.attempt_logs,
       pull.payload.attempt_logs,
