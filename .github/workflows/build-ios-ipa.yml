@@ -82,12 +82,13 @@ jobs:
             cat "$PROJECT_DIR/project.yml"
           fi
 
-          echo "=== Compile Rust iOS arm64 release staticlib ==="
+          echo "=== Compile Rust iOS arm64 release staticlib (production custom-protocol) ==="
           cargo build \
             --manifest-path src-tauri/Cargo.toml \
             --target aarch64-apple-ios \
             --release \
-            --lib
+            --lib \
+            --features tauri/custom-protocol
 
           STATIC_LIB="$(ls src-tauri/target/aarch64-apple-ios/release/lib*.a 2>/dev/null | head -n 1 || true)"
           if [ -z "$STATIC_LIB" ] || [ ! -f "$STATIC_LIB" ]; then
@@ -164,6 +165,29 @@ jobs:
             exit 1
           fi
           echo "Built app: $APP_PATH"
+
+          # Verify production custom-protocol build (must NOT contain dev server proxy error string)
+          APP_BIN="$APP_PATH/$(basename "$APP_PATH" .app)"
+          if [ -f "$APP_BIN" ] && strings "$APP_BIN" | grep -q "tauri ios dev --host"; then
+            echo "::error::iOS binary was compiled in Tauri DEV mode (missing tauri/custom-protocol)!"
+            exit 1
+          fi
+
+          # Enable iOS Local Network permission & LAN HTTP ATS exception for desktop LAN sync
+          python3 - "$APP_PATH/Info.plist" <<'PY'
+          import plistlib, sys
+          from pathlib import Path
+          p = Path(sys.argv[1])
+          data = plistlib.loads(p.read_bytes())
+          ats = dict(data.get("NSAppTransportSecurity") or {})
+          ats["NSAllowsLocalNetworking"] = True
+          data["NSAppTransportSecurity"] = ats
+          data["NSLocalNetworkUsageDescription"] = (
+              "ZSB Studio 需要访问本地局域网，用于与同一 Wi-Fi 下的电脑端同步备考进度与题库数据。"
+          )
+          p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_BINARY))
+          PY
+
           echo "APP_PATH=$APP_PATH" >> "$GITHUB_ENV"
 
       - name: Package unsigned IPA with Payload layout

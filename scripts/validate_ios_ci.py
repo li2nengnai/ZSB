@@ -73,6 +73,7 @@ def validate_workflow(errors: list[str]) -> None:
         "cache-dependency-path: frontend/package-lock.json",
         "dtolnay/rust-toolchain@stable",
         "aarch64-apple-ios",
+        "tauri/custom-protocol",
         "npm ci",
         "npm run build",
         "npx tauri ios init --ci",
