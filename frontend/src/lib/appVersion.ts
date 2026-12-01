@@ -1,8 +1,11 @@
 /**
  * 应用版本与 GitHub Releases 更新源单一真源（Stage 0 锁定）。
  */
-export const APP_VERSION = "0.7.0";
+export const APP_VERSION = "0.8.0";
 export const APP_TAG = `v${APP_VERSION}`;
+export const MIN_NATIVE_VERSION = "0.8.0";
+export const OTA_BUNDLE_FILENAME = "ZSB-Studio-web-ota.zip";
+export const OTA_MANIFEST_FILENAME = "ota-manifest.json";
 export const GITHUB_OWNER = "li2nengnai";
 export const GITHUB_REPO = "ZSB";
 export const GITHUB_REPO_SLUG = `${GITHUB_OWNER}/${GITHUB_REPO}`;

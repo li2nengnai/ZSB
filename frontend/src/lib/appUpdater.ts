@@ -1,8 +1,11 @@
 import { detectRuntimePlatform, type RuntimePlatform } from "../api/client";
 import {
   APP_VERSION, GITHUB_LATEST_RELEASE_API, GITHUB_RELEASES_PAGE_URL, GITHUB_REPO_SLUG,
-  IOS_IPA_FILENAME, UPDATE_MANIFEST_FILENAME, WINDOWS_EXE_FILENAME, WINDOWS_UPDATE_MANIFEST_FILENAME,
+  IOS_IPA_FILENAME, OTA_BUNDLE_FILENAME, OTA_MANIFEST_FILENAME, UPDATE_MANIFEST_FILENAME,
+  WINDOWS_EXE_FILENAME, WINDOWS_UPDATE_MANIFEST_FILENAME,
 } from "./appVersion";
+
+export const MAX_OTA_BUNDLE_BYTES = 60 * 1024 * 1024;
 
 export interface UpdateAssetInfo {
   platform: "ios" | "windows";
@@ -26,6 +29,11 @@ export interface UpdateCheckResult {
   windowsDownloadUrl: string | null;
   windowsSha256: string | null;
   windowsSizeBytes: number | null;
+  otaBundleUrl: string | null;
+  otaSha256: string | null;
+  otaSizeBytes: number | null;
+  otaMinNativeVersion: string | null;
+  otaCompatible: boolean;
   recommendedAsset: UpdateAssetInfo | null;
   errorMessage: string | null;
 }
@@ -86,12 +94,17 @@ function releaseAssets(payload: Record<string, unknown>) {
   return Array.isArray(payload.assets) ? payload.assets.map(asObject) : [];
 }
 
+const noOta = {
+  otaBundleUrl: null, otaSha256: null, otaSizeBytes: null, otaMinNativeVersion: null, otaCompatible: false,
+};
+
 function errorResult(currentVersion: string, errorMessage: string): UpdateCheckResult {
   return {
     status: "error", currentVersion, latestVersion: null, latestTag: null, publishedAt: null,
     releaseNotes: "", releaseUrl: GITHUB_RELEASES_PAGE_URL, ipaDownloadUrl: null,
     ipaSha256: null, ipaSizeBytes: null, windowsDownloadUrl: null, windowsSha256: null,
     windowsSizeBytes: null, recommendedAsset: null, errorMessage,
+    ...noOta,
   };
 }
 
@@ -145,6 +158,7 @@ function parseRelease(payload: unknown, currentVersion: string) {
     releaseUrl: https(release.html_url) ?? GITHUB_RELEASES_PAGE_URL,
     ipaDownloadUrl: null, ipaSha256: null, ipaSizeBytes: null,
     windowsDownloadUrl: null, windowsSha256: null, windowsSizeBytes: null, recommendedAsset: null, errorMessage: null,
+    ...noOta,
   };
   return { result, assets, ios: findReleaseAsset(assets, assetSpecs.ios), windows: findReleaseAsset(assets, assetSpecs.windows) };
 }
@@ -191,10 +205,47 @@ async function readAssetManifest(
   }
 }
 
+async function readOtaManifest(
+  assets: ReturnType<typeof releaseAssets>, result: UpdateCheckResult, nativeVersion: string | undefined,
+  fetcher: typeof fetch, signal: AbortSignal,
+): Promise<Pick<UpdateCheckResult, keyof typeof noOta>> {
+  const manifestUrl = https(assets.find((entry) => entry.name === OTA_MANIFEST_FILENAME)?.browser_download_url);
+  if (!manifestUrl || !result.latestTag || !result.latestVersion) return noOta;
+  try {
+    const tag = encodeURIComponent(result.latestTag);
+    const base = `https://github.com/${GITHUB_REPO_SLUG}/releases/download/${tag}/`;
+    if (manifestUrl !== base + OTA_MANIFEST_FILENAME) return noOta;
+    const response = await fetcher(manifestUrl, { signal });
+    if (!response.ok) return noOta;
+    const manifest = asObject(await response.json());
+    const bundle = assets.find((entry) => entry.name === OTA_BUNDLE_FILENAME);
+    const url = base + OTA_BUNDLE_FILENAME;
+    const digest = manifest.bundle_sha256;
+    const size = assetSize(manifest.bundle_size_bytes);
+    const minimum = manifest.min_native_version;
+    if (manifest.schema_version !== 1 || manifest.tag !== result.latestTag
+      || manifest.version !== result.latestVersion || manifest.bundle_filename !== OTA_BUNDLE_FILENAME
+      || manifest.download_url !== url || (bundle && https(bundle.browser_download_url) !== url)
+      || typeof digest !== "string" || !/^[a-f0-9]{64}$/.test(digest)
+      || size === null || size > MAX_OTA_BUNDLE_BYTES
+      || (bundle?.digest != null && sha256(bundle.digest) !== digest)
+      || (bundle?.size != null && assetSize(bundle.size) !== size)
+      || typeof minimum !== "string" || !/^\d/.test(minimum) || minimum !== minimum.trim()) return noOta;
+    semver(minimum);
+    return {
+      otaBundleUrl: url, otaSha256: digest, otaSizeBytes: size, otaMinNativeVersion: minimum,
+      otaCompatible: nativeVersion !== undefined && compareSemver(nativeVersion, minimum) >= 0,
+    };
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return noOta;
+  }
+}
+
 export async function checkForAppUpdate(options: {
-  currentVersion?: string; timeoutMs?: number; fetcher?: typeof fetch; platform?: RuntimePlatform;
+  currentVersion?: string; nativeVersion?: string; timeoutMs?: number; fetcher?: typeof fetch; platform?: RuntimePlatform;
 } = {}): Promise<UpdateCheckResult> {
-  const { currentVersion = APP_VERSION, timeoutMs = 8_000, fetcher = fetch, platform = detectRuntimePlatform() } = options;
+  const { currentVersion = APP_VERSION, nativeVersion, timeoutMs = 8_000, fetcher = fetch, platform = detectRuntimePlatform() } = options;
   if (typeof navigator !== "undefined" && navigator.onLine === false) {
     return errorResult(currentVersion, "当前设备离线，请连接网络后重试");
   }
@@ -211,11 +262,12 @@ export async function checkForAppUpdate(options: {
     const payload: unknown = await response.json();
     const { result, assets, ios, windows } = parseRelease(payload, currentVersion);
     if (result.status === "error") return result;
-    const [iosUpdate, windowsUpdate] = await Promise.all([
+    const [iosUpdate, windowsUpdate, otaUpdate] = await Promise.all([
       readAssetManifest(assets, assetSpecs.ios, ios, result, fetcher, controller.signal),
       readAssetManifest(assets, assetSpecs.windows, windows, result, fetcher, controller.signal),
+      readOtaManifest(assets, result, nativeVersion, fetcher, controller.signal),
     ]);
-    return applyAssets(result, platform, iosUpdate, windowsUpdate);
+    return { ...applyAssets(result, platform, iosUpdate, windowsUpdate), ...otaUpdate };
   } catch (error) {
     if (controller.signal.aborted) return errorResult(currentVersion, "检查更新超时，请稍后重试");
     return errorResult(currentVersion, error instanceof SyntaxError

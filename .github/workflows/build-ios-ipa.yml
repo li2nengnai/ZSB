@@ -59,6 +59,30 @@ jobs:
         working-directory: frontend
         run: npm run build
 
+      - name: Build Web Bundle OTA and resolve release version
+        env:
+          INPUT_VERSION_TAG: ${{ inputs.version_tag }}
+          OTA_MIN_NATIVE_VERSION: ${{ vars.OTA_MIN_NATIVE_VERSION || '0.8.0' }}
+        run: |
+          set -euo pipefail
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${INPUT_VERSION_TAG:-${GITHUB_REF_NAME}}"
+          fi
+          if ! printf '%s' "$TAG" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$'; then
+            APP_VERSION="$(python3 -c 'import json; print(json.load(open("frontend/src-tauri/tauri.conf.json", encoding="utf-8"))["version"])')"
+            TAG="v${APP_VERSION}"
+          fi
+          VERSION="${TAG#v}"
+          TAG="v${VERSION}"
+          python3 scripts/build_web_ota_bundle.py \
+            --dist frontend/dist --version "$VERSION" --tag "$TAG" \
+            --min-native-version "$OTA_MIN_NATIVE_VERSION" --repo "$GITHUB_REPOSITORY" \
+            --out-dir "${RUNNER_TEMP}/zsb-web-ota"
+          echo "IOS_RELEASE_TAG=$TAG" >> "$GITHUB_ENV"
+          echo "IOS_RELEASE_VERSION=$VERSION" >> "$GITHUB_ENV"
+
       - name: Initialize Tauri iOS project
         working-directory: frontend
         run: |
@@ -281,30 +305,14 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Generate update-manifest.json
-        env:
-          INPUT_VERSION_TAG: ${{ inputs.version_tag }}
         run: |
           set -euo pipefail
           IPA_PATH="dist/ZSB-Studio-ios-unsigned.ipa"
           test -s "$IPA_PATH"
           test -s "dist/ZSB-Studio-ios-unsigned.ipa.sha256"
+          cp "${RUNNER_TEMP}/zsb-web-ota/ZSB-Studio-web-ota.zip" "${RUNNER_TEMP}/zsb-web-ota/ota-manifest.json" dist/
 
-          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
-            TAG="${GITHUB_REF_NAME}"
-          else
-            TAG="${INPUT_VERSION_TAG:-${GITHUB_REF_NAME}}"
-          fi
-          if ! printf '%s' "$TAG" | grep -Eq '^v?[0-9]+\.[0-9]+\.[0-9]+$'; then
-            APP_VERSION="$(python3 -c 'import json; print(json.load(open("frontend/src-tauri/tauri.conf.json", encoding="utf-8"))["version"])')"
-            TAG="v${APP_VERSION}"
-          fi
-          case "$TAG" in
-            v*) ;;
-            *) TAG="v${TAG}" ;;
-          esac
-          VERSION="${TAG#v}"
-
-          export TAG VERSION
+          export TAG="$IOS_RELEASE_TAG" VERSION="$IOS_RELEASE_VERSION"
           export PUBLISHED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           export IPA_SHA256="$(cut -d' ' -f1 dist/ZSB-Studio-ios-unsigned.ipa.sha256)"
           export IPA_SIZE_BYTES="$(stat -f%z "$IPA_PATH")"
@@ -344,7 +352,7 @@ jobs:
           echo "IOS_BUILD_VERSION=${VERSION}" >> "$GITHUB_ENV"
           echo "IOS_IPA_SHA256=${IPA_SHA256}" >> "$GITHUB_ENV"
 
-      - name: Upload unsigned IPA and checksum
+      - name: Upload unsigned IPA and Web Bundle OTA
         uses: actions/upload-artifact@v4
         with:
           name: ZSB-Studio-ios-unsigned-${{ github.run_number }}
@@ -352,6 +360,8 @@ jobs:
             dist/ZSB-Studio-ios-unsigned.ipa
             dist/ZSB-Studio-ios-unsigned.ipa.sha256
             dist/update-manifest.json
+            dist/ZSB-Studio-web-ota.zip
+            dist/ota-manifest.json
           retention-days: 30
           if-no-files-found: error
 
@@ -366,11 +376,15 @@ jobs:
           IPA="dist/ZSB-Studio-ios-unsigned.ipa"
           CHECKSUM="dist/ZSB-Studio-ios-unsigned.ipa.sha256"
           MANIFEST="dist/update-manifest.json"
+          OTA_BUNDLE="dist/ZSB-Studio-web-ota.zip"
+          OTA_MANIFEST="dist/ota-manifest.json"
           test -s "$IPA"
           test -s "$CHECKSUM"
           test -s "$MANIFEST"
+          test -s "$OTA_BUNDLE"
+          test -s "$OTA_MANIFEST"
 
-          ASSETS=("$IPA" "$CHECKSUM" "$MANIFEST")
+          ASSETS=("$IPA" "$CHECKSUM" "$MANIFEST" "$OTA_BUNDLE" "$OTA_MANIFEST")
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists; uploading assets with --clobber"
             gh release upload "$TAG" "${ASSETS[@]}" --clobber

@@ -31,6 +31,13 @@ import {
 } from "@/api/client";
 import { checkForAppUpdate, type UpdateCheckResult } from "@/lib/appUpdater";
 import { APP_TAG, APP_VERSION, GITHUB_RELEASES_PAGE_URL, GITHUB_REPO_SLUG } from "@/lib/appVersion";
+import {
+  getOtaStatus,
+  installOtaUpdate,
+  rollbackOtaToBuiltin,
+  type OtaProgress,
+  type OtaStatusPayload,
+} from "@/lib/otaUpdater";
 import { getOfflineDbSummary, resetOfflineDatabase } from "@/lib/offlineEngine";
 import { useWorkspaceStore } from "@/stores/workspace";
 
@@ -68,8 +75,25 @@ export function UpdateCheckerPanel() {
   const [copiedSha, setCopiedSha] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [confirmRollback, setConfirmRollback] = useState(false);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
   const [statsTick, setStatsTick] = useState(0);
+  const [otaStatus, setOtaStatus] = useState<OtaStatusPayload | null>(null);
+  const [otaInstalling, setOtaInstalling] = useState(false);
+  const [otaProgress, setOtaProgress] = useState<OtaProgress | null>(null);
+  const [otaError, setOtaError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    void getOtaStatus()
+      .then((status) => {
+        if (active) setOtaStatus(status);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     return subscribeRuntimeMode(() => {
@@ -92,11 +116,43 @@ export function UpdateCheckerPanel() {
   const handleCheckUpdate = async () => {
     setChecking(true);
     setCopiedSha(false);
+    setOtaError(null);
     try {
-      const res = await checkForAppUpdate({ currentVersion: APP_VERSION });
+      const latestOtaStatus = await getOtaStatus().catch(() => otaStatus);
+      if (latestOtaStatus) setOtaStatus(latestOtaStatus);
+      const res = await checkForAppUpdate({
+        currentVersion: APP_VERSION,
+        nativeVersion: latestOtaStatus?.native_version,
+      });
       setResult(res);
     } finally {
       setChecking(false);
+    }
+  };
+
+  const handleInstallOta = async () => {
+    if (!result || otaInstalling) return;
+    setOtaInstalling(true);
+    setOtaError(null);
+    setOtaProgress({ phase: "download", percent: 0 });
+    try {
+      await installOtaUpdate(result, (progress) => setOtaProgress(progress));
+    } catch (error) {
+      setOtaError(error instanceof Error ? error.message : String(error));
+      setOtaInstalling(false);
+    }
+  };
+
+  const handleRollbackOta = async () => {
+    if (otaInstalling) return;
+    setOtaInstalling(true);
+    setOtaError(null);
+    try {
+      await rollbackOtaToBuiltin();
+    } catch (error) {
+      setOtaError(error instanceof Error ? error.message : String(error));
+      setOtaInstalling(false);
+      setConfirmRollback(false);
     }
   };
 
@@ -167,6 +223,19 @@ export function UpdateCheckerPanel() {
   const primarySha = primaryAsset?.sha256 ?? (primaryAsset?.platform === "windows" ? result?.windowsSha256 : result?.ipaSha256) ?? null;
   const primarySize = primaryAsset?.sizeBytes ?? (primaryAsset?.platform === "windows" ? result?.windowsSizeBytes : result?.ipaSizeBytes) ?? null;
   const isWindowsPrimary = primaryAsset ? primaryAsset.platform === "windows" : !iosRuntime && Boolean(result?.windowsDownloadUrl);
+  const canOtaUpgrade = Boolean(otaStatus?.supported && result?.otaCompatible && result?.otaBundleUrl);
+  const otaNeedsNativeUpgrade = Boolean(
+    otaStatus?.supported && result?.otaBundleUrl && !result?.otaCompatible && result?.otaMinNativeVersion
+  );
+  const otaPhaseLabel = otaProgress
+    ? otaProgress.phase === "download"
+      ? `正在下载热更新包 (${otaProgress.percent}%)`
+      : otaProgress.phase === "verify"
+      ? "正在校验 SHA-256 完整性..."
+      : otaProgress.phase === "install"
+      ? `正在解压写入沙盒 (${otaProgress.percent}%)`
+      : "已就绪，正在自动重启生效..."
+    : "";
 
   return (
     <section
@@ -179,8 +248,16 @@ export function UpdateCheckerPanel() {
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-mono-index text-[11px] font-semibold">
               {iosRuntime ? <Smartphone className="w-3.5 h-3.5" /> : <Monitor className="w-3.5 h-3.5" />}
-              ZSB Studio {APP_TAG}
+              {otaStatus?.active_version
+                ? `热更 v${APP_VERSION} · 底座 v${otaStatus.native_version}`
+                : `ZSB Studio ${APP_TAG}`}
             </span>
+            {otaStatus?.supported && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--zsb-surface-soft)] text-[var(--zsb-text-secondary)] border border-[var(--zsb-border)] text-[11px]">
+                <Sparkles className="w-3 h-3 text-[var(--zsb-accent)]" />
+                支持免重签热更新
+              </span>
+            )}
             <span
               className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] text-[11px] font-medium border ${
                 offlineActive
@@ -289,17 +366,63 @@ export function UpdateCheckerPanel() {
                 </div>
               )}
 
+              {otaNeedsNativeUpgrade && (
+                <div className="rounded-[4px] bg-[var(--zsb-coral-soft)] border border-[var(--zsb-coral)]/35 px-3 py-2 text-[12px] text-[var(--zsb-coral)] flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>
+                    本次更新包含底层原生升级（要求底座 v{result.otaMinNativeVersion}+，当前底座 v{otaStatus?.native_version}），请下载并重装一次最新安装包。
+                  </span>
+                </div>
+              )}
+
+              {otaInstalling && otaProgress && (
+                <div className="rounded-[5px] bg-[var(--zsb-surface)] border border-[var(--zsb-accent)]/35 p-3 space-y-2">
+                  <div className="flex items-center justify-between text-[12px]">
+                    <span className="font-medium text-[var(--zsb-ink)]">{otaPhaseLabel}</span>
+                    <span className="font-mono-index text-[11.5px] text-[var(--zsb-accent)]">
+                      {otaProgress.percent}%
+                    </span>
+                  </div>
+                  <div className="h-2 w-full rounded-full bg-[var(--zsb-surface-soft)] overflow-hidden">
+                    <div
+                      className="h-full bg-[var(--zsb-accent)] transition-all duration-200"
+                      style={{ width: `${Math.max(4, Math.min(100, otaProgress.percent))}%` }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {otaError && (
+                <div className="rounded-[4px] bg-[var(--zsb-coral-soft)] border border-[var(--zsb-coral)]/35 px-3 py-2 text-[12px] text-[var(--zsb-coral)] flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>热更新失败：{otaError}</span>
+                </div>
+              )}
+
               <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                {canOtaUpgrade && (
+                  <button
+                    type="button"
+                    onClick={() => void handleInstallOta()}
+                    disabled={otaInstalling}
+                    className="zsb-btn-ink px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5 disabled:opacity-60"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    {otaInstalling
+                      ? "正在热更新..."
+                      : `一键热更新升级（免重签${result.otaSizeBytes ? ` · ${formatBytes(result.otaSizeBytes)}` : ""}）`}
+                  </button>
+                )}
                 {primaryDownloadUrl && (
                   <>
                     <a
                       href={primaryDownloadUrl}
                       target={iosRuntime ? undefined : "_blank"}
                       rel="noreferrer"
-                      className="zsb-btn-ink px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5"
+                      className={`${canOtaUpgrade ? "zsb-btn-soft" : "zsb-btn-ink"} px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5`}
                     >
                       <Download className="w-3.5 h-3.5" />
-                      {isWindowsPrimary ? "一键下载最新 Windows 安装包 (.exe)" : "一键下载最新 .ipa"}
+                      {isWindowsPrimary ? "一键下载最新 Windows 安装包 (.exe)" : "下载完整 .ipa"}
                     </a>
                     <button
                       type="button"
@@ -422,6 +545,39 @@ export function UpdateCheckerPanel() {
                     取消
                   </button>
                 </div>
+              )}
+
+              {otaStatus?.active_version && (
+                !confirmRollback ? (
+                  <button
+                    type="button"
+                    onClick={() => setConfirmRollback(true)}
+                    disabled={otaInstalling}
+                    className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5 text-[var(--zsb-text-secondary)]"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    回退内置版本（v{otaStatus.native_version}）
+                  </button>
+                ) : (
+                  <div className="inline-flex flex-wrap items-center gap-2 px-2.5 py-1 rounded-[5px] bg-[var(--zsb-accent-soft)] border border-[var(--zsb-accent)]/35">
+                    <span className="text-[11.5px] text-[var(--zsb-ink)]">回退内置版并保留当前学习进度？</span>
+                    <button
+                      type="button"
+                      onClick={() => void handleRollbackOta()}
+                      disabled={otaInstalling}
+                      className="px-2 py-0.5 rounded-[4px] bg-[var(--zsb-accent)] text-white text-[11px] font-medium"
+                    >
+                      确认回退
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConfirmRollback(false)}
+                      className="px-2 py-0.5 rounded-[4px] border border-[var(--zsb-border)] text-[11px]"
+                    >
+                      取消
+                    </button>
+                  </div>
+                )
               )}
 
               {!iosRuntime && autoFallback && (

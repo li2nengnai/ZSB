@@ -21,6 +21,8 @@ use tauri::Emitter;
 use tauri::Manager;
 use tauri_plugin_opener::OpenerExt;
 
+mod ota;
+
 #[cfg(not(mobile))]
 const BACKEND_ADDR: &str = "127.0.0.1:8000";
 #[cfg(target_os = "windows")]
@@ -861,23 +863,35 @@ mod ai_bridge_tests {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    let builder = ota::register(tauri::Builder::default())
+        .manage(PendingOpenFiles::default())
+        .invoke_handler(tauri::generate_handler![
+            take_pending_open_files,
+            scan_wechat_files,
+            pick_wechat_files,
+            read_local_import_file,
+            get_desktop_wechat_roots,
+            read_local_import_files_batch,
+            open_external_url,
+            desktop_ai_http_request,
+            ota::ota_get_status,
+            ota::ota_begin_stage,
+            ota::ota_append_chunk,
+            ota::ota_commit_bundle,
+            ota::ota_confirm_boot,
+            ota::ota_rollback_to_builtin,
+            ota::ota_save_storage_snapshot,
+            ota::ota_take_storage_snapshot,
+            ota::ota_navigate
+        ]);
+
     #[cfg(not(mobile))]
     {
-        let app = tauri::Builder::default()
+        let app = builder
             .plugin(tauri_plugin_opener::init())
             .manage(BackendChild(Mutex::new(None)))
-            .manage(PendingOpenFiles::default())
-            .invoke_handler(tauri::generate_handler![
-                take_pending_open_files,
-                scan_wechat_files,
-                pick_wechat_files,
-                read_local_import_file,
-                get_desktop_wechat_roots,
-                read_local_import_files_batch,
-                open_external_url,
-                desktop_ai_http_request
-            ])
             .setup(|app| {
+                ota::setup(app.handle());
                 let pending = std::env::args_os()
                     .skip(1)
                     .filter_map(|path| read_allowed_file_payload(Path::new(&path)).ok())
@@ -912,19 +926,12 @@ pub fn run() {
 
     #[cfg(mobile)]
     {
-        let app = tauri::Builder::default()
+        let app = builder
             .plugin(tauri_plugin_opener::init())
-            .manage(PendingOpenFiles::default())
-            .invoke_handler(tauri::generate_handler![
-                take_pending_open_files,
-                scan_wechat_files,
-                pick_wechat_files,
-                read_local_import_file,
-                get_desktop_wechat_roots,
-                read_local_import_files_batch,
-                open_external_url,
-                desktop_ai_http_request
-            ])
+            .setup(|app| {
+                ota::setup(app.handle());
+                Ok(())
+            })
             .build(tauri::generate_context!())
             .expect("error while building ZSB Studio iOS Tauri application");
 

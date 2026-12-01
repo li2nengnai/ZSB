@@ -3,5 +3,9 @@
   "identifier": "default",
   "description": "Default capability for ZSB Studio main window",
   "windows": ["main"],
+  "local": true,
+  "remote": {
+    "urls": ["zsbota://localhost/*", "http://zsbota.localhost/*"]
+  },
   "permissions": ["core:default"]
 }
