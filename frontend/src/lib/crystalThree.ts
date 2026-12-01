@@ -48,52 +48,6 @@ export function getSketchColors(isDark: boolean) {
   return isDark ? SKETCH_THEME.dark : SKETCH_THEME.light;
 }
 
-export interface SculpturalLightRig {
-  setTheme: (isDark: boolean) => void;
-  dispose: () => void;
-}
-
-/**
- * 轻量级三点博物馆石膏/矿物布光（零阴影贴图，手机与桌面 4K 均稳跑 60fps）：
- * - 半球漫反射 + 前上主光 + 背侧轮廓光，赋予多面体清晰的立体切面明暗与体积感
- */
-export function addSculpturalLights(scene: THREE.Scene, isDark: boolean): SculpturalLightRig {
-  const hemi = new THREE.HemisphereLight(
-    isDark ? 0xdbe6f5 : 0xfff9ee,
-    isDark ? 0x1b1f26 : 0xb8a68e,
-    isDark ? 0.95 : 1.05
-  );
-  const key = new THREE.DirectionalLight(isDark ? 0xf6ebd8 : 0xfff5e4, isDark ? 1.35 : 1.18);
-  key.position.set(10, 14, 12);
-  const rim = new THREE.DirectionalLight(isDark ? 0x7cb7e8 : 0xd6b999, isDark ? 0.85 : 0.62);
-  rim.position.set(-11, 6, -10);
-  const fill = new THREE.DirectionalLight(isDark ? 0xc27b69 : 0xe9dfd0, isDark ? 0.32 : 0.35);
-  fill.position.set(4, -9, 7);
-
-  scene.add(hemi, key, rim, fill);
-
-  return {
-    setTheme: (dark: boolean) => {
-      hemi.color.setHex(dark ? 0xdbe6f5 : 0xfff9ee);
-      hemi.groundColor.setHex(dark ? 0x1b1f26 : 0xb8a68e);
-      hemi.intensity = dark ? 0.95 : 1.05;
-      key.color.setHex(dark ? 0xf6ebd8 : 0xfff5e4);
-      key.intensity = dark ? 1.35 : 1.18;
-      rim.color.setHex(dark ? 0x7cb7e8 : 0xd6b999);
-      rim.intensity = dark ? 0.85 : 0.62;
-      fill.color.setHex(dark ? 0xc27b69 : 0xe9dfd0);
-      fill.intensity = dark ? 0.32 : 0.35;
-    },
-    dispose: () => {
-      scene.remove(hemi, key, rim, fill);
-      hemi.dispose();
-      key.dispose();
-      rim.dispose();
-      fill.dispose();
-    },
-  };
-}
-
 /**
  * 构造天然双尖多棱石膏晶柱（底锥 -> 棱柱身 -> 顶锥）
  */
@@ -252,7 +206,7 @@ export interface BuiltCrystalSculpture {
  */
 export function buildCrystalSculpture(
   morphology: CrystalMorphology,
-  palette: CrystalPalette,
+  _palette: CrystalPalette,
   isDark: boolean,
   isAccentCinnabar = false
 ): BuiltCrystalSculpture {
@@ -282,40 +236,14 @@ export function buildCrystalSculpture(
   crystalPivot.add(coreGroup);
   root.add(crystalPivot);
 
-  // 共享立体雕琢材质池：flatShading 凸显多面切面光影体积感，兼顾宣纸/青黑美学与手机 60fps
-  const shellHexLight = palette.shellLight || 0xf3ebdb;
-  const shellHexDark = palette.shellDark || 0x262c34;
-  const coreHexLight = isAccentCinnabar ? colors.cinnabar : palette.coreLight || 0x8f6b47;
-  const coreHexDark = isAccentCinnabar ? colors.cinnabar : palette.coreDark || 0x76b8d8;
-
+  // 共享材质池（纯宣纸隐面遮挡 + 褐墨/粉白钢笔白描线稿，渲染极轻）
   const occluderMat = trackMat(
-    new THREE.MeshStandardMaterial({
-      color: isDark ? shellHexDark : shellHexLight,
-      roughness: isDark ? 0.42 : 0.54,
-      metalness: isDark ? 0.22 : 0.1,
-      emissive: isDark ? coreHexDark : coreHexLight,
-      emissiveIntensity: isDark ? 0.08 : 0.03,
-      flatShading: true,
-      transparent: true,
-      opacity: isDark ? 0.92 : 0.94,
+    new THREE.MeshBasicMaterial({
+      color: colors.paper,
       polygonOffset: true,
-      polygonOffsetFactor: 1.6,
-      polygonOffsetUnits: 1.6,
+      polygonOffsetFactor: 2.2,
+      polygonOffsetUnits: 2.2,
       side: THREE.FrontSide,
-    })
-  );
-
-  const innerCoreMat = trackMat(
-    new THREE.MeshStandardMaterial({
-      color: isDark ? coreHexDark : coreHexLight,
-      emissive: isDark ? coreHexDark : coreHexLight,
-      emissiveIntensity: isDark ? 0.38 : 0.16,
-      roughness: 0.28,
-      metalness: 0.3,
-      flatShading: true,
-      transparent: true,
-      opacity: isDark ? 0.42 : 0.22,
-      depthWrite: false,
     })
   );
 
@@ -323,7 +251,7 @@ export function buildCrystalSculpture(
     new THREE.LineBasicMaterial({
       color: colors.ink,
       transparent: true,
-      opacity: 0.88,
+      opacity: 0.9,
       depthTest: true,
       depthFunc: THREE.LessEqualDepth,
       depthWrite: false,
@@ -445,7 +373,7 @@ export function buildCrystalSculpture(
     return holder;
   };
 
-  /** 添加内部构造透视骨架（实体微光矿物晶核 + 精细内切棱线） */
+  /** 添加内部构造透视骨架（如内切八面体、轴心对称芯，纯线无实体遮挡，展现几何内部逻辑） */
   const addInnerSkeleton = (
     geo: THREE.BufferGeometry,
     pos?: [number, number, number],
@@ -453,12 +381,6 @@ export function buildCrystalSculpture(
     useCinnabar = false
   ) => {
     trackGeo(geo);
-    const coreMesh = new THREE.Mesh(geo, innerCoreMat);
-    if (pos) coreMesh.position.set(pos[0], pos[1], pos[2]);
-    if (rot) coreMesh.rotation.set(rot[0], rot[1], rot[2]);
-    coreMesh.renderOrder = 2;
-    coreGroup.add(coreMesh);
-
     const edgeGeo = trackGeo(new THREE.EdgesGeometry(geo, 12));
     const lines = new THREE.LineSegments(edgeGeo, useCinnabar ? cinnabarMat : innerWireMat);
     if (pos) lines.position.set(pos[0], pos[1], pos[2]);
@@ -843,12 +765,7 @@ export function buildCrystalSculpture(
     },
     setTheme: (dark: boolean) => {
       const c = getSketchColors(dark);
-      occluderMat.color.setHex(dark ? shellHexDark : shellHexLight);
-      occluderMat.roughness = dark ? 0.42 : 0.54;
-      occluderMat.metalness = dark ? 0.22 : 0.1;
-      occluderMat.emissive.setHex(dark ? coreHexDark : coreHexLight);
-      innerCoreMat.color.setHex(dark ? coreHexDark : coreHexLight);
-      innerCoreMat.emissive.setHex(dark ? coreHexDark : coreHexLight);
+      occluderMat.color.setHex(c.paper);
       visibleInkMat.color.setHex(c.ink);
       hiddenDashMat.color.setHex(c.inkMuted);
       innerWireMat.color.setHex(isAccentCinnabar ? c.cinnabar : c.inkMuted);
@@ -858,20 +775,15 @@ export function buildCrystalSculpture(
       cinnabarMat.color.setHex(c.cinnabar);
     },
     setVisualState: (opacity: number, isHighlighted: boolean, isAlert: boolean) => {
-      const darkNow = occluderMat.metalness > 0.16;
-      occluderMat.opacity = Math.max(0.18, (darkNow ? 0.92 : 0.94) * opacity);
-      occluderMat.emissiveIntensity = (isHighlighted ? (darkNow ? 0.24 : 0.11) : darkNow ? 0.08 : 0.03) * opacity;
-      innerCoreMat.opacity = (isHighlighted ? (darkNow ? 0.62 : 0.34) : darkNow ? 0.38 : 0.2) * opacity;
-      innerCoreMat.emissiveIntensity = (isHighlighted ? (darkNow ? 0.68 : 0.32) : darkNow ? 0.34 : 0.14) * opacity;
-      visibleInkMat.opacity = (isHighlighted ? 0.98 : 0.84) * opacity;
-      hiddenDashMat.opacity = (isHighlighted ? 0.38 : 0.24) * opacity;
-      innerWireMat.opacity = (isAccentCinnabar ? 0.85 : isHighlighted ? 0.68 : 0.44) * opacity;
-      guideMat.opacity = (isHighlighted ? 0.5 : 0.26) * opacity;
-      guideDashMat.opacity = (isHighlighted ? 0.45 : 0.22) * opacity;
+      visibleInkMat.opacity = (isHighlighted ? 0.98 : 0.86) * opacity;
+      hiddenDashMat.opacity = (isHighlighted ? 0.42 : 0.3) * opacity;
+      innerWireMat.opacity = (isAccentCinnabar ? 0.85 : isHighlighted ? 0.62 : 0.42) * opacity;
+      guideMat.opacity = (isHighlighted ? 0.5 : 0.28) * opacity;
+      guideDashMat.opacity = (isHighlighted ? 0.45 : 0.24) * opacity;
       hoverDraftMat.opacity = curHover * 0.72 * opacity;
       cinnabarMat.opacity = (isAccentCinnabar ? 0.88 : isHighlighted || isAlert ? Math.max(0.75, curHover) : 0) * opacity;
-      occluderMat.visible = opacity > 0.12;
-      innerCoreMat.visible = opacity > 0.12;
+      // 淡化非焦点节点时，保持遮挡体不透明以防穿帮，但仅在极低透明度时隐藏遮挡体
+      occluderMat.visible = opacity > 0.2;
     },
     dispose: () => {
       disposablesGeo.forEach((g) => g.dispose());

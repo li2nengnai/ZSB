@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import type { ExamProfile, SubjectSummary } from "@/api/types";
 import {
-  addSculpturalLights,
   buildCrystalSculpture,
   createCirclePoints,
   getSketchColors,
@@ -645,7 +644,6 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     const initColors = getSketchColors(liveRef.current.isDark);
 
     const scene = new THREE.Scene();
-    const lightRig = addSculpturalLights(scene, liveRef.current.isDark);
     const fog = new THREE.FogExp2(initColors.paper, liveRef.current.isDark ? 0.011 : 0.0075);
     scene.fog = fog;
 
@@ -874,7 +872,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       dirVec: THREE.Vector3;
       satGroup: THREE.Group;
       satMesh: THREE.Mesh;
-      satMat: THREE.MeshStandardMaterial;
+      satMat: THREE.MeshBasicMaterial;
       satEdgeMat: THREE.LineBasicMaterial;
       satRingMat: THREE.LineBasicMaterial;
       hitMesh: THREE.Mesh;
@@ -905,17 +903,15 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     const ARC_SEGMENTS = 24;
     BRANCH_3D_VECTORS.forEach((vec, slot) => {
       const satGroup = new THREE.Group();
-      const satMat = new THREE.MeshStandardMaterial({
-        color: initColors.cinnabar,
-        emissive: initColors.cinnabar,
-        emissiveIntensity: liveRef.current.isDark ? 0.36 : 0.16,
-        roughness: 0.34,
-        metalness: 0.24,
-        flatShading: true,
-        transparent: true,
-        opacity: 0.92,
+      const satMat = new THREE.MeshBasicMaterial({
+        color: initColors.paper,
+        polygonOffset: true,
+        polygonOffsetFactor: 2.0,
+        polygonOffsetUnits: 2.0,
+        side: THREE.FrontSide,
       });
       const satMesh = new THREE.Mesh(sharedSatGeo, satMat);
+      satMesh.renderOrder = 1;
       satGroup.add(satMesh);
 
       const satEdgeMat = new THREE.LineBasicMaterial({
@@ -923,7 +919,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         transparent: true,
         opacity: 0.9,
       });
-      satGroup.add(new THREE.LineSegments(sharedSatEdgeGeo, satEdgeMat));
+      const satEdges = new THREE.LineSegments(sharedSatEdgeGeo, satEdgeMat);
+      satEdges.renderOrder = 3;
+      satMesh.add(satEdges);
 
       const satRingMat = new THREE.LineBasicMaterial({
         color: initColors.cinnabar,
@@ -1341,7 +1339,6 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       // 明暗主题即时同步（宣纸褐墨 <-> 青黑粉白银）
       if (live.isDark !== lastDark) {
         lastDark = live.isDark;
-        lightRig.setTheme(live.isDark);
         fog.color.setHex(colors.paper);
         fog.density = live.isDark ? 0.011 : 0.0075;
         for (const rt of nodeRuntimes) {
@@ -1355,6 +1352,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           er.arrowMat.color.setHex(colors.inkMuted);
         }
         for (const bs of branchSlots) {
+          bs.satMat.color.setHex(colors.paper);
           bs.satEdgeMat.color.setHex(colors.ink);
         }
       }
@@ -1629,11 +1627,10 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           bs.pulseMesh.visible = eased > 0.25;
 
           const accentHex = live.isDark ? action.colorDark : action.colorLight;
-          bs.satMat.color.setHex(accentHex);
-          bs.satMat.emissive.setHex(accentHex);
-          bs.satMat.emissiveIntensity = live.isDark ? 0.42 : 0.18;
-          bs.satMat.opacity = 0.92 * eased;
-          bs.satEdgeMat.opacity = 0.9 * eased;
+          bs.satMat.color.setHex(colors.paper);
+          bs.satMat.visible = eased > 0.15;
+          bs.satEdgeMat.color.setHex(accentHex);
+          bs.satEdgeMat.opacity = 0.92 * eased;
           bs.satRingMat.color.setHex(accentHex);
           bs.satRingMat.opacity = 0.56 * eased;
           bs.arcMat.color.setHex(accentHex);
@@ -1799,7 +1796,6 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       edgeMats.forEach((m) => m.dispose());
       stageGeos.forEach((g) => g.dispose());
       stageMats.forEach((m) => m.dispose());
-      lightRig.dispose();
       renderer.dispose();
     };
   }, []);

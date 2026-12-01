@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import {
-  addSculpturalLights,
   buildCrystalSculpture,
   createCirclePoints,
   getSketchColors,
@@ -79,7 +78,6 @@ export function CrystalSpecimenStage({
     const h = host.clientHeight || 176;
 
     const scene = new THREE.Scene();
-    const lightRig = addSculpturalLights(scene, liveRef.current.isDark);
     const camera = new THREE.PerspectiveCamera(36, w / h, 0.1, 60);
     camera.position.set(0, 0.48, 5.4);
     camera.lookAt(0, 0, 0);
@@ -236,7 +234,6 @@ export function CrystalSpecimenStage({
       if (live.isDark !== lastDark) {
         lastDark = live.isDark;
         const c = getSketchColors(live.isDark);
-        lightRig.setTheme(live.isDark);
         sculpture.setTheme(live.isDark);
         baseMat.color.setHex(c.guide);
       }
@@ -294,7 +291,6 @@ export function CrystalSpecimenStage({
         host.removeChild(dom);
       }
       sculpture.dispose();
-      lightRig.dispose();
       baseGeo.dispose();
       baseMat.dispose();
     };
