@@ -13,9 +13,11 @@ frontend/dist/
 frontend/.vite/
 
 # Local data & env
-data/
+/data/
+/backend/data/
 .env
 .env.local
+*.tsbuildinfo
 
 # Tauri / Rust / Build outputs
 frontend/src-tauri/target/
