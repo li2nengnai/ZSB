@@ -10,8 +10,10 @@ Web Bundle OTA payload.  Two things can silently break:
 * the directory grows unchecked -> every OTA bundle carries hundreds of files
   and blows past the 500-entry bundle limit.
 
-This script checks presence, the four core Simplified-Chinese CMaps, the
-``.bcmap``-only file set and the size / count budget.  Standard library only.
+This script checks presence, the core CMap set (Simplified Chinese plus the
+Japan1 / CNS1 / Korea1 UCS2 fallbacks that cover embedded Latin and CJK runs
+pulled out of mixed-language PDFs), the ``.bcmap``-only file set and the size /
+count budget.  Standard library only.
 
 Usage:
     python scripts/verify_pdf_assets.py
@@ -27,12 +29,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CMAP_DIR = ROOT / "frontend/public/pdf-cmaps"
 
-# pdf.js needs these four to cover GB1 UCS2 and GBK / UTF-16 text extraction.
+# pdf.js needs the GB1 / GBK / UTF-16 tables for Simplified Chinese text and the
+# Japan1 / CNS1 / Korea1 UCS2 tables for the shared CJK fallback ranges; without
+# them mixed-language PDFs extract as blank glyphs.
 CORE_CMAPS = (
     "Adobe-GB1-UCS2.bcmap",
     "GBK-EUC-H.bcmap",
     "UniGB-UCS2-H.bcmap",
     "UniGB-UTF16-H.bcmap",
+    "Adobe-Japan1-UCS2.bcmap",
+    "Adobe-CNS1-UCS2.bcmap",
+    "Adobe-Korea1-UCS2.bcmap",
 )
 
 # Budget: the OTA bundle caps out at 500 entries, and the launcher downloads the
@@ -80,7 +87,7 @@ def verify(cmap_dir: Path = CMAP_DIR) -> int:
     missing = [name for name in CORE_CMAPS if name not in names]
     report.check(
         not missing,
-        f"all {len(CORE_CMAPS)} core Simplified-Chinese CMaps present",
+        f"all {len(CORE_CMAPS)} core CMaps present",
         f"missing {missing!r}",
     )
 

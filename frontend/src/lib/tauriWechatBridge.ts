@@ -1,4 +1,5 @@
 import type { LocalWechatFileEntry, PendingOpenFilePayload } from "./wechatImport/types";
+import { repairMojibakeFilename } from "./wechatImport/filenameRepair";
 
 export interface DesktopWechatRootInfo {
   path: string;
@@ -71,7 +72,7 @@ export async function takePendingOpenFiles(): Promise<PendingOpenFilePayload[]> 
   if (!invoke) return [];
   try {
     const res = await invoke<PendingOpenFilePayload[]>("take_pending_open_files");
-    return Array.isArray(res) ? res : [];
+    return Array.isArray(res) ? res.map(repairPayloadName) : [];
   } catch {
     return [];
   }
@@ -121,7 +122,7 @@ export async function readLocalImportFile(path: string): Promise<PendingOpenFile
   if (!invoke) {
     throw new Error("当前运行在浏览器模式，请直接使用文件选择器导入");
   }
-  return invoke<PendingOpenFilePayload>("read_local_import_file", { path });
+  return repairPayloadName(await invoke<PendingOpenFilePayload>("read_local_import_file", { path }));
 }
 
 export async function getDesktopWechatRoots(): Promise<DesktopWechatRootInfo[]> {
@@ -141,7 +142,7 @@ export async function readLocalImportFilesBatch(paths: string[]): Promise<Pendin
   const batch = paths.slice(0, 20);
   try {
     const files = await invoke<PendingOpenFilePayload[]>("read_local_import_files_batch", { paths: batch });
-    return Array.isArray(files) ? files : [];
+    return Array.isArray(files) ? files.map(repairPayloadName) : [];
   } catch {
     // Older desktop builds expose only the single-file command.
     const files: PendingOpenFilePayload[] = [];
@@ -156,13 +157,17 @@ export async function readLocalImportFilesBatch(paths: string[]): Promise<Pendin
   }
 }
 
+function repairPayloadName(payload: PendingOpenFilePayload): PendingOpenFilePayload {
+  return { ...payload, name: repairMojibakeFilename(payload.name) };
+}
+
 export function payloadToFile(payload: PendingOpenFilePayload): File {
   const binary = atob(payload.base64);
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) {
     bytes[i] = binary.charCodeAt(i);
   }
-  return new File([bytes], payload.name, {
+  return new File([bytes], repairMojibakeFilename(payload.name), {
     type: payload.mime || "application/octet-stream",
   });
 }

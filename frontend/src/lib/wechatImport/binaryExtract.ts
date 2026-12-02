@@ -1,5 +1,6 @@
 import { useWechatInboxStore } from "../../stores/wechatInbox";
 import type { TextContent } from "pdfjs-dist/types/src/display/api";
+import { repairMojibakeFilename } from "./filenameRepair";
 import type { ExtractedBinaryDocument } from "./types";
 
 const MAX_INFLATED_BYTES = 10 * 1024 * 1024;
@@ -43,7 +44,7 @@ function encodeBase64(bytes: Uint8Array) {
 }
 
 export async function extractFromFile(file: ImportFile): Promise<ExtractedBinaryDocument> {
-  const name = file.name;
+  const name = repairMojibakeFilename(file.name);
   const ext = fileExtension(name);
   const result: ExtractedBinaryDocument = { kind: "text", file_name: name, ext, text: "", warnings: [] };
   try {
@@ -228,15 +229,17 @@ function extractLegacyDoc(bytes: Uint8Array, warnings: string[]) {
 }
 
 function zipFileName(bytes: Uint8Array) {
+  let name: string;
   try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    name = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
     try {
-      return new TextDecoder("gb18030", { fatal: true }).decode(bytes);
+      name = new TextDecoder("gb18030", { fatal: true }).decode(bytes);
     } catch {
-      return latin1.decode(bytes);
+      name = latin1.decode(bytes);
     }
   }
+  return repairMojibakeFilename(name);
 }
 
 interface ZipEntry {

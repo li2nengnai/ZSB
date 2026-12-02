@@ -6,6 +6,7 @@ import type {
   ScoreLineRecordOut, SubjectSummary, WorkspaceState, WrongBookItem,
 } from "../../api/types";
 import bundledSeed from "../../data/offlineSeedBundle.json";
+import { repairMojibakeFilename } from "../wechatImport/filenameRepair";
 import { newFsrsState } from "./fsrs5";
 
 export const OFFLINE_DB_KEY = "zsb.standalone.db.v1";
@@ -198,6 +199,7 @@ export function loadOfflineDb(options: OfflineStorageOptions = {}): OfflineDatab
       const inbox = storage.getItem(IMPORT_INBOX_KEY);
       value.import_reports = reports === null ? value.import_reports ?? [] : JSON.parse(reports);
       value.import_inbox = inbox === null ? value.import_inbox ?? [] : JSON.parse(inbox);
+      repairImportFilenames(value);
       const seedBundle = options.seedBundle ?? defaultSeed;
       const currentSignature = seedBundle === defaultSeed ? defaultSeedSignature : seedSignature(seedBundle);
       if (!value.m10 || value.seed_signature !== currentSignature) {
@@ -231,6 +233,16 @@ export function loadOfflineDb(options: OfflineStorageOptions = {}): OfflineDatab
     throw new ApiClientError(500, "ERR_OFFLINE_STORAGE", "无法读取本地数据库");
   }
   throw new ApiClientError(500, "ERR_OFFLINE_STORAGE", "本地数据库版本无效");
+}
+
+function repairImportFilenames(db: OfflineDatabase): void {
+  for (const report of db.import_reports as (SyncedImportReport & { file_names?: string[] })[]) {
+    report.source_name = repairMojibakeFilename(report.source_name);
+    if (report.file_names) report.file_names = report.file_names.map(repairMojibakeFilename);
+  }
+  for (const item of db.import_inbox) {
+    item.source_name = repairMojibakeFilename(item.source_name);
+  }
 }
 
 export function saveOfflineDb(db: OfflineDatabase, options: OfflineStorageOptions = {}): void {

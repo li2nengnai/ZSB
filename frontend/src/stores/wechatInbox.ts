@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { repairMojibakeFilename } from "@/lib/wechatImport/filenameRepair";
 import type { PendingOpenFilePayload } from "@/lib/wechatImport/types";
 
 interface WechatInboxState {
@@ -16,7 +17,8 @@ export const useWechatInboxStore = create<WechatInboxState>((set, get) => ({
   pendingErrors: [],
   enqueueFiles: (files) => {
     if (!files.length) return;
-    set((s) => ({ pendingFiles: [...s.pendingFiles, ...files].slice(0, 24) }));
+    const repaired = files.map((file) => ({ ...file, name: repairMojibakeFilename(file.name) }));
+    set((s) => ({ pendingFiles: [...s.pendingFiles, ...repaired].slice(0, 24) }));
   },
   enqueueErrors: (errors) => {
     const clean = errors.map((e) => e.trim()).filter(Boolean);

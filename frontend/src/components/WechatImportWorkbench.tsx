@@ -22,6 +22,7 @@ import {
   Sparkles,
   Trash2,
   Upload,
+  Zap,
 } from "lucide-react";
 import { isIosTauriRuntime } from "@/api/client";
 import { api } from "@/api/endpoints";
@@ -75,6 +76,18 @@ const DEFAULT_AI_CONFIG: MobileAiConfig = {
   api_key: "",
   model: "gpt-4o-mini",
 };
+
+const AUTO_COMMIT_STORAGE_KEY = "zsb_wechat_auto_commit_v1";
+
+function loadAutoCommitSetting(): boolean {
+  if (typeof window === "undefined") return true;
+  try {
+    const raw = window.localStorage.getItem(AUTO_COMMIT_STORAGE_KEY);
+    return raw === null ? true : raw !== "0";
+  } catch {
+    return true;
+  }
+}
 
 type EntryTab = "paste" | "file" | "pc_dir";
 type PreviewBucket = "notes" | "flashcards" | "questions";
@@ -166,6 +179,8 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [wechatJumpHint, setWechatJumpHint] = useState<string | null>(null);
   const [commitResult, setCommitResult] = useState<WechatCommitResult | null>(null);
+  const [autoCommit, setAutoCommit] = useState<boolean>(() => loadAutoCommitSetting());
+  const [batchCommittedFiles, setBatchCommittedFiles] = useState<number>(0);
   const [zsbJsonHandledMsg, setZsbJsonHandledMsg] = useState<string | null>(null);
   const [poolActive, setPoolActive] = useState<boolean>(() => hasActiveAiPool());
   const [debugLogs, setDebugLogs] = useState<string[]>([]);
@@ -192,19 +207,68 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
     return "notes";
   };
 
+  const toggleAutoCommit = useCallback(() => {
+    setAutoCommit((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(AUTO_COMMIT_STORAGE_KEY, next ? "1" : "0");
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+  }, []);
+
+  const invalidateAfterCommit = useCallback(() => {
+    triggerPulse("import");
+    void qc.invalidateQueries({ queryKey: ["subjects"] });
+    void qc.invalidateQueries({ queryKey: ["knowledge-graph"] });
+    void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
+    void qc.invalidateQueries({ queryKey: ["import-reports"] });
+    void qc.invalidateQueries({ queryKey: ["import-inbox"] });
+    onImportSuccess?.();
+  }, [onImportSuccess, qc, triggerPulse]);
+
+  const commitDraftSilently = useCallback(
+    async (targetDraft: WechatImportDraft, accumulate: boolean) => {
+      const res = await commitWechatDraft(targetDraft);
+      setCommitResult((prev) => {
+        if (!accumulate || !prev) return res;
+        const mergedWarnings = Array.from(new Set([...prev.warnings, ...res.warnings])).slice(-8);
+        return {
+          ...res,
+          inserted_notes: prev.inserted_notes + res.inserted_notes,
+          inserted_flashcards: prev.inserted_flashcards + res.inserted_flashcards,
+          inserted_questions: prev.inserted_questions + res.inserted_questions,
+          skipped_duplicates: prev.skipped_duplicates + res.skipped_duplicates,
+          warnings: mergedWarnings,
+        };
+      });
+      setBatchCommittedFiles((prev) => (accumulate ? prev + 1 : 1));
+      setDraft(null);
+      invalidateAfterCommit();
+      return res;
+    },
+    [invalidateAfterCommit]
+  );
+
   const applyDraft = useCallback((next: WechatImportDraft) => {
     setDraft(next);
     setPreviewBucket(pickBestBucket(next));
     setCommitResult(null);
+    setBatchCommittedFiles(0);
     setZsbJsonHandledMsg(null);
     setErrorMsg(null);
   }, []);
 
   const parseFileObject = useCallback(
-    async (file: File, sourceKind: WechatSourceKind) => {
+    async (file: File, sourceKind: WechatSourceKind, accumulateBatch = false) => {
       setBusyMsg(`正在解析 ${file.name}…`);
       setErrorMsg(null);
-      setCommitResult(null);
+      if (!accumulateBatch) {
+        setCommitResult(null);
+        setBatchCommittedFiles(0);
+      }
       setZsbJsonHandledMsg(null);
       try {
         let targetFile = file;
@@ -226,7 +290,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
           setWechatJumpHint(
             `已从「${file.name}」自动拆出 ${expanded.files.length} 份资料${
               expanded.warnings.length > 0 ? `（${expanded.warnings.join("；")}）` : ""
-            }，正在解析第 1 份：${first.name}`
+            }，${autoCommit ? "正在自动入库" : "正在解析"}第 1 份：${first.name}`
           );
           targetFile = new File([Uint8Array.from(first.bytes)], first.name, {
             type: first.mime || "application/octet-stream",
@@ -247,11 +311,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
           setZsbJsonHandledMsg(
             `已识别 ZSB 标准共享包「${targetFile.name}」并直导入库：新增 ${insertedTotal} 条，跳过重复 ${skippedTotal} 条。`
           );
-          triggerPulse("import");
-          void qc.invalidateQueries({ queryKey: ["subjects"] });
-          void qc.invalidateQueries({ queryKey: ["knowledge-graph"] });
-          void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
-          onImportSuccess?.();
+          invalidateAfterCommit();
           return;
         }
 
@@ -266,6 +326,34 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
         if (mergedWarnings.length > 0) {
           nextDraft.warnings = [...mergedWarnings, ...nextDraft.warnings];
         }
+
+        if (autoCommit) {
+          const remainingCount = useWechatInboxStore.getState().pendingFiles.length;
+          if (extracted.kind === "image") {
+            if (remainingCount > 0) {
+              setCommitResult((prev) => ({
+                inserted_notes: prev?.inserted_notes ?? 0,
+                inserted_flashcards: prev?.inserted_flashcards ?? 0,
+                inserted_questions: prev?.inserted_questions ?? 0,
+                skipped_duplicates: prev?.skipped_duplicates ?? 0,
+                mode: prev?.mode ?? "offline",
+                warnings: Array.from(
+                  new Set([
+                    ...(prev?.warnings ?? []),
+                    `「${targetFile.name}」为图片文件，已跳过自动入库（如需 OCR 请单独导入）`,
+                  ])
+                ).slice(-8),
+              }));
+              return;
+            }
+            applyDraft(nextDraft);
+            return;
+          }
+          setBusyMsg(`正在自动去重入库：${targetFile.name}…`);
+          await commitDraftSilently(nextDraft, accumulateBatch);
+          return;
+        }
+
         applyDraft(nextDraft);
       } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : "文件解析失败");
@@ -273,7 +361,14 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
         setBusyMsg(null);
       }
     },
-    [applyDraft, enqueuePendingFiles, onImportSuccess, qc, subjectOverride, triggerPulse]
+    [
+      applyDraft,
+      autoCommit,
+      commitDraftSilently,
+      enqueuePendingFiles,
+      invalidateAfterCommit,
+      subjectOverride,
+    ]
   );
 
   // 自动消费原生层上报的微信文件读取/格式错误，避免无反馈
@@ -294,11 +389,11 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
     setTab("file");
     try {
       const file = payloadToFile(head);
-      void parseFileObject(file, "ios_open_in");
+      void parseFileObject(file, "ios_open_in", autoCommit && batchCommittedFiles > 0);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "读取微信传入文件失败");
     }
-  }, [busyMsg, draft, parseFileObject, pendingFiles.length, shiftPendingFile]);
+  }, [autoCommit, batchCommittedFiles, busyMsg, draft, parseFileObject, pendingFiles.length, shiftPendingFile]);
 
   // 同步号池启用状态（用户从 AI 工坊返回或窗口获焦时刷新）
   useEffect(() => {
@@ -356,7 +451,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
     }
   };
 
-  const handleParsePasted = (overrideText?: string, kindOverride?: WechatSourceKind) => {
+  const handleParsePasted = async (overrideText?: string, kindOverride?: WechatSourceKind) => {
     const text = (overrideText ?? pasteText).trim();
     if (!text) {
       setErrorMsg("请先粘贴微信聊天记录或微信收藏文字");
@@ -368,6 +463,20 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
       source_name: pasteKind === "favorites" ? "微信收藏粘贴" : "微信聊天记录粘贴",
       subject_override: subjectOverride || undefined,
     });
+    const totalCount = next.notes.length + next.flashcards.length + next.questions.length;
+    if (autoCommit && totalCount > 0) {
+      setBusyMsg("正在自动去重入库粘贴内容…");
+      setErrorMsg(null);
+      try {
+        await commitDraftSilently(next, false);
+        setPasteText("");
+      } catch (err) {
+        setErrorMsg(err instanceof Error ? err.message : "自动入库失败");
+      } finally {
+        setBusyMsg(null);
+      }
+      return;
+    }
     applyDraft(next);
   };
 
@@ -583,16 +692,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
     setBusyMsg("正在写入本地备考库并执行 UID 去重…");
     setErrorMsg(null);
     try {
-      const res = await commitWechatDraft(draft);
-      setCommitResult(res);
-      setDraft(null);
-      triggerPulse("import");
-      void qc.invalidateQueries({ queryKey: ["subjects"] });
-      void qc.invalidateQueries({ queryKey: ["knowledge-graph"] });
-      void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
-      void qc.invalidateQueries({ queryKey: ["import-reports"] });
-      void qc.invalidateQueries({ queryKey: ["import-inbox"] });
-      onImportSuccess?.();
+      await commitDraftSilently(draft, false);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "入库失败");
     } finally {
@@ -635,6 +735,17 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={toggleAutoCommit}
+              className={`zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1 ${
+                autoCommit ? "border-[var(--zsb-sage)]/60 text-[var(--zsb-sage)]" : "text-[var(--zsb-text-muted)]"
+              }`}
+              title={autoCommit ? "导入后自动去重入库，无需手动确认（点击可切回手动预览）" : "当前为手动确认预览模式（点击开启自动入库）"}
+            >
+              <Zap className="w-3.5 h-3.5 shrink-0" />
+              <span>{autoCommit ? "自动入库" : "手动确认"}</span>
+            </button>
             <button
               type="button"
               onClick={() => navigate("/ai-tools")}
@@ -1189,7 +1300,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
         <div className="p-4 rounded-[4px] border border-[var(--zsb-sage)]/50 bg-[var(--zsb-sage)]/10 space-y-2.5">
           <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[var(--zsb-ink)]">
             <CheckCircle2 className="w-4 h-4 text-[var(--zsb-sage)]" />
-            微信资料已成功入库（{commitResult.mode === "offline" ? "本地离线库" : "桌面数据库"}）
+            微信资料已{autoCommit ? "自动" : "成功"}入库{batchCommittedFiles > 1 ? `（本批共 ${batchCommittedFiles} 份）` : ""}（{commitResult.mode === "offline" ? "本地离线库" : "桌面数据库"}）
           </div>
           <div className="flex flex-wrap gap-3 font-mono-index text-[12px] text-[var(--zsb-text-secondary)]">
             <span>知识笔记 +{commitResult.inserted_notes}</span>

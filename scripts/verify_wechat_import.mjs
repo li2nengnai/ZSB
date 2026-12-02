@@ -155,16 +155,24 @@ try {
         'export * from "./src/lib/wechatImport";',
         'export { expandZipArchive } from "./src/lib/wechatImport/binaryExtract";',
         'export { useWechatInboxStore } from "./src/stores/wechatInbox";',
+        'export { payloadToFile, readLocalImportFile, readLocalImportFilesBatch, takePendingOpenFiles } from "./src/lib/tauriWechatBridge";',
         'export { createOfflineApi } from "./src/lib/offlineEngine";',
-        'export { loadOfflineDb } from "./src/lib/offlineEngine/storage";',
+        'export { loadOfflineDb, OFFLINE_DB_KEY } from "./src/lib/offlineEngine/storage";',
       ].join("\n"),
     },
   });
   const {
     parseWechatTextToDraft, detectSubjectCode, extractFromFile, expandZipArchive, useWechatInboxStore, enhanceDraftWithAi,
     loadMobileAiConfig, saveMobileAiConfig, clearMobileAiConfig, commitWechatDraft, createOfflineApi, loadOfflineDb,
+    repairMojibakeFilename, payloadToFile, readLocalImportFile, readLocalImportFilesBatch, takePendingOpenFiles, OFFLINE_DB_KEY,
   } = require(entry);
   const fromBytes = (name, bytes) => extractFromFile({ name, bytes: Buffer.from(bytes) });
+  const filenames = [
+    ["σ░ÅΦ»¡μ│ò(1).pdf", "小语法(1).pdf"],
+    ["σ░ÅΦ»¡μ│ò.pdf", "小语法.pdf"],
+    ["4τÅ¡σ¢║σ«ÜμÉ¡Θàì.pdf", "4班固定搭配.pdf"],
+    ["Φüèσñ⌐-Φ«░σ╜ò.txt", "聊天-记录.txt"],
+  ];
   const chat = [
     "张三 2026-04-01 10:22:15", "[图片]", "———— 微信收藏 ————", "操作系统复习",
     "1. 哪种数据结构先进先出？ A. 栈 B. 队列 C. 树 D. 图", "答案：B", "解析：队列保持到达顺序。",
@@ -427,6 +435,63 @@ try {
     assert.deepEqual(files.map(({ name }) => name), ["聊天记录.txt", "中.txt", "Café.txt", "真题.pdf"]);
     assert.deepEqual(warnings, []);
   });
+  await check("修复真机 CP437 与 Latin-1 文件名，保留正常名称", () => {
+    for (const [broken, fixed] of filenames) {
+      assert.equal(repairMojibakeFilename(broken), fixed);
+      assert.equal(repairMojibakeFilename(broken.replaceAll("μ", "µ")), fixed);
+      assert.equal(repairMojibakeFilename(fixed), fixed);
+    }
+    assert.equal(repairMojibakeFilename(Buffer.from("小语法.pdf").toString("latin1")), "小语法.pdf");
+    assert.equal(repairMojibakeFilename(Buffer.from("《》.txt").toString("latin1")), "《》.txt");
+    for (const name of ["Café.txt", "notes.txt", "François.txt", "Ã©.txt", `\t${filenames[0][0]}`]) {
+      assert.equal(repairMojibakeFilename(name), name);
+    }
+  });
+  await check("双重编码 ZIP 与直接文件导入还原名称", async () => {
+    const [broken, fixed] = filenames.at(-1);
+    const file = new File(["聊天正文"], broken, { type: "text/plain" });
+    const extracted = await extractFromFile(file);
+    assert.equal(extracted.file_name, fixed);
+    assert.equal(extracted.text, "聊天正文");
+    assert.equal(file.name, broken);
+
+    const archive = zip([[broken, "聊天正文", { flags: 0x800 }], [filenames[0][0], "PDF", { flags: 0 }]]);
+    const { files, warnings } = await expandZipArchive({ name: "微信.zip", bytes: archive });
+    assert.deepEqual(files.map(({ name }) => name), [fixed, filenames[0][1]]);
+    assert.deepEqual(warnings, []);
+  });
+  await check("旧版 Tauri IPC 与待导入队列还原名称", async () => {
+    const [broken, fixed] = filenames.at(-1);
+    const payload = { name: broken, mime: "text/plain", base64: "YWJj", size_bytes: 3 };
+    const repaired = { ...payload, name: fixed };
+    const invoke = async (cmd) => {
+      if (cmd === "take_pending_open_files" || cmd === "read_local_import_files_batch") return [payload];
+      assert.equal(cmd, "read_local_import_file");
+      return payload;
+    };
+    await withGlobal("window", { __TAURI_INTERNALS__: { invoke } }, async () => {
+      assert.deepEqual(await takePendingOpenFiles(), [repaired]);
+      assert.deepEqual(await readLocalImportFile("path"), repaired);
+      assert.deepEqual(await readLocalImportFilesBatch(["path"]), [repaired]);
+    });
+    await withGlobal("window", { __TAURI_INTERNALS__: { invoke: async (cmd) => {
+      if (cmd === "read_local_import_files_batch") throw new Error("unknown command");
+      return invoke(cmd);
+    } } }, async () => {
+      assert.deepEqual(await readLocalImportFilesBatch(["path"]), [repaired]);
+    });
+    const file = payloadToFile(payload);
+    assert.equal(file.name, fixed);
+    assert.equal(await file.text(), "abc");
+    const inbox = useWechatInboxStore.getState();
+    try {
+      inbox.enqueueFiles([payload]);
+      assert.deepEqual(inbox.shiftFile(), repaired);
+      assert.equal(payload.name, broken);
+    } finally {
+      inbox.clearPending();
+    }
+  });
   await check("选取 ZIP 后先预览聊天记录，再逐份消费附件", async () => {
     const inbox = useWechatInboxStore.getState();
     try {
@@ -597,6 +662,37 @@ try {
     assert.match(result.warnings.at(-1), /1 条/);
     assert.equal(result.used_ai, true);
     assert.equal(await enhanceDraftWithAi(draft, { ...config, enabled: false }, assert.fail), draft);
+  });
+
+  await check("离线加载自愈分离与内嵌的历史导入报告和待整理名称", async () => {
+    const storage = memoryStorage();
+    loadOfflineDb({ storage });
+    const [broken, fixed] = filenames[0];
+    const [brokenInbox, fixedInbox] = filenames.at(-1);
+    const report = { id: "legacy-report", source_name: broken, file_names: [broken, "Café.txt"],
+      note_uids: [], question_uids: [], flashcard_uids: [], action_suggestions: [],
+      updated_at: "2026-01-01T00:00:00Z" };
+    const item = { id: "legacy-inbox", source_name: brokenInbox, raw_text: "历史内容", deleted: false,
+      updated_at: "2026-01-02T00:00:00Z" };
+    const expectedReport = { ...report, source_name: fixed, file_names: [fixed, "Café.txt"] };
+    const expectedItem = { ...item, source_name: fixedInbox };
+    storage.setItem("zsb_import_reports_v1", JSON.stringify([report]));
+    storage.setItem("zsb_import_inbox_v1", JSON.stringify([item]));
+    const verify = async () => {
+      const db = loadOfflineDb({ storage });
+      assert.deepEqual(db.import_reports, [expectedReport]);
+      assert.deepEqual(db.import_inbox, [expectedItem]);
+      const api = createOfflineApi({ storage });
+      assert.deepEqual((await api.listImportReports())[0].file_names, expectedReport.file_names);
+      assert.equal((await api.listImportReports())[0].source_name, fixed);
+      assert.equal((await api.listImportInbox())[0].source_name, fixedInbox);
+    };
+    await verify();
+    const db = JSON.parse(storage.getItem(OFFLINE_DB_KEY));
+    storage.setItem(OFFLINE_DB_KEY, JSON.stringify({ ...db, import_reports: [report], import_inbox: [item] }));
+    storage.removeItem("zsb_import_reports_v1");
+    storage.removeItem("zsb_import_inbox_v1");
+    await verify();
   });
 
   const storage = memoryStorage();

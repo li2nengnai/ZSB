@@ -296,7 +296,37 @@ fn read_open_file_payloads(
 
 #[cfg(any(target_os = "macos", target_os = "ios", test))]
 fn decode_zip_entry_name(raw: &[u8], fallback: &str) -> String {
-    std::str::from_utf8(raw).unwrap_or(fallback).to_owned()
+    let name = std::str::from_utf8(raw).unwrap_or(fallback);
+    if name.is_ascii() {
+        return name.to_owned();
+    }
+
+    const CP437_HIGH: &str = concat!(
+        "ÇüéâäàåçêëèïîìÄÅ",
+        "ÉæÆôöòûùÿÖÜ¢£¥₧ƒ",
+        "áíóúñÑªº¿⌐¬½¼¡«»",
+        "░▒▓│┤╡╢╖╕╣║╗╝╜╛┐",
+        "└┴┬├─┼╞╟╚╔╩╦╠═╬╧",
+        "╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀",
+        "αßΓπΣσµτΦΘΩδ∞φε∩",
+        "≡±≥≤⌠⌡÷≈°∙·√ⁿ²■ ",
+    );
+    let bytes: Option<Vec<u8>> = name.chars().map(|ch| match ch {
+        ch if ch.is_ascii() => Some(ch as u8),
+        // Observed ZIP filenames use Greek mu in place of the CP437 micro sign.
+        'μ' => Some(0xe6),
+        ch => CP437_HIGH.chars().position(|entry| entry == ch).map(|index| 0x80 + index as u8),
+    }).collect();
+    if let Some(decoded) = bytes.and_then(|bytes| String::from_utf8(bytes).ok()) {
+        if !decoded.chars().any(char::is_control) && decoded.chars().any(|ch| {
+            (ch.is_alphabetic() && matches!(ch as u32,
+                0x3400..=0x9fff | 0xf900..=0xfaff | 0x20000..=0x323af))
+                || "、。〈〉《》「」『』【】〔〕，．：；！？".contains(ch)
+        }) {
+            return decoded;
+        }
+    }
+    name.to_owned()
 }
 
 #[cfg(any(target_os = "macos", target_os = "ios", test))]
@@ -1312,6 +1342,21 @@ mod open_file_tests {
 
         let (files, warnings) = read_open_file_payloads(&path).unwrap();
         assert_eq!(files.iter().map(|file| file.name.as_str()).collect::<Vec<_>>(), names);
+        assert!(warnings.is_empty());
+    }
+
+    #[test]
+    fn opens_zip_with_utf8_encoded_cp437_filenames() {
+        let inbox = TestInbox::new();
+        let path = inbox.0.join("wechat.zip");
+        write_zip(&path, &[
+            ("σ░ÅΦ»¡μ│ò(1).pdf", b"%PDF"),
+            ("小语法.pdf", b"%PDF"),
+            ("Café.pdf", b"%PDF"),
+        ]);
+        let (files, warnings) = read_open_file_payloads(&path).unwrap();
+        assert_eq!(files.iter().map(|file| file.name.as_str()).collect::<Vec<_>>(),
+            ["小语法(1).pdf", "小语法.pdf", "Café.pdf"]);
         assert!(warnings.is_empty());
     }
 
