@@ -48,7 +48,7 @@ import { useWechatInboxStore } from "@/stores/wechatInbox";
 import { useWorkspaceStore } from "@/stores/workspace";
 
 const DROP_ALLOWED_EXTS = new Set([
-  "pdf", "docx", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg", "webp", "heic",
+  "pdf", "docx", "doc", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg", "webp", "heic",
 ]);
 
 async function fileToPendingPayload(file: File): Promise<PendingOpenFilePayload | null> {
@@ -157,10 +157,9 @@ export function Layout() {
     let disposed = false;
     let delayedTimer: number | null = null;
     const drainPending = async () => {
-      const [files, errors] = await Promise.all([
-        takePendingOpenFiles(),
-        takePendingOpenFileErrors(),
-      ]);
+      // 必须顺序执行：takePendingOpenFiles 扫描 iOS Documents/Inbox 时会写入 PendingOpenFileErrors
+      const files = await takePendingOpenFiles();
+      const errors = await takePendingOpenFileErrors();
       if (disposed) return;
       if (files.length > 0) enqueueWechatFiles(files);
       if (errors.length > 0) enqueueWechatErrors(errors);
@@ -183,12 +182,14 @@ export function Layout() {
     };
     window.addEventListener("zsb-open-file-ready", onReady);
     window.addEventListener("focus", onReady);
+    window.addEventListener("pageshow", onReady);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       disposed = true;
       if (delayedTimer !== null) window.clearTimeout(delayedTimer);
       window.removeEventListener("zsb-open-file-ready", onReady);
       window.removeEventListener("focus", onReady);
+      window.removeEventListener("pageshow", onReady);
       document.removeEventListener("visibilitychange", onVisibility);
     };
   }, [enqueueWechatErrors, enqueueWechatFiles, navigate]);

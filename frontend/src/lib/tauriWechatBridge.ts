@@ -88,6 +88,17 @@ export async function takePendingOpenFileErrors(): Promise<string[]> {
   }
 }
 
+export async function getOpenInDebugLog(): Promise<string[]> {
+  const invoke = getTauriInvoke();
+  if (!invoke) return [];
+  try {
+    const res = await invoke<string[]>("get_open_in_debug_log");
+    return Array.isArray(res) ? res.filter((item): item is string => typeof item === "string" && item.trim().length > 0) : [];
+  } catch {
+    return [];
+  }
+}
+
 export async function scanLocalWechatFiles(
   customDir?: string,
   limit = 60

@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
+use std::cmp::Ordering;
 use std::fs::{self, File, OpenOptions};
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
@@ -11,6 +12,30 @@ const MAX_BUNDLE: u64 = 60 * 1024 * 1024;
 const MAX_EXTRACTED: u64 = 80 * 1024 * 1024;
 const MAX_SNAPSHOT: usize = 20 * 1024 * 1024;
 const MAX_ENTRIES: usize = 500;
+const NATIVE_VERSION: &str = env!("CARGO_PKG_VERSION");
+
+const MIGRATION_PAGE: &str = r#"<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>迁移学习进度</title>
+<p id="status">正在迁移学习进度，请稍候…</p>
+<button id="retry" hidden>重试</button>
+<script>
+document.getElementById("retry").onclick = () => location.reload();
+(async () => {
+  const internals = window.__TAURI_INTERNALS__;
+  const entries = Object.keys(localStorage).map(k => [k, localStorage.getItem(k)]);
+  if (entries.length) {
+    await internals.invoke("ota_save_storage_snapshot", {
+      payloadJson: JSON.stringify(Object.fromEntries(entries))
+    });
+  }
+  await internals.invoke("ota_rollback_to_builtin");
+  await internals.invoke("ota_navigate", { target: "builtin" });
+})().catch(() => {
+  document.getElementById("status").textContent = "暂时无法迁移学习进度，请重试。";
+  document.getElementById("retry").hidden = false;
+});
+</script></html>"#;
 
 #[cfg(any(windows, target_os = "android"))]
 const ORIGINS: (&str, &str) = ("http://zsbota.localhost/", "http://tauri.localhost/");
@@ -88,6 +113,18 @@ fn valid_version(version: &str) -> bool {
         && build.is_none_or(|b| identifiers(b, false))
 }
 
+fn compare_version_core(left: &str, right: &str) -> Ordering {
+    fn numbers(version: &str) -> impl Iterator<Item = (usize, &str)> {
+        let core = version.split(['-', '+']).next().unwrap_or_default();
+        core.split('.').map(|number| (number.len(), number))
+    }
+    numbers(left).cmp(numbers(right))
+}
+
+fn is_stale(version: &str) -> bool {
+    valid_version(version) && compare_version_core(version, NATIVE_VERSION).is_le()
+}
+
 fn atomic_write(path: &Path, bytes: &[u8]) -> io::Result<()> {
     let temporary = path.with_extension("tmp");
     let mut file = File::create(&temporary)?;
@@ -147,8 +184,20 @@ impl Engine {
                 && !self.state.bad_versions.contains(version)
                 && nonempty_index(&self.release(version))
         };
-        let confirmed = state.confirmed_version.clone().filter(usable);
+        let confirmed = state
+            .confirmed_version
+            .clone()
+            .filter(|version| is_stale(version) || usable(version));
         if let Some(pending) = state.pending_version.take() {
+            if is_stale(&pending) {
+                if let Some(version) = confirmed.as_ref().filter(|version| !is_stale(version)) {
+                    state.boot_attempts = 0;
+                    self.update_state(state)?;
+                    return Ok(Some(version.clone()));
+                }
+                // Keep the stale state on disk until the webview saves its snapshot.
+                return Ok(Some(pending));
+            }
             if state.boot_attempts < 2 && usable(&pending) {
                 state.boot_attempts += 1;
                 state.pending_version = Some(pending.clone());
@@ -160,7 +209,7 @@ impl Engine {
             }
             state.confirmed_version = confirmed
                 .clone()
-                .filter(|v| !state.bad_versions.contains(v));
+                .filter(|v| is_stale(v) || !state.bad_versions.contains(v));
             state.boot_attempts = 0;
             let fallback = state.confirmed_version.clone();
             self.update_state(state)?;
@@ -176,7 +225,7 @@ impl Engine {
     fn status(&self) -> OtaStatusPayload {
         OtaStatusPayload {
             supported: true,
-            native_version: env!("CARGO_PKG_VERSION"),
+            native_version: NATIVE_VERSION,
             active_version: self.active.clone(),
             confirmed_version: self.state.confirmed_version.clone(),
             pending_version: self.state.pending_version.clone(),
@@ -193,6 +242,9 @@ impl Engine {
             || !(1..=MAX_BUNDLE).contains(&total_bytes)
         {
             return Err("OTA 暂存参数无效".into());
+        }
+        if compare_version_core(&version, NATIVE_VERSION).is_le() {
+            return Err(format!("OTA 版本必须高于原生底座版本 {NATIVE_VERSION}"));
         }
         if self.active.is_some() && self.active == self.state.pending_version {
             return Err("请先确认当前 OTA 版本启动成功".into());
@@ -459,13 +511,21 @@ fn response(status: u16, mime: &str, body: Vec<u8>) -> http::Response<Vec<u8>> {
         .expect("valid OTA response headers")
 }
 
-fn serve(release: Option<&Path>, path: &str) -> http::Response<Vec<u8>> {
+fn serve(engine: &Engine, path: &str) -> http::Response<Vec<u8>> {
     let Some(path) = path.strip_prefix('/').and_then(decode_path) else {
         return response(403, "text/plain", Vec::new());
     };
-    let Some(release) = release else {
+    let Some(version) = engine.active.as_deref() else {
         return response(404, "text/plain", Vec::new());
     };
+    if is_stale(version) {
+        return response(
+            200,
+            "text/html; charset=utf-8",
+            MIGRATION_PAGE.as_bytes().to_vec(),
+        );
+    }
+    let release = engine.release(version);
     let mut file = release.join(&path);
     if path.is_empty() || (file.extension().is_none() && !file.is_file()) {
         file = release.join("index.html");
@@ -491,11 +551,7 @@ pub fn register(builder: tauri::Builder<tauri::Wry>) -> tauri::Builder<tauri::Wr
         .manage(OtaRuntime(Mutex::new(None)))
         .register_uri_scheme_protocol("zsbota", |context, request| {
             let result = with_engine(context.app_handle(), |engine| {
-                let release = engine
-                    .active
-                    .as_deref()
-                    .map(|version| engine.release(version));
-                Ok(serve(release.as_deref(), request.uri().path()))
+                Ok(serve(engine, request.uri().path()))
             });
             result.unwrap_or_else(|_| response(404, "text/plain", Vec::new()))
         })
@@ -650,11 +706,11 @@ pub fn ota_navigate(app: AppHandle, target: String) -> Result<()> {
 mod tests {
     use super::*;
     use std::io::Cursor;
-    use std::sync::atomic::{AtomicU32, Ordering};
+    use std::sync::atomic::{AtomicU32, Ordering as AtomicOrdering};
     use zip::write::SimpleFileOptions;
 
-    const OLD: &str = "0.8.0";
-    const NEW: &str = "0.8.1";
+    const OLD: &str = "90.0.0";
+    const NEW: &str = "90.0.1";
 
     struct TestRoot(PathBuf);
 
@@ -665,7 +721,7 @@ mod tests {
                 "zsb-ota-{}-{}-{}",
                 std::process::id(),
                 SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos(),
-                NEXT.fetch_add(1, Ordering::Relaxed),
+                NEXT.fetch_add(1, AtomicOrdering::Relaxed),
             )))
         }
 
@@ -832,13 +888,73 @@ mod tests {
     }
 
     #[test]
+    fn compares_numeric_semver_core() {
+        assert_eq!(compare_version_core("0.10.0", "0.9.99"), Ordering::Greater);
+        assert_eq!(compare_version_core("1.0.0", "2.0.0"), Ordering::Less);
+        assert_eq!(
+            compare_version_core("0.8.5-rc.1+build", "0.8.5"),
+            Ordering::Equal
+        );
+        assert_eq!(
+            compare_version_core(NATIVE_VERSION, NATIVE_VERSION),
+            Ordering::Equal
+        );
+    }
+
+    #[test]
+    fn refuses_ota_at_or_below_native_version() {
+        let root = TestRoot::new();
+        let mut engine = root.engine();
+        for version in ["0.0.0", NATIVE_VERSION] {
+            let error = engine.begin(version.into(), "0".repeat(64), 1).unwrap_err();
+            assert!(error.contains("OTA 版本必须高于原生底座版本"));
+            assert!(engine.stage.is_none());
+        }
+    }
+
+    #[test]
+    fn serves_migration_for_stale_versions_until_rollback() {
+        for (confirmed_version, pending_version) in [
+            (Some(NATIVE_VERSION.into()), None),
+            (None, Some("0.0.0".into())),
+            (Some("0.0.0".into()), Some(NEW.into())),
+        ] {
+            let root = TestRoot::new();
+            let mut engine = root.engine();
+            let state = OtaState {
+                confirmed_version,
+                pending_version,
+                boot_attempts: 2,
+                ..OtaState::default()
+            };
+            engine.update_state(state).unwrap();
+            engine.active = engine.resolve_boot_version().unwrap();
+            assert!(is_stale(engine.active.as_deref().unwrap()));
+            assert!(root.engine().resolve_boot_version().unwrap().is_some());
+
+            let result = serve(&engine, "/");
+            assert_eq!(result.status(), 200);
+            assert_eq!(result.headers()[http::header::CACHE_CONTROL], "no-store");
+            let page = std::str::from_utf8(result.body()).unwrap();
+            let snapshot = page.find("ota_save_storage_snapshot").unwrap();
+            let rollback = page.find("ota_rollback_to_builtin").unwrap();
+            let navigate = page.find("ota_navigate").unwrap();
+            assert!(snapshot < rollback && rollback < navigate);
+            assert!(page.contains("Object.keys(localStorage)"));
+
+            engine.rollback().unwrap();
+            assert!(root.engine().resolve_boot_version().unwrap().is_none());
+        }
+    }
+
+    #[test]
     fn serves_spa_routes_and_assets_with_no_cache() {
         let root = TestRoot::new();
         let mut engine = root.engine();
         install(&mut engine, OLD);
-        let release = engine.release(OLD);
+        engine.active = engine.resolve_boot_version().unwrap();
         for path in ["/", "/study/questions", "/study/"] {
-            let result = serve(Some(&release), path);
+            let result = serve(&engine, path);
             assert_eq!(result.status(), 200);
             assert_eq!(
                 result.headers()[http::header::CONTENT_TYPE],
@@ -847,20 +963,20 @@ mod tests {
             assert_eq!(result.headers()[http::header::CACHE_CONTROL], "no-store");
             assert_eq!(result.body(), OLD.as_bytes());
         }
-        let result = serve(Some(&release), "/assets/%61pp.js");
+        let result = serve(&engine, "/assets/%61pp.js");
         assert_eq!(result.body(), b"export {}");
         assert_eq!(
             result.headers()[http::header::CONTENT_TYPE],
             "text/javascript"
         );
-        assert_eq!(serve(Some(&release), "/assets/missing.js").status(), 404);
+        assert_eq!(serve(&engine, "/assets/missing.js").status(), 404);
         for path in [
             "/../state.json",
             "/%2e%2e/state.json",
             "/assets%5c..%5cstate.json",
             "//state.json",
         ] {
-            assert_eq!(serve(Some(&release), path).status(), 403, "{path}");
+            assert_eq!(serve(&engine, path).status(), 403, "{path}");
         }
         for (ext, mime) in [
             ("mjs", "text/javascript"),

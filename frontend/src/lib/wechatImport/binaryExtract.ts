@@ -25,6 +25,8 @@ export async function extractFromFile(
     }
     if (ext === "docx") {
       result.text = await extractDocx(bytes);
+    } else if (ext === "doc") {
+      result.text = extractLegacyDoc(bytes, result.warnings);
     } else if (ext === "pdf") {
       result.text = await extractPdf(bytes, result.warnings);
     } else if (/^(txt|md|csv|html?|json)$/.test(ext)) {
@@ -32,6 +34,7 @@ export async function extractFromFile(
       if (/^html?$/.test(ext)) result.text = htmlText(result.text);
       if (ext === "json" && isZsbPackage(result.text)) result.kind = "zsb_json";
       else if (name.toLowerCase().endsWith(".zsb.json")) result.warnings.push("文件不符合 .zsb.json 题库包格式，已按文本读取。");
+      else if (ext === "json") result.text = extractChatJson(result.text) ?? result.text;
     } else {
       result.warnings.push(`不支持的文件类型：${ext || name}`);
       return result;
@@ -84,6 +87,60 @@ function isZsbPackage(text: string) {
   } catch {
     return false;
   }
+}
+
+function extractChatJson(text: string) {
+  let value;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  const messages = Array.isArray(value) ? value : value?.messages;
+  if (!Array.isArray(messages)) return undefined;
+  const entries: string[] = [];
+  for (const message of messages) {
+    const body = typeof message === "string" ? message
+      : [message?.content, message?.text, message?.message].find((field) => typeof field === "string" && field.trim());
+    if (!body?.trim()) continue;
+    const sender = [message?.sender, message?.nickname, message?.senderName]
+      .find((field) => typeof field === "string" && field.trim());
+    entries.push("[聊天记录]" + (sender ? " " + sender.replace(/\s+/g, " ").trim() : "") + "\n" + body.trim());
+  }
+  return entries.length ? ["聊天记录", ...entries].join("\n\n") : undefined;
+}
+
+function extractLegacyDoc(bytes: Uint8Array, warnings: string[]) {
+  const sample = bytes.subarray(0, MAX_INFLATED_BYTES);
+  const utf16 = new TextDecoder("utf-16le");
+  const gbk = new TextDecoder("gbk");
+  const extract = (decoded: string) => {
+    const runs = decoded.matchAll(/[\u0020-\u007e\p{Script=Han}，。！？：；、（）《》「」“”‘’—…·%±×÷≤≥√∞\t\r\n]{4,}/gu);
+    const paragraphs = new Set<string>();
+    let score = 0;
+    for (const [run] of runs) {
+      for (const part of run.replace(/\r\n?/g, "\n").split("\n")) {
+        const line = part.trim();
+        const letters = line.match(/[A-Za-z\p{Script=Han}]/gu)?.length ?? 0;
+        if (letters < 4 || letters * 2 < line.length || paragraphs.has(line)) continue;
+        paragraphs.add(line);
+        const separators = line.match(/[ ，。！？：；、]/g)?.length ?? 0;
+        score += Math.min(letters, 100) + Math.min(separators, 12) * 8;
+      }
+    }
+    return { text: [...paragraphs].join("\n"), score };
+  };
+
+  const bom = sample[0] === 0xff && sample[1] === 0xfe;
+  const decoded = utf8.decode(sample);
+  const candidates = bom ? [utf16.decode(sample)]
+    : [decoded, utf16.decode(sample), utf16.decode(sample.subarray(1)), gbk.decode(sample)];
+  const result = candidates.map(extract).reduce((best, candidate) => candidate.score > best.score ? candidate : best);
+  const compound = sample[0] === 0xd0 && sample[1] === 0xcf && sample[2] === 0x11 && sample[3] === 0xe0;
+  if (result.text.length < 24 || compound || sample.length < bytes.length) {
+    warnings.push("旧版 .doc 仅提取可读文字，复杂排版或加密内容可能缺失。建议另存为 .docx 或 PDF 后重新导入。");
+  }
+  return result.text;
 }
 
 async function extractDocx(bytes: Uint8Array) {

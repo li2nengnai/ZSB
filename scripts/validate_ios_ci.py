@@ -428,6 +428,16 @@ def validate_release_pipeline(errors: list[str]) -> None:
                 f"{WORKFLOW_REL}: iOS workflow must not touch Windows release assets: {windows_only}"
             )
 
+    # publish-web-ota.yml is the only publisher of the Web Bundle OTA assets. If
+    # this workflow uploads (or --clobbers) them, the Release SHA-256 diverges
+    # from ota-dist and the app hides the one-click hot-update button.
+    for ota_asset in ("ZSB-Studio-web-ota.zip", "ota-manifest.json"):
+        if ota_asset in publish_step:
+            errors.append(
+                f"{WORKFLOW_REL}: release step must not upload the Web OTA asset "
+                f"{ota_asset!r}; publish-web-ota.yml owns it"
+            )
+
     release_errors = [
         error
         for error in errors

@@ -4,14 +4,18 @@ import type {
 } from "./types";
 
 const subjects: [WechatSubjectCode, RegExp][] = [
-  ["politics", /马克思主义|毛泽东思想|习近平|中国特色社会主义|唯物主义|唯物辩证法|社会主义|生产力|生产关系|新民主主义|党的领导|人民民主|认识论|政治理论|实践与认识|改革开放/g],
+  ["politics", /马克思主义|毛泽东思想|习近平|中国特色社会主义|唯物主义|唯物辩证法|社会主义|生产力|生产关系|新民主主义|党的领导|人民民主|认识论|政治(?:理论)?|实践与认识|改革开放/g],
   ["english", /英语|单词|词汇|语法|时态|从句|虚拟语气|介词|英译汉|汉译英|完形填空|\b(?:vocabulary|grammar|tense|synonym|clause|adjective|preposition|subjunctive|translate)\b/gi],
   ["math1", /高等数学|高数|极限|导数|微分|积分|级数|矩阵|行列式|洛必达|泰勒|函数连续|偏导|梯度|无穷小|概率分布|\blim\s*[_({]|∫/gi],
-  ["it_intro", /信息技术|计算机|数据结构|操作系统|数据库|二进制|十六进制|子网|编程|路由器|算法|网络协议|云计算|\b(?:CPU|HTML|SQL|TCP|IP|RAM|HTTP|Python|Excel)\b/gi],
+  ["it_intro", /信息导论|信息技术|计算机|数据结构|操作系统|数据库|二进制|十六进制|子网|编程|路由器|算法|网络协议|云计算|\b(?:CPU|HTML|SQL|TCP|IP|RAM|HTTP|Python|Excel)\b/gi],
 ];
 
 export function detectSubjectCode(text: string): WechatSubjectCode {
-  let best: WechatSubjectCode = "politics";
+  return detectSubject(text) ?? "politics";
+}
+
+function detectSubject(text: string): WechatSubjectCode | undefined {
+  let best: WechatSubjectCode | undefined;
   let score = 0;
   for (const [subject, pattern] of subjects) {
     const weight = [...text.matchAll(pattern)].reduce((sum, [word]) => sum + Math.min(word.length, 6), 0);
@@ -27,12 +31,97 @@ export function detectSubjectCode(text: string): WechatSubjectCode {
 const senderLine = /^(?:(?:.{1,48}?\s+)?20\d{2}[-/.年]\d{1,2}[-/.月]\d{1,2}日?\s+\d{1,2}:\d{2}(?::\d{2})?\s*[:：]?|\[20\d{2}[-/.]\d{1,2}[-/.]\d{1,2}\s+\d{1,2}:\d{2}(?::\d{2})?\](?:\s+.{1,48})?)$/;
 const mediaLine = /^[\[【](?:图片|语音|视频|表情|动画表情|文件|链接|位置|撤回消息|小程序)(?:[:：][^\]】]*)?[\]】]$/;
 const divider = /^(?:[-—─═=\s]{2,}(?:微信收藏|微信聊天记录|聊天记录|收藏)[:：]?[-—─═=\s]*|[—─═]{4,})$/;
+const chatTitle = /^(?:「)?(?:.{1,72}的)?聊天记录(?:」)?$/;
+const nestedChat = /^\[(?:聊天记录|合并转发)\]/;
+const shortSender = /^[^:：]{1,48}?\s+(?:(?:今天|昨天|\d{1,2}月\d{1,2}日)\s+)?\d{1,2}:\d{2}(?::\d{2})?\s*[:：]?$/;
+const senderName = /^([^:：#|[\]【】\d][^:：|[\]【】]{0,23})\s*[:：]$/;
+const quoteDivider = /^(?:[-—]\s*){4,}$/;
+const dateDivider = /^[-—─═]{2,}\s*(?:今天|昨天|(?:\d{4}年)?\d{1,2}月\d{1,2}日)\s*[-—─═]{2,}$/;
+const noiseMessage = /^(?:收到(?:了)?|好(?:的)?|谢谢(?:老师)?|感谢(?:老师)?|(?:老师)?辛苦(?:了)?|明白了|打卡|哈{2,}|ok|[0-9]{1,2}|[\[【](?:动画)?表情[\]】])[\s。！!~～]*$/i;
+const fileSuffix = /\.(?:docx?|pdf|txt|md|csv|xlsx?|html?|json|png|jpe?g|webp|heic|pptx?|zip|rar|7z)(?![\p{L}\p{N}_.])/u.source;
+const taggedFile = new RegExp(/[\[【]文件[\]】]\s*/u.source
+  + "(" + /[^\r\n<>:"/\\|?*]{1,180}?/u.source + fileSuffix + ")", "giu");
+const bareFile = new RegExp("(" + /[\p{L}\p{N}_][-\p{L}\p{N}_.()（）]{0,179}/u.source + fileSuffix + ")", "giu");
+
+function isChatSender(line: string) {
+  const name = line.match(senderName)?.[1].trim();
+  return senderLine.test(line) || shortSender.test(line)
+    || !!name && !namedType.test(line) && !looksLikeCard(line)
+      && !/^(?:Q\d*|A\d*|问|问题|答|回答|概念|单词|词汇|术语|解释|释义|定义|[A-HＡ-Ｈ])$/i.test(name)
+      && !metadata.test(name);
+}
 
 function cleanText(text: string) {
   return text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n")
     .split("\n").map((line) => line.trimEnd())
     .filter((line) => ![senderLine, mediaLine, divider].some((pattern) => pattern.test(line.trim())))
     .join("\n").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+function parseMergedChat(text: string, forced: boolean) {
+  const lines = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").split("\n");
+  const messages: string[] = [];
+  let body: string[] = [];
+  let senderCount = 0, hasChatMarker = forced;
+  const finish = () => {
+    const message = body.join("\n").trim();
+    if (message) messages.push(message);
+    body = [];
+  };
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index].trim();
+    if (chatTitle.test(line) || nestedChat.test(line)) {
+      if (chatTitle.test(line) && !hasChatMarker && !senderCount) body = [];
+      else finish();
+      hasChatMarker = true;
+    } else if (isChatSender(line)) {
+      finish();
+      senderCount++;
+    } else if (/^「[^：:」]+[：:].*」$/.test(line) && quoteDivider.test(lines[index + 1]?.trim() ?? "")) {
+      finish();
+      hasChatMarker = true;
+      index++;
+    } else if (!quoteDivider.test(line) && !dateDivider.test(line) && !/^\[引用\s.+\]$/.test(line)) {
+      body.push(lines[index]);
+    }
+  }
+  finish();
+  if (!hasChatMarker && senderCount < 2) return undefined;
+
+  const mentionedFiles = new Set<string>();
+  let filteredNoise = 0;
+  const studyMessages: string[] = [];
+  for (const message of messages) {
+    if (message.split(/[，,、]/).every((part) => noiseMessage.test(part.trim()))) {
+      filteredNoise++;
+      continue;
+    }
+    const withoutTaggedFiles = message.replace(taggedFile, (_, file: string) => {
+      mentionedFiles.add(file.trim());
+      return "";
+    });
+    for (const [, file] of withoutTaggedFiles.matchAll(bareFile)) {
+      mentionedFiles.add(file.replace(/^(?:请查收|请参考|参见|见)(?=.{2,}\.)/, ""));
+    }
+    const cleaned = cleanText(withoutTaggedFiles);
+    if (cleaned && !mentionedFiles.has(cleaned)) studyMessages.push(cleaned);
+  }
+  return { studyMessages, mentionedFiles: [...mentionedFiles], messageCount: messages.length, filteredNoise };
+}
+
+function splitChatTopics(messages: string[], fallback: WechatSubjectCode) {
+  const blocks: { subject?: WechatSubjectCode; messages: string[] }[] = [{ messages: [] }];
+  let current = blocks[0];
+  for (const message of messages) {
+    const subject = detectSubject(message);
+    if (subject && current.subject && subject !== current.subject) {
+      current = { subject, messages: [] };
+      blocks.push(current);
+    }
+    current.subject ??= subject;
+    current.messages.push(message);
+  }
+  return blocks.map((block) => ({ subject: block.subject ?? fallback, text: block.messages.join("\n\n") }));
 }
 
 const numbered = /^(?:题\s*)?(?:[【（(]\d{1,4}[】）)]|\d{1,4}[.．、)）](?!\d))\s*(.+)$/;
@@ -306,17 +395,30 @@ export function parseWechatTextToDraft(input: {
   subject_override?: WechatSubjectCode;
   image_data_url?: string;
 }): WechatImportDraft {
-  const text = cleanText(input.text);
+  const merged = parseMergedChat(input.text, input.source_kind === "merged_chat");
+  const text = merged ? merged.studyMessages.join("\n\n") : cleanText(input.text);
   const subject = input.subject_override ?? detectSubjectCode(text);
-  const lines = text.split("\n");
-  const { questions, used } = extractQuestions(lines, subject, input.source_name);
+  const topics = !input.subject_override && merged && merged.studyMessages.length > 1
+    ? splitChatTopics(merged.studyMessages, subject)
+    : [{ text, subject }];
+  const notes: WechatDraftNote[] = [], flashcards: WechatDraftFlashcard[] = [], questions: WechatDraftQuestion[] = [];
+  for (const topic of topics) {
+    const lines = topic.text.split("\n");
+    const parsed = extractQuestions(lines, topic.subject, input.source_name);
+    notes.push(...extractNotes(topic.text, topic.subject, input.source_name, !!input.image_data_url));
+    flashcards.push(...extractFlashcards(lines, parsed.used, topic.subject, input.source_name));
+    questions.push(...parsed.questions);
+  }
+  for (const [kind, rows] of [["note", notes], ["flashcard", flashcards], ["question", questions]] as const) {
+    rows.forEach((row, index) => { row.temp_id = kind + "-" + (index + 1); });
+  }
   return {
-    source_kind: input.source_kind, source_name: input.source_name, detected_subject_code: subject,
+    source_kind: merged ? "merged_chat" : input.source_kind, source_name: input.source_name, detected_subject_code: subject,
     raw_preview_text: text, extracted_char_count: text.length, used_ai: false,
     warnings: text ? [] : [input.image_data_url ? "图片暂无文字，可启用 AI OCR。" : "未提取到正文，已保留可编辑的笔记草稿。"],
-    notes: extractNotes(text, subject, input.source_name, !!input.image_data_url),
-    flashcards: extractFlashcards(lines, used, subject, input.source_name),
-    questions,
+    notes, flashcards, questions,
+    ...(merged ? { mentioned_files: merged.mentionedFiles, chat_message_count: merged.messageCount,
+      filtered_noise_count: merged.filteredNoise } : {}),
     ...(input.image_data_url ? { image_data_url: input.image_data_url } : {}),
   };
 }

@@ -28,6 +28,7 @@ import { api } from "@/api/endpoints";
 import { hasActiveAiPool } from "@/lib/aiPool";
 import {
   getDesktopWechatRoots,
+  getOpenInDebugLog,
   hasTauriBridge,
   openWechatApp,
   payloadToFile,
@@ -35,6 +36,8 @@ import {
   readLocalImportFile,
   readLocalImportFilesBatch,
   scanLocalWechatFiles,
+  takePendingOpenFileErrors,
+  takePendingOpenFiles,
   type DesktopWechatRootInfo,
 } from "@/lib/tauriWechatBridge";
 import { ImportReportPanel } from "@/components/ImportReportPanel";
@@ -74,6 +77,11 @@ const DEFAULT_AI_CONFIG: MobileAiConfig = {
 
 type EntryTab = "paste" | "file" | "pc_dir";
 type PreviewBucket = "notes" | "flashcards" | "questions";
+type DraftWithChatMeta = WechatImportDraft & {
+  mentioned_files?: string[];
+  chat_message_count?: number;
+  filtered_noise_count?: number;
+};
 
 function formatBytes(size: number): string {
   if (size < 1024) return `${size} B`;
@@ -134,7 +142,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
   const [pasteKind, setPasteKind] = useState<"chat_text" | "favorites">("chat_text");
   const [subjectOverride, setSubjectOverride] = useState<WechatSubjectCode | "">("");
 
-  const [draft, setDraft] = useState<WechatImportDraft | null>(null);
+  const [draft, setDraft] = useState<DraftWithChatMeta | null>(null);
   const [previewBucket, setPreviewBucket] = useState<PreviewBucket>("notes");
   const [busyMsg, setBusyMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -142,6 +150,8 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
   const [commitResult, setCommitResult] = useState<WechatCommitResult | null>(null);
   const [zsbJsonHandledMsg, setZsbJsonHandledMsg] = useState<string | null>(null);
   const [poolActive, setPoolActive] = useState<boolean>(() => hasActiveAiPool());
+  const [debugLogs, setDebugLogs] = useState<string[]>([]);
+  const [checkingInbox, setCheckingInbox] = useState(false);
 
   // PC 端本地微信目录扫描状态（含注册表探测到的真实非 C 盘目录与多选批量导入）
   const [customDir, setCustomDir] = useState("");
@@ -315,8 +325,33 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
     applyDraft(next);
   };
 
+  const handleCheckIosInbox = async () => {
+    setCheckingInbox(true);
+    setErrorMsg(null);
+    setWechatJumpHint(null);
+    try {
+      const files = await takePendingOpenFiles();
+      const errors = await takePendingOpenFileErrors();
+      const logs = await getOpenInDebugLog();
+      setDebugLogs(logs);
+      if (files.length > 0) {
+        enqueuePendingFiles(files);
+        setTab("file");
+        setWechatJumpHint(`已从收件箱收到 ${files.length} 份微信资料，正在自动解析…`);
+      }
+      if (errors.length > 0) {
+        setErrorMsg(errors.join("；"));
+      } else if (files.length === 0) {
+        setWechatJumpHint("收件箱暂无待导入文件。请在微信内点开 PDF/Word/图片 → 右上角「···」→「用其他应用打开」→ ZSB Studio。");
+      }
+    } finally {
+      setCheckingInbox(false);
+    }
+  };
+
   const handleReadClipboard = async () => {
     setErrorMsg(null);
+    setTab("paste");
     if (!navigator.clipboard?.readText) {
       setErrorMsg("当前环境不支持自动读剪贴板，请直接长按下方输入框粘贴");
       return;
@@ -324,7 +359,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
     try {
       const text = await navigator.clipboard.readText();
       if (!text.trim()) {
-        setErrorMsg("剪贴板里没有文字内容，请先在微信长按复制后再点这里");
+        setErrorMsg("剪贴板里没有文字内容，请先在微信合并聊天记录中长按复制后再点这里");
         return;
       }
       setPasteText(text);
@@ -577,15 +612,24 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
           </div>
         </div>
 
-        {/* 首屏核心双主操作：去微信选文件 + 从本地/相册直选 */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+        {/* 首屏核心三通路：去微信选文件 + 粘贴合并聊天记录 + 从本地/相册多选 */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <button
             type="button"
             onClick={() => void handleOpenWechat()}
-            className="zsb-btn-ink px-4 py-2.5 text-[13px] font-semibold inline-flex items-center justify-center gap-2"
+            className="zsb-btn-ink px-3.5 py-2.5 text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5"
           >
             <ExternalLink className="w-4 h-4 shrink-0" />
-            <span>{isIosRuntime ? "去微信选文件（选完点 ZSB 返回）" : canScanPcWechat ? "直接选微信接收文件" : "一键打开微信"}</span>
+            <span>{isIosRuntime ? "去微信选文件" : canScanPcWechat ? "直接选微信接收文件" : "一键打开微信"}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleReadClipboard()}
+            disabled={Boolean(busyMsg)}
+            className="zsb-btn-soft px-3.5 py-2.5 text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 border-[var(--zsb-accent)]/50"
+          >
+            <ClipboardPaste className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
+            <span>粘贴合并聊天记录</span>
           </button>
           <button
             type="button"
@@ -593,16 +637,19 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
               setTab("file");
               window.setTimeout(() => fileInputRef.current?.click(), 40);
             }}
-            className="zsb-btn-soft px-4 py-2.5 text-[13px] font-semibold inline-flex items-center justify-center gap-2"
+            className="zsb-btn-soft px-3.5 py-2.5 text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5"
           >
-            <Upload className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
-            <span>{isIosRuntime ? "从手机文件 / 相册直选" : "选择本地文件 / 截图"}</span>
+            <Upload className="w-4 h-4 text-[var(--zsb-sage)] shrink-0" />
+            <span>{isIosRuntime ? "选文件 / 多张长图" : "选择本地文件 / 截图"}</span>
           </button>
         </div>
 
         {isIosRuntime && (
-          <div className="px-3 py-2 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 text-[11.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
-            回传步骤：微信内点开资料 → 右上角 <strong className="text-[var(--zsb-ink)]">…</strong> → <strong className="text-[var(--zsb-ink)]">用其他应用打开</strong> → 选 <strong className="text-[var(--zsb-accent)]">ZSB Studio</strong>，切回后自动解析。
+          <div className="px-3 py-2 rounded-[1px] border border-dashed border-[var(--zsb-border-strong)] bg-transparent text-[11.5px] text-[var(--zsb-text-secondary)] leading-relaxed space-y-1">
+            <div>
+              <strong className="text-[var(--zsb-ink)]">合并聊天记录怎么导：</strong>
+              文字在微信合并记录里复制后点上方「粘贴合并聊天记录」（自动按政治/英语/高数/信息导论分科、过滤水话并列出内嵌 PDF/Word）；里面的 PDF/Word 点右上角 <strong className="text-[var(--zsb-ink)]">… → 用其他应用打开 → ZSB Studio</strong> 直导。
+            </div>
           </div>
         )}
       </div>
@@ -785,7 +832,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
             onChange={(e) => setPasteText(e.target.value)}
             rows={5}
             placeholder={
-              "在微信聊天或「微信收藏」中长按复制文字，粘贴到这里。\n支持自动识别：\n1) 带编号选择题/判断题（如 1. 题干 A. ... B. ... 答案：A）\n2) 问答与背卡（如 Q: ... A: ... 或 术语：解释）\n3) 考点笔记长文（自动清洗发送人与时间戳）"
+              "在微信「合并转发的聊天记录」或「微信收藏」中复制文字粘贴到这里（支持一次粘贴多科混合记录）。\n自动识别：\n1) 按话题自动分科（政治/英语/高数/信息导论）并过滤「收到/好的/打卡」等水话\n2) 抽取出内嵌 [文件] xxx.pdf / xxx.docx 附件清单方便逐份补导\n3) 自动拆出选择题/判断题、FSRS 背卡与考点笔记"
             }
             className="zsb-input w-full p-3 text-[12.5px] leading-relaxed resize-y"
           />
@@ -824,7 +871,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
             ref={fileInputRef}
             type="file"
             multiple
-            accept=".pdf,.docx,.txt,.md,.csv,.html,.htm,.json,.png,.jpg,.jpeg,.webp,.heic"
+            accept=".pdf,.docx,.doc,.txt,.md,.csv,.html,.htm,.json,.png,.jpg,.jpeg,.webp,.heic"
             onChange={(e) => {
               void handlePickMultipleFiles(e.target.files);
               e.target.value = "";
@@ -833,7 +880,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
           />
 
           {/* 一键打开微信选文件卡片（iOS 主通路 + 桌面快捷入口） */}
-          <div className="p-4 rounded-[5px] border border-[var(--zsb-sage)]/45 bg-[var(--zsb-sage)]/8 space-y-3">
+          <div className="p-4 rounded-[1px] border border-[var(--zsb-sage)]/45 bg-[var(--zsb-sage)]/6 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="space-y-0.5 min-w-0">
                 <div className="font-editorial text-[14.5px] font-bold text-[var(--zsb-ink)] flex items-center gap-1.5">
@@ -841,17 +888,31 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
                   <span>{isIosRuntime ? "iPhone 一键跳微信选文件" : "一键打开微信 / 选本地资料"}</span>
                 </div>
                 <div className="text-[11.5px] text-[var(--zsb-text-secondary)]">
-                  因系统沙盒隔离，在微信里通过「用其他应用打开」回传 ZSB Studio 即可免下载直接解析入库
+                  在微信里通过「用其他应用打开」回传 ZSB Studio 即可直接解析入库（支持 PDF / DOCX / DOC / 图片）
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => void handleOpenWechat()}
-                className="zsb-btn-ink px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5 shrink-0"
-              >
-                <ExternalLink className="w-3.5 h-3.5" />
-                <span>一键打开微信选文件</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                {isIosRuntime && (
+                  <button
+                    type="button"
+                    onClick={() => void handleCheckIosInbox()}
+                    disabled={checkingInbox}
+                    className="zsb-btn-soft px-3 py-2 text-[12px] inline-flex items-center gap-1.5"
+                    title="手动扫描 iOS Documents/Inbox 收件箱并查看原生诊断日志"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${checkingInbox ? "animate-spin" : ""}`} />
+                    <span>检查收件箱</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => void handleOpenWechat()}
+                  className="zsb-btn-ink px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5"
+                >
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  <span>一键打开微信</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11.5px]">
@@ -873,9 +934,24 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
             </div>
 
             {wechatJumpHint && (
-              <div className="px-3 py-2 rounded-[4px] border border-[var(--zsb-sage)]/40 bg-[var(--zsb-surface)]/90 text-[11.5px] text-[var(--zsb-ink-soft)]">
+              <div className="px-3 py-2 rounded-[1px] border border-dashed border-[var(--zsb-sage)]/45 bg-transparent text-[11.5px] text-[var(--zsb-ink-soft)]">
                 {wechatJumpHint}
               </div>
+            )}
+
+            {isIosRuntime && debugLogs.length > 0 && (
+              <details className="text-[11px] font-mono-index text-[var(--zsb-text-muted)] border-t border-dashed border-[var(--zsb-border)] pt-2">
+                <summary className="cursor-pointer select-none hover:text-[var(--zsb-ink)]">
+                  原生接收诊断日志（最近 {debugLogs.length} 条）
+                </summary>
+                <div className="mt-1.5 max-h-32 overflow-y-auto space-y-1 text-[10.5px] leading-snug text-[var(--zsb-text-secondary)]">
+                  {debugLogs.map((line, idx) => (
+                    <div key={idx} className="break-all">
+                      {line}
+                    </div>
+                  ))}
+                </div>
+              </details>
             )}
           </div>
 
@@ -884,14 +960,14 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
             onClick={() => fileInputRef.current?.click()}
             className="zsb-crystal-stage p-5 sm:p-6 text-center cursor-pointer space-y-2.5 hover:border-[var(--zsb-accent)] transition"
           >
-            <div className="w-10 h-10 mx-auto rounded-[6px] border border-[var(--zsb-sage)]/40 bg-[var(--zsb-sage)]/12 flex items-center justify-center text-[var(--zsb-sage)]">
+            <div className="w-10 h-10 mx-auto rounded-[1px] border border-[var(--zsb-sage)]/45 bg-[var(--zsb-sage)]/10 flex items-center justify-center text-[var(--zsb-sage)]">
               <Upload className="w-5 h-5" />
             </div>
             <div className="font-editorial text-[14.5px] font-bold text-[var(--zsb-ink)]">
-              从系统「文件」多选微信保存的资料、题图截图或 .zsb.json
+              从系统「文件」或相册多选资料、聊天记录长图或 .zsb.json
             </div>
             <div className="text-[11.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
-              支持一次多选 <code className="font-mono-index">.docx / .pdf / .txt / .md / .html / .csv / .json / 图片</code>，自动排队解析
+              支持一次多选 <code className="font-mono-index">.pdf / .docx / .doc / .txt / .md / .html / .csv / .json / 聊天长图截图</code>，自动排队解析
             </div>
           </div>
         </div>
@@ -1120,6 +1196,12 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
               </div>
               <div className="font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
                 已提取 {draft.extracted_char_count} 字 · 已勾选 {selectedCounts.total} 条待入库
+                {typeof draft.chat_message_count === "number" && draft.chat_message_count > 0
+                  ? ` · 聊天 ${draft.chat_message_count} 条`
+                  : ""}
+                {typeof draft.filtered_noise_count === "number" && draft.filtered_noise_count > 0
+                  ? `（已滤水话 ${draft.filtered_noise_count} 条）`
+                  : ""}
               </div>
             </div>
 
@@ -1150,10 +1232,37 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
           </div>
 
           {draft.warnings.length > 0 && (
-            <div className="px-3 py-2 rounded-[3px] border border-[var(--zsb-warm)]/40 bg-[var(--zsb-warm)]/10 text-[11.5px] text-[var(--zsb-ink-soft)] space-y-0.5">
+            <div className="px-3 py-2 rounded-[1px] border border-dashed border-[var(--zsb-warm)]/45 bg-[var(--zsb-warm)]/8 text-[11.5px] text-[var(--zsb-ink-soft)] space-y-0.5">
               {draft.warnings.map((w, i) => (
                 <div key={i}>• {w}</div>
               ))}
+            </div>
+          )}
+
+          {Array.isArray(draft.mentioned_files) && draft.mentioned_files.length > 0 && (
+            <div className="px-3 py-2.5 rounded-[1px] border border-dashed border-[var(--zsb-accent)]/50 bg-[var(--zsb-accent-soft)]/50 text-[11.5px] space-y-1.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-semibold text-[var(--zsb-ink)]">
+                  合并记录中发现 {draft.mentioned_files.length} 份内嵌文件（微信沙盒无法随文字一并传出）
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void handleOpenWechat()}
+                  className="zsb-btn-soft px-2 py-0.5 text-[11px] inline-flex items-center gap-1"
+                >
+                  <ExternalLink className="w-3 h-3" /> 去微信逐份补导
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-1.5 font-mono-index text-[11px] text-[var(--zsb-text-secondary)]">
+                {draft.mentioned_files.map((fname, idx) => (
+                  <span
+                    key={`${fname}-${idx}`}
+                    className="px-2 py-0.5 border border-[var(--zsb-border-strong)] bg-[var(--zsb-surface)]/80"
+                  >
+                    {fname}
+                  </span>
+                ))}
+              </div>
             </div>
           )}
 

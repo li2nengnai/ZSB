@@ -5,6 +5,7 @@ export type WechatSubjectCode = "politics" | "english" | "math1" | "it_intro";
 export type WechatSourceKind =
   | "clipboard"
   | "chat_text"
+  | "merged_chat"
   | "favorites"
   | "file"
   | "image"
@@ -55,6 +56,9 @@ export interface WechatImportDraft {
   extracted_char_count: number;
   used_ai: boolean;
   warnings: string[];
+  mentioned_files?: string[];
+  chat_message_count?: number;
+  filtered_noise_count?: number;
   notes: WechatDraftNote[];
   flashcards: WechatDraftFlashcard[];
   questions: WechatDraftQuestion[];

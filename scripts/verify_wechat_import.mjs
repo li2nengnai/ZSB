@@ -173,6 +173,37 @@ try {
     ]);
     assert.equal(draft.notes[0].raw_text_md, draft.raw_preview_text);
   });
+  await check("合并聊天记录中保留四科笔记、题目和背卡，提取附件并统计闲聊", () => {
+    const text = [
+      "复制时间：2026-12-02 11:00", "群聊的聊天记录", "———— 12月2日 ————",
+      "张三 10:20", "收到",
+      "李四 昨天 10:20", "政治复习唯物辩证法", "Q: 实践和认识是什么关系？", "A: 实践是认识的基础。",
+      "王五 12月2日 10:20", "[文件] 政治大纲.docx",
+      "张三 2026/12/2 10:20", "[文件] 高数冲刺.pdf",
+      "王五:", "[文件] 高数冲刺.pdf", "线代补充.doc",
+      "[聊天记录]", "英语老师：", "英语语法复习虚拟语气", "单词：abandon - 放弃",
+      "小禾 10:30", "「英语老师：重复转述」", "- - - - -", "固定搭配需要单独记忆。",
+      "小禾 10:31", "收到，谢谢老师！",
+      "[合并转发]", "高数老师 10:32", "高数复习积分与导数", "判断题 1. 函数可导必连续。", "答案：正确",
+      "小禾 10:33", "1",
+      "小禾 10:34", "[动画表情]",
+      "信息老师 10:35", "[引用 高数老师：积分与导数]", "信息导论复习二进制与 CPU", "术语：CPU：中央处理器",
+      "小禾 10:36", "ok",
+    ].join("\n");
+    const source = parse(text);
+    assert.equal(source.source_kind, "merged_chat");
+    assert.equal(source.chat_message_count, 13);
+    assert.equal(source.filtered_noise_count, 5);
+    assert.deepEqual(source.mentioned_files, ["政治大纲.docx", "高数冲刺.pdf", "线代补充.doc"]);
+    assert.doesNotMatch(source.raw_preview_text, /复制时间|12月2日|重复转述|张三|10:20|谢谢老师|动画表情|\[引用|\.pdf|\.doc/i);
+    assert.match(source.notes.find((note) => note.subject_code === "english").raw_text_md, /固定搭配需要单独记忆/);
+    assert.deepEqual(source.notes.map((note) => note.subject_code), ["politics", "english", "math1", "it_intro"]);
+    assert.deepEqual(source.flashcards.map((card) => card.subject_code), ["politics", "english", "it_intro"]);
+    assert.deepEqual(source.questions.map((question) => [question.subject_code, question.answer_json.correct]), [["math1", true]]);
+    assert.equal(new Set(source.notes.map((note) => note.temp_id)).size, source.notes.length);
+    const overridden = parse(text, { subject_override: "math1" });
+    assert.ok([...overridden.notes, ...overridden.flashcards, ...overridden.questions].every((item) => item.subject_code === "math1"));
+  });
   await check("同份资料识别多选、判断、填空与简答", () => {
     const typed = parse([
       "一、多选题", "1、选择偶数。", "A. 2", "B. 3", "C. 4", "D. 5", "【参考答案】Ａ、Ｃ",
@@ -247,6 +278,39 @@ try {
     assert.equal((await fromBytes("练习.json", data)).kind, "zsb_json");
     assert.equal((await fromBytes("其他.json", '{"note":"原文"}')).text, '{"note":"原文"}');
     assert.equal((await fromBytes("损坏.zsb.json", '{"note":')).kind, "text");
+  });
+  await check("微信 JSON 消息数组和 messages 对象提取文本并保留消息边界", async () => {
+    const messages = [
+      { sender: "小禾", content: "高数：极限与导数" },
+      { nickname: "小王", text: "收到" },
+      { senderName: "小李", message: "政治复习：马克思主义" },
+    ];
+    for (const value of [messages, { messages }, messages.map((message) => message.content ?? message.text ?? message.message)]) {
+      const result = await fromBytes("聊天导出.json", JSON.stringify(value));
+      const source = parse(result.text, { source_kind: "file" });
+      assert.equal(result.kind, "text");
+      assert.equal(source.source_kind, "merged_chat");
+      assert.equal(source.chat_message_count, 3);
+      assert.equal(source.filtered_noise_count, 1);
+      assert.deepEqual(source.notes.map((note) => note.subject_code), ["math1", "politics"]);
+    }
+  });
+  await check("旧 Word DOC 提取 UTF-16LE、UTF-8、GBK 并提示另存", async () => {
+    const header = Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
+    const gbkText = Buffer.from("d5fbc0edd7cac1cf", "hex");
+    for (const [bytes, expected] of [
+      [Buffer.from("\uFEFF高数资料：\r\n积分和导数。", "utf16le"), "高数资料：\n积分和导数。"],
+      [Buffer.concat([header, Buffer.from([0, 0, 0]), Buffer.from("函数极限与积分。", "utf16le")]), "函数极限与积分。"],
+      [Buffer.concat([header, Buffer.from([0, 0]), Buffer.from("政治复习：唯物辩证法。")]), "政治复习：唯物辩证法。"],
+      [Buffer.concat([header, Buffer.from([0, 0]), gbkText]), "整理资料"],
+    ]) {
+      const result = await fromBytes("资料.doc", bytes);
+      assert.equal(result.text, expected);
+      assert.match(result.warnings.join(), /另存为 \.docx 或 PDF/);
+    }
+    const empty = await fromBytes("不可读.doc", Buffer.concat([header, Buffer.alloc(32)]));
+    assert.equal(empty.text, "");
+    assert.match(empty.warnings.join(), /另存为/);
   });
   await check("图片扩展名识别和 Base64 原样往返", async () => {
     for (const [ext, mime] of [["PNG", "png"], ["jpg", "jpeg"], ["jpeg", "jpeg"], ["webp", "webp"], ["heic", "heic"]]) {

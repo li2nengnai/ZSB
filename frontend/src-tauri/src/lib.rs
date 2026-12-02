@@ -11,7 +11,12 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
 #[cfg(not(mobile))]
-use std::time::{Duration, UNIX_EPOCH};
+use std::time::Duration;
+#[cfg(any(not(mobile), target_os = "ios", test))]
+use std::time::UNIX_EPOCH;
+
+#[cfg(target_os = "ios")]
+use objc2_foundation::{NSString, NSURL};
 
 #[cfg(target_os = "windows")]
 use std::os::windows::process::CommandExt;
@@ -33,7 +38,7 @@ const MAX_PENDING_OPEN_FILES: usize = 12;
 #[cfg(not(mobile))]
 const MAX_IMPORT_BATCH_FILES: usize = 20;
 const ALLOWED_EXTS: &[&str] = &[
-    "pdf", "docx", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg",
+    "pdf", "doc", "docx", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg",
     "webp", "heic",
 ];
 
@@ -68,6 +73,24 @@ struct PendingOpenFiles(Mutex<Vec<PendingOpenFilePayload>>);
 
 #[derive(Default)]
 struct PendingOpenFileErrors(Mutex<Vec<String>>);
+
+#[derive(Default)]
+struct OpenInDebugLog(Mutex<Vec<String>>);
+
+#[cfg(any(target_os = "ios", test))]
+impl OpenInDebugLog {
+    fn push(&self, msg: impl std::fmt::Display) {
+        let timestamp = std::time::SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs();
+        if let Ok(mut log) = self.0.lock() {
+            log.push(format!("[{timestamp}] {msg}"));
+            let overflow = log.len().saturating_sub(20);
+            log.drain(..overflow);
+        }
+    }
+}
 
 #[cfg(any(target_os = "macos", target_os = "ios", test))]
 impl PendingOpenFileErrors {
@@ -116,6 +139,7 @@ fn normalized_ext(path: &Path) -> Option<String> {
 fn mime_for_ext(ext: &str) -> &'static str {
     match ext {
         "pdf" => "application/pdf",
+        "doc" => "application/msword",
         "docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         "txt" => "text/plain",
         "md" => "text/markdown",
@@ -165,11 +189,18 @@ fn named_open_file_error(path: &Path, error: &str) -> String {
     format!("「{name}」{error}")
 }
 
-#[cfg(any(target_os = "ios", test))]
+#[cfg(test)]
 fn drain_inbox_dir(inbox_dir: &Path) -> (Vec<PendingOpenFilePayload>, Vec<String>) {
-    let Ok(entries) = std::fs::read_dir(inbox_dir) else {
-        return (Vec::new(), Vec::new());
-    };
+    scan_inbox_dir(inbox_dir)
+        .map(|(payloads, errors, _)| (payloads, errors))
+        .unwrap_or_default()
+}
+
+#[cfg(any(target_os = "ios", test))]
+fn scan_inbox_dir(
+    inbox_dir: &Path,
+) -> std::io::Result<(Vec<PendingOpenFilePayload>, Vec<String>, usize)> {
+    let entries = std::fs::read_dir(inbox_dir)?;
     let mut files: Vec<_> = entries
         .flatten()
         .filter_map(|entry| {
@@ -183,6 +214,7 @@ fn drain_inbox_dir(inbox_dir: &Path) -> (Vec<PendingOpenFilePayload>, Vec<String
         })
         .collect();
     files.sort_unstable();
+    let found = files.len();
 
     let mut payloads = Vec::new();
     let mut errors = Vec::new();
@@ -193,37 +225,111 @@ fn drain_inbox_dir(inbox_dir: &Path) -> (Vec<PendingOpenFilePayload>, Vec<String
         }
         let _ = std::fs::remove_file(&path);
     }
-    (payloads, errors)
+    Ok((payloads, errors, found))
+}
+
+#[cfg(target_os = "ios")]
+struct SecurityScopedAccess<'a>(&'a NSURL);
+
+#[cfg(target_os = "ios")]
+impl SecurityScopedAccess<'_> {
+    fn start(url: &NSURL) -> Option<SecurityScopedAccess<'_>> {
+        // The retained NSURL outlives the guard, and only a successful start needs a stop.
+        unsafe { url.startAccessingSecurityScopedResource() }.then(|| SecurityScopedAccess(url))
+    }
+}
+
+#[cfg(target_os = "ios")]
+impl Drop for SecurityScopedAccess<'_> {
+    fn drop(&mut self) {
+        unsafe { self.0.stopAccessingSecurityScopedResource() };
+    }
+}
+
+#[cfg(target_os = "ios")]
+fn ios_inbox_directories(app: &tauri::AppHandle, debug: &OpenInDebugLog) -> Vec<PathBuf> {
+    let mut directories = Vec::new();
+    match app.path().document_dir() {
+        Ok(path) => directories.push(path.join("Inbox")),
+        Err(error) => debug.push(format_args!("无法获取 Documents 路径：{error}")),
+    }
+    if let Some(home) = std::env::var_os("HOME") {
+        let inbox = PathBuf::from(home).join("Documents").join("Inbox");
+        if !directories.contains(&inbox) {
+            directories.push(inbox);
+        }
+    }
+    directories
 }
 
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 fn enqueue_opened_urls(app_handle: &tauri::AppHandle, urls: Vec<tauri::Url>) {
     let files = app_handle.state::<PendingOpenFiles>();
     let errors = app_handle.state::<PendingOpenFileErrors>();
+    #[cfg(target_os = "ios")]
+    let debug = app_handle.state::<OpenInDebugLog>();
     let mut ready = false;
     for url in urls {
+        #[cfg(target_os = "ios")]
+        let (parent, name) = {
+            let mut segments = url.path_segments().into_iter().flatten().rev()
+                .filter(|segment| !segment.is_empty());
+            let name = segments.next().unwrap_or("未知文件");
+            let parent = segments.next().unwrap_or("");
+            debug.push(format_args!("收到 URL scheme={} parent={parent:?} file={name:?}", url.scheme()));
+            (parent, name)
+        };
         if url.scheme() != "file" {
             continue;
         }
+        ready = true;
         let Ok(path) = url.to_file_path() else {
+            #[cfg(target_os = "ios")]
+            debug.push(format_args!("无法转换本地路径 parent={parent:?} file={name:?}"));
+            let name = url.path_segments().and_then(|mut parts| parts.next_back()).unwrap_or("未知文件");
+            errors.record([format!("「{name}」无法转换为本地文件路径")]);
             continue;
+        };
+        #[cfg(target_os = "ios")]
+        let nsurl = NSURL::URLWithString(&NSString::from_str(url.as_str()));
+        #[cfg(target_os = "ios")]
+        let _scope = {
+            let access = nsurl.as_deref().and_then(SecurityScopedAccess::start);
+            let result = match (nsurl.is_some(), access.is_some()) {
+                (_, true) => "已授权",
+                (true, false) => "未获得额外授权，尝试直接读取",
+                (false, false) => "NSURL 创建失败，尝试直接读取",
+            };
+            debug.push(format_args!("Security-Scoped {result} file={name:?}"));
+            access
         };
         match read_allowed_file_payload(&path) {
             Ok(payload) => {
+                #[cfg(target_os = "ios")]
+                debug.push(format_args!("读取成功 file={name:?} bytes={}", payload.size_bytes));
                 if let Ok(mut guard) = files.0.lock() {
                     if guard.len() >= MAX_PENDING_OPEN_FILES {
                         guard.remove(0);
                     }
                     guard.push(payload.clone());
-                    if path.ancestors().skip(1).any(|parent| parent.ends_with("Inbox")) {
+                    #[cfg(target_os = "ios")]
+                    let in_inbox = ios_inbox_directories(app_handle, &debug)
+                        .iter()
+                        .any(|inbox| path.starts_with(inbox));
+                    #[cfg(target_os = "macos")]
+                    let in_inbox = path.ancestors().skip(1).any(|parent| parent.ends_with("Inbox"));
+                    if in_inbox {
                         let _ = std::fs::remove_file(&path);
                     }
                 }
                 let _ = app_handle.emit("zsb-open-file", payload);
             }
-            Err(error) => errors.record([named_open_file_error(&path, &error)]),
+            Err(error) => {
+                #[cfg(target_os = "ios")]
+                debug.push(format_args!("读取失败 file={name:?} {error}"));
+                errors.record([named_open_file_error(&path, &error)]);
+            }
         }
-        ready = true;
     }
     if ready {
         if let Some(win) = app_handle.get_webview_window("main") {
@@ -245,10 +351,23 @@ fn take_pending_open_files(
     #[cfg(target_os = "ios")]
     {
         let mut files = files;
-        if let Ok(doc_dir) = app.path().document_dir() {
-            let (payloads, errors) = drain_inbox_dir(&doc_dir.join("Inbox"));
-            files.extend(payloads);
-            app.state::<PendingOpenFileErrors>().record(errors);
+        let debug = app.state::<OpenInDebugLog>();
+        let pending_errors = app.state::<PendingOpenFileErrors>();
+        for inbox in ios_inbox_directories(&app, &debug) {
+            match scan_inbox_dir(&inbox) {
+                Ok((payloads, errors, found)) => {
+                    debug.push(format_args!(
+                        "扫描 Inbox {inbox:?}，发现 {found} 个文件，读取成功 {}，失败 {}",
+                        payloads.len(), errors.len()
+                    ));
+                    for error in &errors {
+                        debug.push(error);
+                    }
+                    files.extend(payloads);
+                    pending_errors.record(errors);
+                }
+                Err(error) => debug.push(format_args!("扫描 Inbox {inbox:?} 失败：{error}")),
+            }
         }
         let mut seen = HashSet::new();
         files.retain(|file| seen.insert((file.name.clone(), file.size_bytes)));
@@ -268,6 +387,11 @@ fn take_pending_open_file_errors(state: tauri::State<'_, PendingOpenFileErrors>)
     } else {
         Vec::new()
     }
+}
+
+#[tauri::command]
+fn get_open_in_debug_log(state: tauri::State<'_, OpenInDebugLog>) -> Vec<String> {
+    state.0.lock().map(|log| log.clone()).unwrap_or_default()
 }
 
 #[cfg(all(not(mobile), target_os = "windows"))]
@@ -927,7 +1051,8 @@ mod open_file_tests {
         for (name, contents) in [
             ("notes.txt", "abc"),
             ("paper.pdf", "%PDF-1.7\n"),
-            ("legacy.doc", "unsupported"),
+            ("legacy.doc", "old document"),
+            ("unsupported.zip", "unsupported"),
             (".DS_Store", "hidden"),
             ("~$draft.txt", "temporary"),
         ] {
@@ -936,19 +1061,21 @@ mod open_file_tests {
         fs::create_dir(inbox.0.join("nested.txt")).unwrap();
 
         let (mut files, errors) = drain_inbox_dir(&inbox.0);
-        assert_eq!(files.len(), 2);
+        assert_eq!(files.len(), 3);
         files.sort_by(|a, b| a.name.cmp(&b.name));
-        assert_eq!(files[0].name, "notes.txt");
-        assert_eq!(files[0].mime, "text/plain");
-        assert_eq!(files[0].base64, "YWJj");
-        assert_eq!(files[1].name, "paper.pdf");
-        assert_eq!(files[1].mime, "application/pdf");
-        assert_eq!(files[1].size_bytes, 9);
+        assert_eq!(files[0].name, "legacy.doc");
+        assert_eq!(files[0].mime, "application/msword");
+        assert_eq!(files[1].name, "notes.txt");
+        assert_eq!(files[1].mime, "text/plain");
+        assert_eq!(files[1].base64, "YWJj");
+        assert_eq!(files[2].name, "paper.pdf");
+        assert_eq!(files[2].mime, "application/pdf");
+        assert_eq!(files[2].size_bytes, 9);
         assert_eq!(
             errors,
-            ["「legacy.doc」暂不支持该文件类型导入，请转为 docx/pdf/txt/图片后重试"]
+            ["「unsupported.zip」暂不支持该文件类型导入，请转为 docx/pdf/txt/图片后重试"]
         );
-        for name in ["notes.txt", "paper.pdf", "legacy.doc"] {
+        for name in ["notes.txt", "paper.pdf", "legacy.doc", "unsupported.zip"] {
             assert!(!inbox.0.join(name).exists(), "{name}");
         }
         for name in [".DS_Store", "~$draft.txt", "nested.txt"] {
@@ -989,6 +1116,21 @@ mod open_file_tests {
         errors.record((0..6).map(|index| index.to_string()));
         errors.record((6..10).map(|index| index.to_string()));
         assert_eq!(*errors.0.lock().unwrap(), ["2", "3", "4", "5", "6", "7", "8", "9"]);
+    }
+
+    #[test]
+    fn timestamps_and_caps_open_in_debug_log() {
+        let log = OpenInDebugLog::default();
+        for index in 0..25 {
+            log.push(index);
+        }
+        let entries = log.0.lock().unwrap();
+        assert_eq!(entries.len(), 20);
+        for (index, entry) in (5..25).zip(entries.iter()) {
+            let (timestamp, message) = entry.strip_prefix('[').unwrap().split_once("] ").unwrap();
+            assert!(timestamp.parse::<u64>().unwrap() > 0);
+            assert_eq!(message, index.to_string());
+        }
     }
 }
 
@@ -1060,9 +1202,11 @@ pub fn run() {
     let builder = ota::register(tauri::Builder::default())
         .manage(PendingOpenFiles::default())
         .manage(PendingOpenFileErrors::default())
+        .manage(OpenInDebugLog::default())
         .invoke_handler(tauri::generate_handler![
             take_pending_open_files,
             take_pending_open_file_errors,
+            get_open_in_debug_log,
             scan_wechat_files,
             pick_wechat_files,
             read_local_import_file,

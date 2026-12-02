@@ -55,6 +55,17 @@ CORE_UTIS = (
 FALLBACK_UTI = "public.data"
 QUERY_SCHEMES = ("weixin", "wechat")
 
+# The Web Bundle OTA is published exclusively by publish-web-ota.yml. If the iOS
+# workflow also uploads (or --clobber replaces) those Release assets, their
+# SHA-256 diverges from ota-dist and the app hides the one-click hot-update
+# button. This is the regression guard for that drift.
+RELEASE_STEP_NAME = "Publish GitHub Release for version tags"
+OTA_OWNER_WORKFLOW = "publish-web-ota.yml"
+OTA_RELEASE_ASSETS = ("ZSB-Studio-web-ota.zip", "ota-manifest.json")
+EXPECTED_RELEASE_ASSETS = '"$IPA" "$CHECKSUM" "$MANIFEST"'
+ASSETS_LINE_RE = re.compile(r"(?m)^\s*ASSETS=\((.*)\)\s*$")
+STEP_BOUNDARY_RE = re.compile(r"(?m)^ {6}- (?:name|uses):")
+
 
 class ConfigError(RuntimeError):
     """Raised when the workflow cannot be parsed far enough to verify it."""
@@ -152,6 +163,18 @@ def declared_utis(entries: Any) -> list[str]:
         if isinstance(declared, (list, tuple)):
             utis.extend(str(item) for item in declared)
     return utis
+
+
+def step_block(text: str, name: str) -> str | None:
+    """Return one workflow step, from its ``- name:`` line to the next step."""
+    marker = f"- name: {name}"
+    start = text.find(marker)
+    if start < 0:
+        return None
+    tail = text[start + len(marker) :]
+    match = STEP_BOUNDARY_RE.search(tail)
+    end = start + len(marker) + (match.start() if match else len(tail))
+    return text[start:end]
 
 
 class Report:
@@ -268,6 +291,28 @@ def verify(workflow_path: Path) -> int:
         f"runs-on kept as {EXPECTED_RUNNER}",
         f"found {runners!r}",
     )
+
+    release_step = step_block(text, RELEASE_STEP_NAME)
+    report.check(
+        release_step is not None,
+        f"release step found ({RELEASE_STEP_NAME})",
+        "step is missing from the workflow",
+    )
+    if release_step is not None:
+        leaked = [asset for asset in OTA_RELEASE_ASSETS if asset in release_step]
+        report.check(
+            not leaked,
+            f"release upload leaves Web OTA assets to {OTA_OWNER_WORKFLOW}",
+            f"forbidden Release asset(s) {leaked!r} must not be uploaded here",
+        )
+
+        assets_match = ASSETS_LINE_RE.search(release_step)
+        assets_value = assets_match.group(1).strip() if assets_match else "<missing>"
+        report.check(
+            assets_value == EXPECTED_RELEASE_ASSETS,
+            "release ASSETS are exactly IPA + checksum + update-manifest",
+            f"expected {EXPECTED_RELEASE_ASSETS}, found {assets_value}",
+        )
 
     return report.render()
 
