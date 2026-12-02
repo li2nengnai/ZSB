@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "version": "0.8.6",
-  "tag": "v0.8.6",
+  "version": "0.8.7",
+  "tag": "v0.8.7",
   "min_native_version": "0.8.0",
   "bundle_filename": "ZSB-Studio-web-ota.zip",
-  "bundle_sha256": "08c2ac15f8e3f85440cf3f8a9e0d222334f9d087d6d59df9fb24af1e1e46d592",
-  "bundle_size_bytes": 1648544,
-  "download_url": "https://github.com/li2nengnai/ZSB/releases/download/v0.8.6/ZSB-Studio-web-ota.zip",
-  "built_at": "2026-12-02T05:01:10Z"
+  "bundle_sha256": "193463bf91fede9b6edd437d7b386da5b1da8c47dafd39378fd481188215a6c6",
+  "bundle_size_bytes": 1651014,
+  "download_url": "https://github.com/li2nengnai/ZSB/releases/download/v0.8.7/ZSB-Studio-web-ota.zip",
+  "built_at": "2026-12-02T07:21:47Z"
 }
