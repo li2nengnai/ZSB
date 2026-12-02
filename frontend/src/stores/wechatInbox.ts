@@ -3,16 +3,25 @@ import type { PendingOpenFilePayload } from "@/lib/wechatImport/types";
 
 interface WechatInboxState {
   pendingFiles: PendingOpenFilePayload[];
+  pendingErrors: string[];
   enqueueFiles: (files: PendingOpenFilePayload[]) => void;
+  enqueueErrors: (errors: string[]) => void;
   shiftFile: () => PendingOpenFilePayload | undefined;
+  shiftAllErrors: () => string[];
   clearPending: () => void;
 }
 
 export const useWechatInboxStore = create<WechatInboxState>((set, get) => ({
   pendingFiles: [],
+  pendingErrors: [],
   enqueueFiles: (files) => {
     if (!files.length) return;
     set((s) => ({ pendingFiles: [...s.pendingFiles, ...files].slice(-12) }));
+  },
+  enqueueErrors: (errors) => {
+    const clean = errors.map((e) => e.trim()).filter(Boolean);
+    if (!clean.length) return;
+    set((s) => ({ pendingErrors: [...s.pendingErrors, ...clean].slice(-8) }));
   },
   shiftFile: () => {
     const cur = get().pendingFiles;
@@ -21,5 +30,11 @@ export const useWechatInboxStore = create<WechatInboxState>((set, get) => ({
     set({ pendingFiles: rest });
     return head;
   },
-  clearPending: () => set({ pendingFiles: [] }),
+  shiftAllErrors: () => {
+    const cur = get().pendingErrors;
+    if (!cur.length) return [];
+    set({ pendingErrors: [] });
+    return cur;
+  },
+  clearPending: () => set({ pendingFiles: [], pendingErrors: [] }),
 }));

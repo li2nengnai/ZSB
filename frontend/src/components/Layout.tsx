@@ -35,7 +35,11 @@ import { SpatialUniverse3D } from "@/components/SpatialUniverse3D";
 import { checkForAppUpdate } from "@/lib/appUpdater";
 import { APP_TAG, APP_VERSION } from "@/lib/appVersion";
 import { getOtaStatus } from "@/lib/otaUpdater";
-import { hasTauriBridge, takePendingOpenFiles } from "@/lib/tauriWechatBridge";
+import {
+  hasTauriBridge,
+  takePendingOpenFileErrors,
+  takePendingOpenFiles,
+} from "@/lib/tauriWechatBridge";
 import type { PendingOpenFilePayload } from "@/lib/wechatImport/types";
 import { usePomodoroStore } from "@/stores/pomodoro";
 import { useSpatialStore } from "@/stores/spatial";
@@ -49,7 +53,7 @@ const DROP_ALLOWED_EXTS = new Set([
 
 async function fileToPendingPayload(file: File): Promise<PendingOpenFilePayload | null> {
   const ext = file.name.toLowerCase().split(".").pop() ?? "";
-  if (!DROP_ALLOWED_EXTS.has(ext) || file.size === 0 || file.size > 15 * 1024 * 1024) {
+  if (!DROP_ALLOWED_EXTS.has(ext) || file.size === 0 || file.size > 30 * 1024 * 1024) {
     return null;
   }
   const buf = new Uint8Array(await file.arrayBuffer());
@@ -92,6 +96,7 @@ export function Layout() {
   const { state, loaded, backendOnline, loadWorkspace, setLastRoute } = useWorkspaceStore();
   const { briefingOpen, toggleBriefing, setBriefingOpen, setFocusedNodeId } = useSpatialStore();
   const enqueueWechatFiles = useWechatInboxStore((s) => s.enqueueFiles);
+  const enqueueWechatErrors = useWechatInboxStore((s) => s.enqueueErrors);
   const {
     running: pomoRunning,
     remainingSec: pomoRemaining,
@@ -150,27 +155,43 @@ export function Layout() {
   useEffect(() => {
     if (!hasTauriBridge()) return;
     let disposed = false;
+    let delayedTimer: number | null = null;
     const drainPending = async () => {
-      const files = await takePendingOpenFiles();
-      if (disposed || !files.length) return;
-      enqueueWechatFiles(files);
-      navigate("/import-export?tab=wechat");
+      const [files, errors] = await Promise.all([
+        takePendingOpenFiles(),
+        takePendingOpenFileErrors(),
+      ]);
+      if (disposed) return;
+      if (files.length > 0) enqueueWechatFiles(files);
+      if (errors.length > 0) enqueueWechatErrors(errors);
+      if (files.length > 0 || errors.length > 0) {
+        navigate("/import-export?tab=wechat");
+      }
     };
-    void drainPending();
-    const onReady = () => void drainPending();
+    const scheduleDrain = () => {
+      void drainPending();
+      if (delayedTimer !== null) window.clearTimeout(delayedTimer);
+      delayedTimer = window.setTimeout(() => {
+        delayedTimer = null;
+        if (!disposed) void drainPending();
+      }, 450);
+    };
+    scheduleDrain();
+    const onReady = () => scheduleDrain();
     const onVisibility = () => {
-      if (!document.hidden) void drainPending();
+      if (!document.hidden) scheduleDrain();
     };
     window.addEventListener("zsb-open-file-ready", onReady);
     window.addEventListener("focus", onReady);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
       disposed = true;
+      if (delayedTimer !== null) window.clearTimeout(delayedTimer);
       window.removeEventListener("zsb-open-file-ready", onReady);
       window.removeEventListener("focus", onReady);
       document.removeEventListener("visibilitychange", onVisibility);
     };
-  }, [enqueueWechatFiles, navigate]);
+  }, [enqueueWechatErrors, enqueueWechatFiles, navigate]);
 
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState("");

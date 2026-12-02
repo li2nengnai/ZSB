@@ -68,11 +68,11 @@ def validate_workflow(errors: list[str]) -> None:
         errors.append(f"{WORKFLOW_REL}: contains a literal tab; YAML indentation must use spaces")
 
     required = [
-        "macos-latest",
+        "macos-15-intel",
         "workflow_dispatch",
         "version_tag",
         "v*.*.*",
-        "runs-on: macos-latest",
+        "runs-on: macos-15-intel",
         "permissions:",
         "contents: write",
         "actions/checkout@v4",
@@ -173,9 +173,12 @@ def validate_ios_document_types(errors: list[str]) -> None:
             f"{', '.join(repr(t) for t in missing_utis)}"
         )
 
-    for flag in ("LSSupportsOpeningDocumentsInPlace", "UIFileSharingEnabled"):
-        if not re.search(rf'"{flag}"\s*\]\s*=\s*True', text):
-            errors.append(f"{WORKFLOW_REL}: {flag} must be enabled with True")
+    if not re.search(r'"LSSupportsOpeningDocumentsInPlace"\s*\]\s*=\s*False', text):
+        errors.append(
+            f"{WORKFLOW_REL}: LSSupportsOpeningDocumentsInPlace must be False so iOS copies files into Documents/Inbox"
+        )
+    if not re.search(r'"UIFileSharingEnabled"\s*\]\s*=\s*True', text):
+        errors.append(f"{WORKFLOW_REL}: UIFileSharingEnabled must be enabled with True")
 
     expected = len(DOCUMENT_TYPE_UTIS)
     alternate_ranks = len(re.findall(r'"LSHandlerRank"\s*:\s*"Alternate"', text))

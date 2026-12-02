@@ -1,0 +1,284 @@
+#!/usr/bin/env python3
+"""Static verifier for the iOS "WeChat -> ZSB Studio" file-open configuration.
+
+The unsigned-IPA workflow patches the generated ``Info.plist`` with an inline
+Python heredoc.  This script extracts that heredoc and parses it with
+:mod:`ast` -- the CI snippet is never executed -- then asserts the contract
+that makes WeChat / Files "open in other app" hand-off actually work:
+
+* ``LSSupportsOpeningDocumentsInPlace`` is ``False``: iOS must copy the file
+  into ``Documents/Inbox/`` inside the ZSB sandbox.  With ``True`` iOS hands
+  over a security-scoped URL that lives in WeChat's container and ZSB gets
+  permission-denied on read.
+* ``UIFileSharingEnabled`` is ``True`` so the Files app can see the sandbox.
+* ``CFBundleDocumentTypes`` declares every core textbook / document UTI, plus
+  ``public.data`` as the last-resort fallback.
+* the build job still runs on ``macos-15-intel``.
+
+Usage:
+    python scripts/verify_ios_open_in_config.py
+    python scripts/verify_ios_open_in_config.py path/to/build-ios-ipa.yml
+
+Exit status is 0 only when every check passes.
+"""
+
+from __future__ import annotations
+
+import ast
+import re
+import sys
+import textwrap
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_WORKFLOW = ROOT / ".github/workflows/build-ios-ipa.yml"
+
+PY_HEREDOC_RE = re.compile(r"<<-?\s*'([A-Za-z_][A-Za-z0-9_]*)'")
+RUNS_ON_RE = re.compile(r"^\s*runs-on:\s*(\S+)\s*$", re.MULTILINE)
+
+EXPECTED_RUNNER = "macos-15-intel"
+
+# UTIs that must resolve to ZSB Studio from WeChat's "open in other app" sheet.
+CORE_UTIS = (
+    "com.adobe.pdf",
+    "org.openxmlformats.wordprocessingml.document",
+    "public.plain-text",
+    "net.daringfireball.markdown",
+    "public.json",
+    "org.openxmlformats.spreadsheetml.sheet",
+    "public.comma-separated-values-text",
+    "public.html",
+    "public.image",
+)
+
+FALLBACK_UTI = "public.data"
+QUERY_SCHEMES = ("weixin", "wechat")
+
+
+class ConfigError(RuntimeError):
+    """Raised when the workflow cannot be parsed far enough to verify it."""
+
+
+def read_workflow(path: Path) -> str:
+    if not path.is_file():
+        raise ConfigError(f"workflow file is missing: {path}")
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise ConfigError(f"cannot read workflow as UTF-8: {path} ({exc})") from exc
+
+
+def iter_heredocs(text: str) -> list[tuple[str, str]]:
+    """Return ``(command line, dedented body)`` for every python heredoc."""
+    lines = text.splitlines()
+    blocks: list[tuple[str, str]] = []
+    for index, line in enumerate(lines):
+        if "python3" not in line:
+            continue
+        match = PY_HEREDOC_RE.search(line)
+        if match is None:
+            continue
+        marker = match.group(1)
+        body: list[str] = []
+        for candidate in lines[index + 1 :]:
+            if candidate.strip() == marker:
+                blocks.append((line.strip(), textwrap.dedent("\n".join(body))))
+                break
+            body.append(candidate)
+        else:
+            raise ConfigError(f"unterminated heredoc <<'{marker}' in the workflow")
+    return blocks
+
+
+def extract_plist_heredoc(text: str) -> str:
+    """Return the body of the ``python3 - <Info.plist> <<'PY'`` heredoc."""
+    blocks = iter_heredocs(text)
+    for command, body in blocks:
+        if "Info.plist" in command:
+            return body
+    for _command, body in blocks:
+        if "CFBundleDocumentTypes" in body:
+            return body
+    raise ConfigError(
+        "no Info.plist patch heredoc found in the workflow "
+        f"(saw {len(blocks)} python heredoc(s), none touching Info.plist)"
+    )
+
+
+def plist_assignments(source: str) -> dict[str, Any]:
+    """Collect literal ``data["Key"] = <literal>`` assignments from the snippet."""
+    try:
+        tree = ast.parse(source, filename="<Info.plist patch>")
+    except SyntaxError:
+        # The snippet is a flat run of imports/assignments, so continuation lines
+        # inside "(" / "[" do not depend on indentation: retry with every line
+        # left-stripped to survive YAML indentation drift.
+        flat = "\n".join(line.lstrip() for line in source.splitlines())
+        try:
+            tree = ast.parse(flat, filename="<Info.plist patch>")
+        except SyntaxError as exc:
+            raise ConfigError(f"the Info.plist patch is not valid Python: {exc}") from exc
+
+    assignments: dict[str, Any] = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Assign) or len(node.targets) != 1:
+            continue
+        target = node.targets[0]
+        if not (
+            isinstance(target, ast.Subscript)
+            and isinstance(target.value, ast.Name)
+            and target.value.id == "data"
+        ):
+            continue
+        try:
+            key = ast.literal_eval(target.slice)
+            value = ast.literal_eval(node.value)
+        except (ValueError, TypeError, SyntaxError):
+            continue  # computed values (e.g. the ATS dict) are not literal
+        if isinstance(key, str):
+            assignments[key] = value
+    return assignments
+
+
+def declared_utis(entries: Any) -> list[str]:
+    utis: list[str] = []
+    if not isinstance(entries, list):
+        return utis
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        declared = entry.get("LSItemContentTypes")
+        if isinstance(declared, (list, tuple)):
+            utis.extend(str(item) for item in declared)
+    return utis
+
+
+class Report:
+    def __init__(self) -> None:
+        self.results: list[tuple[bool, str, str]] = []
+
+    def check(self, ok: bool, label: str, detail: str = "") -> None:
+        self.results.append((ok, label, detail))
+
+    def render(self) -> int:
+        print("=== iOS Info.plist / WeChat open-in-other-app verification ===")
+        width = max(len(label) for _, label, _ in self.results)
+        failed = 0
+        for ok, label, detail in self.results:
+            status = "PASS" if ok else "FAIL"
+            if not ok:
+                failed += 1
+            dots = "." * (width - len(label) + 3)
+            print(f"[{status}] {label} {dots} {'ok' if ok else detail}")
+        total = len(self.results)
+        print("-" * 68)
+        if failed:
+            print(f"RESULT: FAIL - {failed}/{total} check(s) failed")
+            return 1
+        print(f"RESULT: PASS - {total}/{total} checks passed")
+        return 0
+
+
+def verify(workflow_path: Path) -> int:
+    report = Report()
+    try:
+        text = read_workflow(workflow_path)
+        snippet = extract_plist_heredoc(text)
+        data = plist_assignments(snippet)
+    except ConfigError as exc:
+        print(f"ERROR: {exc}", file=sys.stderr)
+        print("RESULT: FAIL - configuration could not be verified")
+        return 2
+
+    try:
+        display = workflow_path.relative_to(ROOT)
+    except ValueError:
+        display = workflow_path
+    print(f"workflow : {display}")
+    print(f"heredoc  : {len(snippet.splitlines())} line(s) of Python")
+    print()
+
+    report.check(True, "Info.plist patch block found", "")
+
+    in_place = data.get("LSSupportsOpeningDocumentsInPlace", "<missing>")
+    report.check(
+        in_place is False,
+        "LSSupportsOpeningDocumentsInPlace is False (sandbox copy)",
+        f"expected False, found {in_place!r}",
+    )
+
+    file_sharing = data.get("UIFileSharingEnabled", "<missing>")
+    report.check(
+        file_sharing is True,
+        "UIFileSharingEnabled is True (Files app access)",
+        f"expected True, found {file_sharing!r}",
+    )
+
+    schemes = data.get("LSApplicationQueriesSchemes")
+    have_schemes = set(schemes) if isinstance(schemes, (list, tuple)) else set()
+    missing_schemes = [scheme for scheme in QUERY_SCHEMES if scheme not in have_schemes]
+    report.check(
+        not missing_schemes,
+        "LSApplicationQueriesSchemes keeps weixin / wechat",
+        f"missing {missing_schemes!r}, found {schemes!r}",
+    )
+
+    entries = data.get("CFBundleDocumentTypes")
+    is_list = isinstance(entries, list) and bool(entries)
+    report.check(
+        is_list,
+        "CFBundleDocumentTypes is a non-empty list",
+        f"found {type(entries).__name__}",
+    )
+    if not is_list:
+        return report.render()
+
+    for entry in entries:
+        if not isinstance(entry, dict):
+            report.check(False, "CFBundleDocumentTypes entry is a mapping", repr(entry))
+            return report.render()
+
+    utis = declared_utis(entries)
+    missing_utis = [uti for uti in CORE_UTIS if uti not in utis]
+    report.check(
+        not missing_utis,
+        f"all {len(CORE_UTIS)} core document UTIs declared",
+        f"missing {missing_utis!r}",
+    )
+
+    ranks = [entry.get("LSHandlerRank") for entry in entries]
+    bad_ranks = sorted({str(rank) for rank in ranks if rank != "Alternate"})
+    report.check(
+        not bad_ranks,
+        "every document type uses LSHandlerRank=Alternate",
+        f"offending ranks {bad_ranks!r}",
+    )
+
+    last = entries[-1] if isinstance(entries[-1], dict) else {}
+    report.check(
+        FALLBACK_UTI in declared_utis([last]),
+        f"{FALLBACK_UTI} fallback declared last",
+        f"last entry declares {declared_utis([last])!r}",
+    )
+
+    runners = [value.strip() for value in RUNS_ON_RE.findall(text)]
+    report.check(
+        EXPECTED_RUNNER in runners and all(value == EXPECTED_RUNNER for value in runners),
+        f"runs-on kept as {EXPECTED_RUNNER}",
+        f"found {runners!r}",
+    )
+
+    return report.render()
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) > 1 and argv[1] in {"-h", "--help"}:
+        print("Usage: python scripts/verify_ios_open_in_config.py [workflow.yml]")
+        return 0
+    workflow_path = Path(argv[1]).expanduser() if len(argv) > 1 else DEFAULT_WORKFLOW
+    return verify(workflow_path.resolve())
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))

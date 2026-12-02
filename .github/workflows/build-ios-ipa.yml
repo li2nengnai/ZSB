@@ -210,9 +210,12 @@ jobs:
           data["NSLocalNetworkUsageDescription"] = (
               "ZSB Studio 需要访问本地局域网，用于与同一 Wi-Fi 下的电脑端同步备考进度与题库数据。"
           )
-          data["LSSupportsOpeningDocumentsInPlace"] = True
+          data["LSSupportsOpeningDocumentsInPlace"] = False
           data["UIFileSharingEnabled"] = True
           data["LSApplicationQueriesSchemes"] = ["weixin", "wechat"]
+          # LSSupportsOpeningDocumentsInPlace=False makes iOS copy files opened from
+          # WeChat / Files ("Open in other app") into Documents/Inbox/ of the ZSB sandbox
+          # instead of handing over a security-scoped URL into a foreign container.
           data["CFBundleDocumentTypes"] = [
               {
                   "CFBundleTypeName": "PDF Document",
@@ -248,6 +251,31 @@ jobs:
                   "CFBundleTypeName": "Image",
                   "LSHandlerRank": "Alternate",
                   "LSItemContentTypes": ["public.image"],
+              },
+              {
+                  "CFBundleTypeName": "Text Document",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["public.text"],
+              },
+              {
+                  "CFBundleTypeName": "CSV Spreadsheet",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["public.comma-separated-values-text"],
+              },
+              {
+                  "CFBundleTypeName": "HTML Document",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["public.html"],
+              },
+              {
+                  "CFBundleTypeName": "Word DOC Document",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["com.microsoft.word.doc"],
+              },
+              {
+                  "CFBundleTypeName": "Generic File",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["public.data"],
               },
           ]
           p.write_bytes(plistlib.dumps(data, fmt=plistlib.FMT_BINARY))

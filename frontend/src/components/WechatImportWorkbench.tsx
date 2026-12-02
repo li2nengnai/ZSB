@@ -121,8 +121,10 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
   const qc = useQueryClient();
   const triggerPulse = useSpatialStore((s) => s.triggerPulse);
   const pendingFiles = useWechatInboxStore((s) => s.pendingFiles);
+  const pendingErrors = useWechatInboxStore((s) => s.pendingErrors);
   const enqueuePendingFiles = useWechatInboxStore((s) => s.enqueueFiles);
   const shiftPendingFile = useWechatInboxStore((s) => s.shiftFile);
+  const shiftAllPendingErrors = useWechatInboxStore((s) => s.shiftAllErrors);
 
   const isIosRuntime = isIosTauriRuntime();
   const canScanPcWechat = hasTauriBridge() && !isIosRuntime;
@@ -217,6 +219,16 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
     },
     [applyDraft, onImportSuccess, qc, subjectOverride, triggerPulse]
   );
+
+  // 自动消费原生层上报的微信文件读取/格式错误，避免无反馈
+  useEffect(() => {
+    if (pendingErrors.length === 0) return;
+    const errs = shiftAllPendingErrors();
+    if (errs.length > 0) {
+      setTab("file");
+      setErrorMsg(errs.join("；"));
+    }
+  }, [pendingErrors.length, shiftAllPendingErrors]);
 
   // 自动消费 iOS 微信「用其他应用打开」或多选送入的文件队列（不覆盖当前正在审校的草稿）
   useEffect(() => {

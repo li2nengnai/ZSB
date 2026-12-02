@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
-#[cfg(not(mobile))]
+#[cfg(any(not(mobile), target_os = "ios"))]
 use std::collections::HashSet;
 #[cfg(not(mobile))]
 use std::net::{SocketAddr, TcpStream};
@@ -27,7 +27,9 @@ mod ota;
 const BACKEND_ADDR: &str = "127.0.0.1:8000";
 #[cfg(target_os = "windows")]
 const CREATE_NO_WINDOW: u32 = 0x08000000;
-const MAX_IMPORT_FILE_BYTES: u64 = 15 * 1024 * 1024;
+const MAX_IMPORT_FILE_BYTES: u64 = 30 * 1024 * 1024;
+#[cfg(any(target_os = "macos", target_os = "ios", test))]
+const MAX_PENDING_OPEN_FILES: usize = 12;
 #[cfg(not(mobile))]
 const MAX_IMPORT_BATCH_FILES: usize = 20;
 const ALLOWED_EXTS: &[&str] = &[
@@ -63,6 +65,20 @@ struct DesktopWechatRootInfo {
 
 #[derive(Default)]
 struct PendingOpenFiles(Mutex<Vec<PendingOpenFilePayload>>);
+
+#[derive(Default)]
+struct PendingOpenFileErrors(Mutex<Vec<String>>);
+
+#[cfg(any(target_os = "macos", target_os = "ios", test))]
+impl PendingOpenFileErrors {
+    fn record(&self, errors: impl IntoIterator<Item = String>) {
+        if let Ok(mut pending) = self.0.lock() {
+            pending.extend(errors);
+            let overflow = pending.len().saturating_sub(8);
+            pending.drain(..overflow);
+        }
+    }
+}
 
 fn encode_base64(input: &[u8]) -> String {
     const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -116,7 +132,8 @@ fn mime_for_ext(ext: &str) -> &'static str {
 }
 
 fn read_allowed_file_payload(path: &Path) -> Result<PendingOpenFilePayload, String> {
-    let ext = normalized_ext(path).ok_or_else(|| "不支持该文件类型导入".to_string())?;
+    let ext = normalized_ext(path)
+        .ok_or_else(|| "暂不支持该文件类型导入，请转为 docx/pdf/txt/图片后重试".to_string())?;
     let meta = std::fs::metadata(path).map_err(|e| format!("无法读取文件信息: {e}"))?;
     if !meta.is_file() {
         return Err("目标路径不是文件".to_string());
@@ -125,7 +142,7 @@ fn read_allowed_file_payload(path: &Path) -> Result<PendingOpenFilePayload, Stri
         return Err("文件内容为空".to_string());
     }
     if meta.len() > MAX_IMPORT_FILE_BYTES {
-        return Err("单文件超过 15MB 上限，请拆分后导入".to_string());
+        return Err("单文件超过 30MB 上限，请拆分后导入".to_string());
     }
     let bytes = std::fs::read(path).map_err(|e| format!("读取文件失败: {e}"))?;
     let name = path
@@ -142,32 +159,110 @@ fn read_allowed_file_payload(path: &Path) -> Result<PendingOpenFilePayload, Stri
     })
 }
 
+#[cfg(any(target_os = "macos", target_os = "ios", test))]
+fn named_open_file_error(path: &Path, error: &str) -> String {
+    let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
+    format!("「{name}」{error}")
+}
+
+#[cfg(any(target_os = "ios", test))]
+fn drain_inbox_dir(inbox_dir: &Path) -> (Vec<PendingOpenFilePayload>, Vec<String>) {
+    let Ok(entries) = std::fs::read_dir(inbox_dir) else {
+        return (Vec::new(), Vec::new());
+    };
+    let mut files: Vec<_> = entries
+        .flatten()
+        .filter_map(|entry| {
+            let name = entry.file_name();
+            let name = name.to_string_lossy();
+            if name.starts_with('.') || name.starts_with("~$") {
+                return None;
+            }
+            let metadata = entry.metadata().ok()?;
+            metadata.is_file().then(|| (metadata.modified().ok(), entry.path()))
+        })
+        .collect();
+    files.sort_unstable();
+
+    let mut payloads = Vec::new();
+    let mut errors = Vec::new();
+    for (_, path) in files.into_iter().take(MAX_PENDING_OPEN_FILES) {
+        match read_allowed_file_payload(&path) {
+            Ok(payload) => payloads.push(payload),
+            Err(error) => errors.push(named_open_file_error(&path, &error)),
+        }
+        let _ = std::fs::remove_file(&path);
+    }
+    (payloads, errors)
+}
+
 #[cfg(any(target_os = "macos", target_os = "ios"))]
 fn enqueue_opened_urls(app_handle: &tauri::AppHandle, urls: Vec<tauri::Url>) {
-    let state = app_handle.state::<PendingOpenFiles>();
+    let files = app_handle.state::<PendingOpenFiles>();
+    let errors = app_handle.state::<PendingOpenFileErrors>();
+    let mut ready = false;
     for url in urls {
         if url.scheme() != "file" {
             continue;
         }
-        if let Ok(path) = url.to_file_path() {
-            if let Ok(payload) = read_allowed_file_payload(&path) {
-                if let Ok(mut guard) = state.0.lock() {
-                    if guard.len() >= 12 {
+        let Ok(path) = url.to_file_path() else {
+            continue;
+        };
+        match read_allowed_file_payload(&path) {
+            Ok(payload) => {
+                if let Ok(mut guard) = files.0.lock() {
+                    if guard.len() >= MAX_PENDING_OPEN_FILES {
                         guard.remove(0);
                     }
                     guard.push(payload.clone());
+                    if path.ancestors().skip(1).any(|parent| parent.ends_with("Inbox")) {
+                        let _ = std::fs::remove_file(&path);
+                    }
                 }
                 let _ = app_handle.emit("zsb-open-file", payload);
-                if let Some(win) = app_handle.get_webview_window("main") {
-                    let _ = win.eval("window.dispatchEvent(new CustomEvent('zsb-open-file-ready'));");
-                }
             }
+            Err(error) => errors.record([named_open_file_error(&path, &error)]),
+        }
+        ready = true;
+    }
+    if ready {
+        if let Some(win) = app_handle.get_webview_window("main") {
+            let _ = win.eval("window.dispatchEvent(new CustomEvent('zsb-open-file-ready'));");
         }
     }
 }
 
 #[tauri::command]
-fn take_pending_open_files(state: tauri::State<'_, PendingOpenFiles>) -> Vec<PendingOpenFilePayload> {
+fn take_pending_open_files(
+    app: tauri::AppHandle,
+    state: tauri::State<'_, PendingOpenFiles>,
+) -> Vec<PendingOpenFilePayload> {
+    let files = state
+        .0
+        .lock()
+        .map(|mut guard| std::mem::take(&mut *guard))
+        .unwrap_or_default();
+    #[cfg(target_os = "ios")]
+    {
+        let mut files = files;
+        if let Ok(doc_dir) = app.path().document_dir() {
+            let (payloads, errors) = drain_inbox_dir(&doc_dir.join("Inbox"));
+            files.extend(payloads);
+            app.state::<PendingOpenFileErrors>().record(errors);
+        }
+        let mut seen = HashSet::new();
+        files.retain(|file| seen.insert((file.name.clone(), file.size_bytes)));
+        files
+    }
+    #[cfg(not(target_os = "ios"))]
+    {
+        let _ = app;
+        files
+    }
+}
+
+#[tauri::command]
+fn take_pending_open_file_errors(state: tauri::State<'_, PendingOpenFileErrors>) -> Vec<String> {
     if let Ok(mut guard) = state.0.lock() {
         std::mem::take(&mut *guard)
     } else {
@@ -798,6 +893,105 @@ async fn desktop_ai_http_request(req: DesktopAiHttpRequest) -> Result<DesktopAiH
     Err("移动端请直接使用前端 fetch 请求".into())
 }
 
+#[cfg(test)]
+mod open_file_tests {
+    use super::*;
+    use std::fs;
+    use std::io::Write;
+    use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+    struct TestInbox(PathBuf);
+
+    impl TestInbox {
+        fn new() -> Self {
+            let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap();
+            let path = std::env::temp_dir().join(format!(
+                "zsb-open-files-{}-{}",
+                std::process::id(),
+                stamp.as_nanos()
+            ));
+            fs::create_dir(&path).unwrap();
+            Self(path)
+        }
+    }
+
+    impl Drop for TestInbox {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+
+    #[test]
+    fn drains_supported_files_and_reports_unsupported_files() {
+        let inbox = TestInbox::new();
+        for (name, contents) in [
+            ("notes.txt", "abc"),
+            ("paper.pdf", "%PDF-1.7\n"),
+            ("legacy.doc", "unsupported"),
+            (".DS_Store", "hidden"),
+            ("~$draft.txt", "temporary"),
+        ] {
+            fs::write(inbox.0.join(name), contents).unwrap();
+        }
+        fs::create_dir(inbox.0.join("nested.txt")).unwrap();
+
+        let (mut files, errors) = drain_inbox_dir(&inbox.0);
+        assert_eq!(files.len(), 2);
+        files.sort_by(|a, b| a.name.cmp(&b.name));
+        assert_eq!(files[0].name, "notes.txt");
+        assert_eq!(files[0].mime, "text/plain");
+        assert_eq!(files[0].base64, "YWJj");
+        assert_eq!(files[1].name, "paper.pdf");
+        assert_eq!(files[1].mime, "application/pdf");
+        assert_eq!(files[1].size_bytes, 9);
+        assert_eq!(
+            errors,
+            ["「legacy.doc」暂不支持该文件类型导入，请转为 docx/pdf/txt/图片后重试"]
+        );
+        for name in ["notes.txt", "paper.pdf", "legacy.doc"] {
+            assert!(!inbox.0.join(name).exists(), "{name}");
+        }
+        for name in [".DS_Store", "~$draft.txt", "nested.txt"] {
+            assert!(inbox.0.join(name).exists(), "{name}");
+        }
+        for path in [&inbox.0, &inbox.0.join("missing"), &inbox.0.join(".DS_Store")] {
+            let (files, errors) = drain_inbox_dir(path);
+            assert!(files.is_empty() && errors.is_empty());
+        }
+    }
+
+    #[test]
+    fn drains_at_most_twelve_files_oldest_first() {
+        let inbox = TestInbox::new();
+        let now = SystemTime::now();
+        for index in 0..13 {
+            let path = inbox.0.join(format!("{index:02}.txt"));
+            let mut file = fs::File::create(path).unwrap();
+            file.write_all(b"file").unwrap();
+            file.set_modified(now - Duration::from_secs(index)).unwrap();
+        }
+
+        let (files, errors) = drain_inbox_dir(&inbox.0);
+        assert!(errors.is_empty());
+        let names: Vec<_> = files.into_iter().map(|file| file.name).collect();
+        let expected: Vec<_> = (1..=12).rev().map(|index| format!("{index:02}.txt")).collect();
+        assert_eq!(names, expected);
+        assert!(inbox.0.join("00.txt").is_file());
+        let (files, errors) = drain_inbox_dir(&inbox.0);
+        assert!(errors.is_empty());
+        assert_eq!(files.len(), 1);
+        assert_eq!(files[0].name, "00.txt");
+    }
+
+    #[test]
+    fn retains_only_the_eight_most_recent_errors() {
+        let errors = PendingOpenFileErrors::default();
+        errors.record((0..6).map(|index| index.to_string()));
+        errors.record((6..10).map(|index| index.to_string()));
+        assert_eq!(*errors.0.lock().unwrap(), ["2", "3", "4", "5", "6", "7", "8", "9"]);
+    }
+}
+
 #[cfg(all(test, not(mobile)))]
 mod ai_bridge_tests {
     use super::*;
@@ -865,8 +1059,10 @@ mod ai_bridge_tests {
 pub fn run() {
     let builder = ota::register(tauri::Builder::default())
         .manage(PendingOpenFiles::default())
+        .manage(PendingOpenFileErrors::default())
         .invoke_handler(tauri::generate_handler![
             take_pending_open_files,
+            take_pending_open_file_errors,
             scan_wechat_files,
             pick_wechat_files,
             read_local_import_file,
