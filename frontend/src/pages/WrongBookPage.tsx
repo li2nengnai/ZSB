@@ -74,7 +74,7 @@ function CrystalHeatTile({
         type="button"
         onClick={() => subjectId && onJumpGraph(subjectId)}
         title="点击跃迁至 3D 知识图谱对应学科"
-        className="w-full text-left rounded-[8px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/65 hover:border-[var(--zsb-border-strong)] p-3 transition hover:-translate-y-0.5 relative overflow-hidden"
+        className="w-full text-left rounded-[1px] border border-[var(--zsb-border)] bg-transparent hover:border-[var(--zsb-border-strong)] p-3 transition relative overflow-hidden"
       >
         <span
           className="absolute inset-y-0 left-0 w-[3px]"
@@ -272,7 +272,7 @@ export function WrongBookPage() {
               <button
                 type="button"
                 onClick={() => setSubjectId(undefined)}
-                className={`px-2.5 py-1 rounded-[6px] border transition ${
+                className={`px-2.5 py-1 rounded-[1px] border transition ${
                   subjectId === undefined
                     ? "bg-[var(--zsb-coral-soft)] border-[var(--zsb-coral)]/55 text-[var(--zsb-ink)] font-semibold"
                     : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
@@ -285,7 +285,7 @@ export function WrongBookPage() {
                   key={s.id}
                   type="button"
                   onClick={() => setSubjectId(s.id)}
-                  className={`px-2.5 py-1 rounded-[6px] border transition ${
+                  className={`px-2.5 py-1 rounded-[1px] border transition ${
                     subjectId === s.id
                       ? "bg-[var(--zsb-coral-soft)] border-[var(--zsb-coral)]/55 text-[var(--zsb-ink)] font-semibold"
                       : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
@@ -578,7 +578,7 @@ export function WrongBookPage() {
                     <SafeMarkdown content={item.question.stem_md} className="text-sm md:text-[15px]" />
                   </div>
 
-                  <div className="ml-1 rounded-[8px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 p-3.5 text-[12.5px] space-y-1.5">
+                  <div className="ml-1 rounded-[1px] border border-dashed border-[var(--zsb-border-strong)] bg-transparent p-3.5 text-[12.5px] space-y-1.5">
                     <div className="text-[var(--zsb-accent)] font-bold">
                       标准答案：{formatAnswerBrief(item.question.answer_json)}
                     </div>

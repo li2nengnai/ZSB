@@ -267,6 +267,32 @@
       "annotations_json": [],
       "confusable_pairs_json": [],
       "mnemonic_text": ""
+    },
+    {
+      "uid": "hb-research-it_intro-note-06",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "title": "数据库与数据结构",
+      "raw_text_md": "数据库是按一定结构组织、存储和管理数据的仓库，数据库管理系统（DBMS）负责数据的定义、操纵与控制。关系模型用二维表表示实体及其联系：主键唯一标识一个元组，外键引用另一张表的主键以维护参照完整性。\nSQL 按 FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY 的逻辑顺序处理查询；WHERE 在分组前筛选行、不能使用聚合函数，HAVING 在分组后筛选组、可以使用聚合函数。\n数据结构分为逻辑结构与存储结构：线性表、栈、队列、树、图属于逻辑结构；顺序存储与链式存储属于存储实现。栈遵循后进先出，队列遵循先进先出；二叉树第 $k$ 层最多 $2^{k-1}$ 个结点，深度为 $k$ 的二叉树最多 $2^{k}-1$ 个结点。",
+      "annotations_json": [],
+      "confusable_pairs_json": [],
+      "mnemonic_text": "DBMS 管定义、操纵、控制；WHERE 管行、HAVING 管组；栈后进先出、队列先进先出。"
+    },
+    {
+      "uid": "hb-research-it_intro-note-07",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "title": "算法与程序设计",
+      "raw_text_md": "算法具有五个特征：有穷性、确定性、可行性、输入与输出。评价算法主要看时间复杂度和空间复杂度，常见量级为 $O(1)<O(\\log n)<O(n)<O(n\\log n)<O(n^{2})<O(2^{n})$。\n二分查找要求数据有序，每次把候选区间缩小一半，时间复杂度 $O(\\log n)$；顺序查找逐个比较，时间复杂度 $O(n)$。归并排序与快速排序平均为 $O(n\\log n)$，其中归并排序稳定但需要 $O(n)$ 辅助空间，快速排序最坏退化为 $O(n^{2})$。\n结构化程序设计包含顺序、选择、循环三种基本结构；流程图中菱形表示判断、矩形表示处理、平行四边形表示输入输出。程序设计语言按发展分为机器语言、汇编语言和高级语言，高级语言需经编译或解释后才能执行。",
+      "annotations_json": [],
+      "confusable_pairs_json": [],
+      "mnemonic_text": "算法五特征：有穷、确定、可行、输入、输出；排序看 $n\\log n$，查找看有序无序。"
     }
   ],
   "questions": [
@@ -2309,6 +2335,1950 @@
       "tags": [
         "网络、信息安全与新一代信息技术"
       ]
+    },
+    {
+      "uid": "hb-research-politics-question-21",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "哲学基本问题的第一方面是思维和存在何者为本原的问题。对这一问题的不同回答，划分了（　）。",
+      "options_json": {
+        "A": "可知论与不可知论",
+        "B": "唯物主义与唯心主义",
+        "C": "辩证法与形而上学",
+        "D": "一元论与二元论"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "哲学基本问题第一方面回答“谁决定谁”：主张存在决定思维的是唯物主义，主张思维决定存在的是唯心主义。第二方面（思维能否认识存在）才划分可知论与不可知论，两个维度不要混用。",
+      "difficulty": 2,
+      "tags": [
+        "马克思主义哲学：唯物论与认识论"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-22",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "唯物辩证法认为，发展的实质是（　）。",
+      "options_json": {
+        "A": "事物数量的增减和场所的变更",
+        "B": "新事物的产生和旧事物的灭亡",
+        "C": "事物在原有基础上的循环重复",
+        "D": "事物内部矛盾的调和"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "发展是前进的、上升的运动，实质是新事物的产生和旧事物的灭亡。A 描述的是量变与机械位置移动，C 是循环论，D 否认了矛盾的斗争性。",
+      "difficulty": 2,
+      "tags": [
+        "马克思主义哲学：辩证法与唯物史观"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-23",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "马克思主义认识论认为，认识的本质是（　）。",
+      "options_json": {
+        "A": "人脑对外界刺激的生理反射",
+        "B": "主体对客体的直观、被动反映",
+        "C": "主体在实践基础上对客体的能动反映",
+        "D": "客体在主体头脑中的机械复制"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "认识以实践为基础，是主体对客体的能动反映，兼具摹写性与创造性。A 把认识降为生理反射，B、D 丢掉了实践基础和能动性，属于旧唯物主义直观反映论。",
+      "difficulty": 3,
+      "tags": [
+        "马克思主义哲学：唯物论与认识论"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-24",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "毛泽东在《〈共产党人〉发刊词》中把中国新民主主义革命的三个主要法宝概括为（　）。",
+      "options_json": {
+        "A": "统一战线、武装斗争、党的建设",
+        "B": "土地革命、武装斗争、根据地建设",
+        "C": "实事求是、群众路线、独立自主",
+        "D": "统一战线、土地革命、党的建设"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "三大法宝是统一战线、武装斗争、党的建设，三者相互联系，核心是党的建设。B 是“工农武装割据”的三项内容，C 是毛泽东思想活的灵魂的三个基本方面，两处极易混淆。",
+      "difficulty": 3,
+      "tags": [
+        "毛泽东思想：革命、改造与建设"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-25",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "党的十九大指出，我国社会主要矛盾已经转化为（　）。",
+      "options_json": {
+        "A": "人民日益增长的物质文化需要同落后的社会生产之间的矛盾",
+        "B": "人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾",
+        "C": "无产阶级同资产阶级之间的矛盾",
+        "D": "先进的社会制度同落后的生产力之间的矛盾"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "A 是 1981 年十一届六中全会的表述，属于历史表述；十九大作出转化的判断，依据是生产力水平总体提高但发展不平衡不充分。注意：主要矛盾变化并未改变我国仍处于社会主义初级阶段的判断。",
+      "difficulty": 2,
+      "tags": [
+        "中国特色社会主义理论体系"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-26",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "坚持和发展中国特色社会主义的总任务是（　）。",
+      "options_json": {
+        "A": "实现社会主义现代化和中华民族伟大复兴",
+        "B": "全面建成小康社会",
+        "C": "基本实现全体人民共同富裕",
+        "D": "建设创新型国家"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "总任务是实现社会主义现代化和中华民族伟大复兴，在全面建成小康社会的基础上分两步走：2035 年基本实现现代化，本世纪中叶建成社会主义现代化强国。B 已是完成的历史任务。",
+      "difficulty": 2,
+      "tags": [
+        "习近平新时代中国特色社会主义思想与中国式现代化"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-27",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "构建新发展格局，要以（　）为主体。",
+      "options_json": {
+        "A": "国际循环",
+        "B": "国内大循环",
+        "C": "出口导向",
+        "D": "投资拉动"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "新发展格局是以国内大循环为主体、国内国际双循环相互促进。以国内大循环为主体不是封闭运行，而是用国内市场的规模与韧性稳住基本盘，同时以高水平开放参与国际循环。",
+      "difficulty": 2,
+      "tags": [
+        "中国特色社会主义理论体系"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-28",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "2025 年 10 月，党的二十届四中全会在北京举行，全会审议通过的文件是（　）。",
+      "options_json": {
+        "A": "《中共中央关于进一步全面深化改革、推进中国式现代化的决定》",
+        "B": "《中共中央关于制定国民经济和社会发展第十五个五年规划的建议》",
+        "C": "《中共中央关于党的百年奋斗重大成就和历史经验的决议》",
+        "D": "《中共中央关于全面推进依法治国若干重大问题的决定》"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "四中全会专题研究“十五五”规划建议；按惯例，规划《纲要》由次年全国人民代表大会审议通过。A 是 2024 年二十届三中全会文件，C 是 2021 年十九届六中全会文件，D 是 2014 年十八届四中全会文件。",
+      "difficulty": 3,
+      "tags": [
+        "时事政治：2025—2026 关键事件"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-29",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "multiple",
+      "stem_md": "实践是认识的基础，主要表现在（　）。",
+      "options_json": {
+        "A": "实践是认识的来源",
+        "B": "实践是认识发展的动力",
+        "C": "认识可以脱离实践独立产生并自我检验",
+        "D": "实践是认识的目的"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "D"
+        ]
+      },
+      "analysis_md": "实践决定认识体现在四个方面：来源、动力、检验标准、目的。C 错在把认识说成可以脱离实践并自我检验——认识的真理性只能由实践检验，这是本题最常见的设错点。",
+      "difficulty": 2,
+      "tags": [
+        "马克思主义哲学：唯物论与认识论"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-30",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "multiple",
+      "stem_md": "意识对物质的能动作用表现在（　）。",
+      "options_json": {
+        "A": "意识活动具有目的性和计划性",
+        "B": "意识活动具有主动创造性",
+        "C": "意识能够直接创造物质财富",
+        "D": "意识对人体生理活动具有调节和控制作用"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "D"
+        ]
+      },
+      "analysis_md": "意识只能通过实践这一中介改造世界，不能“直接”创造物质财富。C 夸大了意识的能动作用，属于唯心主义错误，是本节最高频的错误选项。",
+      "difficulty": 2,
+      "tags": [
+        "马克思主义哲学：唯物论与认识论"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-31",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "multiple",
+      "stem_md": "下列制度中，属于我国基本政治制度的有（　）。",
+      "options_json": {
+        "A": "中国共产党领导的多党合作和政治协商制度",
+        "B": "民族区域自治制度",
+        "C": "基层群众自治制度",
+        "D": "人民代表大会制度"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "人民代表大会制度是我国的根本政治制度，层级高于基本政治制度；A、B、C 三项是基本政治制度。“根本”与“基本”一字之差，是选择题的固定考点。",
+      "difficulty": 3,
+      "tags": [
+        "中国特色社会主义理论体系"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-32",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "multiple",
+      "stem_md": "关于我国社会主义改造，下列说法正确的有（　）。",
+      "options_json": {
+        "A": "对资本主义工商业采取和平赎买政策",
+        "B": "引导个体农民走互助合作道路",
+        "C": "到 1956 年底社会主义改造基本完成",
+        "D": "改造完成后我国直接进入社会主义高级阶段"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "三大改造到 1956 年底基本完成，标志社会主义基本制度建立，但我国进入的是社会主义初级阶段。D 混淆了“进入社会主义”与“进入高级阶段”，属于方向性错误。",
+      "difficulty": 3,
+      "tags": [
+        "毛泽东思想：革命、改造与建设"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-33",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "judge",
+      "stem_md": "真理是具体的、有条件的，超出其适用条件和范围，真理就会转化为谬误。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "真理的条件性来自认识对象和认识过程的条件性。任何真理都是绝对性与相对性的统一，离开具体条件谈真理，就是把真理绝对化。",
+      "difficulty": 2,
+      "tags": [
+        "马克思主义哲学：唯物论与认识论"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-34",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "judge",
+      "stem_md": "矛盾的普遍性寓于特殊性之中，并通过特殊性表现出来。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "普遍性即共性，只能存在于个性之中；特殊性中包含普遍性。这一原理正是“先试点、后推广”工作方法的哲学依据。",
+      "difficulty": 2,
+      "tags": [
+        "马克思主义哲学：辩证法与唯物史观"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-35",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "judge",
+      "stem_md": "在生产关系中，起决定作用的是产品的分配方式。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "生产资料所有制是生产关系的基础，它决定人们在生产中的地位和相互关系，也决定产品的分配方式。分配方式是被决定的一方，不是决定者。",
+      "difficulty": 3,
+      "tags": [
+        "马克思主义哲学：辩证法与唯物史观"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-36",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "judge",
+      "stem_md": "判断一种认识是否为真理，标准是看持这种观点的人是否占多数。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "实践是检验真理的唯一标准。多数人的意见仍然属于主观认识，既可能正确也可能错误，人数多少不构成真理标准——这本质上是一种主观唯心主义的真理观。",
+      "difficulty": 2,
+      "tags": [
+        "马克思主义哲学：唯物论与认识论"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-37",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "essay",
+      "stem_md": "简答：为什么说实践是检验真理的唯一标准？",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "1. 从真理的本性看。真理是主观与客观相符合的认识，检验真理就是检验主观认识是否与客观实际相符合。主观认识自身无法证明自己是否符合客观，客观事物本身也不会主动回答，所以必须找到一个能把主观与客观联系起来的“桥梁”。\n2. 从实践的特点看。实践是主观见之于客观的物质活动，具有直接现实性：它能把认识变成现实结果，用结果与预期相对照，从而判定认识是否符合客观。这是实践成为检验标准的根本原因。\n3. 从检验过程看。实践检验不是一次完成的，而是一个过程：有些认识要经过长期、反复的实践才能被证实或证伪；已被实践证实为真理的认识，仍要接受新的实践的检验。\n4. 逻辑证明是辅助手段。逻辑证明可以判断推理过程是否有效，但不能代替实践作为最终的检验标准。"
+      },
+      "analysis_md": "评分要点：①真理的本性（主客观相符合）②实践的直接现实性 ③检验的过程性 ④逻辑证明只起辅助作用。答出前两点即可得主体分，第 3、4 点是区分度。",
+      "difficulty": 3,
+      "tags": [
+        "马克思主义哲学：唯物论与认识论"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-38",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "essay",
+      "stem_md": "材料：某市在推进生活垃圾分类时，先选择 3 个条件不同的社区试点，边运行边调整投放时间和积分兑换规则；取得可复制的经验后，再分批向全市推广，并对老旧小区单独调整了实施方案。\n\n问题：请运用矛盾普遍性与特殊性的辩证关系原理，分析该市“先试点、后推广”的做法。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "1. 矛盾的普遍性寓于特殊性之中，并通过特殊性表现出来。试点社区是“特殊”，从试点中提炼出的投放时段、积分规则等可复制经验是“普遍”。离开一个个具体社区，一般规律无从体现，也无从检验。\n2. 矛盾具有特殊性，要求具体问题具体分析。三个试点社区条件不同，经验能否外推取决于条件相似程度；对老旧小区单独调整方案，正是对特殊性的尊重，避免“一刀切”。\n3. 普遍性对特殊性具有指导作用。成熟经验上升为规范和标准后分批推广，可以降低试错成本、减少全市范围的反复调整。\n4. 从认识论看，“试点—总结—推广—再检验”是实践、认识、再实践、再认识的循环上升过程，检验标准始终是实践效果，而不是文件表述。"
+      },
+      "analysis_md": "答题格式提醒：按“原理表述 + 材料对应 + 结论”三段式展开，每一条原理都必须落到材料中的具体做法（3 个试点、调整规则、分批推广、老旧小区单列），只背原理不结合材料会被扣分。",
+      "difficulty": 4,
+      "tags": [
+        "马克思主义哲学：辩证法与唯物史观"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-39",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "essay",
+      "stem_md": "简答：简述“两个结合”的内涵及其意义。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "1. 同中国具体实际相结合：以我国国情、发展阶段和时代条件为出发点，运用马克思主义的立场观点方法研究和解决中国的实际问题，而不是把理论当作现成答案去套。\n2. 同中华优秀传统文化相结合：把马克思主义思想精髓同中华优秀传统文化精华贯通起来，推动中华优秀传统文化创造性转化、创新性发展，让马克思主义在中国牢牢扎根。\n3. 二者的关系：前者解决“结合实际”的问题，后者解决“文化根脉”的问题，共同构成马克思主义中国化时代化的必由之路。\n4. 意义：既让马克思主义获得中国的民族形式和文化滋养，也让中华优秀传统文化获得新的时代内涵，为强国建设、民族复兴提供科学理论指导。"
+      },
+      "analysis_md": "记忆抓手：“一个结合实际、一个接上文化根脉”。答题时务必把“结合什么”与“为什么结合”分开写，避免只写口号。",
+      "difficulty": 3,
+      "tags": [
+        "习近平新时代中国特色社会主义思想与中国式现代化"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-question-40",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "essay",
+      "stem_md": "简答：党的二十届三中全会《决定》提出的进一步全面深化改革的总目标和时间安排是什么？",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "1. 总目标：继续完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化。\n2. 到二〇三五年：全面建成高水平社会主义市场经济体制，中国特色社会主义制度更加完善，基本实现国家治理体系和治理能力现代化，基本实现社会主义现代化。\n3. 到二〇二九年中华人民共和国成立八十周年时，完成本决定提出的改革任务。\n4. 贯彻原则可概括为“六个坚持”：坚持党的全面领导、坚持以人民为中心、坚持守正创新、坚持以制度建设为主线、坚持全面依法治国、坚持系统观念。"
+      },
+      "analysis_md": "易错点：总目标的两句话顺序不能颠倒，前缀是“继续完善和发展”；两个时间节点（2029 完成改革任务、2035 基本实现现代化）不要写混。",
+      "difficulty": 3,
+      "tags": [
+        "时事政治：2025—2026 关键事件",
+        "中国特色社会主义理论体系"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-21",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "Prices have ____ sharply since last spring, which worries many families.",
+      "options_json": {
+        "A": "risen",
+        "B": "raised",
+        "C": "arisen",
+        "D": "aroused"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "rise 是不及物动词，rise-rose-risen，意为“上升”；raise 是及物动词，必须接宾语；arise 多指问题、情况“产生”；arouse 意为“唤起（情感、兴趣）”。此处没有宾语，用 risen。",
+      "difficulty": 2,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-22",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "Please ____ me of the interview time tomorrow morning; I am afraid I will forget it.",
+      "options_json": {
+        "A": "remind",
+        "B": "remember",
+        "C": "recall",
+        "D": "memorize"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "remind sb of sth 表示“提醒某人某事”；remember 与 recall 是“记得、回想起”，主语自己回忆；memorize 是“记住、背下”。只有 remind 能带“人 + of”结构。",
+      "difficulty": 2,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-23",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "The twin brothers look almost the same, but they differ ____ character.",
+      "options_json": {
+        "A": "in",
+        "B": "from",
+        "C": "with",
+        "D": "on"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "differ in + 方面，表示“在某方面不同”；differ from 表示“与……不同”，后面接比较对象。句中 character 是不同之处所在的方面，故用 in。",
+      "difficulty": 2,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-24",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "The company plans to ____ the cost of packaging by using recyclable boxes.",
+      "options_json": {
+        "A": "cut down",
+        "B": "cut in",
+        "C": "cut off",
+        "D": "cut out"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "cut down 意为削减（成本、数量）；cut in 是插话、超车抢道；cut off 是切断（电源、通话）；cut out 是删除、停止。此处搭配 cost，只能用 cut down。",
+      "difficulty": 2,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-25",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "The sports meeting was ____ until next week because of the heavy rain.",
+      "options_json": {
+        "A": "put off",
+        "B": "put out",
+        "C": "put up",
+        "D": "put on"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "put off 推迟；put out 扑灭；put up 搭建、张贴；put on 穿上、上演、增加（体重）。运动会因大雨推迟，用 put off。",
+      "difficulty": 2,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-26",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "Hardly ____ the station when the train started to move.",
+      "options_json": {
+        "A": "he had reached",
+        "B": "had he reached",
+        "C": "he reached",
+        "D": "did he reach"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "hardly / scarcely ... when ... 结构中，hardly 位于句首时主句要部分倒装，且主句用过去完成时：Hardly had he reached ... when the train started ...。倒装的是主句，when 从句用一般过去时。",
+      "difficulty": 3,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-27",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "Not until he failed the exam ____ the importance of daily revision.",
+      "options_json": {
+        "A": "he realized",
+        "B": "did he realize",
+        "C": "he did realize",
+        "D": "realized he"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "not until 引导的状语置于句首时，主句部分倒装；本句主句用一般过去时，故为 did he realize。注意：倒装只发生在主句，until 从句本身用陈述语序。",
+      "difficulty": 3,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-28",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "I wish I ____ more careful with the experiment yesterday afternoon.",
+      "options_json": {
+        "A": "were",
+        "B": "had been",
+        "C": "was",
+        "D": "have been"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "wish 后宾语从句表示与过去事实相反时用 had + 过去分词；与现在事实相反用一般过去式（be 用 were）；与将来相反用 would/could + 动词原形。句中 yesterday afternoon 指明过去。",
+      "difficulty": 3,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-29",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "The committee recommended that the plan ____ out without delay.",
+      "options_json": {
+        "A": "is carried",
+        "B": "be carried",
+        "C": "was carried",
+        "D": "will be carried"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "表示建议、要求、命令的动词（recommend、suggest、insist、demand、require、propose、order）后接宾语从句时用 (should) + 动词原形，should 可省略。plan 与 carry out 是被动关系，故为 be carried。",
+      "difficulty": 3,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-30",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "____ from the top of the hill, the town looks like a large garden.",
+      "options_json": {
+        "A": "Seen",
+        "B": "Seeing",
+        "C": "To see",
+        "D": "Having seen"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "分词作状语的逻辑主语是主句主语 the town，town 与 see 是被动关系，用过去分词 Seen。现在分词表主动，不定式表目的，均与逻辑关系不符。",
+      "difficulty": 3,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-31",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "He kept silent, ____ to say anything about the matter.",
+      "options_json": {
+        "A": "not wanting",
+        "B": "not wanted",
+        "C": "not to want",
+        "D": "didn't want"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "逗号后没有连词，句子不能再出现第二个谓语动词，只能用非谓语形式；he 与 want 是主动关系且表伴随状态，用现在分词，否定词 not 置于分词之前。",
+      "difficulty": 3,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-32",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "The reason ____ he gave for being late was that his bike broke down.",
+      "options_json": {
+        "A": "why",
+        "B": "which",
+        "C": "because",
+        "D": "for which"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "先行词 reason 在从句中作 gave 的宾语（gave the reason），所以用关系代词 that / which。只有当从句成分完整、只缺原因状语时才用 why。本题是典型的“见 reason 就选 why”陷阱。",
+      "difficulty": 4,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-33",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "____ he said at the meeting surprised everyone present.",
+      "options_json": {
+        "A": "What",
+        "B": "That",
+        "C": "Which",
+        "D": "It"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "主语从句缺少 said 的宾语，用连接代词 what（= the thing that）；that 只起连接作用、不充当成分；which 需要有给定的选择范围；it 不能引导主语从句。",
+      "difficulty": 3,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-34",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "This is the village ____ we visited last summer.",
+      "options_json": {
+        "A": "where",
+        "B": "that",
+        "C": "in which",
+        "D": "what"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "visited 后面缺宾语，故用关系代词 that / which。若从句是 we stayed last summer（stay 不及物、成分完整），才用 where = in which。判断方法是把先行词还原进从句试读。",
+      "difficulty": 3,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-35",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "The room was small. ____, it was bright and comfortable to live in.",
+      "options_json": {
+        "A": "However",
+        "B": "Therefore",
+        "C": "Besides",
+        "D": "Otherwise"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "前后是让步转折关系（房间小，但明亮舒适），用 However。Therefore 表因果，Besides 表递进，Otherwise 表否定条件下的结果，均不符合逻辑关系。",
+      "difficulty": 2,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-36",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "Read the passage and answer the question.\n\n“The city opened a night bus line last month. It runs every thirty minutes between 11 p.m. and 5 a.m. and connects the railway station with three university campuses. Fares are the same as daytime buses, and students with a valid card pay half price.”\n\nWhich statement is true according to the passage?",
+      "options_json": {
+        "A": "The night bus runs every hour.",
+        "B": "Students pay half of the normal fare.",
+        "C": "The bus connects three railway stations.",
+        "D": "Fares are higher at night than in the day."
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "原文 students with a valid card pay half price 直接对应 B。A 把 thirty minutes 偷换成 hour；C 把 three university campuses 偷换成 three railway stations；D 与 the same as daytime buses 完全相反。细节题的做法是把每个选项拿回原文逐字比对。",
+      "difficulty": 2,
+      "tags": [
+        "阅读理解：主旨、细节与推断"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-37",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "Read the passage and answer the question.\n\n“At first the community garden had only twelve members. After the library agreed to lend tools and the school allowed the garden to use its water tap, membership doubled within one season. The organizers now say the garden's future depends less on seeds than on keeping those partnerships.”\n\nWhat can be inferred from the passage?",
+      "options_json": {
+        "A": "The garden has run short of seeds.",
+        "B": "The garden depends on support from other organizations.",
+        "C": "The school plans to close the garden.",
+        "D": "Membership fell after the first season."
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "末句 depends less on seeds than on keeping those partnerships 表明，持续运转的关键是维持与图书馆、学校等外部机构的合作，B 是由此推进一步的合理结论。A、C 无原文依据，D 与 membership doubled 相反。",
+      "difficulty": 4,
+      "tags": [
+        "阅读理解：主旨、细节与推断"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-38",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "Read the passage and answer the question.\n\n“A tool library lends items such as drills, ladders and sewing machines to its members. Organizers point out that a household drill is used for only about fifteen minutes in its lifetime, yet almost every household buys one. Borrowing spreads the cost, saves storage space and keeps rarely used goods out of landfill.”\n\nWhat is the passage mainly about?",
+      "options_json": {
+        "A": "Why household tools are expensive",
+        "B": "The benefits of tool libraries",
+        "C": "How to repair a broken drill",
+        "D": "The history of lending libraries"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "首句定义工具图书馆，后文列举分摊成本、节省空间、减少填埋等好处，主旨是工具图书馆的价值。A、C、D 只是文中零散细节或完全未提及。主旨题要找“统摄全文”的那一项。",
+      "difficulty": 3,
+      "tags": [
+        "阅读理解：主旨、细节与推断"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-39",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "Fill in the blank with the proper form of the word in brackets: His ____ (decide) to give up the competition surprised us all.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "decision"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "形容词性物主代词 His 后面必须接名词，decide 的名词形式是 decision（注意拼写，不是 decison）。",
+      "difficulty": 2,
+      "tags": [
+        "词汇语法与完形逻辑",
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-question-40",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "Fill in the blanks with the proper forms: He ____ (work) in this factory since 2010 and ____ (know) every machine here.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "has worked"
+            ],
+            "case_sensitive": false
+          },
+          {
+            "acceptable": [
+              "knows"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "since + 时间点要求主句谓语用现在完成时，故第一空 has worked；and 连接的第二个谓语陈述现在的状态，用一般现在时，主语 He 为第三人称单数，故 knows。",
+      "difficulty": 3,
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-21",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "求极限 $\\lim_{x\\to 0}\\dfrac{\\tan 3x}{5x}$。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "3/5",
+              "0.6"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "当 $x\\to 0$ 时 $\\tan 3x\\sim 3x$，故原式 $=\\dfrac{3x}{5x}=\\dfrac35$。等价无穷小替换只能用于乘除因子，本题分子分母同为因子，可以直接替换。",
+      "difficulty": 2,
+      "tags": [
+        "函数、连续与极限"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-22",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "求极限 $\\lim_{x\\to 0}\\dfrac{e^{2x}-1-2x}{x^{2}}$。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "2"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "由 $e^{2x}=1+2x+\\dfrac{(2x)^2}{2}+o(x^2)=1+2x+2x^2+o(x^2)$，分子 $\\sim 2x^2$，故极限为 2。注意分子不是单纯的等价无穷小，必须展开到二阶。",
+      "difficulty": 3,
+      "tags": [
+        "函数、连续与极限"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-23",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "求极限 $\\lim_{x\\to 0}\\dfrac{1-\\cos 2x}{x\\sin x}$。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "2"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "当 $x\\to 0$ 时 $1-\\cos 2x\\sim\\dfrac{(2x)^2}{2}=2x^2$，$x\\sin x\\sim x\\cdot x=x^2$，故原式 $=\\dfrac{2x^2}{x^2}=2$。$1-\\cos$ 型的等价无穷小常写成 $\\frac{1}{2}x^2$，遇倍角先换成 $2x$ 再套用。",
+      "difficulty": 2,
+      "tags": [
+        "函数、连续与极限"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-24",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "calc",
+      "stem_md": "计算 $\\lim_{x\\to 0}\\dfrac{x-\\sin x}{x^{3}}$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：$\\dfrac{0}{0}$ 型，用洛必达法则。\n原式 $=\\lim_{x\\to 0}\\dfrac{1-\\cos x}{3x^{2}}$，仍为 $\\dfrac{0}{0}$ 型，再用一次洛必达：\n$=\\lim_{x\\to 0}\\dfrac{\\sin x}{6x}=\\dfrac{1}{6}$。\n也可用泰勒展开：$\\sin x=x-\\dfrac{x^{3}}{6}+o(x^{3})$，故 $x-\\sin x\\sim\\dfrac{x^{3}}{6}$，原式 $=\\dfrac{1}{6}$。"
+      },
+      "analysis_md": "$\\dfrac{1}{6}$。洛必达每用一次都要检查是否仍是 $\\dfrac{0}{0}$ 或 $\\dfrac{\\infty}{\\infty}$ 型；本题连用两次。若想用等价无穷小，必须注意 $x-\\sin x$ 是差式，不能直接替换成 $x-x=0$。",
+      "difficulty": 3,
+      "tags": [
+        "函数、连续与极限"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-25",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "设 $f(x)=xe^{x}$，求 $f'(0)$。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "1"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$f'(x)=e^{x}+xe^{x}=e^{x}(1+x)$，代入 $x=0$ 得 $f'(0)=1$。乘积求导法则：$(uv)'=u'v+uv'$。",
+      "difficulty": 2,
+      "tags": [
+        "一元微分与导数应用"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-26",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "曲线 $y=x^{3}-3x$ 在点 $(2,2)$ 处的切线方程是？",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "y=9x-16",
+              "y=9x−16",
+              "9x-y-16=0"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$y'=3x^{2}-3$，在 $x=2$ 处斜率 $k=9$；由点斜式 $y-2=9(x-2)$，即 $y=9x-16$。切线问题先求导得斜率，再代入已知点，两步都不能省。",
+      "difficulty": 2,
+      "tags": [
+        "一元微分与导数应用"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-27",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "calc",
+      "stem_md": "求不定积分 $\\int x\\ln x\\,dx$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：用分部积分。按“反、对、幂、指、三”的顺序取 $u=\\ln x$，$dv=x\\,dx$，则 $du=\\dfrac{1}{x}dx$，$v=\\dfrac{x^{2}}{2}$。\n$\\int x\\ln x\\,dx=\\dfrac{x^{2}}{2}\\ln x-\\int\\dfrac{x^{2}}{2}\\cdot\\dfrac{1}{x}dx=\\dfrac{x^{2}}{2}\\ln x-\\dfrac{1}{2}\\int x\\,dx$。\n故 $\\int x\\ln x\\,dx=\\dfrac{x^{2}}{2}\\ln x-\\dfrac{x^{2}}{4}+C$。"
+      },
+      "analysis_md": "$\\dfrac{x^{2}}{2}\\ln x-\\dfrac{x^{2}}{4}+C$（$C$ 为任意常数）。易错点：漏写 $+C$；或把 $u$ 取成 $x$，导致对数仍留在积分里、越化越复杂。",
+      "difficulty": 3,
+      "tags": [
+        "一元积分：换元、分部与几何"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-28",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "对 $f(x)=x^{3}$ 在区间 $[0,3]$ 上应用拉格朗日中值定理，满足 $f'(\\xi)=\\dfrac{f(3)-f(0)}{3-0}$ 的 $\\xi$ 是多少？",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "√3",
+              "sqrt(3)",
+              "根号3"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$f'(x)=3x^{2}$，右端 $=\\dfrac{27-0}{3}=9$，故 $3\\xi^{2}=9$，$\\xi=\\pm\\sqrt3$；因 $\\xi\\in(0,3)$，取 $\\xi=\\sqrt3$。拉格朗日中值定理要求闭区间连续、开区间可导。",
+      "difficulty": 3,
+      "tags": [
+        "一元微分与导数应用"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-29",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "求定积分 $\\int_{0}^{1}xe^{x^{2}}dx$。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "(e-1)/2",
+              "(e−1)/2"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "令 $u=x^{2}$，则 $du=2x\\,dx$，即 $x\\,dx=\\dfrac{du}{2}$；下限 $x=0\\to u=0$，上限 $x=1\\to u=1$。故原式 $=\\dfrac{1}{2}\\int_{0}^{1}e^{u}du=\\dfrac{1}{2}(e-1)$。",
+      "difficulty": 2,
+      "tags": [
+        "一元积分：换元、分部与几何"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-30",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "calc",
+      "stem_md": "求不定积分 $\\int \\dfrac{dx}{x^{2}+2x+5}$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：先配方，$x^{2}+2x+5=(x+1)^{2}+4$。\n令 $u=x+1$，$du=dx$，则原式 $=\\int\\dfrac{du}{u^{2}+2^{2}}$。\n由公式 $\\int\\dfrac{du}{u^{2}+a^{2}}=\\dfrac{1}{a}\\arctan\\dfrac{u}{a}+C$（此处 $a=2$），得\n原式 $=\\dfrac{1}{2}\\arctan\\dfrac{x+1}{2}+C$。"
+      },
+      "analysis_md": "$\\dfrac{1}{2}\\arctan\\dfrac{x+1}{2}+C$。分母是二次式、分子是常数的标准套路：先配方，再套 arctan 公式；漏掉系数 $\\dfrac{1}{a}$ 是最常见的失分点。",
+      "difficulty": 3,
+      "tags": [
+        "一元积分：换元、分部与几何"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-31",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "求曲线 $y=x^{2}$ 与 $y=2-x^{2}$ 所围平面图形的面积。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "8/3"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "联立得交点 $x=\\pm 1$。在 $[-1,1]$ 上 $2-x^{2}\\ge x^{2}$，故面积 $=\\int_{-1}^{1}\\left[(2-x^{2})-x^{2}\\right]dx=\\int_{-1}^{1}(2-2x^{2})dx=\\left[2x-\\dfrac{2x^{3}}{3}\\right]_{-1}^{1}=\\dfrac{8}{3}$。",
+      "difficulty": 3,
+      "tags": [
+        "一元积分：换元、分部与几何"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-32",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "曲线 $y=x^{2}$（$0\\le x\\le 1$）绕 $x$ 轴旋转一周所得旋转体的体积是多少？",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "π/5",
+              "pi/5",
+              "π／5"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "旋转体体积 $V=\\pi\\int_{0}^{1}\\left(x^{2}\\right)^{2}dx=\\pi\\int_{0}^{1}x^{4}dx=\\pi\\cdot\\dfrac{1}{5}=\\dfrac{\\pi}{5}$。公式是 $V=\\pi\\int y^{2}dx$，注意 $y$ 要平方。",
+      "difficulty": 3,
+      "tags": [
+        "一元积分：换元、分部与几何"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-33",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "曲线 $y=\\ln x$ 在点 $(1,0)$ 处的切线方程是？",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "y=x-1",
+              "y=x−1",
+              "x-y-1=0"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$y'=\\dfrac{1}{x}$，在 $x=1$ 处斜率 $k=1$；由点斜式 $y-0=1\\cdot(x-1)$，即 $y=x-1$。",
+      "difficulty": 2,
+      "tags": [
+        "一元微分与导数应用"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-34",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "求微分方程 $y''-5y'+6y=0$ 的通解。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "C1e^(2x)+C2e^(3x)",
+              "C₁e^(2x)+C₂e^(3x)",
+              "C1e^{2x}+C2e^{3x}"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "特征方程 $r^{2}-5r+6=0$，即 $(r-2)(r-3)=0$，解出 $r_{1}=2$、$r_{2}=3$。两个相异实根，通解为 $y=C_{1}e^{2x}+C_{2}e^{3x}$。",
+      "difficulty": 2,
+      "tags": [
+        "常微分方程和级数"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-35",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "calc",
+      "stem_md": "求微分方程 $y'=2xy$ 满足 $y(0)=1$ 的特解。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：这是可分离变量方程。\n当 $y\\ne 0$ 时，分离变量得 $\\dfrac{dy}{y}=2x\\,dx$，两边积分得 $\\ln|y|=x^{2}+C_{1}$，即 $y=Ce^{x^{2}}$。\n代入初值 $y(0)=1$：$1=C\\cdot e^{0}=C$，故 $C=1$。\n所求特解为 $y=e^{x^{2}}$。"
+      },
+      "analysis_md": "$y=e^{x^{2}}$。易错点：分离时除以 $y$ 要交代 $y\\ne 0$，最后还应检查 $y=0$ 是否为丢失的常数解（本题由初值排除）。",
+      "difficulty": 3,
+      "tags": [
+        "常微分方程和级数"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-36",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "calc",
+      "stem_md": "求微分方程 $y'+y=e^{x}$ 的通解。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：这是一阶线性方程 $y'+P(x)y=Q(x)$，其中 $P(x)=1$，$Q(x)=e^{x}$。\n积分因子 $\\mu(x)=e^{\\int 1\\,dx}=e^{x}$，两边同乘 $e^{x}$：$(ye^{x})'=e^{2x}$。\n积分得 $ye^{x}=\\dfrac{1}{2}e^{2x}+C$，故 $y=\\dfrac{1}{2}e^{x}+Ce^{-x}$。\n也可直接套通解公式 $y=e^{-\\int P dx}\\left[\\int Q e^{\\int P dx}dx+C\\right]$，结果一致。"
+      },
+      "analysis_md": "$y=\\dfrac{1}{2}e^{x}+Ce^{-x}$。验算：$y'+y=\\left(\\dfrac{1}{2}e^{x}-Ce^{-x}\\right)+\\left(\\dfrac{1}{2}e^{x}+Ce^{-x}\\right)=e^{x}$，正确。一阶线性方程必须先整理成 $y'+P(x)y=Q(x)$ 的标准形式。",
+      "difficulty": 3,
+      "tags": [
+        "常微分方程和级数"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-37",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "过点 $(1,2,3)$ 且以 $\\vec{n}=(2,-1,1)$ 为法向量的平面方程是？",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "2x-y+z-3=0",
+              "2x−y+z−3=0"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "点法式：$2(x-1)-(y-2)+(z-3)=0$，展开得 $2x-y+z-3=0$。",
+      "difficulty": 2,
+      "tags": [
+        "二重积分与空间多元基础"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-38",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "设 $z=x^{2}y+e^{xy}$，求 $\\dfrac{\\partial^{2}z}{\\partial x\\partial y}$ 在点 $(1,0)$ 处的值。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "3"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "先对 $x$ 求偏导：$\\dfrac{\\partial z}{\\partial x}=2xy+ye^{xy}$；再对 $y$ 求偏导：$\\dfrac{\\partial^{2}z}{\\partial x\\partial y}=2x+e^{xy}+xye^{xy}$。代入 $(1,0)$：$2+1+0=3$。",
+      "difficulty": 3,
+      "tags": [
+        "二重积分与空间多元基础"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-39",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "calc",
+      "stem_md": "求二元函数 $z=x^{2}+y^{2}-2x-4y+1$ 的极值。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "解：令一阶偏导为零：\n$z_{x}=2x-2=0\\Rightarrow x=1$；$z_{y}=2y-4=0\\Rightarrow y=2$。得唯一驻点 $(1,2)$。\n二阶偏导：$A=z_{xx}=2$，$B=z_{xy}=0$，$C=z_{yy}=2$。\n因 $AC-B^{2}=4>0$ 且 $A=2>0$，故 $(1,2)$ 为极小值点。\n极小值为 $z(1,2)=1+4-2-8+1=-4$。\n也可配方验证：$z=(x-1)^{2}+(y-2)^{2}-4$，最小值显然为 $-4$。"
+      },
+      "analysis_md": "极小值 $z=-4$，在点 $(1,2)$ 处取得，无极大值。判别式 $AC-B^{2}$ 与 $A$ 的符号必须同时看：$AC-B^{2}>0$ 且 $A>0$ 才是极小值。",
+      "difficulty": 3,
+      "tags": [
+        "二重积分与空间多元基础"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-question-40",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "设 $\\vec{a}=(1,2,-1)$，$\\vec{b}=(2,0,1)$，求 $\\vec{a}\\times\\vec{b}$。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "(2,-3,-4)",
+              "(2,−3,−4)",
+              "2,-3,-4"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "按行列式展开：$\\vec{a}\\times\\vec{b}=(2\\cdot 1-(-1)\\cdot 0)\\vec{i}-(1\\cdot 1-(-1)\\cdot 2)\\vec{j}+(1\\cdot 0-2\\cdot 2)\\vec{k}=2\\vec{i}-3\\vec{j}-4\\vec{k}$，即 $(2,-3,-4)$。展开时 $\\vec{j}$ 项前面必须带负号。",
+      "difficulty": 3,
+      "tags": [
+        "二重积分与空间多元基础"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-21",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "将二进制数 $101101_{(2)}$ 转换为十进制数，结果是多少？",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "53"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "按权展开：$1\\times 2^{5}+0\\times 2^{4}+1\\times 2^{3}+1\\times 2^{2}+0\\times 2^{1}+1\\times 2^{0}=32+8+4+1=53$。注意从右往左权值由 $2^{0}$ 开始递增。",
+      "difficulty": 2,
+      "tags": [
+        "数制、定长补码与字符编码"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-22",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "将十进制数 157 转换为十六进制数，结果是多少？",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "9D",
+              "9d"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "除基取余、逆序排列：$157\\div 16=9$ 余 $13$（即 D），$9\\div 16=0$ 余 $9$。余数逆序排列得 9D，即 $157=9\\times 16+13$。注意十六进制的 10～15 依次写作 A～F。",
+      "difficulty": 2,
+      "tags": [
+        "数制、定长补码与字符编码"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-23",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "8 位补码 $10110011$ 表示的十进制真值是多少？",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "-77",
+              "−77"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "最高位为 1，说明是负数。按位取反得 $01001100$，加 1 得 $01001101=64+8+4+1=77$，故真值为 $-77$。也可按权展开：$-128+32+16+2+1=-77$，两种方法可互相验算。",
+      "difficulty": 3,
+      "tags": [
+        "数制、定长补码与字符编码"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-24",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "8 位有符号整数采用补码表示时，能表示的最小值是多少？",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "-128",
+              "−128"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$n$ 位补码的表示范围是 $-2^{n-1}\\sim 2^{n-1}-1$，$n=8$ 时为 $-128\\sim 127$。补码比原码、反码多表示一个负数，$-128$ 没有对应的原码形式。",
+      "difficulty": 3,
+      "tags": [
+        "数制、定长补码与字符编码"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-25",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "冯·诺依曼体系结构的核心思想是（　）。",
+      "options_json": {
+        "A": "存储程序与程序控制",
+        "B": "并行计算",
+        "C": "流水线执行",
+        "D": "面向对象设计"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "冯·诺依曼体系结构的核心是“存储程序”：程序和数据一样以二进制形式存入存储器，由控制器按地址顺序自动取出并执行。B、C 是现代计算机提高性能的手段，D 是软件设计范式，都不是体系结构的核心思想。",
+      "difficulty": 2,
+      "tags": [
+        "计算机硬件与存储"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-26",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "下列设备中，属于输入设备的是（　）。",
+      "options_json": {
+        "A": "显示器",
+        "B": "扫描仪",
+        "C": "打印机",
+        "D": "绘图仪"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "扫描仪把纸质图像转换为数字信号送入计算机，属于输入设备；显示器、打印机、绘图仪都是把计算机内部数据输出到外部，属于输出设备。",
+      "difficulty": 1,
+      "tags": [
+        "计算机硬件与存储"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-27",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "judge",
+      "stem_md": "ROM 中的内容在断电后会全部丢失。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "ROM 是只读存储器（Read-Only Memory），断电后内容不会丢失，常用于存放 BIOS 等固化程序。断电即失的是 RAM（随机存取存储器）。",
+      "difficulty": 2,
+      "tags": [
+        "计算机硬件与存储"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-28",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "judge",
+      "stem_md": "浏览器地址栏出现锁形标志（HTTPS）就说明该网页内容真实可信。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "HTTPS 只保证传输过程加密和服务器身份可验证，不能保证网站主体合法或内容真实。钓鱼网站同样可以申请证书，仍须核对域名拼写与主体信息。这是网络安全题的高频设错点。",
+      "difficulty": 3,
+      "tags": [
+        "网络、信息安全与新一代信息技术"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-29",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "CPU 与主存之间设置高速缓存（Cache）的主要目的是（　）。",
+      "options_json": {
+        "A": "扩大主存容量",
+        "B": "缓解 CPU 与主存之间的速度差异",
+        "C": "永久保存用户数据",
+        "D": "降低 CPU 的主频"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "Cache 依据程序访问的局部性原理，把近期常用数据放在高速小容量存储器中，用来缓解 CPU 与主存之间的速度差距。它不扩大主存容量，也非永久存储，更与降低主频无关。",
+      "difficulty": 2,
+      "tags": [
+        "计算机硬件与存储"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-30",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "在操作系统中，进程因等待 I/O 操作完成而暂时不能继续执行，此时该进程进入（　）状态。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "阻塞",
+              "阻塞态",
+              "等待",
+              "等待态"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "进程三态为就绪、运行、阻塞。因等待 I/O 或某事件而无法继续执行时进入阻塞（等待）状态；I/O 完成后回到就绪状态，而不是直接进入运行状态。",
+      "difficulty": 2,
+      "tags": [
+        "操作系统、文件与信息素养"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-31",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "下列选项中，不属于操作系统基本功能的是（　）。",
+      "options_json": {
+        "A": "进程管理",
+        "B": "存储管理",
+        "C": "编译源程序",
+        "D": "文件管理"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "操作系统的五大基本功能是进程（处理机）管理、存储管理、设备管理、文件管理和作业管理。编译源程序由编译程序完成，属于语言处理程序，不是操作系统功能。",
+      "difficulty": 2,
+      "tags": [
+        "操作系统、文件与信息素养"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-32",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "在 TCP/IP 参考模型中，IP 协议工作在哪一层？",
+      "options_json": {
+        "A": "应用层",
+        "B": "传输层",
+        "C": "网际层（网络层）",
+        "D": "网络接口层"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "TCP/IP 四层模型中，IP 位于网际层（网络层），负责寻址与路由；TCP、UDP 在传输层；HTTP、FTP、DNS 在应用层；以太网协议在网络接口层。",
+      "difficulty": 2,
+      "tags": [
+        "网络、信息安全与新一代信息技术"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-33",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "IPv4 地址 192.168.10.200/27 所在子网的网络地址是什么？",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "192.168.10.192"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "/27 表示前 27 位为网络位，主机位为 5 位，块大小为 $2^{5}=32$。子网边界依次为 0、32、64、96、128、160、192、224，200 落在 192 段内，故网络地址为 192.168.10.192，广播地址为 192.168.10.223。",
+      "difficulty": 4,
+      "tags": [
+        "网络、信息安全与新一代信息技术"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-34",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "一个 /28 的 IPv4 子网，最多可分配给主机使用的地址有多少个？",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "14"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "/28 的主机位为 $32-28=4$ 位，地址总数 $2^{4}=16$，减去网络地址和广播地址各 1 个，可用主机地址为 14 个。公式：$2^{h}-2$。",
+      "difficulty": 3,
+      "tags": [
+        "网络、信息安全与新一代信息技术"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-35",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "下列传输层协议中，提供面向连接、可靠、有序字节流服务的是（　）。",
+      "options_json": {
+        "A": "UDP",
+        "B": "TCP",
+        "C": "IP",
+        "D": "ICMP"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "TCP 面向连接、可靠传输、保证有序字节流，有三次握手与流量控制；UDP 无连接、不可靠、开销小；IP 是网络层协议，不提供传输层服务；ICMP 用于差错与控制报文。",
+      "difficulty": 2,
+      "tags": [
+        "网络、信息安全与新一代信息技术"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-36",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "在 SQL 中，把查询结果按某列的值分组统计，应使用（　）子句。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "GROUP BY",
+              "group by",
+              "GROUPBY"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "GROUP BY 子句按指定列的值把行分组，常与聚合函数（COUNT、SUM、AVG、MAX、MIN）配合使用。分组后的结果集每组只输出一行。",
+      "difficulty": 2,
+      "tags": [
+        "数据库与数据结构"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-37",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "在 SQL 中，对 GROUP BY 分组后的结果进行筛选，应使用（　）子句。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "HAVING",
+              "having"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "WHERE 在分组前对行筛选，不能使用聚合函数；HAVING 在分组后对组筛选，可以使用 COUNT、SUM 等聚合函数。区分 WHERE 与 HAVING 是 SQL 的固定考点。",
+      "difficulty": 3,
+      "tags": [
+        "数据库与数据结构"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-38",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "在长度为 $n$ 的数组中顺序查找一个元素，其平均时间复杂度是（　）。",
+      "options_json": {
+        "A": "$O(1)$",
+        "B": "$O(\\log n)$",
+        "C": "$O(n)$",
+        "D": "$O(n^{2})$"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "顺序查找需从头到尾逐个比较，平均比较次数为 $\\dfrac{n+1}{2}$，故平均时间复杂度为 $O(n)$。$O(\\log n)$ 是二分查找（要求数据有序），$O(1)$ 是哈希查找的理想情况。",
+      "difficulty": 2,
+      "tags": [
+        "算法与程序设计"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-39",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "fill",
+      "stem_md": "对 $n$ 个元素进行归并排序，其平均时间复杂度是多少？",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "O(n log n)",
+              "O(nlogn)",
+              "O(n logn)",
+              "O(n*log n)",
+              "o(n log n)"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "归并排序每次把序列对半划分，共 $\\log_{2}n$ 层，每层合并需 $O(n)$，故总复杂度为 $O(n\\log n)$。它是稳定排序，但需要 $O(n)$ 的辅助空间。",
+      "difficulty": 3,
+      "tags": [
+        "算法与程序设计"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-question-40",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "q_type": "single",
+      "stem_md": "收到“您已中奖，请先缴纳 50 元手续费”的短信，最恰当的处理方式是（　）。",
+      "options_json": {
+        "A": "先缴纳少量手续费试试",
+        "B": "点击短信中的链接填写银行卡信息",
+        "C": "不点击链接、不转账，并向平台举报后删除",
+        "D": "转发给同学一起领奖"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "这是典型的“中奖诈骗”，先以小额手续费诱导转账，再以各种名目层层加码。正确做法是不点击链接、不透露个人信息、不转账，及时举报并删除，避免他人受骗。",
+      "difficulty": 1,
+      "tags": [
+        "网络、信息安全与新一代信息技术"
+      ]
     }
   ],
   "flashcards": [
@@ -3240,6 +5210,876 @@
       "mnemonic_hint": "",
       "tags": [
         "网络、信息安全与新一代信息技术"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-18",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "物质与意识的辩证关系",
+      "back_md": "物质决定意识，意识是物质的反映；意识具有能动作用，能够通过实践反作用于物质。方法论：一切从实际出发、实事求是，同时重视意识的能动作用。",
+      "mnemonic_hint": "决定在前，反作用在后；中间隔着实践。",
+      "tags": [
+        "马克思主义哲学：唯物论与认识论"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-19",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "矛盾普遍性与特殊性的关系",
+      "back_md": "普遍性寓于特殊性之中，并通过特殊性表现出来；特殊性中包含普遍性。方法论：具体问题具体分析，一般号召与个别指导相结合。",
+      "mnemonic_hint": "共性藏在个性里，先试点再推广。",
+      "tags": [
+        "马克思主义哲学：辩证法与唯物史观"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-20",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "质、量、度",
+      "back_md": "质是使事物成为自身并区别于他物的内在规定性；量是规模、程度等可用数量描述的规定性；度是保持质的稳定的量的限度，超出度即发生质变。",
+      "mnemonic_hint": "度的两端是关节点，过量就变质。",
+      "tags": [
+        "马克思主义哲学：辩证法与唯物史观"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-21",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "否定之否定规律",
+      "back_md": "事物经过两次否定、三个阶段（肯定—否定—否定之否定）实现自我发展，表现为螺旋式上升、波浪式前进：总方向是前进的，道路是曲折的。",
+      "mnemonic_hint": "螺旋上升：看着绕回去了，其实高了一层。",
+      "tags": [
+        "马克思主义哲学：辩证法与唯物史观"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-22",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "社会基本矛盾",
+      "back_md": "生产力与生产关系的矛盾、经济基础与上层建筑的矛盾，是社会发展的基本动力。生产力决定生产关系，经济基础决定上层建筑，后者均有反作用。",
+      "mnemonic_hint": "两对矛盾，都是“前者决定，后者反作用”。",
+      "tags": [
+        "马克思主义哲学：辩证法与唯物史观"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-23",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "人民群众在历史中的作用",
+      "back_md": "人民群众是历史的创造者：社会物质财富的创造者、社会精神财富的创造者、社会变革的决定力量。方法论：坚持群众观点和群众路线。",
+      "mnemonic_hint": "物质、精神、变革——三顶帽子都扣在群众头上。",
+      "tags": [
+        "马克思主义哲学：辩证法与唯物史观"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-24",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "新民主主义革命的三大法宝",
+      "back_md": "统一战线、武装斗争、党的建设。三者相互联系，核心是党的建设。注意与“工农武装割据”（土地革命、武装斗争、根据地建设）区分，两处极易混淆。",
+      "mnemonic_hint": "统、武、党；割据三件套是土地、武装、根据地。",
+      "tags": [
+        "毛泽东思想：革命、改造与建设"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-25",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "邓小平理论的首要基本理论问题",
+      "back_md": "什么是社会主义、怎样建设社会主义。核心是揭示社会主义本质：解放生产力、发展生产力，消灭剥削、消除两极分化，最终达到共同富裕。",
+      "mnemonic_hint": "先问“是什么”，再问“怎么建”。",
+      "tags": [
+        "中国特色社会主义理论体系"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-26",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "“两个结合”",
+      "back_md": "把马克思主义基本原理同中国具体实际相结合、同中华优秀传统文化相结合。前者解决“结合实际”的问题，后者解决“文化根脉”的问题。",
+      "mnemonic_hint": "一个结合实际，一个接上文化根脉。",
+      "tags": [
+        "习近平新时代中国特色社会主义思想与中国式现代化"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-27",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "中国式现代化的中国特色",
+      "back_md": "人口规模巨大的现代化、全体人民共同富裕的现代化、物质文明和精神文明相协调的现代化、人与自然和谐共生的现代化、走和平发展道路的现代化。共五条。",
+      "mnemonic_hint": "大、富、双、绿、和。",
+      "tags": [
+        "习近平新时代中国特色社会主义思想与中国式现代化"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-28",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "mnemonic",
+      "front_md": "“三个务必”",
+      "back_md": "务必不忘初心、牢记使命；务必谦虚谨慎、艰苦奋斗；务必敢于斗争、善于斗争。党的二十大报告首次提出。",
+      "mnemonic_hint": "初心、奋斗、斗争。",
+      "tags": [
+        "习近平新时代中国特色社会主义思想与中国式现代化"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-29",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "社会主义初级阶段的基本经济制度",
+      "back_md": "公有制为主体、多种所有制经济共同发展；按劳分配为主体、多种分配方式并存；社会主义市场经济体制。三者是有机统一的整体。",
+      "mnemonic_hint": "所有、分配、体制——三件套。",
+      "tags": [
+        "中国特色社会主义理论体系"
+      ]
+    },
+    {
+      "uid": "hb-research-politics-card-30",
+      "subject_code": "politics",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "新发展格局",
+      "back_md": "以国内大循环为主体、国内国际双循环相互促进。以国内大循环为主体不是封闭运行，而是用国内市场的规模与韧性稳住基本盘，同时以高水平开放参与国际循环。",
+      "mnemonic_hint": "内为主、外为辅，不是关门。",
+      "tags": [
+        "中国特色社会主义理论体系"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-16",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "pair",
+      "front_md": "rise / raise / arise / arouse",
+      "back_md": "rise 不及物（rise-rose-risen）上升；raise 及物，后接宾语；arise 多指问题、情况产生；arouse 唤起情感、兴趣。",
+      "mnemonic_hint": "rise 自己升，raise 把别人升。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-17",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "pair",
+      "front_md": "remind / remember / recall",
+      "back_md": "remind sb of sth 提醒某人某事；remember 记得、记住；recall 回想起。只有 remind 后面能接“人 + of”。",
+      "mnemonic_hint": "remind 必带人：remind me of...",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-18",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "pair",
+      "front_md": "differ in / differ from",
+      "back_md": "differ in + 方面（在某方面不同）；differ from + 对象（与……不同）。be different from 为同义替换。",
+      "mnemonic_hint": "in 接“哪不同”，from 接“跟谁不同”。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-19",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "pair",
+      "front_md": "satisfied / satisfying / satisfactory",
+      "back_md": "satisfied 感到满意的（人作主语）；satisfying 令人满意的（事物令人满足）；satisfactory 合格的、达到要求的。",
+      "mnemonic_hint": "-ed 人感受，-ing 物令人，-ory 达标。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-20",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "cut down / cut in / cut off / cut out",
+      "back_md": "cut down 削减（成本、数量）；cut in 插话、超车抢道；cut off 切断（电源、通话）；cut out 删除、停止。",
+      "mnemonic_hint": "down 减，in 插，off 断，out 删。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-21",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "put off / put out / put up / put on",
+      "back_md": "put off 推迟；put out 扑灭、熄灭；put up 搭建、张贴、留宿；put on 穿上、上演、增加（体重）。",
+      "mnemonic_hint": "off 推后，out 熄灭，up 竖起来，on 穿上去。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-22",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "Hardly / Scarcely ... when ...（部分倒装）",
+      "back_md": "Hardly had + 主语 + done ... when + 主语 + 一般过去时。hardly 置于句首时主句部分倒装，主句用过去完成时，when 从句用一般过去时。",
+      "mnemonic_hint": "hardly 句首必倒装，when 从句用过去时。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-23",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "Not until ... 的部分倒装",
+      "back_md": "Not until + 时间/条件置于句首时主句部分倒装：Not until he failed did he realize ...。until 从句本身保持陈述语序，不倒装。",
+      "mnemonic_hint": "倒的是主句，不是 until 从句。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-24",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "wish 后的虚拟语气三时态",
+      "back_md": "与现在事实相反：用一般过去式（be 用 were）；与过去事实相反：用 had done；与将来事实相反：用 would/could + 动词原形。",
+      "mnemonic_hint": "现在退一步，过去退两步，将来加 would。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-25",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "mnemonic",
+      "front_md": "suggest / recommend / demand 后的从句",
+      "back_md": "表示建议、要求、命令的动词后接宾语从句时用 (should) + 动词原形，should 可省略。同类词：insist、require、propose、order、demand。",
+      "mnemonic_hint": "一坚持、二命令、三建议、四要求——都接 (should) do。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-26",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "现在分词 vs 过去分词作状语",
+      "back_md": "逻辑主语与动词是主动关系用 -ing，被动关系用 -ed。Seen from the hill（城镇被看）；Seeing the teacher（学生看见老师）。",
+      "mnemonic_hint": "主动 -ing，被动 -ed，看逻辑主语不看主句前文。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-27",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "定语从句：that / which / where 怎么选",
+      "back_md": "从句缺主语或宾语时用关系代词 that / which；从句成分完整、只缺地点状语时才用 where（= in/at which）。判断方法：把先行词还原进从句试读。",
+      "mnemonic_hint": "缺成分用代词，不缺成分用副词。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-28",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "What 与 That 引导主语从句",
+      "back_md": "what 在从句中充当主语或宾语（= the thing that）；that 只起连接作用、不充当任何成分，且从句本身意义完整。",
+      "mnemonic_hint": "what 要“占位”，that 只“报信”。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-29",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "完形填空：逻辑衔接词四类",
+      "back_md": "转折：however / yet / whereas；因果：therefore / thus / consequently；递进：besides / moreover / furthermore；否定条件：otherwise / or else。先判断前后语义关系，再按关系选词。",
+      "mnemonic_hint": "先定关系，再定词。",
+      "tags": [
+        "词汇语法与完形逻辑"
+      ]
+    },
+    {
+      "uid": "hb-research-english-card-30",
+      "subject_code": "english",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "阅读理解推断题的三条边界",
+      "back_md": "只推一步，不作连环推理；必须以原文信息为依据，不能凭空发挥；排除含 all / never / only 等绝对化表述以及无中生有的选项。",
+      "mnemonic_hint": "一步推断，两处有据，三个绝对词全排。",
+      "tags": [
+        "阅读理解：主旨、细节与推断"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-16",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "洛必达法则的适用条件",
+      "back_md": "必须是 $\\dfrac{0}{0}$ 或 $\\dfrac{\\infty}{\\infty}$ 型；分子分母在去心邻域内可导且分母导数不为零；导数之比的极限存在或为 $\\infty$。条件不满足不能硬套。",
+      "mnemonic_hint": "先定型，再求导；型不对就换法。",
+      "tags": [
+        "函数、连续与极限"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-17",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "常用等价无穷小（$x\\to 0$）",
+      "back_md": "$\\tan x\\sim x$，$\\arcsin x\\sim x$，$\\arctan x\\sim x$，$1-\\cos x\\sim\\dfrac{x^{2}}{2}$，$(1+x)^{\\alpha}-1\\sim\\alpha x$，$\\ln(1+x)\\sim x$，$e^{x}-1\\sim x$。",
+      "mnemonic_hint": "乘除可换，加减慎换（差式往往不是零阶）。",
+      "tags": [
+        "函数、连续与极限"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-18",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "导数定义式",
+      "back_md": "$f'(x_{0})=\\lim_{\\Delta x\\to 0}\\dfrac{f(x_{0}+\\Delta x)-f(x_{0})}{\\Delta x}=\\lim_{x\\to x_{0}}\\dfrac{f(x)-f(x_{0})}{x-x_{0}}$。推论：可导必连续，连续不一定可导。",
+      "mnemonic_hint": "增量之比，取极限；可导推连续，反向不成立。",
+      "tags": [
+        "一元微分与导数应用"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-19",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "切线方程与法线方程",
+      "back_md": "点 $(x_{0},y_{0})$ 处斜率 $k=f'(x_{0})$：切线 $y-y_{0}=k(x-x_{0})$；法线 $y-y_{0}=-\\dfrac{1}{k}(x-x_{0})$（$k\\ne 0$）。",
+      "mnemonic_hint": "切线用 k，法线用 -1/k。",
+      "tags": [
+        "一元微分与导数应用"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-20",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "罗尔定理",
+      "back_md": "若 $f$ 在 $[a,b]$ 上连续、在 $(a,b)$ 内可导，且 $f(a)=f(b)$，则存在 $\\xi\\in(a,b)$ 使 $f'(\\xi)=0$。三个条件缺一不可，常用于证明方程根的存在性。",
+      "mnemonic_hint": "三条件：连续、可导、两端等值。",
+      "tags": [
+        "一元微分与导数应用"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-21",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "不定积分基本公式（易忘组）",
+      "back_md": "$\\int\\dfrac{dx}{1+x^{2}}=\\arctan x+C$；$\\int\\dfrac{dx}{\\sqrt{1-x^{2}}}=\\arcsin x+C$；$\\int\\dfrac{dx}{x}=\\ln|x|+C$；$\\int a^{x}dx=\\dfrac{a^{x}}{\\ln a}+C$。",
+      "mnemonic_hint": "arctan 不带根号，arcsin 带根号；ln 记得绝对值。",
+      "tags": [
+        "一元积分：换元、分部与几何"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-22",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "定积分的对称性",
+      "back_md": "若 $f$ 为奇函数，$\\int_{-a}^{a}f(x)dx=0$；若 $f$ 为偶函数，$\\int_{-a}^{a}f(x)dx=2\\int_{0}^{a}f(x)dx$。先看对称再算，能省一半工作量。",
+      "mnemonic_hint": "奇函数对称区间直接得 0。",
+      "tags": [
+        "一元积分：换元、分部与几何"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-23",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "定积分换元的三个要点",
+      "back_md": "换元必换限；新上下限对应新变量；算出结果后不必再换回原变量。若坚持换回原变量，则保留原上下限，两种写法都可。",
+      "mnemonic_hint": "换元不换限，等于白算。",
+      "tags": [
+        "一元积分：换元、分部与几何"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-24",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "mnemonic",
+      "front_md": "分部积分的选择顺序",
+      "back_md": "按“反、对、幂、指、三”的顺序选 $u$：反三角函数、对数函数、幂函数、指数函数、三角函数，剩下的部分作 $dv$。",
+      "mnemonic_hint": "反对幂指三，前面的当 u。",
+      "tags": [
+        "一元积分：换元、分部与几何"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-25",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "二重积分的极坐标替换",
+      "back_md": "$x=r\\cos\\theta$，$y=r\\sin\\theta$，$dxdy=r\\,dr\\,d\\theta$——别忘了雅可比因子 $r$。先画区域定 $\\theta$ 与 $r$ 的范围。",
+      "mnemonic_hint": "极坐标多一个 r，漏了就错。",
+      "tags": [
+        "二重积分与空间多元基础"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-26",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "平面方程与法向量",
+      "back_md": "点法式 $A(x-x_{0})+B(y-y_{0})+C(z-z_{0})=0$；一般式 $Ax+By+Cz+D=0$，法向量 $\\vec{n}=(A,B,C)$。求平面先找点和法向量。",
+      "mnemonic_hint": "点 + 法向量 = 一个平面。",
+      "tags": [
+        "二重积分与空间多元基础"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-27",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "点到平面的距离",
+      "back_md": "点 $(x_{0},y_{0},z_{0})$ 到平面 $Ax+By+Cz+D=0$ 的距离 $d=\\dfrac{|Ax_{0}+By_{0}+Cz_{0}+D|}{\\sqrt{A^{2}+B^{2}+C^{2}}}$。",
+      "mnemonic_hint": "代入取绝对值，分母是法向量长度。",
+      "tags": [
+        "二重积分与空间多元基础"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-28",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "向量积的几何意义",
+      "back_md": "$|\\vec{a}\\times\\vec{b}|=|\\vec{a}||\\vec{b}|\\sin\\theta$，等于以 $\\vec{a},\\vec{b}$ 为邻边的平行四边形的面积；方向按右手规则，且同时垂直于两个向量。",
+      "mnemonic_hint": "叉乘得面积和法向，点乘得投影和夹角。",
+      "tags": [
+        "二重积分与空间多元基础"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-29",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "二阶常系数非齐次方程特解设法",
+      "back_md": "自由项 $f(x)=P_{m}(x)e^{\\lambda x}$ 时设 $y^{*}=x^{k}Q_{m}(x)e^{\\lambda x}$：$\\lambda$ 不是特征根取 $k=0$，是单根取 $k=1$，是重根取 $k=2$。",
+      "mnemonic_hint": "同根才乘 x，重根乘 x²。",
+      "tags": [
+        "常微分方程和级数"
+      ]
+    },
+    {
+      "uid": "hb-research-math1-card-30",
+      "subject_code": "math1",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "可分离变量微分方程",
+      "back_md": "形如 $y'=f(x)g(y)$：分离得 $\\dfrac{dy}{g(y)}=f(x)dx$，两边积分后加常数 $C$。注意检查 $g(y)=0$ 对应的常数解是否被遗漏。",
+      "mnemonic_hint": "先分离，再积分，最后别忘了丢解检查。",
+      "tags": [
+        "常微分方程和级数"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-16",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "进制转换的两种基本方法",
+      "back_md": "十进制转其他进制：除基取余，余数逆序排列；其他进制转十进制：按权展开求和。二进制与十六进制可按 4 位一组互换，转换最快。",
+      "mnemonic_hint": "除基取余倒着写，按权展开正着加。",
+      "tags": [
+        "数制、定长补码与字符编码"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-17",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "补码运算的溢出判断",
+      "back_md": "两个同号数相加，若结果符号与原符号相反，即为溢出。也可看最高位进位与次高位进位是否相同：不同则溢出，相同则未溢出。",
+      "mnemonic_hint": "同号相加异号结果＝溢出。",
+      "tags": [
+        "数制、定长补码与字符编码"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-18",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "冯·诺依曼计算机的五大部件",
+      "back_md": "运算器、控制器、存储器、输入设备、输出设备。核心思想是存储程序：程序和数据一样以二进制形式存入存储器，按地址顺序自动执行。",
+      "mnemonic_hint": "运算、控制、存储、输入、输出——五件套。",
+      "tags": [
+        "计算机硬件与存储"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-19",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "存储器层次结构",
+      "back_md": "寄存器 → Cache → 主存 → 辅存：速度由快到慢，容量由小到大，单位成本由高到低。Cache 用于缓解 CPU 与主存之间的速度差。",
+      "mnemonic_hint": "越快越小越贵，越慢越大越便宜。",
+      "tags": [
+        "计算机硬件与存储"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-20",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "总线的三类信号",
+      "back_md": "数据总线传输数据，宽度决定一次传输的位数；地址总线传输地址，根数决定可寻址的存储空间大小；控制总线传输读写、中断、时钟等控制信号。",
+      "mnemonic_hint": "数据看宽度，地址看根数。",
+      "tags": [
+        "计算机硬件与存储"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-21",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "进程三种基本状态及转换",
+      "back_md": "就绪 →（被调度）运行 →（时间片用完）就绪；运行 →（等待 I/O 或事件）阻塞 →（事件完成）就绪。阻塞状态不能直接转为运行状态。",
+      "mnemonic_hint": "阻塞只能回就绪，不能直接上运行。",
+      "tags": [
+        "操作系统、文件与信息素养"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-22",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "mnemonic",
+      "front_md": "死锁的四个必要条件",
+      "back_md": "互斥、占有并等待、不可剥夺、循环等待。四项同时成立才可能发生死锁；破坏其中任意一项即可实现死锁预防。",
+      "mnemonic_hint": "互斥、占有、不可抢、绕圈子。",
+      "tags": [
+        "操作系统、文件与信息素养"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-23",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "虚拟内存与页式管理",
+      "back_md": "把进程的逻辑地址空间划分为页，按需调入物理页框；缺页时由操作系统换入。好处是扩大可用地址空间、实现进程间隔离、提高内存利用率。",
+      "mnemonic_hint": "逻辑分页，按需调入，缺页换入。",
+      "tags": [
+        "操作系统、文件与信息素养"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-24",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "TCP/IP 四层与 OSI 七层对照",
+      "back_md": "应用层（对应 OSI 应用层+表示层+会话层）、传输层、网际层（网络层）、网络接口层（数据链路层+物理层）。IP 在网际层，TCP/UDP 在传输层。",
+      "mnemonic_hint": "四层对七层：上三合一，下二合一。",
+      "tags": [
+        "网络、信息安全与新一代信息技术"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-25",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "IPv4 私有地址段",
+      "back_md": "10.0.0.0/8、172.16.0.0/12、192.168.0.0/16。私有地址不能直接在公网上路由，访问外网需经 NAT 地址转换。",
+      "mnemonic_hint": "10 大、172 中、192.168 小。",
+      "tags": [
+        "网络、信息安全与新一代信息技术"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-26",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "子网可用主机数公式",
+      "back_md": "主机位为 $h$ 位时，可用主机地址数为 $2^{h}-2$（扣除网络地址与广播地址）。例如 /26 的 $h=6$，可用主机为 62 个。",
+      "mnemonic_hint": "两个地址不能用：网络号和广播号。",
+      "tags": [
+        "网络、信息安全与新一代信息技术"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-27",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "TCP 三次握手",
+      "back_md": "SYN → SYN+ACK → ACK。三次握手确认双方的收发能力并同步初始序号；只用两次无法排除网络中滞留的历史连接请求造成干扰。",
+      "mnemonic_hint": "一问、一答、再确认。",
+      "tags": [
+        "网络、信息安全与新一代信息技术"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-28",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "SQL 查询子句的执行顺序",
+      "back_md": "书写顺序：SELECT ... FROM ... WHERE ... GROUP BY ... HAVING ... ORDER BY ...；逻辑执行顺序：FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY。",
+      "mnemonic_hint": "先拿表，再筛行，再分组，再筛组，最后排序出列。",
+      "tags": [
+        "数据库与数据结构"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-29",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "主键与外键",
+      "back_md": "主键唯一标识一行，不可重复、不可为空；外键引用另一张表的主键，用于维护参照完整性，其取值必须存在于被引用表中（或为 NULL）。",
+      "mnemonic_hint": "主键管自己唯一，外键管别人存在。",
+      "tags": [
+        "数据库与数据结构"
+      ]
+    },
+    {
+      "uid": "hb-research-it_intro-card-30",
+      "subject_code": "it_intro",
+      "source_origin": "official_research",
+      "source_ref": "2026河北专升本考纲联网补全",
+      "needs_review": false,
+      "license": "",
+      "card_type": "basic",
+      "front_md": "常见时间复杂度量级排序",
+      "back_md": "$O(1)<O(\\log n)<O(n)<O(n\\log n)<O(n^{2})<O(2^{n})$。二分查找 $O(\\log n)$；归并、快速排序平均 $O(n\\log n)$；冒泡、选择、插入为 $O(n^{2})$。",
+      "mnemonic_hint": "常、对、线、线性对数、平方、指数。",
+      "tags": [
+        "算法与程序设计"
       ]
     }
   ],

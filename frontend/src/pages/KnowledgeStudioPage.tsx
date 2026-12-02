@@ -507,7 +507,7 @@ export function KnowledgeStudioPage() {
                   setSubjectId(s.id);
                   setSelectedNodeId(null);
                 }}
-                className={`relative px-3.5 py-1.5 rounded-[6px] font-medium transition-colors ${
+                className={`relative px-3.5 py-1.5 rounded-[1px] font-medium transition-colors ${
                   active
                     ? "text-[#1D2A28] dark:text-[#EDF2EF] font-semibold"
                     : "zsb-clay-pill"
@@ -517,7 +517,7 @@ export function KnowledgeStudioPage() {
                   <motion.div
                     layoutId="studio-subject-pill"
                     transition={{ type: "spring", stiffness: 500, damping: 34 }}
-                    className="absolute inset-0 z-0 rounded-[6px] bg-[#FCFBF8] dark:bg-[#232D31] border border-[#2A836E]/45 dark:border-[#5CD4B6]/45 shadow-xs"
+                    className="absolute inset-0 z-0 rounded-[1px] bg-[var(--zsb-accent-soft)] border border-[var(--zsb-accent)]/55"
                   />
                 )}
                 <span className="relative z-10">{s.name}</span>
@@ -553,7 +553,7 @@ export function KnowledgeStudioPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/80 p-0.5 text-[12px]">
+          <div className="inline-flex rounded-[1px] border border-[var(--zsb-border-strong)] bg-transparent p-0.5 text-[12px]">
             <button
               type="button"
               onClick={() => setStudioMode("graph")}
@@ -1101,7 +1101,7 @@ export function KnowledgeStudioPage() {
 
                         {/* 主动回忆（费曼复述关键词命中检验） */}
                         {boxKeywords.length > 0 && (
-                          <div className="rounded-[6px] bg-[#F3F3EF] dark:bg-white/[0.04] border border-[rgba(22,22,24,0.09)] dark:border-white/[0.07] p-4 space-y-3">
+                          <div className="rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border-strong)] p-4 space-y-3">
                             <div className="flex items-center justify-between text-[12px]">
                               <span className="font-semibold text-[#161618] dark:text-[#F2F2EE] flex items-center gap-1.5">
                                 <Mic className="w-3.5 h-3.5 text-[#2D8B74] dark:text-[#5CD6B6]" />
@@ -1242,10 +1242,10 @@ export function KnowledgeStudioPage() {
                                     return next;
                                   })
                                 }
-                                className={`text-left rounded-[6px] p-4 flex items-center justify-between gap-3 border transition-all ${
+                                className={`text-left rounded-[1px] p-4 flex items-center justify-between gap-3 border transition-all ${
                                   flipped
-                                    ? "bg-white dark:bg-[#22242A] border-[#2D8B74]/40 dark:border-[#5CD6B6]/40 shadow-[0_10px_22px_-12px_rgba(16,17,20,0.16)]"
-                                    : "bg-[#F3F3EF] dark:bg-white/[0.04] border-[rgba(22,22,24,0.09)] dark:border-white/[0.07] hover:bg-white dark:hover:bg-white/[0.08]"
+                                    ? "bg-[var(--zsb-accent-soft)]/65 border-[var(--zsb-accent)]/55"
+                                    : "bg-transparent border-[var(--zsb-border)] hover:border-[var(--zsb-border-strong)]"
                                 }`}
                               >
                                 <div className="flex-1 min-w-0">

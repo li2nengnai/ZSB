@@ -505,7 +505,7 @@ export function MockExamPage() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            className={`px-4 py-2.5 rounded-[6px] border text-[12.5px] flex items-center justify-between gap-3 ${
+            className={`px-4 py-2.5 rounded-[1px] border text-[12.5px] flex items-center justify-between gap-3 ${
               notice.type === "ok"
                 ? "bg-[#E8F5F1] dark:bg-[#172C26] border-[#2A836E]/35 text-[#1D4E42] dark:text-[#7EE3CA]"
                 : notice.type === "warn"
@@ -580,7 +580,7 @@ export function MockExamPage() {
                     return (
                       <div
                         key={sub.code}
-                        className="rounded-[6px] px-3 py-2 bg-[#FCFBF8]/90 dark:bg-[#192124]/90 border border-[rgba(29,42,40,0.12)] dark:border-white/10"
+                        className="rounded-[1px] px-3 py-2 bg-transparent border border-dashed border-[var(--zsb-border-strong)]"
                       >
                         <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#1D2A28] dark:text-[#EDF2EF]">
                           <span
@@ -603,7 +603,7 @@ export function MockExamPage() {
                 <EditorialRule label="新建模拟试卷" meta="智能抽题" />
 
                 {/* 模式分段切换 */}
-                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[6px] bg-[#EAE6DC] dark:bg-[#1C2427] border border-[rgba(29,42,40,0.10)] dark:border-white/10 text-[12.5px]">
+                <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[1px] bg-transparent border border-[var(--zsb-border-strong)] text-[12.5px]">
                   {(
                     [
                       ["full_4_subjects", "500 分四科全真套卷"],
@@ -725,7 +725,7 @@ export function MockExamPage() {
                   {papers.map((paper) => (
                     <div
                       key={paper.id}
-                      className="rounded-[6px] p-3.5 bg-[#F7F5F0]/80 dark:bg-[#1B2225]/80 border border-[rgba(29,42,40,0.11)] dark:border-white/10 hover:border-[#2A836E]/45 transition-colors space-y-2.5"
+                      className="rounded-[1px] p-3.5 bg-transparent border border-[var(--zsb-border)] hover:border-[var(--zsb-accent)]/55 transition-colors space-y-2.5"
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
@@ -807,7 +807,7 @@ export function MockExamPage() {
                     return (
                       <div
                         key={sess.id}
-                        className="rounded-[6px] p-3.5 bg-[#F7F5F0]/80 dark:bg-[#1B2225]/80 border border-[rgba(29,42,40,0.11)] dark:border-white/10 space-y-2.5"
+                        className="rounded-[1px] p-3.5 bg-transparent border border-[var(--zsb-border)] space-y-2.5"
                       >
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
@@ -907,7 +907,7 @@ export function MockExamPage() {
                 <>
                   {/* 倒计时读数 */}
                   <div
-                    className={`px-3 py-1.5 rounded-[6px] border font-mono-index text-[13.5px] font-bold inline-flex items-center gap-1.5 ${
+                    className={`px-3 py-1.5 rounded-[1px] border font-mono-index text-[13.5px] font-bold inline-flex items-center gap-1.5 ${
                       remainingSec <= 300
                         ? "bg-[#FAEEEC] dark:bg-[#2F1D1B] border-[#C95A4B]/45 text-[#C95A4B] dark:text-[#F08A7C]"
                         : "bg-[#FCFBF8] dark:bg-[#192124] border-[rgba(29,42,40,0.18)] dark:border-white/15 text-[#1D2A28] dark:text-[#EDF2EF]"
@@ -1145,7 +1145,7 @@ export function MockExamPage() {
 
               {/* 右侧：晶面答题卡 / 演草纸切换 */}
               <aside className="lg:col-span-4 zsb-facet-panel p-4 space-y-3">
-                <div className="grid grid-cols-2 gap-1 p-1 rounded-[6px] bg-[#EAE6DC] dark:bg-[#1C2427] text-[12px]">
+                <div className="grid grid-cols-2 gap-1 p-1 rounded-[1px] bg-transparent border border-[var(--zsb-border)] text-[12px]">
                   <button
                     type="button"
                     onClick={() => setSideTab("sheet")}
@@ -1340,7 +1340,7 @@ export function MockExamPage() {
                     return (
                       <div
                         key={sec.section_code}
-                        className="rounded-[6px] p-3 bg-[#FCFBF8]/90 dark:bg-[#192124]/90 border border-[rgba(29,42,40,0.11)] dark:border-white/10 space-y-1.5"
+                        className="rounded-[1px] p-3 bg-transparent border border-dashed border-[var(--zsb-border)] space-y-1.5"
                       >
                         <div className="flex items-center justify-between text-[12.5px]">
                           <span className="font-semibold text-[#1D2A28] dark:text-[#EDF2EF]">
@@ -1383,7 +1383,7 @@ export function MockExamPage() {
                           return (
                             <div
                               key={item.question_id}
-                              className="rounded-[6px] p-3.5 bg-[#F7F5F0]/80 dark:bg-[#1A2124]/80 border border-[rgba(29,42,40,0.11)] dark:border-white/10 space-y-2.5"
+                              className="rounded-[1px] p-3.5 bg-transparent border border-[var(--zsb-border)] space-y-2.5"
                             >
                               <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <div className="flex items-center gap-2 text-[12px]">
@@ -1573,7 +1573,7 @@ function ExamQuestionInput({ question, value, onChange }: ExamQuestionInputProps
               key={key}
               type="button"
               onClick={() => onChange({ selected: key })}
-              className={`w-full text-left px-3.5 py-2.5 rounded-[6px] border flex items-start gap-3 transition-all ${
+              className={`w-full text-left px-3.5 py-2.5 rounded-[1px] border flex items-start gap-3 transition-all ${
                 active
                   ? "bg-[#E8F5F1] dark:bg-[#19302A] border-[#2A836E] dark:border-[#5CD4B6]"
                   : "bg-[#FCFBF8] dark:bg-[#182022] border-[rgba(29,42,40,0.14)] dark:border-white/12 hover:border-[#2A836E]/50"
@@ -1615,7 +1615,7 @@ function ExamQuestionInput({ question, value, onChange }: ExamQuestionInputProps
               key={key}
               type="button"
               onClick={() => toggle(key)}
-              className={`w-full text-left px-3.5 py-2.5 rounded-[6px] border flex items-start gap-3 transition-all ${
+              className={`w-full text-left px-3.5 py-2.5 rounded-[1px] border flex items-start gap-3 transition-all ${
                 active
                   ? "bg-[#E8F5F1] dark:bg-[#19302A] border-[#2A836E] dark:border-[#5CD4B6]"
                   : "bg-[#FCFBF8] dark:bg-[#182022] border-[rgba(29,42,40,0.14)] dark:border-white/12 hover:border-[#2A836E]/50"
@@ -1654,7 +1654,7 @@ function ExamQuestionInput({ question, value, onChange }: ExamQuestionInputProps
             key={String(val)}
             type="button"
             onClick={() => onChange({ value: val })}
-            className={`py-3 rounded-[6px] border font-medium text-[14px] transition-all ${
+            className={`py-3 rounded-[1px] border font-medium text-[14px] transition-all ${
               cur === val
                 ? "bg-[#E8F5F1] dark:bg-[#19302A] border-[#2A836E] dark:border-[#5CD4B6] text-[#1D4E42] dark:text-[#7EE3CA] font-semibold"
                 : "bg-[#FCFBF8] dark:bg-[#182022] border-[rgba(29,42,40,0.15)] dark:border-white/12"

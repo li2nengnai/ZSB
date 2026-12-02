@@ -751,7 +751,7 @@ export function AiToolsPage() {
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
-            className={`px-4 py-2.5 rounded-[6px] border text-[12.5px] flex items-center justify-between gap-3 ${
+            className={`px-4 py-2.5 rounded-[1px] border text-[12.5px] flex items-center justify-between gap-3 ${
               notice.type === "ok"
                 ? "bg-[#E8F5F1] dark:bg-[#172C26] border-[#2A836E]/35 text-[#1D4E42] dark:text-[#7EE3CA]"
                 : notice.type === "warn"
@@ -818,7 +818,7 @@ export function AiToolsPage() {
 
             {/* 首屏只露 3 个日常高频工具，号池配置已独立收至右上角 */}
             {tab !== "providers" && (
-              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/75 text-[12px]">
+              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[1px] border border-[var(--zsb-border-strong)] bg-transparent text-[12px]">
                 {(
                   [
                     ["ocr_question", "拍题录题", ScanText],
@@ -1196,7 +1196,7 @@ export function AiToolsPage() {
                         return (
                           <div
                             key={node.id}
-                            className={`rounded-[6px] p-3.5 border space-y-2 transition ${
+                            className={`rounded-[1px] p-3.5 border space-y-2 transition ${
                               node.enabled
                                 ? "bg-[#F7F5F0]/85 dark:bg-[#1A2124]/85 border-[rgba(29,42,40,0.12)] dark:border-white/12"
                                 : "bg-[#F7F5F0]/45 dark:bg-[#1A2124]/45 border-[rgba(29,42,40,0.08)] dark:border-white/8 opacity-75"
@@ -1503,7 +1503,7 @@ export function AiToolsPage() {
                     return (
                       <div
                         key={p.id}
-                        className="rounded-[6px] p-3.5 bg-[#F7F5F0]/80 dark:bg-[#1A2124]/80 border border-[rgba(29,42,40,0.11)] dark:border-white/10 space-y-2"
+                        className="rounded-[1px] p-3.5 bg-transparent border border-[var(--zsb-border)] space-y-2"
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
@@ -1738,7 +1738,7 @@ export function AiToolsPage() {
                 const f = e.dataTransfer.files?.[0];
                 if (f) pickImageForTab(f, "ocr_question");
               }}
-              className="rounded-[6px] border-2 border-dashed border-[rgba(29,42,40,0.20)] dark:border-white/18 hover:border-[#2A836E] dark:hover:border-[#5CD4B6] bg-[#F7F5F0]/70 dark:bg-[#1A2124]/70 p-5 text-center cursor-pointer transition-colors space-y-2"
+              className="rounded-[1px] border border-dashed border-[var(--zsb-border-strong)] hover:border-[var(--zsb-accent)] bg-transparent p-5 text-center cursor-pointer transition-colors space-y-2"
             >
               <input
                 ref={ocrQInputRef}
@@ -1850,7 +1850,7 @@ export function AiToolsPage() {
                   />
                 </div>
 
-                <div className="rounded-[6px] p-3 bg-[#F7F5F0] dark:bg-[#192124] border border-[rgba(29,42,40,0.10)] dark:border-white/10">
+                <div className="rounded-[1px] p-3 bg-transparent border border-dashed border-[var(--zsb-border)]">
                   <div className="text-[11px] text-[#7F8E8B] mb-1">KaTeX 实时渲染预览</div>
                   <SafeMarkdown content={ocrQDraft.stem_md} />
                 </div>
@@ -1899,7 +1899,7 @@ export function AiToolsPage() {
                 const f = e.dataTransfer.files?.[0];
                 if (f) pickImageForTab(f, "ocr_annotations");
               }}
-              className="rounded-[6px] border-2 border-dashed border-[rgba(29,42,40,0.20)] dark:border-white/18 hover:border-[#2A836E] dark:hover:border-[#5CD4B6] bg-[#F7F5F0]/70 dark:bg-[#1A2124]/70 p-5 text-center cursor-pointer transition-colors space-y-2"
+              className="rounded-[1px] border border-dashed border-[var(--zsb-border-strong)] hover:border-[var(--zsb-accent)] bg-transparent p-5 text-center cursor-pointer transition-colors space-y-2"
             >
               <input
                 ref={ocrAInputRef}
@@ -2029,7 +2029,7 @@ export function AiToolsPage() {
       {/* ==================== TAB 4: 政治采分点 & 英语作文批改 ==================== */}
       {tab === "grading" && (
         <div className="space-y-4">
-          <div className="inline-flex gap-1.5 p-1 rounded-[6px] bg-[#EAE6DC] dark:bg-[#1C2427] border border-[rgba(29,42,40,0.10)] dark:border-white/10 text-[12.5px]">
+          <div className="inline-flex gap-1.5 p-1 rounded-[1px] bg-transparent border border-[var(--zsb-border-strong)] text-[12.5px]">
             <button
               type="button"
               onClick={() => setGradeMode("politics")}

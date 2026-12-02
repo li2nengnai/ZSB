@@ -59,7 +59,7 @@ try {
   const {
     APP_VERSION, ApiClientError, GITHUB_LATEST_RELEASE_API, IOS_IPA_FILENAME, UPDATE_MANIFEST_FILENAME,
     checkForAppUpdate, compareSemver, createOfflineApi, gradeQuestion, loadOfflineDb, newFsrsState,
-    parseGitHubReleasePayload, scheduleFsrs5, getOfflineStorageStats, OFFLINE_DB_KEY,
+    parseGitHubReleasePayload, scheduleFsrs5, getOfflineStorageStats, saveOfflineDb, OFFLINE_DB_KEY,
   } = loadModules();
   let time = new Date("2026-02-01T12:00:00.000Z");
   const storage = memoryStorage();
@@ -71,7 +71,9 @@ try {
   await check("四科种子完整持久化至指定 key", () => {
     assert.deepEqual(subjects.map((row) => row.code).sort(), ["english", "it_intro", "math1", "politics"]);
     assert.ok(subjects.every((row) => row.question_count > 0));
-    assert.equal(JSON.parse(storage.getItem(OFFLINE_DB_KEY)).schema_version, 1);
+    const saved = JSON.parse(storage.getItem(OFFLINE_DB_KEY));
+    assert.equal(saved.schema_version, 1);
+    assert.ok(saved.seed_signature);
     assert.ok(getOfflineStorageStats(options).bytes > 0);
   });
   await check("可注入种子与存储独立", () => {
@@ -339,6 +341,71 @@ try {
     assert.equal(db().questions.length, before + 1);
     await api.confirmImport({ import_batch_id: preview.import_batch_id });
     assert.equal(db().questions.length, before + 1);
+  });
+  await check("OTA 按 UID 追加题目、背卡和笔记，保留旧库进度和导入数据", () => {
+    const previous = db();
+    assert.equal(previous.m10, true);
+    delete previous.seed_signature;
+    const subject = previous.subjects.find((row) => row.id === subject_id);
+    const node = previous.knowledge_nodes.find((row) => row.subject_id === subject_id);
+    const stamp = time.toISOString();
+    const wechatNote = { ...previous.knowledge_notes[0], id: Math.max(...previous.knowledge_notes.map((row) => row.id)) + 1,
+      uid: "wechat-ota-note", title: "微信导入笔记", source_origin: "user_import" };
+    previous.knowledge_notes.push(wechatNote);
+    previous.admission_targets.push({ id: 1, school_id: school.id, school_name: school.name,
+      undergrad_major: "自测专业", joint_group: "ligong3", candidate_category: "ordinary", target_score: 470,
+      priority_tier: "safe", note: "志愿备注", updated_at: stamp });
+    previous.import_reports.push({ id: "wechat-ota-report", source_name: "微信导入", source_kind: "wechat",
+      created_at: stamp, updated_at: stamp, file_count: 1, ai_enhanced: false,
+      stats: { inserted_notes: 1, inserted_flashcards: 0, inserted_questions: 0, exact_duplicates: 0,
+        near_duplicates_merged: 0, near_duplicates_skipped: 0, ai_completed_count: 0, inbox_quarantined: 1 },
+      knowledge_summary_md: "导入摘要", subject_breakdown: [], highlights: [], action_suggestions: [],
+      inserted_note_ids: [wechatNote.id], inserted_question_ids: [], inserted_flashcard_ids: [],
+      note_uids: [wechatNote.uid], question_uids: [], flashcard_uids: [] });
+    previous.import_inbox.push({ id: "wechat-ota-inbox", source_name: "微信导入", source_kind: "wechat",
+      created_at: stamp, updated_at: stamp, subject_code: subject.code, raw_text: "待处理内容", reason: "待确认", deleted: false });
+
+    const isolated = memoryStorage();
+    saveOfflineDb(previous, { storage: isolated });
+    const writes = [];
+    const trackedStorage = { ...isolated, setItem(key, value) {
+      writes.push(key);
+      isolated.setItem(key, value);
+    } };
+    const seedIds = { id: 1, subject_id: subject.id + 1000, node_id: node.id + 1000 };
+    const newQuestion = { ...seedIds, uid: "hb-research-ota-question", q_type: "judge", stem_md: "新增题", answer_json: { correct: true } };
+    const newCard = { ...seedIds, uid: "hb-research-ota-card", card_type: "basic", front_md: "新增背卡", back_md: "答案" };
+    const newNote = { ...seedIds, uid: "hb-research-ota-note", title: "新增笔记", raw_text_md: "正文" };
+    const existingCard = previous.flashcards.find((row) => row.uid.startsWith("hb-research-"));
+    const seedBundle = {
+      subjects: [{ ...subject, id: seedIds.subject_id }],
+      knowledge_nodes: [{ ...node, id: seedIds.node_id, subject_id: seedIds.subject_id }],
+      questions: [newQuestion, newQuestion],
+      flashcards: [{ ...existingCard, ...seedIds, front_md: "重复背卡" }, newCard],
+      notes: [newNote],
+    };
+    const ota = { ...options, storage: trackedStorage, seedBundle };
+    const merged = loadOfflineDb(ota);
+    assert.deepEqual(writes, [OFFLINE_DB_KEY]);
+    assert.ok(merged.seed_signature);
+    const expected = { ...previous, seed_signature: merged.seed_signature };
+    for (const [key, entry] of [["questions", newQuestion], ["flashcards", newCard], ["knowledge_notes", newNote]]) {
+      const added = merged[key].at(-1);
+      assert.deepEqual(added, { ...added, ...entry, id: Math.max(...previous[key].map((row) => row.id)) + 1,
+        subject_id, node_id: node.id, source_origin: "official_research" });
+      expected[key] = [...previous[key], added];
+    }
+    assert.deepEqual(merged, expected);
+    assert.deepEqual(loadOfflineDb(ota), expected);
+    assert.deepEqual(writes, [OFFLINE_DB_KEY]);
+
+    const nextQuestion = { ...newQuestion, uid: "hb-research-ota-next-question" };
+    const nextOta = { ...ota, seedBundle: { ...seedBundle, questions: [newQuestion, nextQuestion] } };
+    const next = loadOfflineDb(nextOta);
+    assert.notEqual(next.seed_signature, merged.seed_signature);
+    assert.deepEqual(next.questions.map((row) => row.uid), [...merged.questions.map((row) => row.uid), nextQuestion.uid]);
+    assert.deepEqual(loadOfflineDb(nextOta), next);
+    assert.deepEqual(writes, [OFFLINE_DB_KEY, OFFLINE_DB_KEY]);
   });
   await check("含批注和背卡的完整题库包可导入新本地库", async () => {
     const isolated = createOfflineApi({ storage: memoryStorage(), seedBundle: {}, now: () => time });

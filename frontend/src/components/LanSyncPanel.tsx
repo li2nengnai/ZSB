@@ -256,7 +256,7 @@ export function LanSyncPanel() {
           </h2>
         </div>
 
-        <div className="inline-flex rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 p-0.5 text-[12px] self-start">
+        <div className="inline-flex rounded-[1px] border border-[var(--zsb-border-strong)] bg-transparent p-0.5 text-[12px] self-start">
           <button
             type="button"
             onClick={() => setRoleTab("host")}
@@ -285,7 +285,7 @@ export function LanSyncPanel() {
       </div>
 
       {/* 安全隔离提示条 */}
-      <div className="rounded-[8px] border border-[var(--zsb-accent)]/30 bg-[var(--zsb-accent-soft)] px-3.5 py-2.5 text-[12px] text-[var(--zsb-ink-soft)] flex items-start gap-2.5">
+      <div className="rounded-[1px] border border-dashed border-[var(--zsb-accent)]/35 bg-transparent px-3.5 py-2.5 text-[12px] text-[var(--zsb-ink-soft)] flex items-start gap-2.5">
         <ShieldCheck className="w-4 h-4 text-[var(--zsb-accent)] shrink-0 mt-0.5" />
         <span>
           <strong>私有子网安全门禁</strong>：仅同步错题、FSRS 复习进度、学习计划、专注记录、志愿目标与学习断点；
@@ -297,7 +297,7 @@ export function LanSyncPanel() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
           {/* 左列：生成配对码与本机 LAN 地址 */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="rounded-[9px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/65 p-4 space-y-3.5">
+            <div className="rounded-[1px] border border-[var(--zsb-border)] bg-transparent p-4 space-y-3.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[13px] font-semibold text-[var(--zsb-ink)] flex items-center gap-1.5">
                   <KeyRound className="w-4 h-4 text-[var(--zsb-accent)]" />
@@ -327,7 +327,7 @@ export function LanSyncPanel() {
               )}
 
               {activePair && remainingSec > 0 ? (
-                <div className="rounded-[8px] border border-[var(--zsb-accent)]/45 bg-[var(--zsb-surface-soft)]/80 p-4 space-y-3 text-center">
+                <div className="rounded-[1px] border border-dashed border-[var(--zsb-accent)]/50 bg-transparent p-4 space-y-3 text-center">
                   <div className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)] uppercase tracking-widest">
                     PAIRING SEAL · 剩余 {Math.floor(remainingSec / 60)}分{String(remainingSec % 60).padStart(2, "0")}秒
                   </div>
@@ -362,7 +362,7 @@ export function LanSyncPanel() {
                   </div>
                 </div>
               ) : (
-                <div className="rounded-[8px] border border-dashed border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/45 p-4 text-center space-y-2.5">
+                <div className="rounded-[1px] border border-dashed border-[var(--zsb-border)] bg-transparent p-4 text-center space-y-2.5">
                   <div className="text-[12.5px] text-[var(--zsb-text-secondary)]">
                     {syncStatus?.active_pairing_code_masked && remainingSec > 0
                       ? `已有活跃配对码（${syncStatus.active_pairing_code_masked}，剩余 ${remainingSec} 秒），重新生成将覆盖旧码`
@@ -450,7 +450,7 @@ export function LanSyncPanel() {
 
           {/* 右列：已配对设备与同步审计日志 */}
           <div className="lg:col-span-6 space-y-4">
-            <div className="rounded-[9px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/65 p-4 space-y-3">
+            <div className="rounded-[1px] border border-[var(--zsb-border)] bg-transparent p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-[13px] font-semibold text-[var(--zsb-ink)] flex items-center gap-1.5">
                   <Smartphone className="w-4 h-4 text-[var(--zsb-accent)]" />
@@ -506,7 +506,7 @@ export function LanSyncPanel() {
               )}
             </div>
 
-            <div className="rounded-[9px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/65 p-4 space-y-2.5">
+            <div className="rounded-[1px] border border-[var(--zsb-border)] bg-transparent p-4 space-y-2.5">
               <div className="text-[12.5px] font-semibold text-[var(--zsb-ink)]">最近同步流水</div>
               {syncStatus && syncStatus.recent_logs.length > 0 ? (
                 <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-[11.5px] font-mono-index">

@@ -329,7 +329,7 @@ export function UpdateCheckerPanel() {
       {/* 检查更新结果反馈区 */}
       {result && (
         <div
-          className={`rounded-[6px] p-3.5 border text-[12.5px] space-y-2.5 transition-colors ${
+          className={`rounded-[1px] p-3.5 border text-[12.5px] space-y-2.5 transition-colors ${
             result.status === "update_available"
               ? "bg-[var(--zsb-accent-soft)] border-[var(--zsb-accent)]/40"
               : result.status === "up_to_date"
@@ -367,7 +367,7 @@ export function UpdateCheckerPanel() {
               </div>
 
               {result.releaseNotes && (
-                <div className="max-h-32 overflow-y-auto rounded-[4px] bg-[var(--zsb-surface)]/80 border border-[var(--zsb-border)] p-2.5 text-[12px] text-[var(--zsb-ink-soft)] whitespace-pre-wrap leading-relaxed">
+                <div className="max-h-32 overflow-y-auto rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border)] p-2.5 text-[12px] text-[var(--zsb-ink-soft)] whitespace-pre-wrap leading-relaxed">
                   {result.releaseNotes}
                 </div>
               )}
@@ -397,7 +397,7 @@ export function UpdateCheckerPanel() {
               )}
 
               {otaInstalling && otaProgress && (
-                <div className="rounded-[5px] bg-[var(--zsb-surface)] border border-[var(--zsb-accent)]/35 p-3 space-y-2">
+                <div className="rounded-[1px] bg-transparent border border-[var(--zsb-accent)]/45 p-3 space-y-2">
                   <div className="flex items-center justify-between text-[12px]">
                     <span className="font-medium text-[var(--zsb-ink)]">{otaPhaseLabel}</span>
                     <span className="font-mono-index text-[11.5px] text-[var(--zsb-accent)]">
@@ -505,7 +505,7 @@ export function UpdateCheckerPanel() {
       {offlineActive && dbSummary && (
         <div className="pt-2 border-t border-[var(--zsb-border)] space-y-2.5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div className="rounded-[5px] bg-[var(--zsb-surface-soft)] border border-[var(--zsb-border)] px-3 py-2">
+            <div className="rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border)] px-3 py-2">
               <div className="text-[11px] text-[var(--zsb-text-muted)] flex items-center gap-1">
                 <Database className="w-3 h-3" /> 本地题库
               </div>
@@ -513,7 +513,7 @@ export function UpdateCheckerPanel() {
                 {dbSummary.counts.questions ?? 0} 题
               </div>
             </div>
-            <div className="rounded-[5px] bg-[var(--zsb-surface-soft)] border border-[var(--zsb-border)] px-3 py-2">
+            <div className="rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border)] px-3 py-2">
               <div className="text-[11px] text-[var(--zsb-text-muted)] flex items-center gap-1">
                 <Sparkles className="w-3 h-3" /> FSRS 背卡
               </div>
@@ -521,13 +521,13 @@ export function UpdateCheckerPanel() {
                 {dbSummary.counts.flashcards ?? 0} 张
               </div>
             </div>
-            <div className="rounded-[5px] bg-[var(--zsb-surface-soft)] border border-[var(--zsb-border)] px-3 py-2">
+            <div className="rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border)] px-3 py-2">
               <div className="text-[11px] text-[var(--zsb-text-muted)]">院校 / 分数线</div>
               <div className="font-mono-index text-[14px] font-semibold text-[var(--zsb-ink)]">
                 {dbSummary.counts.schools ?? 0} 校 · {dbSummary.counts.score_lines ?? 0} 条
               </div>
             </div>
-            <div className="rounded-[5px] bg-[var(--zsb-surface-soft)] border border-[var(--zsb-border)] px-3 py-2">
+            <div className="rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border)] px-3 py-2">
               <div className="text-[11px] text-[var(--zsb-text-muted)] flex items-center gap-1">
                 <HardDrive className="w-3 h-3" /> 本地占用
               </div>

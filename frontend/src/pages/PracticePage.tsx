@@ -523,7 +523,7 @@ export function PracticePage() {
           ))}
         </select>
 
-        <div className="relative isolate inline-flex rounded-[6px] bg-[#EAE6DC] dark:bg-[#1B2225] border border-[rgba(29,42,40,0.13)] dark:border-[rgba(237,242,239,0.12)] p-[3px] text-[12px]">
+        <div className="relative isolate inline-flex rounded-[1px] bg-transparent border border-[var(--zsb-border-strong)] p-[2px] text-[12px]">
           {(
             [
               ["practice", "顺序刷题"],
@@ -681,7 +681,7 @@ export function PracticePage() {
                     </div>
 
                     {toast && (
-                      <div className="px-3.5 py-2 rounded-[6px] bg-[var(--zsb-accent-soft)] border border-[var(--zsb-accent)]/40 text-[var(--zsb-accent)] text-xs font-semibold">
+                      <div className="px-3.5 py-2 rounded-[1px] bg-[var(--zsb-accent-soft)] border border-dashed border-[var(--zsb-accent)]/50 text-[var(--zsb-accent)] text-xs font-semibold">
                         {toast}
                       </div>
                     )}
@@ -708,7 +708,7 @@ export function PracticePage() {
                                   whileTap={result ? undefined : { scale: 0.99 }}
                                   disabled={Boolean(result)}
                                   onClick={() => setSingleVal(key)}
-                                  className={`w-full text-left px-4 py-3.5 rounded-[7px] border transition-all flex items-start gap-3.5 ${
+                                  className={`w-full text-left px-4 py-3.5 rounded-[1px] border transition-all flex items-start gap-3.5 ${
                                     isCorrectOpt
                                       ? "border-[#226655] dark:border-[#63D9BC] bg-[#E8F5F1] dark:bg-[#63D9BC]/15"
                                       : isWrongPick
@@ -755,7 +755,7 @@ export function PracticePage() {
                                       checked ? prev.filter((k) => k !== key) : [...prev, key]
                                     )
                                   }
-                                  className={`w-full text-left px-4 py-3.5 rounded-[7px] border transition-all flex items-start gap-3.5 ${
+                                  className={`w-full text-left px-4 py-3.5 rounded-[1px] border transition-all flex items-start gap-3.5 ${
                                     isCorrectOpt
                                       ? "border-[#226655] dark:border-[#63D9BC] bg-[#E8F5F1] dark:bg-[#63D9BC]/15"
                                       : isWrongPick
@@ -796,7 +796,7 @@ export function PracticePage() {
                                 type="button"
                                 disabled={Boolean(result)}
                                 onClick={() => setJudgeVal(item.v)}
-                                className={`py-3.5 rounded-[7px] border font-semibold text-sm transition ${
+                                className={`py-3.5 rounded-[1px] border font-semibold text-sm transition ${
                                   judgeVal === item.v
                                     ? "zsb-btn-ink"
                                     : "border-[var(--zsb-border-strong)] bg-[var(--zsb-surface)] text-[var(--zsb-ink)] hover:border-[var(--zsb-accent)]"
@@ -874,7 +874,7 @@ export function PracticePage() {
                       <motion.div
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        className="relative rounded-[8px] border-l-4 border border-[var(--zsb-border-strong)] p-5 space-y-3.5 bg-[var(--zsb-surface-soft)]/80"
+                        className="relative rounded-[1px] border-l-2 border border-[var(--zsb-border-strong)] p-5 space-y-3.5 bg-transparent"
                         style={{
                           borderLeftColor:
                             result.grading_status === "correct"
@@ -936,7 +936,7 @@ export function PracticePage() {
                         </div>
 
                         {result.grading_status === "pending_review" && (
-                          <div className="flex flex-wrap items-center gap-2 p-3 rounded-[8px] bg-[var(--zsb-surface)] border border-dashed border-[var(--zsb-border-strong)]">
+                          <div className="flex flex-wrap items-center gap-2 p-3 rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border-strong)]">
                             <span className="text-xs font-semibold text-[var(--zsb-text-secondary)]">请自评：</span>
                             {(
                               [
@@ -959,7 +959,7 @@ export function PracticePage() {
                           </div>
                         )}
 
-                        <div className="rounded-[8px] bg-[var(--zsb-surface)] border border-dashed border-[var(--zsb-border-strong)] p-4 space-y-2.5 text-sm">
+                        <div className="rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border-strong)] p-4 space-y-2.5 text-sm">
                           <div className="font-mono-index text-[10.5px] tracking-wider text-[var(--zsb-coral)] font-semibold">
                             红笔批注 · 参考解析
                           </div>
@@ -997,7 +997,7 @@ export function PracticePage() {
                     )}
 
                     {mode === "memorize" && isFullQuestion(currentQuestion) && (
-                      <div className="rounded-[8px] border border-[var(--zsb-accent)]/35 bg-[var(--zsb-accent-soft)] p-5 space-y-3 text-sm">
+                      <div className="rounded-[1px] border border-dashed border-[var(--zsb-accent)]/45 bg-[var(--zsb-accent-soft)]/60 p-5 space-y-3 text-sm">
                         {optionEntries.length > 0 && (
                           <div className="space-y-1.5">
                             {optionEntries.map(([k, v]) => (
@@ -1120,7 +1120,7 @@ export function PracticePage() {
                 className="h-28 w-full"
               />
 
-              <div className="grid grid-cols-2 rounded-[6px] bg-[var(--zsb-clay)] border border-[var(--zsb-border)] p-1 text-[12px] font-medium">
+              <div className="grid grid-cols-2 rounded-[1px] bg-transparent border border-[var(--zsb-border)] p-0.5 text-[12px] font-medium">
                 <button
                   type="button"
                   onClick={() => setSideTab("sheet")}

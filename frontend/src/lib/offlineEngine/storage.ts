@@ -42,6 +42,7 @@ export type Attempt = Pick<PracticeSubmitResponse, "question_id" | "question_ver
 export interface OfflineDatabase {
   schema_version: 1;
   m10?: true;
+  seed_signature?: string;
   import_reports: SyncedImportReport[];
   import_inbox: SyncedImportInboxItem[];
   question_versions: QuestionFull[];
@@ -110,6 +111,7 @@ const memoryStorage: StorageLike = {
   setItem: (key, value) => { memory.set(key, value); },
 };
 const defaultSeed = bundledSeed as OfflineSeedBundle;
+const defaultSeedSignature = seedSignature(defaultSeed);
 const questionAliases = { single_choice: "single", multiple_choice: "multiple", fill_blank: "fill", short_answer: "essay" } as const;
 export function provenance(row: { uid: string } & Partial<Provenance>): Provenance {
   return {
@@ -123,6 +125,17 @@ const lineAliases = { control: "provincial_control", filing: "filing_min", admis
 
 function activeStorage(storage?: StorageLike): StorageLike {
   return storage ?? (typeof window === "undefined" ? memoryStorage : window.localStorage);
+}
+
+function seedSignature(seed: OfflineSeedBundle): string {
+  const fingerprint = JSON.stringify([seed.questions, seed.flashcards, seed.notes].map((rows) =>
+    (rows ?? []).map((row) => row.uid).filter((uid) => uid.startsWith("hb-research-")).sort()));
+  // FNV-1a keeps the grouped UID fingerprint small in local storage.
+  let hash = 0x811c9dc5;
+  for (let index = 0; index < fingerprint.length; index++) {
+    hash = Math.imul(hash ^ fingerprint.charCodeAt(index), 0x01000193);
+  }
+  return (hash >>> 0).toString(16);
 }
 
 function seedDatabase(seed: OfflineSeedBundle, now: Date): OfflineDatabase {
@@ -185,8 +198,10 @@ export function loadOfflineDb(options: OfflineStorageOptions = {}): OfflineDatab
       const inbox = storage.getItem(IMPORT_INBOX_KEY);
       value.import_reports = reports === null ? value.import_reports ?? [] : JSON.parse(reports);
       value.import_inbox = inbox === null ? value.import_inbox ?? [] : JSON.parse(inbox);
-      if (!value.m10) {
-        const seed = seedDatabase(options.seedBundle ?? defaultSeed, options.now?.() ?? new Date());
+      const seedBundle = options.seedBundle ?? defaultSeed;
+      const currentSignature = seedBundle === defaultSeed ? defaultSeedSignature : seedSignature(seedBundle);
+      if (!value.m10 || value.seed_signature !== currentSignature) {
+        const seed = seedDatabase(seedBundle, options.now?.() ?? new Date());
         const subjectId = new Map(seed.subjects.map((row) =>
           [row.id, value.subjects.find((subject) => subject.code === row.code)?.id]));
         const nodeUid = new Map(seed.knowledge_nodes.map((row) => [row.id, row.uid]));
@@ -195,16 +210,18 @@ export function loadOfflineDb(options: OfflineStorageOptions = {}): OfflineDatab
           const rows = value[key] as (QuestionFull | Flashcard | KnowledgeNote)[];
           const uids = new Set(rows.map((row) => row.uid));
           let id = rows.reduce((max, row) => Math.max(max, row.id), 0);
-          rows.forEach((row) => Object.assign(row, provenance(row)));
+          if (!value.m10) rows.forEach((row) => Object.assign(row, provenance(row)));
           for (const row of seed[key]) {
             const subject_id = subjectId.get(row.subject_id);
             if (subject_id === undefined || uids.has(row.uid) || !row.uid.startsWith("hb-research-")) continue;
             const node_id = row.node_id === null ? null : localNodeId.get(nodeUid.get(row.node_id) ?? "") ?? null;
             rows.push({ ...row, id: ++id, subject_id, node_id });
+            uids.add(row.uid);
           }
         }
         value.question_versions ??= [];
         value.m10 = true;
+        value.seed_signature = currentSignature;
         saveOfflineDb(value, options);
       }
       return value;
@@ -233,6 +250,7 @@ export function saveOfflineDb(db: OfflineDatabase, options: OfflineStorageOption
 export function resetOfflineDb(options: OfflineStorageOptions = {}): OfflineDatabase {
   const seed: OfflineSeedBundle = JSON.parse(JSON.stringify(options.seedBundle ?? defaultSeed));
   const db = seedDatabase(seed, options.now?.() ?? new Date());
+  db.seed_signature = options.seedBundle === undefined ? defaultSeedSignature : seedSignature(seed);
   saveOfflineDb(db, options);
   return db;
 }

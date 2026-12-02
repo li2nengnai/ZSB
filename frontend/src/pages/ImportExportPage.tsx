@@ -210,7 +210,7 @@ export function ImportExportPage() {
   return (
     <div className="space-y-4">
       {/* 顶部清晰 3 Tab：微信导入（默认首屏置顶） / 资料包与备份 / 设备同步与更新 */}
-      <div className="inline-flex w-full sm:w-auto rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/80 p-1 text-[12.5px]">
+      <div className="inline-flex w-full sm:w-auto rounded-[1px] border border-[var(--zsb-border-strong)] bg-transparent p-0.5 text-[12.5px]">
         {(
           [
             ["wechat", "微信导入", MessageSquareText],
@@ -276,7 +276,7 @@ export function ImportExportPage() {
             <span className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)]">STAGE 01 → 02</span>
           </div>
 
-          <div className="inline-flex flex-wrap rounded-[7px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 p-0.5 text-[12px]">
+          <div className="inline-flex flex-wrap rounded-[1px] border border-[var(--zsb-border)] bg-transparent p-0.5 text-[12px]">
             {(
               [
                 ["package", ".zsb.json 共享包"],
@@ -362,7 +362,7 @@ export function ImportExportPage() {
                 }}
               />
             )}
-            <div className="w-11 h-11 mx-auto rounded-[9px] border border-[var(--zsb-accent)]/40 bg-[var(--zsb-accent-soft)] flex items-center justify-center text-[var(--zsb-accent)]">
+            <div className="w-11 h-11 mx-auto rounded-[1px] border border-[var(--zsb-accent)]/45 bg-[var(--zsb-accent-soft)] flex items-center justify-center text-[var(--zsb-accent)]">
               <FileUp className="w-5 h-5" />
             </div>
             <div className="mt-3 text-[13.5px] font-semibold text-[var(--zsb-ink)]">
@@ -376,7 +376,7 @@ export function ImportExportPage() {
           </div>
 
           {importMode === "ai_doc" && (
-            <label className="flex items-start gap-2 text-[11.5px] text-[var(--zsb-text-secondary)] p-2.5 rounded-[7px] bg-[var(--zsb-warm)]/10 border border-[var(--zsb-warm)]/30">
+            <label className="flex items-start gap-2 text-[11.5px] text-[var(--zsb-text-secondary)] p-2.5 rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-warm)]/45">
               <input
                 type="checkbox"
                 checked={aiConfirmRemote}
@@ -405,14 +405,14 @@ export function ImportExportPage() {
           </button>
 
           {errorMsg && (
-            <div className="rounded-[8px] bg-[var(--zsb-coral-soft)] border border-[var(--zsb-coral)]/35 p-3 text-[12px] text-[var(--zsb-coral)] flex items-start gap-2">
+            <div className="rounded-[1px] bg-[var(--zsb-coral-soft)]/70 border border-dashed border-[var(--zsb-coral)]/45 p-3 text-[12px] text-[var(--zsb-coral)] flex items-start gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{errorMsg}</span>
             </div>
           )}
 
           {preview && (
-            <div className="rounded-[8px] border border-[var(--zsb-accent)]/35 bg-[var(--zsb-accent-soft)] p-4 space-y-3 text-[12px]">
+            <div className="rounded-[1px] border border-dashed border-[var(--zsb-accent)]/45 bg-[var(--zsb-accent-soft)]/55 p-4 space-y-3 text-[12px]">
               <div className="font-bold text-[var(--zsb-accent)] font-mono-index">
                 校验通过 · BATCH {preview.import_batch_id.slice(0, 8)}
               </div>
@@ -420,7 +420,7 @@ export function ImportExportPage() {
                 {Object.entries(preview.counts).map(([k, v]) => (
                   <div
                     key={k}
-                    className="rounded-[6px] bg-[var(--zsb-surface)]/80 border border-[var(--zsb-border)] px-3 py-1.5 flex justify-between"
+                    className="rounded-[1px] bg-transparent border border-[var(--zsb-border)] px-3 py-1.5 flex justify-between"
                   >
                     <span className="text-[var(--zsb-text-secondary)]">{k}</span>
                     <span className="font-mono-index">
@@ -451,7 +451,7 @@ export function ImportExportPage() {
           )}
 
           {aiParseRes && (
-            <div className="rounded-[8px] border border-[var(--zsb-accent)]/35 bg-[var(--zsb-accent-soft)] p-4 space-y-3 text-[12px]">
+            <div className="rounded-[1px] border border-dashed border-[var(--zsb-accent)]/45 bg-[var(--zsb-accent-soft)]/55 p-4 space-y-3 text-[12px]">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-[var(--zsb-accent)]">
                   AI 抽取完成：共 {aiParseRes.questions_preview?.length ?? 0} 道题目草稿
@@ -465,7 +465,7 @@ export function ImportExportPage() {
                   {(aiParseRes.questions_preview ?? []).slice(0, 8).map((q, idx) => (
                     <div
                       key={idx}
-                      className="rounded-[6px] bg-[var(--zsb-surface)]/80 border border-[var(--zsb-border)] px-3 py-2 text-[11.5px]"
+                      className="rounded-[1px] bg-transparent border border-[var(--zsb-border)] px-3 py-2 text-[11.5px]"
                     >
                       <span className="font-mono-index text-[var(--zsb-accent)] mr-1.5">[{q.q_type}]</span>
                       <span className="text-[var(--zsb-ink)] line-clamp-2">{q.stem_md}</span>
@@ -487,7 +487,7 @@ export function ImportExportPage() {
           )}
 
           {confirmRes && (
-            <div className="rounded-[8px] border border-[var(--zsb-accent)]/40 bg-[var(--zsb-accent-soft)] p-4 text-[12px] space-y-2.5">
+            <div className="rounded-[1px] border border-dashed border-[var(--zsb-accent)]/45 bg-[var(--zsb-accent-soft)]/55 p-4 text-[12px] space-y-2.5">
               <div className="font-bold text-[var(--zsb-accent)] flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4" /> 晶体胶囊拆封完成，已写入本地题库
               </div>
@@ -520,7 +520,7 @@ export function ImportExportPage() {
               <span className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)]">PRIVACY SHIELD</span>
             </div>
 
-            <div className="rounded-[8px] border border-[var(--zsb-accent)]/30 bg-[var(--zsb-accent-soft)] p-3.5 text-[12px] text-[var(--zsb-ink-soft)] flex items-start gap-2.5">
+            <div className="rounded-[1px] border border-dashed border-[var(--zsb-accent)]/35 bg-transparent p-3.5 text-[12px] text-[var(--zsb-ink-soft)] flex items-start gap-2.5">
               <ShieldCheck className="w-4 h-4 text-[var(--zsb-accent)] shrink-0 mt-0.5" />
               <span>
                 隐私隔离边界：共享胶囊<strong>绝不导出</strong>你的个人错题笔记、错题次数、FSRS 复习状态、学习断点或任何 AI 凭据。
@@ -539,7 +539,7 @@ export function ImportExportPage() {
                       key={s.code}
                       type="button"
                       onClick={() => toggleExportSubject(s.code)}
-                      className={`px-3 py-1.5 rounded-[6px] text-[12px] border transition ${
+                      className={`px-3 py-1.5 rounded-[1px] text-[12px] border transition ${
                         checked
                           ? "bg-[var(--zsb-accent-soft)] border-[var(--zsb-accent)]/55 text-[var(--zsb-ink)] font-semibold"
                           : "border-[var(--zsb-border)] bg-[var(--zsb-surface)]/55 text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
