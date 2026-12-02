@@ -1,4 +1,5 @@
 import { useWechatInboxStore } from "../../stores/wechatInbox";
+import type { TextContent } from "pdfjs-dist/types/src/display/api";
 import type { ExtractedBinaryDocument } from "./types";
 
 const MAX_INFLATED_BYTES = 10 * 1024 * 1024;
@@ -226,12 +227,15 @@ function extractLegacyDoc(bytes: Uint8Array, warnings: string[]) {
   return result.text;
 }
 
-function zipFileName(bytes: Uint8Array, flags: number) {
-  if (flags & 0x800) return utf8.decode(bytes);
+function zipFileName(bytes: Uint8Array) {
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
-    return new TextDecoder("gb18030").decode(bytes);
+    try {
+      return new TextDecoder("gb18030", { fatal: true }).decode(bytes);
+    } catch {
+      return latin1.decode(bytes);
+    }
   }
 }
 
@@ -273,7 +277,7 @@ function readZipDirectory(bytes: Uint8Array) {
     const attributes = u32(at + 38);
     const directory = !!(attributes & 0x10) || (attributes >>> 28) === 4;
     const symlink = (attributes >>> 28) === 10;
-    const name = zipFileName(bytes.subarray(at + 46, nameEnd), flags);
+    const name = zipFileName(bytes.subarray(at + 46, nameEnd));
     at = nameEnd + u16(at + 30) + u16(at + 32);
     if (at > centralEnd) throw new Error("ZIP 条目越界");
     entriesByOrder.push({ name, size, flags, method, checksum, local, compressedSize, directory, symlink });
@@ -289,7 +293,7 @@ function readZipDirectory(bytes: Uint8Array) {
     if (start + compressedSize > centralStart) throw new Error("ZIP 数据越界");
     const compressed = bytes.subarray(start, start + compressedSize);
     if (method !== 0 && method !== 8) throw new Error("ZIP 压缩方式不受支持");
-    const data = method === 0 ? compressed : await decompress(compressed, "deflate-raw", size);
+    const data = method === 0 ? compressed : await decompress(compressed, size);
     if (data.length !== size || crc32(data) !== checksum) throw new Error("ZIP 大小或 CRC 校验失败");
     return data;
   }
@@ -415,16 +419,16 @@ function wordText(xml: string) {
   return lines.join("\n").trim();
 }
 
-async function decompress(bytes: Uint8Array, format: "deflate" | "deflate-raw", limit: number) {
+async function decompress(bytes: Uint8Array, limit: number) {
   let stream: DecompressionStream | undefined;
   if (typeof DecompressionStream !== "undefined") {
     try {
-      stream = new DecompressionStream(format);
+      stream = new DecompressionStream("deflate-raw");
     } catch {
       // Older WebKit versions expose DecompressionStream without deflate-raw.
     }
   }
-  if (!stream) return format === "deflate" ? inflateZlib(bytes, limit) : inflateRaw(bytes, limit);
+  if (!stream) return inflateRaw(bytes, limit);
   const reader = new Blob([Uint8Array.from(bytes)]).stream().pipeThrough(stream).getReader();
   const chunks: Uint8Array[] = [];
   let size = 0;
@@ -444,22 +448,6 @@ async function decompress(bytes: Uint8Array, format: "deflate" | "deflate-raw", 
     output.set(chunk, offset);
     offset += chunk.length;
   }
-  return output;
-}
-
-function inflateZlib(bytes: Uint8Array, limit: number) {
-  const header = (bytes[0] << 8) | bytes[1];
-  if (bytes.length < 6 || (bytes[0] & 15) !== 8 || (bytes[0] >> 4) > 7 || header % 31 || (bytes[1] & 32)) {
-    throw new Error("无效的 zlib 流");
-  }
-  const output = inflateRaw(bytes.subarray(2, -4), limit);
-  let a = 1, b = 0;
-  for (const value of output) {
-    a = (a + value) % 65521;
-    b = (b + a) % 65521;
-  }
-  const checksum = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(bytes.length - 4);
-  if (((b << 16 | a) >>> 0) !== checksum) throw new Error("zlib 校验失败");
   return output;
 }
 
@@ -572,123 +560,100 @@ function inflateRaw(bytes: Uint8Array, limit: number) {
   return output.subarray(0, size);
 }
 
-async function extractPdf(bytes: Uint8Array, warnings: string[]) {
-  const pdf = latin1.decode(bytes);
-  if (!pdf.startsWith("%PDF-")) throw new Error("PDF 文件头无效");
-  const streams = /\b\d+\s+\d+\s+obj\s*(<<(?:(?!\bendobj\b)[\s\S])*?>>)\s*stream(?:\r\n|\n|\r)/g;
-  const pages: string[] = [];
-  let remaining = MAX_INFLATED_BYTES;
-  let unreadable = false;
-  for (let match = streams.exec(pdf); match; match = streams.exec(pdf)) {
-    const [, dictionary] = match;
-    const start = streams.lastIndex;
-    const length = dictionary.match(/\/Length\s+(\d+)\b(?!\s+\d+\s+R)/)?.[1];
-    let end = length === undefined ? -1 : start + Number(length);
-    if (end < start || !/^\s*endstream\b/.test(pdf.slice(end, end + 32))) {
-      end = pdf.indexOf("endstream", start);
-      if (end === -1) { unreadable = true; break; }
-      if (bytes[end - 1] === 10) end--;
-      if (bytes[end - 1] === 13) end--;
-    }
-    streams.lastIndex = end;
-    if (/\/Subtype\s*\/Image\b|\/Type\s*\/(?:ObjStm|XRef)\b/.test(dictionary)) continue;
-    const filter = dictionary.match(/\/Filter\s*(\[[^\]]*\]|\/\w+)/)?.[1];
-    if (filter && !/^(?:\[\s*)?\/(?:FlateDecode|Fl)(?:\s*\])?$/.test(filter)) {
-      unreadable = true;
-      continue;
-    }
-    try {
-      const raw = bytes.subarray(start, end);
-      const content = filter ? await decompress(raw, "deflate", remaining) : raw;
-      if (content.length > remaining) throw new Error("PDF 文本流超过 10 MB 上限");
-      remaining -= content.length;
-      const text = pdfText(latin1.decode(content), content);
-      if (text) pages.push(text);
-    } catch {
-      unreadable = true;
-    }
+function pdfCMapUrl() {
+  if (typeof window !== "undefined") {
+    const { origin, href } = window.location;
+    return new URL("/pdf-cmaps/", origin === "null" ? href : origin).href;
   }
-  if (unreadable) warnings.push("部分 PDF 内容流无法解析，原因可能是压缩格式不受支持、文件损坏或超过 10 MB 上限。");
-  if (!pages.length) warnings.push("PDF 未提取到文字，可能是扫描版或使用了自定义字体编码。可将页面转为图片后启用 AI OCR。");
-  return pages.join("\n\n");
+  const node = (globalThis as { process?: {
+    getBuiltinModule(name: "fs"): { existsSync(path: string): boolean };
+  } }).process;
+  const fs = node?.getBuiltinModule("fs");
+  return ["frontend/public/pdf-cmaps/", "public/pdf-cmaps/"].find((path) => fs?.existsSync(path));
 }
 
-function pdfText(stream: string, bytes: Uint8Array) {
-  const tokens = /%[^\r\n]*|\s+|\/[^\s()[\]<>/%]+|<[^<>]*>|<<|>>|[()[\]<>'"]|[^\s()[\]<>/%'"]+|[/%]/g;
+async function extractPdf(bytes: Uint8Array, warnings: string[]) {
+  if (utf8.decode(bytes.subarray(0, 5)) !== "%PDF-") throw new Error("PDF 文件头无效");
+  // @ts-expect-error PDF.js ships this runtime worker without a declaration file.
+  const worker = await import("pdfjs-dist/legacy/build/pdf.worker.mjs");
+  (globalThis as Record<string, unknown>).pdfjsWorker = worker;
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const options = {
+    data: Uint8Array.from(bytes),
+    isEvalSupported: false,
+    disableFontFace: true,
+    useSystemFonts: false,
+    useWorkerFetch: false,
+    disableWorkerRendering: true,
+    cMapPacked: true,
+    cMapUrl: pdfCMapUrl(),
+  };
+  const task = pdfjs.getDocument(options);
+  try {
+    const doc = await task.promise;
+    const pageCount = Math.min(doc.numPages, 80);
+    if (doc.numPages > pageCount) {
+      warnings.push(`PDF 共 ${doc.numPages} 页，已截断为前 80 页。`);
+    }
+    const pages: string[] = [];
+    for (let number = 1; number <= pageCount; number++) {
+      const page = await doc.getPage(number);
+      const { items } = await page.getTextContent();
+      const text = pdfPageText(items);
+      if (text) pages.push(text);
+    }
+    const text = pages.join("\n\n");
+    if (isLikelyGarbledText(text)) {
+      warnings.push("该 PDF 可能为扫描图片版或特殊加密字库，请截图后开启 AI OCR 识别");
+      return "";
+    }
+    return text;
+  } finally {
+    await task.destroy();
+  }
+}
+
+function pdfPageText(items: TextContent["items"]) {
   const lines: string[] = [];
-  let inText = false, line = "", operand: string | undefined;
-  let pieces: string[] | undefined;
-  function newLine() {
-    if (line.trim()) lines.push(line.trim());
-    line = "";
-  }
-  for (let match = tokens.exec(stream); match; match = tokens.exec(stream)) {
-    const token = match[0];
-    if (/^[%\s]/.test(token)) continue;
-    if (token === "(") {
-      const literal = pdfLiteral(bytes, tokens.lastIndex);
-      tokens.lastIndex = literal.end;
-      if (inText) operand = pdfString(literal.bytes);
-    } else if (token.startsWith("<") && token.endsWith(">") && /^<[\da-f\s]*>$/i.test(token)) {
-      if (inText) {
-        const hex = token.slice(1, -1).replace(/\s/g, "");
-        operand = pdfString(Uint8Array.from((hex.length % 2 ? hex + "0" : hex).match(/../g) ?? [], (pair) => parseInt(pair, 16)));
-      }
-    } else if (token === "BT") {
-      inText = true;
-      operand = undefined;
-      pieces = undefined;
-    } else if (inText) {
-      if (token === "[") pieces = [];
-      else if (token === "ET") { newLine(); inText = false; }
-      else if (token === "TJ") {
-        line += pieces?.join("") ?? "";
-        pieces = undefined;
-      }
-      else if (token === "Tj" || token === "'" || token === '"') {
-        if (token !== "Tj") newLine();
-        line += operand ?? "";
-      } else if (/^(T\*|Td|TD|Tm)$/.test(token)) newLine();
-      else if (pieces && /^-\d+(?:\.\d+)?$/.test(token) && Number(token) <= -120) pieces.push(" ");
-      if (token !== "]") operand = undefined;
+  let line = "";
+  let lineY = 0;
+  let lineHeight = 0;
+  let hasEOL = false;
+  for (const item of items) {
+    if (!("str" in item)) continue;
+    if (!item.str.trim()) {
+      if (line && !hasEOL) line += item.str;
+      hasEOL ||= item.hasEOL;
+      continue;
     }
-    if (pieces && operand !== undefined) {
-      pieces.push(operand);
-      operand = undefined;
+    const y = item.transform[5];
+    const height = Math.max(lineHeight, item.height);
+    const gap = Math.abs(y - lineY);
+    if (line && (hasEOL || gap > Math.max(1, height * 0.5))) {
+      lines.push(line.trimEnd());
+      if (gap > Math.max(2, height * 1.75)) lines.push("");
+      line = "";
     }
+    if (!line) {
+      lineY = y;
+      lineHeight = item.height;
+    } else {
+      lineHeight = height;
+    }
+    line += line ? item.str : item.str.trimStart();
+    hasEOL = item.hasEOL;
   }
+  if (line) lines.push(line.trimEnd());
   return lines.join("\n");
 }
 
-function pdfLiteral(input: Uint8Array, start: number) {
-  const bytes: number[] = [];
-  let depth = 1, end = start;
-  while (end < input.length && depth) {
-    const byte = input[end++];
-    if (byte === 92) {
-      const escaped = input[end++];
-      if (escaped === 10 || escaped === 13) {
-        if (escaped === 13 && input[end] === 10) end++;
-      } else if (escaped >= 48 && escaped <= 55) {
-        let octal = escaped - 48;
-        for (let digit = 1; digit < 3 && input[end] >= 48 && input[end] <= 55; digit++) octal = octal * 8 + input[end++] - 48;
-        bytes.push(octal & 255);
-      } else {
-        const control = "nrtbf".indexOf(String.fromCharCode(escaped));
-        bytes.push(control === -1 ? escaped : [10, 13, 9, 8, 12][control]);
-      }
-    } else {
-      if (byte === 40) depth++;
-      if (byte === 41) depth--;
-      if (depth) bytes.push(byte);
-    }
-  }
-  return { bytes: Uint8Array.from(bytes), end };
-}
-
-function pdfString(bytes: Uint8Array) {
-  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
-  let text = "";
-  for (const byte of bytes) text += String.fromCharCode(byte);
-  return text;
+function isLikelyGarbledText(text: string) {
+  const visible = text.replace(/[ \t\r\n]/g, "");
+  if (!visible) return true;
+  const invalid = (visible.match(/[\x00-\x1f\x7f-\x9f\ufffd]/g) ?? []).length;
+  if (invalid * 4 >= visible.length) return true;
+  const han = (visible.match(/\p{Script=Han}/gu) ?? []).length;
+  const english = (text.match(/[A-Za-z]{2,}/g) ?? []).join("").length;
+  if (han + english >= 2 && (han + english) * 4 >= visible.length) return false;
+  return invalid > 0 || /[\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u00ff]/.test(visible);
 }

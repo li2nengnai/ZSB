@@ -222,15 +222,15 @@ fn read_open_file_payloads(
         if entry.is_dir() || entry.is_symlink() {
             continue;
         }
-        let name = entry.name();
+        let name = decode_zip_entry_name(entry.name_raw(), entry.name());
         let mut parts = name.rsplit(['/', '\\']);
         let name_only = parts.next().unwrap_or_default();
         let ext = Path::new(name_only).extension().and_then(|ext| ext.to_str())
             .map_or_else(|| "无后缀".into(), |ext| ext.to_ascii_lowercase());
         extensions.insert(ext.clone());
         if name_only.is_empty()
-            || entry.enclosed_name().is_none()
             || name.starts_with(['/', '\\'])
+            || name.contains('\0')
             || name.split(['/', '\\']).any(|part| part == ".." || part.contains(':'))
             || std::iter::once(name_only).chain(parts).any(|part| {
                 matches!(part, "__MACOSX" | ".DS_Store") || part.starts_with("._")
@@ -292,6 +292,11 @@ fn read_open_file_payloads(
         warnings.push(format!("ZIP 已跳过 {limited} 个空文件或超限文件（单份 30 MB、总计 50 MB、最多 24 份）"));
     }
     Ok((files, warnings))
+}
+
+#[cfg(any(target_os = "macos", target_os = "ios", test))]
+fn decode_zip_entry_name(raw: &[u8], fallback: &str) -> String {
+    std::str::from_utf8(raw).unwrap_or(fallback).to_owned()
 }
 
 #[cfg(any(target_os = "macos", target_os = "ios", test))]
@@ -1280,6 +1285,34 @@ mod open_file_tests {
         assert_eq!(files[1].mime, "application/xml");
         assert_eq!(warnings, ["「聊天记录_群聊.zip」ZIP 已跳过不支持的文件类型：mp4、zip"]);
         assert!(!path.exists());
+    }
+
+    #[test]
+    fn opens_zip_with_unflagged_utf8_filenames() {
+        let inbox = TestInbox::new();
+        let path = inbox.0.join("wechat.zip");
+        let names = ["聊天记录.txt", "高数真题.pdf"];
+        write_zip(&path, &[(names[0], b"chat"), (names[1], b"%PDF")]);
+
+        let mut bytes = fs::read(&path).unwrap();
+        let eocd = bytes.len() - 22;
+        let mut central = u32::from_le_bytes(bytes[eocd + 16..eocd + 20].try_into().unwrap()) as usize;
+        for name in names {
+            assert_eq!(&bytes[central + 46..central + 46 + name.len()], name.as_bytes());
+            let local = u32::from_le_bytes(bytes[central + 42..central + 46].try_into().unwrap()) as usize;
+            // Clear bit 11 in both headers without changing the UTF-8 filename bytes.
+            bytes[central + 9] &= !0x08;
+            bytes[local + 7] &= !0x08;
+            let variable_len: usize = [28, 30, 32].into_iter().map(|offset| {
+                u16::from_le_bytes(bytes[central + offset..central + offset + 2].try_into().unwrap()) as usize
+            }).sum();
+            central += 46 + variable_len;
+        }
+        fs::write(&path, &bytes).unwrap();
+
+        let (files, warnings) = read_open_file_payloads(&path).unwrap();
+        assert_eq!(files.iter().map(|file| file.name.as_str()).collect::<Vec<_>>(), names);
+        assert!(warnings.is_empty());
     }
 
     #[test]

@@ -13,7 +13,9 @@ that makes WeChat / Files "open in other app" hand-off actually work:
 * ``UIFileSharingEnabled`` is ``True`` so the Files app can see the sandbox.
 * ``CFBundleDocumentTypes`` declares every core textbook / document UTI, plus
   ``public.data`` as the last-resort fallback.
-* the build job still runs on ``macos-15-intel``.
+* the build job still runs on ``macos-15-intel``;
+* the Rust ZIP unpacking path decodes entry names with ``entry.name_raw()`` so
+  Chinese file names inside a WeChat ``.zip`` archive are not mangled into CP437.
 
 Usage:
     python scripts/verify_ios_open_in_config.py
@@ -38,6 +40,14 @@ PY_HEREDOC_RE = re.compile(r"<<-?\s*'([A-Za-z_][A-Za-z0-9_]*)'")
 RUNS_ON_RE = re.compile(r"^\s*runs-on:\s*(\S+)\s*$", re.MULTILINE)
 
 EXPECTED_RUNNER = "macos-15-intel"
+
+LIB_RS_REL = "frontend/src-tauri/src/lib.rs"
+ZIP_UNPACK_MARKER = "zip::ZipArchive::new"
+RAW_ENTRY_NAME = "name_raw()"
+LEGACY_NAME_BINDING_RE = re.compile(r"let\s+name\s*=\s*entry\.name\(\)")
+FN_DEF_RE = re.compile(
+    r"(?m)^[ \t]*(?:pub(?:\([^)]*\))?\s+)?(?:const\s+)?(?:async\s+)?fn\s+(\w+)"
+)
 
 # UTIs that must resolve to ZSB Studio from WeChat's "open in other app" sheet.
 CORE_UTIS = (
@@ -206,6 +216,143 @@ class Report:
         return 0
 
 
+def mask_rust_noise(source: str) -> str:
+    """Blank out string literals, char literals and comments, keeping offsets.
+
+    Brace counting has to run on this masked copy: Rust format strings such as
+    ``format!("{{error}}")`` would otherwise unbalance the scan.
+    """
+    out = list(source)
+    index = 0
+    length = len(source)
+    while index < length:
+        char = source[index]
+        pair = source[index : index + 2]
+        if pair == "//":
+            while index < length and source[index] != "\n":
+                out[index] = " "
+                index += 1
+        elif pair == "/*":
+            depth = 1
+            out[index] = out[index + 1] = " "
+            index += 2
+            while index < length and depth:
+                pair = source[index : index + 2]
+                if pair == "/*":
+                    depth += 1
+                    out[index] = out[index + 1] = " "
+                    index += 2
+                elif pair == "*/":
+                    depth -= 1
+                    out[index] = out[index + 1] = " "
+                    index += 2
+                else:
+                    if source[index] != "\n":
+                        out[index] = " "
+                    index += 1
+        elif char == '"':
+            out[index] = " "
+            index += 1
+            while index < length:
+                if source[index] == "\\":
+                    out[index] = " "
+                    index += 1
+                    if index < length and source[index] != "\n":
+                        out[index] = " "
+                    index += 1
+                    continue
+                if source[index] == '"':
+                    out[index] = " "
+                    index += 1
+                    break
+                if source[index] != "\n":
+                    out[index] = " "
+                index += 1
+        elif char == "'" and re.match(r"'(?:\\.|[^\\'\n])'", source[index:]):
+            literal = re.match(r"'(?:\\.|[^\\'\n])'", source[index:])
+            assert literal is not None
+            for offset in range(index, index + literal.end()):
+                if out[offset] != "\n":
+                    out[offset] = " "
+            index += literal.end()
+        else:
+            index += 1
+    return "".join(out)
+
+
+def enclosing_function(source: str, masked: str, position: int) -> tuple[str, int] | None:
+    """Return (function body, start offset) for the ``fn`` that owns ``position``."""
+    start = None
+    for match in FN_DEF_RE.finditer(masked):
+        if match.start() > position:
+            break
+        start = match.start()
+    if start is None:
+        return None
+
+    open_brace = masked.find("{", start)
+    if open_brace < 0:
+        return None
+
+    depth = 0
+    for index in range(open_brace, len(masked)):
+        char = masked[index]
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return source[start : index + 1], start
+    return None
+
+
+def check_zip_entry_names(report: Report) -> None:
+    """Guard the CP437 regression: iOS WeChat ``.zip`` names must use name_raw()."""
+    path = ROOT / LIB_RS_REL
+    if not path.is_file():
+        report.check(False, f"{LIB_RS_REL} available for ZIP name check", "file is missing")
+        return
+    try:
+        source = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        report.check(False, f"{LIB_RS_REL} is readable UTF-8", str(exc))
+        return
+
+    masked = mask_rust_noise(source)
+    position = masked.find(ZIP_UNPACK_MARKER)
+    if position < 0:
+        report.check(False, "ZIP unpack site found in lib.rs", f"no {ZIP_UNPACK_MARKER} call")
+        return
+    located = enclosing_function(source, masked, position)
+    if located is None:
+        report.check(False, "ZIP unpack function located", "cannot resolve the enclosing fn block")
+        return
+    block, start = located
+    # Search the masked copy: a mention of name_raw() inside a comment must not
+    # satisfy the guard.
+    masked_block = masked[start : start + len(block)]
+
+    has_raw = RAW_ENTRY_NAME in masked_block
+    report.check(
+        has_raw,
+        f"ZIP entry names decoded via {RAW_ENTRY_NAME}",
+        f"{LIB_RS_REL}: ZIP unpack never calls {RAW_ENTRY_NAME}; entry.name() decodes "
+        "non-UTF-8 ZIP names as CP437 and mangles Chinese file names from WeChat",
+    )
+
+    legacy = LEGACY_NAME_BINDING_RE.search(masked_block)
+    if legacy is None:
+        detail = ""
+    else:
+        line = source.count("\n", 0, start + legacy.start()) + 1
+        detail = f"{LIB_RS_REL}:{line} still binds `{legacy.group(0)}` as the path name"
+    report.check(
+        legacy is None,
+        "ZIP unpack no longer binds entry.name() as the file name",
+        detail,
+    )
+
+
 def verify(workflow_path: Path) -> int:
     report = Report()
     try:
@@ -316,6 +463,8 @@ def verify(workflow_path: Path) -> int:
             "release ASSETS are exactly IPA + checksum + update-manifest",
             f"expected {EXPECTED_RELEASE_ASSETS}, found {assets_value}",
         )
+
+    check_zip_entry_names(report)
 
     return report.render()
 

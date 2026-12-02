@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { constants, deflateRawSync, deflateSync } from "node:zlib";
 
 const frontend = fileURLToPath(new URL("../frontend/", import.meta.url));
@@ -103,7 +103,7 @@ const docx = (xml = wordXml, options) => zip([
   ["word/document.xml", xml, options],
 ]);
 
-function pdf(content, { flate = false, scan = false } = {}) {
+function pdf(content, { flate = false, scan = false, toUnicode } = {}) {
   const raw = Buffer.from(content, "latin1");
   const stream = flate ? deflateSync(raw) : raw;
   const dataStream = (dict, bytes) => "<<" + dict + " /Length " + bytes.length + ">>\nstream\n" + bytes.toString("latin1") + "\nendstream";
@@ -114,8 +114,15 @@ function pdf(content, { flate = false, scan = false } = {}) {
       + (scan ? "<</XObject <</Im0 5 0 R>>>>" : "<</Font <</F1 5 0 R>>>>") + ">>",
     dataStream(flate ? "/Filter /FlateDecode" : "", stream),
     scan ? dataStream("/Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8", Buffer.from([0]))
+      : toUnicode ? "<</Type /Font /Subtype /Type0 /BaseFont /ZsbChinese /Encoding /Identity-H /DescendantFonts [6 0 R] /ToUnicode 7 0 R>>"
       : "<</Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding>>",
   ];
+  if (toUnicode) {
+    objects.push(
+      "<</Type /Font /Subtype /CIDFontType2 /BaseFont /ZsbChinese /CIDSystemInfo <</Registry (Adobe) /Ordering (Identity) /Supplement 0>> /DW 1000>>",
+      dataStream("/Filter /FlateDecode", deflateSync(toUnicode)),
+    );
+  }
   let result = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";
   const offsets = objects.map((object, index) => {
     const start = result.length;
@@ -131,8 +138,17 @@ function pdf(content, { flate = false, scan = false } = {}) {
 
 try {
   const entry = path.join(build, "wechat.cjs");
-  require("esbuild").buildSync({
-    absWorkingDir: frontend, bundle: true, platform: "node", target: "node20", format: "cjs", outfile: entry,
+  await require("esbuild").build({
+    absWorkingDir: frontend, bundle: true, platform: "node", target: "node22", format: "cjs", outfile: entry,
+    plugins: [{
+      name: "pdfjs-node",
+      setup(build) {
+        build.onResolve({ filter: /^pdfjs-dist\// }, ({ path }) => ({
+          path: pathToFileURL(require.resolve(path)).href,
+          external: true,
+        }));
+      },
+    }],
     stdin: {
       resolveDir: frontend, loader: "ts",
       contents: [
@@ -400,6 +416,17 @@ try {
     assert.equal((await extractFromFile(files[2])).text, wordText);
     assert.equal((await extractFromFile(files[3])).text, "数学\t\t积分 & 求导\t5");
   });
+  await check("微信 ZIP 还原未标记 UTF-8 的中文文件名", async () => {
+    const archive = zip([
+      ["聊天记录.txt", "聊天正文", { flags: 0 }],
+      ["真题.pdf", "PDF", { flags: 0 }],
+      [Buffer.from([0xd6, 0xd0, 0x2e, 0x74, 0x78, 0x74]), "GB18030", { flags: 0x800 }],
+      [Buffer.from("Café.txt", "latin1"), "Latin-1", { flags: 0x800 }],
+    ]);
+    const { files, warnings } = await expandZipArchive({ name: "微信.zip", bytes: archive });
+    assert.deepEqual(files.map(({ name }) => name), ["聊天记录.txt", "中.txt", "Café.txt", "真题.pdf"]);
+    assert.deepEqual(warnings, []);
+  });
   await check("选取 ZIP 后先预览聊天记录，再逐份消费附件", async () => {
     const inbox = useWechatInboxStore.getState();
     try {
@@ -427,17 +454,47 @@ try {
       ["chat.txt", "a".repeat(2048), { declaredSize: 100 }],
     ]) }), /解压超过/);
   });
-  const page = "BT /F1 12 Tf 10 100 Td (Hello \\(ZSB\\) caf\\351) Tj 0 -18 Td [<FEFF4E2D6587> -200 (PDF)] TJ ET";
-  const pageText = "Hello (ZSB) café\n中文 PDF";
-  await check("真实 PDF 无压缩 BT/Tj/TJ、Latin1、UTF-16BE", async () => {
+  const page = "BT /F1 12 Tf 10 100 Td (Hello \\(ZSB\\) caf\\351) Tj 0 -18 Td [(Text) -350 (PDF)] TJ ET";
+  const pageText = "Hello (ZSB) café\nText PDF";
+  await check("真实 PDF 无压缩 BT/Tj/TJ 与 WinAnsi", async () => {
     assert.equal((await fromBytes("文字.pdf", pdf(page))).text, pageText);
   });
-  await check("真实 PDF FlateDecode 原生与 JS 兜底", async () => {
+  await check("真实 PDF FlateDecode 不依赖 DecompressionStream", async () => {
     const compressed = pdf(page, { flate: true });
     assert.equal((await fromBytes("压缩.pdf", compressed)).text, pageText);
     await withGlobal("DecompressionStream", undefined, async () => {
       assert.equal((await fromBytes("压缩.pdf", compressed)).text, pageText);
     });
+  });
+  await check("PDF.js 从 FlateDecode 与 ToUnicode 精确提取中文和段落", async () => {
+    const lines = ["高等数学极限与连续", "函数的极限", "连续函数的性质"];
+    const hex = (code) => code.toString(16).padStart(4, "0");
+    const cids = new Map([...new Set(lines.join(""))].map((character, index) => [character, hex(index + 1)]));
+    const cmap = [
+      "/CIDInit /ProcSet findresource begin", "12 dict begin", "begincmap",
+      "/CMapName /ZsbChinese def", "/CMapType 2 def",
+      "1 begincodespacerange", "<0000> <FFFF>", "endcodespacerange",
+      cids.size + " beginbfchar",
+      ...[...cids].map(([character, cid]) => "<" + cid + "> <" + hex(character.charCodeAt(0)) + ">"),
+      "endbfchar", "endcmap", "CMapName currentdict /CMap defineresource pop", "end", "end",
+    ].join("\n");
+    const show = (line) => "<" + [...line].map((character) => cids.get(character)).join("") + "> Tj";
+    const content = [
+      "BT /F1 12 Tf 10 145 Td", show(lines[0]),
+      "0 -18 Td", show(lines[1]), "0 -32 Td", show(lines[2]), "ET",
+    ].join("\n");
+    const result = await fromBytes("高数.pdf", pdf(content, { flate: true, toUnicode: cmap }));
+    assert.equal(result.text, lines[0] + "\n" + lines[1] + "\n\n" + lines[2]);
+    assert.deepEqual(result.warnings, []);
+  });
+  await check("单字节 PDF 乱码不会进入笔记", async () => {
+    const gibberish = "BT /F1 12 Tf 10 100 Td ([) Tj 0 -18 Td (\\326) Tj 0 -18 Td (p) Tj 0 -18 Td (9) Tj ET";
+    const result = await fromBytes("乱码.pdf", pdf(gibberish));
+    assert.equal(result.text, "");
+    assert.deepEqual(result.warnings, ["该 PDF 可能为扫描图片版或特殊加密字库，请截图后开启 AI OCR 识别"]);
+    const draft = parseWechatTextToDraft({ text: result.text, source_kind: "file", source_name: result.file_name });
+    assert.equal(draft.raw_preview_text, "");
+    assert.deepEqual(draft.notes.map(({ raw_text_md }) => raw_text_md), ["未提取到正文。可编辑此笔记补充内容。"]);
   });
   await check("扫描 PDF 为空并提示 OCR，错误 PDF 降级", async () => {
     const scanned = await fromBytes("扫描.pdf", pdf("q 50 0 0 50 5 5 cm /Im0 Do Q", { scan: true }));
