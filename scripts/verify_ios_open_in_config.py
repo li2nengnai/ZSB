@@ -50,6 +50,9 @@ CORE_UTIS = (
     "public.comma-separated-values-text",
     "public.html",
     "public.image",
+    # 微信聊天记录导出包是 .zip，XML 导出也走同一套「用其他应用打开」入口。
+    "public.zip-archive",
+    "public.xml",
 )
 
 FALLBACK_UTI = "public.data"

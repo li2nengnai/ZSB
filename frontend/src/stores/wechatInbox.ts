@@ -16,12 +16,12 @@ export const useWechatInboxStore = create<WechatInboxState>((set, get) => ({
   pendingErrors: [],
   enqueueFiles: (files) => {
     if (!files.length) return;
-    set((s) => ({ pendingFiles: [...s.pendingFiles, ...files].slice(-12) }));
+    set((s) => ({ pendingFiles: [...s.pendingFiles, ...files].slice(0, 24) }));
   },
   enqueueErrors: (errors) => {
     const clean = errors.map((e) => e.trim()).filter(Boolean);
     if (!clean.length) return;
-    set((s) => ({ pendingErrors: [...s.pendingErrors, ...clean].slice(-8) }));
+    set((s) => ({ pendingErrors: Array.from(new Set([...s.pendingErrors, ...clean])).slice(-8) }));
   },
   shiftFile: () => {
     const cur = get().pendingFiles;

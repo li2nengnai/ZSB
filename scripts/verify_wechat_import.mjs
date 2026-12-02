@@ -56,6 +56,7 @@ function zip(entries) {
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50);
     local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(options.flags ?? 0, 6);
     local.writeUInt16LE(method, 8);
     local.writeUInt32LE(checksum, 14);
     local.writeUInt32LE(compressed.length, 18);
@@ -65,6 +66,7 @@ function zip(entries) {
     central.writeUInt32LE(0x02014b50);
     central.writeUInt16LE(20, 4);
     central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(options.flags ?? 0, 8);
     central.writeUInt16LE(method, 10);
     central.writeUInt32LE(checksum, 16);
     central.writeUInt32LE(compressed.length, 20);
@@ -135,13 +137,15 @@ try {
       resolveDir: frontend, loader: "ts",
       contents: [
         'export * from "./src/lib/wechatImport";',
+        'export { expandZipArchive } from "./src/lib/wechatImport/binaryExtract";',
+        'export { useWechatInboxStore } from "./src/stores/wechatInbox";',
         'export { createOfflineApi } from "./src/lib/offlineEngine";',
         'export { loadOfflineDb } from "./src/lib/offlineEngine/storage";',
       ].join("\n"),
     },
   });
   const {
-    parseWechatTextToDraft, detectSubjectCode, extractFromFile, enhanceDraftWithAi,
+    parseWechatTextToDraft, detectSubjectCode, extractFromFile, expandZipArchive, useWechatInboxStore, enhanceDraftWithAi,
     loadMobileAiConfig, saveMobileAiConfig, clearMobileAiConfig, commitWechatDraft, createOfflineApi, loadOfflineDb,
   } = require(entry);
   const fromBytes = (name, bytes) => extractFromFile({ name, bytes: Buffer.from(bytes) });
@@ -343,7 +347,7 @@ try {
     assert.match((await fromBytes("CRC.docx", broken)).warnings.join(), /CRC/);
     assert.match((await fromBytes("截断.docx", docx().subarray(0, -8))).warnings.join(), /ZIP/);
     assert.match((await fromBytes("无正文.docx", zip([["readme.txt", "其他文件"]]))).warnings.join(), /word\/document.xml/);
-    assert.match((await fromBytes("未知.zip", docx())).warnings.join(), /不支持/);
+    assert.match((await fromBytes("未知.zip", zip([["record.amr", "audio"]]))).warnings.join(), /没有可导入文件.*amr/);
   });
   await check("ZIP 炸弹拒绝过大声明与低报实际解压大小", async () => {
     const huge = 10 * 1024 * 1024 + 1;
@@ -353,6 +357,75 @@ try {
     await withGlobal("DecompressionStream", undefined, async () => {
       assert.match((await fromBytes("低报.docx", bomb)).warnings.join(), /解压超过/);
     });
+  });
+  const recordXml = '<recordinfo><title>备考群的聊天记录</title><datalist count="2">'
+    + '<dataitem datatype="1"><sourcename><![CDATA[张三]]></sourcename><sourcetime>2026-04-01 10:22</sourcetime>'
+    + '<datadesc><![CDATA[求导 x < 2\n积分]]></datadesc></dataitem>'
+    + '<dataitem datatype="8"><sourcename>李四</sourcename><datatitle>复习 &amp; 总结.docx</datatitle></dataitem>'
+    + '</datalist></recordinfo>';
+  const wechatXml = '<msg><appmsg><recorditem><![CDATA['
+    + recordXml.replaceAll("]]>", "]]]]><![CDATA[>") + ']]></recorditem></appmsg></msg>';
+  const mergedChat = "备考群的聊天记录\n\n[聊天记录] 张三 2026-04-01 10:22\n求导 x < 2\n积分"
+    + "\n\n[聊天记录] 李四\n复习 & 总结.docx";
+  await check("微信合并转发 XML 和通用 XML 文本提取", async () => {
+    assert.equal((await fromBytes("合并.xml", wechatXml)).text, mergedChat);
+    assert.equal((await fromBytes("原始.xml", recordXml)).text, mergedChat);
+    const xml = '<?xml version="1.0" encoding="UTF-16"?><chat><p>数学 &amp; 英语</p><p>复习</p></chat>';
+    assert.equal((await fromBytes("普通.xml", Buffer.from("\ufeff" + xml, "utf16le"))).text, "数学 & 英语\n复习");
+  });
+  const workbook = zip([
+    ["xl/sharedStrings.xml", "<sst><si><t>数学</t></si></sst>"],
+    ["xl/worksheets/sheet1.xml", '<worksheet><sheetData><row><c t="s"><v>0</v></c><c/>'
+      + '<c t="inlineStr"><is><t>积分 &amp; 求导</t></is></c><c><f>2+3</f><v>5</v></c></row></sheetData></worksheet>'],
+  ]);
+  const chatZip = zip([
+    ["images/photo.png", Buffer.from([1, 2, 3])], ["附件.docx", docx(), { flags: 0x800 }],
+    ["资料.xlsx", workbook], ["群聊/合并.xml", wechatXml, { flags: 0x800 }],
+    [Buffer.from([0xd6, 0xd0, 0xce, 0xc4, 0x2e, 0x68, 0x74, 0x6d, 0x6c]), "<p>高等数学</p>"],
+    ["视频.mp4", "video"], ["另一段.mp4", "video"], ["voice.silk", "audio"], ["nested.zip", "ignored"],
+    ["__MACOSX/cache.txt", "ignored"], [".DS_Store", "ignored"], ["._hidden.html", "ignored"],
+    ["../outside.txt", "ignored"], ["..\\outside.txt", "ignored"], ["C:\\outside.txt", "ignored"],
+    ["/absolute.txt", "ignored"], ["folder/../outside.txt", "ignored"],
+  ]);
+  await check("微信 ZIP 跳过无效路径和音视频，按文本、文档、图片拆包", async () => {
+    const { files, warnings } = await expandZipArchive(new File([chatZip], "聊天记录_备考群.zip"));
+    assert.deepEqual(files.map(({ name, mime }) => [name, mime]), [
+      ["合并.xml", "application/xml"], ["中文.html", "text/html"],
+      ["附件.docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+      ["资料.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"], ["photo.png", "image/png"],
+    ]);
+    assert.deepEqual(warnings, ["ZIP 已跳过不支持的文件类型：mp4、silk、zip"]);
+    assert.equal((await extractFromFile(files[0])).text, mergedChat);
+    assert.equal((await extractFromFile(files[1])).text, "高等数学");
+    assert.equal((await extractFromFile(files[2])).text, wordText);
+    assert.equal((await extractFromFile(files[3])).text, "数学\t\t积分 & 求导\t5");
+  });
+  await check("选取 ZIP 后先预览聊天记录，再逐份消费附件", async () => {
+    const inbox = useWechatInboxStore.getState();
+    try {
+      const extracted = await fromBytes("聊天记录_备考群.zip", chatZip);
+      assert.equal(extracted.text, mergedChat);
+      assert.match(extracted.warnings.join(), /mp4/);
+      const files = useWechatInboxStore.getState().pendingFiles;
+      assert.deepEqual(files.map((file) => file.name), ["中文.html", "附件.docx", "资料.xlsx", "photo.png"]);
+      assert.equal(files.at(-1).base64, "AQID");
+    } finally {
+      inbox.clearPending();
+    }
+  });
+  await check("ZIP 上限、空包、实际后缀和低报大小", async () => {
+    await assert.rejects(expandZipArchive({ name: "空.zip", bytes: zip([]) }), /含文件后缀：无/);
+    const tooMany = zip([
+      ...Array.from({ length: 24 }, (_, id) => [`img${id}.png`, "image"]),
+      ["chat.txt", "text"], ["huge.pdf", "fake", { declaredSize: 15 * 1024 * 1024 + 1 }],
+    ]);
+    const result = await expandZipArchive({ name: "附件.zip", bytes: tooMany });
+    assert.equal(result.files.length, 24);
+    assert.equal(result.files[0].name, "chat.txt");
+    assert.match(result.warnings.join(), /已跳过 2 个/);
+    await assert.rejects(expandZipArchive({ name: "low.zip", bytes: zip([
+      ["chat.txt", "a".repeat(2048), { declaredSize: 100 }],
+    ]) }), /解压超过/);
   });
   const page = "BT /F1 12 Tf 10 100 Td (Hello \\(ZSB\\) caf\\351) Tj 0 -18 Td [<FEFF4E2D6587> -200 (PDF)] TJ ET";
   const pageText = "Hello (ZSB) café\n中文 PDF";

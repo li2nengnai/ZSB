@@ -1,7 +1,11 @@
 use serde::{Deserialize, Serialize};
+#[cfg(any(target_os = "macos", target_os = "ios", test))]
+use std::collections::BTreeSet;
 use std::collections::HashMap;
-#[cfg(any(not(mobile), target_os = "ios"))]
+#[cfg(not(mobile))]
 use std::collections::HashSet;
+#[cfg(any(target_os = "macos", target_os = "ios", test))]
+use std::io::Read;
 #[cfg(not(mobile))]
 use std::net::{SocketAddr, TcpStream};
 #[cfg(not(mobile))]
@@ -33,13 +37,15 @@ const BACKEND_ADDR: &str = "127.0.0.1:8000";
 #[cfg(target_os = "windows")]
 const CREATE_NO_WINDOW: u32 = 0x08000000;
 const MAX_IMPORT_FILE_BYTES: u64 = 30 * 1024 * 1024;
+const MAX_ZIP_ARCHIVE_BYTES: u64 = 80 * 1024 * 1024;
 #[cfg(any(target_os = "macos", target_os = "ios", test))]
-const MAX_PENDING_OPEN_FILES: usize = 12;
+const MAX_ZIP_EXTRACTED_BYTES: u64 = 50 * 1024 * 1024;
+const MAX_PENDING_OPEN_FILES: usize = 24;
 #[cfg(not(mobile))]
 const MAX_IMPORT_BATCH_FILES: usize = 20;
 const ALLOWED_EXTS: &[&str] = &[
     "pdf", "doc", "docx", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg",
-    "webp", "heic",
+    "webp", "heic", "xml", "zip",
 ];
 
 #[derive(Debug, Clone, Serialize)]
@@ -96,7 +102,11 @@ impl OpenInDebugLog {
 impl PendingOpenFileErrors {
     fn record(&self, errors: impl IntoIterator<Item = String>) {
         if let Ok(mut pending) = self.0.lock() {
-            pending.extend(errors);
+            for error in errors {
+                if !pending.contains(&error) {
+                    pending.push(error);
+                }
+            }
             let overflow = pending.len().saturating_sub(8);
             pending.drain(..overflow);
         }
@@ -147,6 +157,8 @@ fn mime_for_ext(ext: &str) -> &'static str {
         "xlsx" => "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         "csv" => "text/csv",
         "html" | "htm" => "text/html",
+        "xml" => "application/xml",
+        "zip" => "application/zip",
         "png" => "image/png",
         "jpg" | "jpeg" => "image/jpeg",
         "webp" => "image/webp",
@@ -165,8 +177,13 @@ fn read_allowed_file_payload(path: &Path) -> Result<PendingOpenFilePayload, Stri
     if meta.len() == 0 {
         return Err("文件内容为空".to_string());
     }
-    if meta.len() > MAX_IMPORT_FILE_BYTES {
-        return Err("单文件超过 30MB 上限，请拆分后导入".to_string());
+    let (limit, limit_mb) = if ext == "zip" {
+        (MAX_ZIP_ARCHIVE_BYTES, 80)
+    } else {
+        (MAX_IMPORT_FILE_BYTES, 30)
+    };
+    if meta.len() > limit {
+        return Err(format!("单文件超过 {limit_mb}MB 上限，请拆分后导入"));
     }
     let bytes = std::fs::read(path).map_err(|e| format!("读取文件失败: {e}"))?;
     let name = path
@@ -184,6 +201,100 @@ fn read_allowed_file_payload(path: &Path) -> Result<PendingOpenFilePayload, Stri
 }
 
 #[cfg(any(target_os = "macos", target_os = "ios", test))]
+fn read_open_file_payloads(
+    path: &Path,
+) -> Result<(Vec<PendingOpenFilePayload>, Vec<String>), String> {
+    if !path.extension().is_some_and(|ext| ext.eq_ignore_ascii_case("zip")) {
+        return read_allowed_file_payload(path).map(|payload| (vec![payload], Vec::new()));
+    }
+
+    let file = std::fs::File::open(path).map_err(|error| format!("无法打开 ZIP：{error}"))?;
+    let metadata = file.metadata().map_err(|error| format!("无法读取 ZIP 文件信息：{error}"))?;
+    if !metadata.is_file() || metadata.len() > MAX_ZIP_ARCHIVE_BYTES {
+        return Err("ZIP 必须是文件且不超过 80 MB".into());
+    }
+    let mut archive = zip::ZipArchive::new(file).map_err(|error| format!("无法读取 ZIP：{error}"))?;
+    let mut extensions = BTreeSet::new();
+    let mut unsupported = BTreeSet::new();
+    let mut candidates = Vec::new();
+    for index in 0..archive.len() {
+        let entry = archive.by_index_raw(index).map_err(|error| format!("无法读取 ZIP 条目：{error}"))?;
+        if entry.is_dir() || entry.is_symlink() {
+            continue;
+        }
+        let name = entry.name();
+        let mut parts = name.rsplit(['/', '\\']);
+        let name_only = parts.next().unwrap_or_default();
+        let ext = Path::new(name_only).extension().and_then(|ext| ext.to_str())
+            .map_or_else(|| "无后缀".into(), |ext| ext.to_ascii_lowercase());
+        extensions.insert(ext.clone());
+        if name_only.is_empty()
+            || entry.enclosed_name().is_none()
+            || name.starts_with(['/', '\\'])
+            || name.split(['/', '\\']).any(|part| part == ".." || part.contains(':'))
+            || std::iter::once(name_only).chain(parts).any(|part| {
+                matches!(part, "__MACOSX" | ".DS_Store") || part.starts_with("._")
+            })
+        {
+            continue;
+        }
+        if ext == "zip" || !ALLOWED_EXTS.contains(&ext.as_str()) {
+            unsupported.insert(ext);
+            continue;
+        }
+        let priority = match ext.as_str() {
+            "html" | "htm" | "txt" | "xml" | "json" | "md" | "csv" => 0,
+            "pdf" | "docx" | "doc" | "xlsx" => 1,
+            _ => 2,
+        };
+        candidates.push((priority, index, name_only.to_owned(), ext, entry.size()));
+    }
+    candidates.sort_unstable_by_key(|&(priority, index, ..)| (priority, index));
+
+    let mut files = Vec::new();
+    let mut total_size = 0;
+    let mut limited = 0;
+    for (_, index, name, ext, size) in candidates {
+        if size == 0 || size > MAX_IMPORT_FILE_BYTES || total_size + size > MAX_ZIP_EXTRACTED_BYTES
+            || files.len() == MAX_PENDING_OPEN_FILES
+        {
+            limited += 1;
+            continue;
+        }
+        let entry = archive.by_index(index).map_err(|error| format!("无法解压 {name}：{error}"))?;
+        let mut bytes = Vec::new();
+        entry.take(size + 1).read_to_end(&mut bytes)
+            .map_err(|error| format!("无法解压 {name}：{error}"))?;
+        if bytes.len() as u64 != size {
+            return Err(format!("ZIP 条目 {name} 的解压大小与声明不符"));
+        }
+        total_size += size;
+        files.push(PendingOpenFilePayload {
+            name,
+            mime: mime_for_ext(&ext).into(),
+            base64: encode_base64(&bytes),
+            size_bytes: size,
+            source_path: Some(path.to_string_lossy().into_owned()),
+        });
+    }
+
+    if files.is_empty() {
+        let contained = extensions.into_iter().collect::<Vec<_>>().join("、");
+        let contained = if contained.is_empty() { "无" } else { &contained };
+        return Err(format!("ZIP 内没有可导入文件（含文件后缀：{contained}）。请确认文件格式和大小。"));
+    }
+    let mut warnings = Vec::new();
+    if !unsupported.is_empty() {
+        let skipped = unsupported.into_iter().collect::<Vec<_>>().join("、");
+        warnings.push(format!("ZIP 已跳过不支持的文件类型：{skipped}"));
+    }
+    if limited > 0 {
+        warnings.push(format!("ZIP 已跳过 {limited} 个空文件或超限文件（单份 30 MB、总计 50 MB、最多 24 份）"));
+    }
+    Ok((files, warnings))
+}
+
+#[cfg(any(target_os = "macos", target_os = "ios", test))]
 fn named_open_file_error(path: &Path, error: &str) -> String {
     let name = path.file_name().unwrap_or(path.as_os_str()).to_string_lossy();
     format!("「{name}」{error}")
@@ -191,7 +302,7 @@ fn named_open_file_error(path: &Path, error: &str) -> String {
 
 #[cfg(test)]
 fn drain_inbox_dir(inbox_dir: &Path) -> (Vec<PendingOpenFilePayload>, Vec<String>) {
-    scan_inbox_dir(inbox_dir)
+    scan_inbox_dir(inbox_dir, MAX_PENDING_OPEN_FILES)
         .map(|(payloads, errors, _)| (payloads, errors))
         .unwrap_or_default()
 }
@@ -199,6 +310,7 @@ fn drain_inbox_dir(inbox_dir: &Path) -> (Vec<PendingOpenFilePayload>, Vec<String
 #[cfg(any(target_os = "ios", test))]
 fn scan_inbox_dir(
     inbox_dir: &Path,
+    limit: usize,
 ) -> std::io::Result<(Vec<PendingOpenFilePayload>, Vec<String>, usize)> {
     let entries = std::fs::read_dir(inbox_dir)?;
     let mut files: Vec<_> = entries
@@ -219,8 +331,17 @@ fn scan_inbox_dir(
     let mut payloads = Vec::new();
     let mut errors = Vec::new();
     for (_, path) in files.into_iter().take(MAX_PENDING_OPEN_FILES) {
-        match read_allowed_file_payload(&path) {
-            Ok(payload) => payloads.push(payload),
+        if payloads.len() == limit {
+            break;
+        }
+        match read_open_file_payloads(&path) {
+            Ok((files, warnings)) => {
+                if payloads.len() + files.len() > limit {
+                    break;
+                }
+                payloads.extend(files);
+                errors.extend(warnings.iter().map(|warning| named_open_file_error(&path, warning)));
+            }
             Err(error) => errors.push(named_open_file_error(&path, &error)),
         }
         let _ = std::fs::remove_file(&path);
@@ -303,26 +424,30 @@ fn enqueue_opened_urls(app_handle: &tauri::AppHandle, urls: Vec<tauri::Url>) {
             debug.push(format_args!("Security-Scoped {result} file={name:?}"));
             access
         };
-        match read_allowed_file_payload(&path) {
-            Ok(payload) => {
+        let result = read_open_file_payloads(&path);
+        #[cfg(target_os = "ios")]
+        let in_inbox = ios_inbox_directories(app_handle, &debug)
+            .iter()
+            .any(|inbox| path.starts_with(inbox));
+        #[cfg(target_os = "macos")]
+        let in_inbox = app_handle.path().app_data_dir()
+            .is_ok_and(|directory| path.starts_with(directory.join("Inbox")));
+        if in_inbox {
+            let _ = std::fs::remove_file(&path);
+        }
+        match result {
+            Ok((payloads, warnings)) => {
                 #[cfg(target_os = "ios")]
-                debug.push(format_args!("读取成功 file={name:?} bytes={}", payload.size_bytes));
+                debug.push(format_args!("读取成功 file={name:?} 取得 {} 份资料", payloads.len()));
+                errors.record(warnings.iter().map(|warning| named_open_file_error(&path, warning)));
                 if let Ok(mut guard) = files.0.lock() {
-                    if guard.len() >= MAX_PENDING_OPEN_FILES {
-                        guard.remove(0);
-                    }
-                    guard.push(payload.clone());
-                    #[cfg(target_os = "ios")]
-                    let in_inbox = ios_inbox_directories(app_handle, &debug)
-                        .iter()
-                        .any(|inbox| path.starts_with(inbox));
-                    #[cfg(target_os = "macos")]
-                    let in_inbox = path.ancestors().skip(1).any(|parent| parent.ends_with("Inbox"));
-                    if in_inbox {
-                        let _ = std::fs::remove_file(&path);
-                    }
+                    let overflow = (guard.len() + payloads.len()).saturating_sub(MAX_PENDING_OPEN_FILES);
+                    guard.drain(..overflow);
+                    guard.extend(payloads.iter().cloned());
                 }
-                let _ = app_handle.emit("zsb-open-file", payload);
+                for payload in payloads {
+                    let _ = app_handle.emit("zsb-open-file", payload);
+                }
             }
             Err(error) => {
                 #[cfg(target_os = "ios")]
@@ -354,7 +479,7 @@ fn take_pending_open_files(
         let debug = app.state::<OpenInDebugLog>();
         let pending_errors = app.state::<PendingOpenFileErrors>();
         for inbox in ios_inbox_directories(&app, &debug) {
-            match scan_inbox_dir(&inbox) {
+            match scan_inbox_dir(&inbox, MAX_PENDING_OPEN_FILES.saturating_sub(files.len())) {
                 Ok((payloads, errors, found)) => {
                     debug.push(format_args!(
                         "扫描 Inbox {inbox:?}，发现 {found} 个文件，读取成功 {}，失败 {}",
@@ -363,15 +488,22 @@ fn take_pending_open_files(
                     for error in &errors {
                         debug.push(error);
                     }
+                    for payload in &payloads {
+                        let _ = app.emit("zsb-open-file", payload);
+                    }
                     files.extend(payloads);
                     pending_errors.record(errors);
                 }
                 Err(error) => debug.push(format_args!("扫描 Inbox {inbox:?} 失败：{error}")),
             }
         }
-        let mut seen = HashSet::new();
-        files.retain(|file| seen.insert((file.name.clone(), file.size_bytes)));
-        files
+        let mut unique: Vec<PendingOpenFilePayload> = Vec::new();
+        for file in files {
+            if !unique.iter().any(|other| other.name == file.name && other.base64 == file.base64) {
+                unique.push(file);
+            }
+        }
+        unique
     }
     #[cfg(not(target_os = "ios"))]
     {
@@ -642,7 +774,7 @@ fn walk_wechat_dir(
             walk_wechat_dir(&path, source_hint, depth + 1, visited, scanned_dirs, out);
             continue;
         }
-        if !meta.is_file() || meta.len() == 0 || meta.len() > MAX_IMPORT_FILE_BYTES {
+        if !meta.is_file() || meta.len() == 0 {
             continue;
         }
         let Some(name) = path.file_name().and_then(|s| s.to_str()) else {
@@ -654,6 +786,10 @@ fn walk_wechat_dir(
         let Some(ext) = normalized_ext(&path) else {
             continue;
         };
+        let limit = if ext == "zip" { MAX_ZIP_ARCHIVE_BYTES } else { MAX_IMPORT_FILE_BYTES };
+        if meta.len() > limit {
+            continue;
+        }
         let modified_ms = meta
             .modified()
             .ok()
@@ -1052,7 +1188,7 @@ mod open_file_tests {
             ("notes.txt", "abc"),
             ("paper.pdf", "%PDF-1.7\n"),
             ("legacy.doc", "old document"),
-            ("unsupported.zip", "unsupported"),
+            ("unsupported.mp4", "unsupported"),
             (".DS_Store", "hidden"),
             ("~$draft.txt", "temporary"),
         ] {
@@ -1073,9 +1209,9 @@ mod open_file_tests {
         assert_eq!(files[2].size_bytes, 9);
         assert_eq!(
             errors,
-            ["「unsupported.zip」暂不支持该文件类型导入，请转为 docx/pdf/txt/图片后重试"]
+            ["「unsupported.mp4」暂不支持该文件类型导入，请转为 docx/pdf/txt/图片后重试"]
         );
-        for name in ["notes.txt", "paper.pdf", "legacy.doc", "unsupported.zip"] {
+        for name in ["notes.txt", "paper.pdf", "legacy.doc", "unsupported.mp4"] {
             assert!(!inbox.0.join(name).exists(), "{name}");
         }
         for name in [".DS_Store", "~$draft.txt", "nested.txt"] {
@@ -1088,10 +1224,10 @@ mod open_file_tests {
     }
 
     #[test]
-    fn drains_at_most_twelve_files_oldest_first() {
+    fn drains_at_most_twenty_four_files_oldest_first() {
         let inbox = TestInbox::new();
         let now = SystemTime::now();
-        for index in 0..13 {
+        for index in 0..25 {
             let path = inbox.0.join(format!("{index:02}.txt"));
             let mut file = fs::File::create(path).unwrap();
             file.write_all(b"file").unwrap();
@@ -1101,7 +1237,7 @@ mod open_file_tests {
         let (files, errors) = drain_inbox_dir(&inbox.0);
         assert!(errors.is_empty());
         let names: Vec<_> = files.into_iter().map(|file| file.name).collect();
-        let expected: Vec<_> = (1..=12).rev().map(|index| format!("{index:02}.txt")).collect();
+        let expected: Vec<_> = (1..=24).rev().map(|index| format!("{index:02}.txt")).collect();
         assert_eq!(names, expected);
         assert!(inbox.0.join("00.txt").is_file());
         let (files, errors) = drain_inbox_dir(&inbox.0);
@@ -1110,12 +1246,87 @@ mod open_file_tests {
         assert_eq!(files[0].name, "00.txt");
     }
 
+    fn write_zip(path: &Path, entries: &[(&str, &[u8])]) {
+        let mut archive = zip::ZipWriter::new(fs::File::create(path).unwrap());
+        for &(name, content) in entries {
+            archive
+                .start_file(name, zip::write::SimpleFileOptions::default()
+                    .compression_method(zip::CompressionMethod::Deflated))
+                .unwrap();
+            archive.write_all(content).unwrap();
+        }
+        archive.finish().unwrap();
+    }
+
+    #[test]
+    fn opens_zip_from_inbox_in_text_document_image_order() {
+        let inbox = TestInbox::new();
+        let path = inbox.0.join("聊天记录_群聊.zip");
+        write_zip(&path, &[
+            ("photos/photo.png", b"image"),
+            ("notes.pdf", b"%PDF"),
+            ("chat.html", b"<p>Chat</p>"),
+            ("chat.xml", b"<recordinfo/>"),
+            ("video.mp4", b"video"),
+            ("other.mp4", b"video"),
+            ("attachment.zip", b"nested"),
+            ("__MACOSX/hidden.txt", b"hidden"),
+            ("._metadata.txt", b"hidden"),
+        ]);
+        let (files, warnings) = drain_inbox_dir(&inbox.0);
+        assert_eq!(files.iter().map(|file| file.name.as_str()).collect::<Vec<_>>(),
+            ["chat.html", "chat.xml", "notes.pdf", "photo.png"]);
+        assert_eq!(files[0].base64, "PHA+Q2hhdDwvcD4=");
+        assert_eq!(files[1].mime, "application/xml");
+        assert_eq!(warnings, ["「聊天记录_群聊.zip」ZIP 已跳过不支持的文件类型：mp4、zip"]);
+        assert!(!path.exists());
+    }
+
+    #[test]
+    fn skips_zip_entries_outside_archive_directory() {
+        let inbox = TestInbox::new();
+        let path = inbox.0.join("paths.zip");
+        write_zip(&path, &[
+            ("../outside.txt", b"invalid"),
+            ("folder/../parent.txt", b"invalid"),
+            ("..\\outside.txt", b"invalid"),
+            ("C:\\absolute.txt", b"invalid"),
+            ("/absolute.txt", b"invalid"),
+            ("safe/chat.txt", b"valid"),
+        ]);
+        let (files, warnings) = read_open_file_payloads(&path).unwrap();
+        assert_eq!(files.len(), 1);
+        assert_eq!(files[0].name, "chat.txt");
+        assert!(warnings.is_empty());
+    }
+
+    #[test]
+    fn describes_empty_or_unsupported_zip_contents() {
+        let inbox = TestInbox::new();
+        let path = inbox.0.join("empty.zip");
+        write_zip(&path, &[]);
+        assert!(read_open_file_payloads(&path).unwrap_err().contains("含文件后缀：无"));
+        write_zip(&path, &[("video.mp4", b"video"), ("attachment.amr", b"audio")]);
+        let (_, errors) = drain_inbox_dir(&inbox.0);
+        assert_eq!(errors.len(), 1);
+        assert!(errors[0].contains("ZIP 内没有可导入文件（含文件后缀：amr、mp4）"));
+        assert!(!path.exists());
+    }
+
     #[test]
     fn retains_only_the_eight_most_recent_errors() {
         let errors = PendingOpenFileErrors::default();
         errors.record((0..6).map(|index| index.to_string()));
         errors.record((6..10).map(|index| index.to_string()));
         assert_eq!(*errors.0.lock().unwrap(), ["2", "3", "4", "5", "6", "7", "8", "9"]);
+    }
+
+    #[test]
+    fn deduplicates_pending_errors() {
+        let errors = PendingOpenFileErrors::default();
+        errors.record(["bad file".into(), "bad file".into(), "another error".into()]);
+        errors.record(["bad file".into()]);
+        assert_eq!(*errors.0.lock().unwrap(), ["bad file", "another error"]);
     }
 
     #[test]
@@ -1235,6 +1446,7 @@ pub fn run() {
                 let pending = std::env::args_os()
                     .skip(1)
                     .filter_map(|path| read_allowed_file_payload(Path::new(&path)).ok())
+                    .take(MAX_PENDING_OPEN_FILES)
                     .collect();
                 if let Ok(mut guard) = app.state::<PendingOpenFiles>().0.lock() {
                     *guard = pending;

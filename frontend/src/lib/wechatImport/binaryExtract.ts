@@ -1,37 +1,86 @@
+import { useWechatInboxStore } from "../../stores/wechatInbox";
 import type { ExtractedBinaryDocument } from "./types";
 
 const MAX_INFLATED_BYTES = 10 * 1024 * 1024;
+const MAX_ZIP_ARCHIVE_BYTES = 80 * 1024 * 1024;
+const MAX_ZIP_FILE_BYTES = 15 * 1024 * 1024;
+const MAX_ZIP_EXTRACTED_BYTES = 40 * 1024 * 1024;
+const MAX_ZIP_FILES = 24;
 const utf8 = new TextDecoder();
 const latin1 = new TextDecoder("latin1");
 const imageTypes: Record<string, string> = {
   png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", heic: "image/heic",
 };
+const chatTextTypes = new Map(Object.entries({
+  html: "text/html", htm: "text/html", txt: "text/plain", xml: "application/xml",
+  json: "application/json", md: "text/markdown", csv: "text/csv",
+}));
+const documentTypes = new Map(Object.entries({
+  pdf: "application/pdf", doc: "application/msword",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}));
 
-export async function extractFromFile(
-  file: File | { name: string; bytes: Uint8Array; mime?: string },
-): Promise<ExtractedBinaryDocument> {
+type ImportFile = File | { name: string; bytes: Uint8Array; mime?: string };
+type ExpandedFile = { name: string; bytes: Uint8Array; mime: string };
+
+function fileExtension(name: string) {
+  const dot = name.lastIndexOf(".");
+  return dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
+}
+
+async function fileBytes(file: ImportFile) {
+  return "arrayBuffer" in file ? new Uint8Array(await file.arrayBuffer()) : file.bytes;
+}
+
+function encodeBase64(bytes: Uint8Array) {
+  let binary = "";
+  for (let offset = 0; offset < bytes.length; offset += 8192) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+  }
+  return btoa(binary);
+}
+
+export async function extractFromFile(file: ImportFile): Promise<ExtractedBinaryDocument> {
   const name = file.name;
-  const ext = name.toLowerCase().split(".").pop() ?? "";
+  const ext = fileExtension(name);
   const result: ExtractedBinaryDocument = { kind: "text", file_name: name, ext, text: "", warnings: [] };
   try {
-    const bytes = "bytes" in file && file.bytes instanceof Uint8Array ? file.bytes
-      : new Uint8Array(await (file as File).arrayBuffer());
-    if (Object.prototype.hasOwnProperty.call(imageTypes, ext)) {
-      let binary = "";
-      for (let offset = 0; offset < bytes.length; offset += 8192) {
-        binary += String.fromCharCode(...bytes.subarray(offset, offset + 8192));
+    if (ext === "zip") {
+      const { files, warnings } = await expandZipArchive(file);
+      const first = files.findIndex((entry) =>
+        fileExtension(entry.name) !== "json" || !isZsbPackage(decodeText(entry.bytes)));
+      const pending = files.filter((_, index) => index !== first);
+      const inbox = useWechatInboxStore.getState();
+      const available = Math.max(0, MAX_ZIP_FILES - inbox.pendingFiles.length);
+      inbox.enqueueFiles(pending.slice(0, available).map(({ name, mime, bytes }) => ({
+        name, mime, base64: encodeBase64(bytes), size_bytes: bytes.byteLength,
+      })));
+      if (pending.length > available) warnings.push(`导入队列已满，未加入 ${pending.length - available} 份 ZIP 文件。`);
+      if (first === -1) {
+        // The workbench imports ZSB packages from the original File object.
+        result.warnings = [...warnings, "ZIP 内的 ZSB 题库包已加入队列。关闭此预览后逐份导入。"];
+        return result;
       }
-      return { ...result, kind: "image", image_data_url: `data:${imageTypes[ext]};base64,${btoa(binary)}` };
+      const extracted = await extractFromFile(files[first]);
+      return { ...extracted, warnings: [...warnings, ...extracted.warnings] };
+    }
+    const bytes = await fileBytes(file);
+    if (Object.prototype.hasOwnProperty.call(imageTypes, ext)) {
+      return { ...result, kind: "image", image_data_url: `data:${imageTypes[ext]};base64,${encodeBase64(bytes)}` };
     }
     if (ext === "docx") {
       result.text = await extractDocx(bytes);
+    } else if (ext === "xlsx") {
+      result.text = await extractXlsx(bytes);
     } else if (ext === "doc") {
       result.text = extractLegacyDoc(bytes, result.warnings);
     } else if (ext === "pdf") {
       result.text = await extractPdf(bytes, result.warnings);
-    } else if (/^(txt|md|csv|html?|json)$/.test(ext)) {
+    } else if (chatTextTypes.has(ext)) {
       result.text = decodeText(bytes).replace(/\r\n?/g, "\n");
       if (/^html?$/.test(ext)) result.text = htmlText(result.text);
+      if (ext === "xml") result.text = extractChatXml(result.text);
       if (ext === "json" && isZsbPackage(result.text)) result.kind = "zsb_json";
       else if (name.toLowerCase().endsWith(".zsb.json")) result.warnings.push("文件不符合 .zsb.json 题库包格式，已按文本读取。");
       else if (ext === "json") result.text = extractChatJson(result.text) ?? result.text;
@@ -47,6 +96,8 @@ export async function extractFromFile(
 }
 
 function decodeText(bytes: Uint8Array) {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
   const text = utf8.decode(bytes);
   if (!text.includes("\ufffd")) return text;
   try {
@@ -54,6 +105,38 @@ function decodeText(bytes: Uint8Array) {
   } catch {
     return text;
   }
+}
+
+function xmlText(xml: string, separator = "\n") {
+  const tokens = /<!\[CDATA\[([\s\S]*?)\]\]>|<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE\s+(?:[^>"'\[]|"[^"]*"|'[^']*'|\[[\s\S]*?\])*>|<\/?[\w:.-]+(?:[^>"']|"[^"]*"|'[^']*')*>|([^<]+)|</gi;
+  let text = "";
+  for (const [token, literal, body] of xml.matchAll(tokens)) {
+    if (literal !== undefined) text += literal;
+    else if (body !== undefined) text += decodeEntities(body);
+    else if (/^<\/?[\w:.-]/.test(token)) text += separator;
+  }
+  return text.replace(/\n[ \t]*\n(?:\s*\n)*/g, "\n").trim();
+}
+
+function extractChatXml(xml: string) {
+  const wrapped = xml.match(/<recorditem\b[^>]*>([\s\S]*?)<\/recorditem\s*>/i)?.[1].trim();
+  const source = wrapped && /^(?:<!\[CDATA\[|&lt;)/i.test(wrapped) ? xmlText(wrapped, "") : xml;
+  const record = source.match(/<recordinfo\b[^>]*>[\s\S]*<\/recordinfo\s*>/i)?.[0];
+  const list = record?.match(/<datalist\b[^>]*>([\s\S]*?)<\/datalist\s*>/i)?.[1];
+  if (!list) return xmlText(xml);
+
+  const title = xmlText(record?.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1] ?? "");
+  const messages = [];
+  for (const [, item] of list.matchAll(/<dataitem\b[^>]*>([\s\S]*?)<\/dataitem\s*>/gi)) {
+    const fields = new Map<string, string>();
+    for (const [, tag, content] of item.matchAll(/<(sourcename|sourcetime|datadesc|datatitle)\b[^>]*>([\s\S]*?)<\/\1\s*>/gi)) {
+      fields.set(tag.toLowerCase(), xmlText(content));
+    }
+    const heading = [fields.get("sourcename"), fields.get("sourcetime")].filter(Boolean).join(" ").replace(/\s+/g, " ");
+    const body = [...new Set([fields.get("datatitle"), fields.get("datadesc")])].filter(Boolean).join("\n");
+    if (body) messages.push(`[聊天记录]${heading ? " " + heading : ""}\n${body}`);
+  }
+  return messages.length ? [title || "聊天记录", ...messages].join("\n\n") : xmlText(xml);
 }
 
 const entities: Record<string, string> = {
@@ -143,7 +226,28 @@ function extractLegacyDoc(bytes: Uint8Array, warnings: string[]) {
   return result.text;
 }
 
-async function extractDocx(bytes: Uint8Array) {
+function zipFileName(bytes: Uint8Array, flags: number) {
+  if (flags & 0x800) return utf8.decode(bytes);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("gb18030").decode(bytes);
+  }
+}
+
+interface ZipEntry {
+  name: string;
+  size: number;
+  flags: number;
+  method: number;
+  checksum: number;
+  local: number;
+  compressedSize: number;
+  directory: boolean;
+  symlink: boolean;
+}
+
+function readZipDirectory(bytes: Uint8Array) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const u16 = (at: number) => view.getUint16(at, true);
   const u32 = (at: number) => view.getUint32(at, true);
@@ -152,36 +256,126 @@ async function extractDocx(bytes: Uint8Array) {
     if (u32(end) === 0x06054b50 && end + 22 + u16(end + 20) === bytes.length) break;
     end--;
   }
-  if (end < Math.max(0, bytes.length - 22 - 65535)) throw new Error("DOCX ZIP 目录缺失");
+  if (end < Math.max(0, bytes.length - 22 - 65535)) throw new Error("ZIP 目录缺失");
   const entries = u16(end + 10);
   const centralStart = u32(end + 16);
   const centralEnd = centralStart + u32(end + 12);
   if (u16(end + 4) || u16(end + 6) || u16(end + 8) !== entries || centralEnd > end) {
-    throw new Error("DOCX ZIP 中央目录无效");
+    throw new Error("ZIP 中央目录无效");
   }
+  const entriesByOrder: ZipEntry[] = [];
   let at = centralStart;
   for (let entry = 0; entry < entries; entry++) {
-    if (at + 46 > centralEnd || u32(at) !== 0x02014b50) throw new Error("DOCX ZIP 条目无效");
+    if (at + 46 > centralEnd || u32(at) !== 0x02014b50) throw new Error("ZIP 条目无效");
     const flags = u16(at + 8), method = u16(at + 10), checksum = u32(at + 16);
     const compressedSize = u32(at + 20), size = u32(at + 24), local = u32(at + 42);
     const nameEnd = at + 46 + u16(at + 28);
-    const name = utf8.decode(bytes.subarray(at + 46, nameEnd));
+    const attributes = u32(at + 38);
+    const directory = !!(attributes & 0x10) || (attributes >>> 28) === 4;
+    const symlink = (attributes >>> 28) === 10;
+    const name = zipFileName(bytes.subarray(at + 46, nameEnd), flags);
     at = nameEnd + u16(at + 30) + u16(at + 32);
-    if (at > centralEnd) throw new Error("DOCX ZIP 条目越界");
-    if (name !== "word/document.xml") continue;
-    if (size > MAX_INFLATED_BYTES) throw new Error("DOCX 解压超过 10 MB 上限");
-    if (flags & 1 || local + 30 > centralStart || u32(local) !== 0x04034b50 || method !== u16(local + 8)) {
-      throw new Error("DOCX ZIP 本地条目无效或已加密");
+    if (at > centralEnd) throw new Error("ZIP 条目越界");
+    entriesByOrder.push({ name, size, flags, method, checksum, local, compressedSize, directory, symlink });
+  }
+
+  async function read(entry: ZipEntry) {
+    const { flags, local, method, compressedSize, size, checksum } = entry;
+    if (flags & 1 || local + 30 > centralStart || u32(local) !== 0x04034b50
+      || u16(local + 6) & 1 || method !== u16(local + 8)) {
+      throw new Error("ZIP 本地条目无效或已加密");
     }
     const start = local + 30 + u16(local + 26) + u16(local + 28);
-    if (start + compressedSize > centralStart) throw new Error("DOCX ZIP 数据越界");
+    if (start + compressedSize > centralStart) throw new Error("ZIP 数据越界");
     const compressed = bytes.subarray(start, start + compressedSize);
-    if (method !== 0 && method !== 8) throw new Error("DOCX ZIP 压缩方式不受支持");
-    const xml = method === 0 ? compressed : await decompress(compressed, "deflate-raw", size);
-    if (xml.length !== size || crc32(xml) !== checksum) throw new Error("DOCX ZIP 大小或 CRC 校验失败");
-    return wordText(utf8.decode(xml));
+    if (method !== 0 && method !== 8) throw new Error("ZIP 压缩方式不受支持");
+    const data = method === 0 ? compressed : await decompress(compressed, "deflate-raw", size);
+    if (data.length !== size || crc32(data) !== checksum) throw new Error("ZIP 大小或 CRC 校验失败");
+    return data;
   }
-  throw new Error("DOCX 缺少 word/document.xml");
+  return { entries: entriesByOrder, read };
+}
+
+export async function expandZipArchive(file: ImportFile): Promise<{ files: ExpandedFile[]; warnings: string[] }> {
+  const size = "arrayBuffer" in file ? file.size : file.bytes.byteLength;
+  if (size > MAX_ZIP_ARCHIVE_BYTES) throw new Error("ZIP 超过 80 MB 上限");
+  const archive = readZipDirectory(await fileBytes(file));
+  const extensions = new Set<string>();
+  const unsupported = new Set<string>();
+  const candidates = [];
+  for (const entry of archive.entries) {
+    const parts = entry.name.split(/[\\/]/);
+    const name = parts[parts.length - 1];
+    if (!name || entry.directory || entry.symlink) continue;
+    const ext = fileExtension(name);
+    extensions.add(ext || "无后缀");
+    if (!parts[0] || entry.name.includes("\0") || parts.some((part) =>
+      part === ".." || part.includes(":") || part === "__MACOSX" || part === ".DS_Store" || part.startsWith("._"))) continue;
+    const textType = chatTextTypes.get(ext);
+    const documentType = documentTypes.get(ext);
+    const imageType = Object.prototype.hasOwnProperty.call(imageTypes, ext) ? imageTypes[ext] : undefined;
+    const mime = textType ?? documentType ?? imageType;
+    if (!mime) {
+      unsupported.add(ext || "无后缀");
+      continue;
+    }
+    candidates.push({ name, mime, entry, priority: textType ? 0 : documentType ? 1 : 2 });
+  }
+  candidates.sort((a, b) => a.priority - b.priority);
+
+  const files: ExpandedFile[] = [];
+  const warnings: string[] = [];
+  let total = 0, limited = 0;
+  for (const { name, mime, entry } of candidates) {
+    if (files.length === MAX_ZIP_FILES || entry.size === 0 || entry.size > MAX_ZIP_FILE_BYTES
+      || total + entry.size > MAX_ZIP_EXTRACTED_BYTES) {
+      limited++;
+      continue;
+    }
+    const bytes = await archive.read(entry);
+    files.push({ name, mime, bytes });
+    total += bytes.length;
+  }
+  if (!files.length) {
+    throw new Error(`ZIP 内没有可导入文件（含文件后缀：${[...extensions].sort().join("、") || "无"}）。请确认文件格式和大小。`);
+  }
+  if (unsupported.size) warnings.push(`ZIP 已跳过不支持的文件类型：${[...unsupported].sort().join("、")}`);
+  if (limited) warnings.push(`ZIP 已跳过 ${limited} 个空文件或超限文件（单份 15 MB、总计 40 MB、最多 24 份）`);
+  return { files, warnings };
+}
+
+async function extractDocx(bytes: Uint8Array) {
+  const archive = readZipDirectory(bytes);
+  const document = archive.entries.find((entry) => entry.name === "word/document.xml");
+  if (!document) throw new Error("DOCX 缺少 word/document.xml");
+  if (document.size > MAX_INFLATED_BYTES) throw new Error("DOCX 解压超过 10 MB 上限");
+  return wordText(utf8.decode(await archive.read(document)));
+}
+
+async function extractXlsx(bytes: Uint8Array) {
+  const archive = readZipDirectory(bytes);
+  const sheets = archive.entries.filter((entry) => /^xl\/worksheets\/sheet\d+\.xml$/.test(entry.name));
+  if (!sheets.length) throw new Error("XLSX 缺少工作表");
+  const shared = archive.entries.find((entry) => entry.name === "xl/sharedStrings.xml");
+  const parts = shared ? [shared, ...sheets] : sheets;
+  if (parts.reduce((sum, entry) => sum + entry.size, 0) > MAX_INFLATED_BYTES) {
+    throw new Error("XLSX 解压超过 10 MB 上限");
+  }
+  const stringXml = shared ? utf8.decode(await archive.read(shared)) : "";
+  const strings = [...stringXml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)].map(([, item]) => xmlText(item, ""));
+  const lines: string[] = [];
+  for (const sheet of sheets) {
+    const xml = utf8.decode(await archive.read(sheet));
+    for (const [, row] of xml.matchAll(/<row\b[^>]*>([\s\S]*?)<\/row>/g)) {
+      const cells = [];
+      for (const [, attrs, body] of row.matchAll(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g)) {
+        const value = body === undefined ? "" : xmlText(body.replace(/<f\b[^>]*>[\s\S]*?<\/f>/g, ""), "");
+        cells.push(/\bt=(["'])s\1/.test(attrs) && value ? strings[Number(value)] ?? "" : value);
+      }
+      if (cells.some(Boolean)) lines.push(cells.join("\t"));
+    }
+  }
+  return lines.join("\n");
 }
 
 function crc32(bytes: Uint8Array) {
@@ -240,7 +434,7 @@ async function decompress(bytes: Uint8Array, format: "deflate" | "deflate-raw", 
     size += value.length;
     if (size > limit) {
       await reader.cancel();
-      throw new Error("解压超过允许的大小（最多 10 MB）");
+      throw new Error("解压超过声明大小或允许上限");
     }
     chunks.push(value);
   }
@@ -314,7 +508,7 @@ function inflateRaw(bytes: Uint8Array, limit: number) {
     throw new Error("无效的 DEFLATE Huffman 编码");
   }
   function reserve(length: number) {
-    if (size + length > limit) throw new Error("解压超过允许的大小（最多 10 MB）");
+    if (size + length > limit) throw new Error("解压超过声明大小或允许上限");
     if (size + length <= output.length) return;
     const next = new Uint8Array(Math.min(limit, Math.max(size + length, output.length * 2)));
     next.set(output);

@@ -45,6 +45,7 @@ import {
   clearMobileAiConfig,
   commitWechatDraft,
   enhanceDraftWithAi,
+  expandZipArchive,
   extractFromFile,
   loadMobileAiConfig,
   parseWechatTextToDraft,
@@ -99,6 +100,23 @@ function formatDateTime(ms: number): string {
   } catch {
     return "";
   }
+}
+
+function bytesToPendingPayload(item: {
+  name: string;
+  bytes: Uint8Array;
+  mime: string;
+}): PendingOpenFilePayload {
+  let binary = "";
+  for (let i = 0; i < item.bytes.length; i += 8192) {
+    binary += String.fromCharCode(...item.bytes.subarray(i, i + 8192));
+  }
+  return {
+    name: item.name,
+    mime: item.mime || "application/octet-stream",
+    base64: btoa(binary),
+    size_bytes: item.bytes.byteLength,
+  };
 }
 
 function fileToPendingPayload(file: File): Promise<PendingOpenFilePayload> {
@@ -189,9 +207,36 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
       setCommitResult(null);
       setZsbJsonHandledMsg(null);
       try {
-        const extracted = await extractFromFile(file);
+        let targetFile = file;
+        let archiveWarnings: string[] = [];
+        if (file.name.toLowerCase().endsWith(".zip")) {
+          setBusyMsg(`正在拆解聊天记录压缩包 ${file.name}…`);
+          const expanded = await expandZipArchive(file);
+          archiveWarnings = expanded.warnings;
+          const [first, ...rest] = expanded.files;
+          if (!first) {
+            setErrorMsg(
+              expanded.warnings.join("；") || `压缩包「${file.name}」内未找到可解析的资料`
+            );
+            return;
+          }
+          if (rest.length > 0) {
+            enqueuePendingFiles(rest.map(bytesToPendingPayload));
+          }
+          setWechatJumpHint(
+            `已从「${file.name}」自动拆出 ${expanded.files.length} 份资料${
+              expanded.warnings.length > 0 ? `（${expanded.warnings.join("；")}）` : ""
+            }，正在解析第 1 份：${first.name}`
+          );
+          targetFile = new File([Uint8Array.from(first.bytes)], first.name, {
+            type: first.mime || "application/octet-stream",
+          });
+          setBusyMsg(`正在解析 ${targetFile.name}…`);
+        }
+
+        const extracted = await extractFromFile(targetFile);
         if (extracted.kind === "zsb_json") {
-          const preview = await api.previewImportFile(file, true);
+          const preview = await api.previewImportFile(targetFile, true);
           const confirmed = await api.confirmImport(
             { import_batch_id: preview.import_batch_id, duplicate_policy: "skip" },
             true
@@ -200,7 +245,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
           const skippedTotal = Object.values(confirmed.skipped ?? {}).reduce((a, b) => a + b, 0);
           setDraft(null);
           setZsbJsonHandledMsg(
-            `已识别 ZSB 标准共享包「${file.name}」并直导入库：新增 ${insertedTotal} 条，跳过重复 ${skippedTotal} 条。`
+            `已识别 ZSB 标准共享包「${targetFile.name}」并直导入库：新增 ${insertedTotal} 条，跳过重复 ${skippedTotal} 条。`
           );
           triggerPulse("import");
           void qc.invalidateQueries({ queryKey: ["subjects"] });
@@ -213,12 +258,13 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
         const nextDraft = parseWechatTextToDraft({
           text: extracted.text,
           source_kind: extracted.kind === "image" ? "image" : sourceKind,
-          source_name: file.name,
+          source_name: targetFile.name,
           subject_override: subjectOverride || undefined,
           image_data_url: extracted.image_data_url,
         });
-        if (extracted.warnings.length > 0) {
-          nextDraft.warnings = [...extracted.warnings, ...nextDraft.warnings];
+        const mergedWarnings = [...archiveWarnings, ...extracted.warnings];
+        if (mergedWarnings.length > 0) {
+          nextDraft.warnings = [...mergedWarnings, ...nextDraft.warnings];
         }
         applyDraft(nextDraft);
       } catch (err) {
@@ -227,7 +273,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
         setBusyMsg(null);
       }
     },
-    [applyDraft, onImportSuccess, qc, subjectOverride, triggerPulse]
+    [applyDraft, enqueuePendingFiles, onImportSuccess, qc, subjectOverride, triggerPulse]
   );
 
   // 自动消费原生层上报的微信文件读取/格式错误，避免无反馈
@@ -299,7 +345,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
     const [first, ...rest] = files;
     if (rest.length > 0) {
       try {
-        const payloads = await Promise.all(rest.slice(0, 12).map(fileToPendingPayload));
+        const payloads = await Promise.all(rest.slice(0, 24).map(fileToPendingPayload));
         enqueuePendingFiles(payloads);
       } catch (err) {
         setErrorMsg(err instanceof Error ? err.message : "读取部分所选文件失败");
@@ -871,7 +917,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
             ref={fileInputRef}
             type="file"
             multiple
-            accept=".pdf,.docx,.doc,.txt,.md,.csv,.html,.htm,.json,.png,.jpg,.jpeg,.webp,.heic"
+            accept=".zip,.xml,.pdf,.docx,.doc,.txt,.md,.csv,.html,.htm,.json,.png,.jpg,.jpeg,.webp,.heic"
             onChange={(e) => {
               void handlePickMultipleFiles(e.target.files);
               e.target.value = "";
@@ -967,7 +1013,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
               从系统「文件」或相册多选资料、聊天记录长图或 .zsb.json
             </div>
             <div className="text-[11.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
-              支持一次多选 <code className="font-mono-index">.pdf / .docx / .doc / .txt / .md / .html / .csv / .json / 聊天长图截图</code>，自动排队解析
+              支持一次多选 <code className="font-mono-index">.zip（微信聊天记录包） / .pdf / .docx / .doc / .txt / .md / .html / .xml / .csv / .json / 聊天长图截图</code>，自动拆包排队解析
             </div>
           </div>
         </div>

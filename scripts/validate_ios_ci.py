@@ -140,6 +140,8 @@ DOCUMENT_TYPE_UTIS = (
     "public.json",
     "org.openxmlformats.spreadsheetml.sheet",
     "public.image",
+    "public.zip-archive",
+    "public.xml",
 )
 
 

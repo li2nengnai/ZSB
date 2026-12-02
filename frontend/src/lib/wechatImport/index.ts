@@ -1,5 +1,5 @@
 export * from "./types";
-export { extractFromFile } from "./binaryExtract";
+export { expandZipArchive, extractFromFile } from "./binaryExtract";
 export { detectSubjectCode, parseWechatTextToDraft } from "./parser";
 export { loadMobileAiConfig, saveMobileAiConfig, clearMobileAiConfig, enhanceDraftWithAi } from "./aiEnhance";
 export { commitWechatDraft } from "./commit";

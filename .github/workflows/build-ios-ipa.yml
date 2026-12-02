@@ -278,6 +278,16 @@ jobs:
                   "LSItemContentTypes": ["com.microsoft.word.doc"],
               },
               {
+                  "CFBundleTypeName": "ZIP Archive",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["public.zip-archive"],
+              },
+              {
+                  "CFBundleTypeName": "XML Document",
+                  "LSHandlerRank": "Alternate",
+                  "LSItemContentTypes": ["public.xml"],
+              },
+              {
                   "CFBundleTypeName": "Generic File",
                   "LSHandlerRank": "Alternate",
                   "LSItemContentTypes": ["public.data"],

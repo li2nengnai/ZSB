@@ -48,12 +48,13 @@ import { useWechatInboxStore } from "@/stores/wechatInbox";
 import { useWorkspaceStore } from "@/stores/workspace";
 
 const DROP_ALLOWED_EXTS = new Set([
-  "pdf", "docx", "doc", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg", "webp", "heic",
+  "zip", "xml", "pdf", "docx", "doc", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg", "webp", "heic",
 ]);
 
 async function fileToPendingPayload(file: File): Promise<PendingOpenFilePayload | null> {
   const ext = file.name.toLowerCase().split(".").pop() ?? "";
-  if (!DROP_ALLOWED_EXTS.has(ext) || file.size === 0 || file.size > 30 * 1024 * 1024) {
+  const maxBytes = ext === "zip" ? 80 * 1024 * 1024 : 30 * 1024 * 1024;
+  if (!DROP_ALLOWED_EXTS.has(ext) || file.size === 0 || file.size > maxBytes) {
     return null;
   }
   const buf = new Uint8Array(await file.arrayBuffer());

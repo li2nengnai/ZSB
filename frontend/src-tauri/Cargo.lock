@@ -5440,7 +5440,7 @@ dependencies = [
 
 [[package]]
 name = "zsb-studio"
-version = "0.8.6"
+version = "0.8.7"
 dependencies = [
  "objc2-foundation",
  "reqwest 0.12.28",
