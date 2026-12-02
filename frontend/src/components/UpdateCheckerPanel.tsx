@@ -41,6 +41,8 @@ import {
 import { getOfflineDbSummary, resetOfflineDatabase } from "@/lib/offlineEngine";
 import { useWorkspaceStore } from "@/stores/workspace";
 
+type PlatformTab = "windows" | "ios";
+
 function formatBytes(bytes: number | null): string {
   if (!bytes || bytes <= 0) return "--";
   if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
@@ -67,13 +69,13 @@ export function UpdateCheckerPanel() {
 
   const iosRuntime = useMemo(() => isIosTauriRuntime(), []);
   const runtimePlatform = useMemo(() => detectRuntimePlatform(), []);
+  const [activeTab, setActiveTab] = useState<PlatformTab>(() => (iosRuntime ? "ios" : "windows"));
   const [offlineActive, setOfflineActive] = useState(() => isStandaloneOfflineMode());
   const [autoFallback, setAutoFallback] = useState(() => isAutoOfflineFallbackActive());
   const [retryingBackend, setRetryingBackend] = useState(false);
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<UpdateCheckResult | null>(null);
-  const [copiedSha, setCopiedSha] = useState(false);
-  const [copiedUrl, setCopiedUrl] = useState(false);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [confirmRollback, setConfirmRollback] = useState(false);
   const [resetNotice, setResetNotice] = useState<string | null>(null);
@@ -136,7 +138,7 @@ export function UpdateCheckerPanel() {
 
   const handleCheckUpdate = async () => {
     setChecking(true);
-    setCopiedSha(false);
+    setCopiedKey(null);
     setOtaError(null);
     try {
       const latestOtaStatus = await getOtaStatus().catch(() => otaStatus);
@@ -177,23 +179,13 @@ export function UpdateCheckerPanel() {
     }
   };
 
-  const handleCopySha = async (sha: string) => {
+  const handleCopy = async (key: string, value: string) => {
     try {
-      await navigator.clipboard.writeText(sha);
-      setCopiedSha(true);
-      window.setTimeout(() => setCopiedSha(false), 1800);
+      await navigator.clipboard.writeText(value);
+      setCopiedKey(key);
+      window.setTimeout(() => setCopiedKey((curr) => (curr === key ? null : curr)), 1800);
     } catch {
       // ignore clipboard permission errors on restricted WebViews
-    }
-  };
-
-  const handleCopyDownloadUrl = async (url: string) => {
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopiedUrl(true);
-      window.setTimeout(() => setCopiedUrl(false), 2000);
-    } catch {
-      // ignore clipboard permission errors
     }
   };
 
@@ -239,14 +231,10 @@ export function UpdateCheckerPanel() {
 
   const runtimeLabel = getRuntimeModeLabel();
   const engineMode = getRuntimeEngineMode();
-  const primaryAsset = result?.recommendedAsset ?? null;
-  const primaryDownloadUrl = primaryAsset?.downloadUrl ?? (iosRuntime ? result?.ipaDownloadUrl : result?.windowsDownloadUrl ?? result?.ipaDownloadUrl) ?? null;
-  const primarySha = primaryAsset?.sha256 ?? (primaryAsset?.platform === "windows" ? result?.windowsSha256 : result?.ipaSha256) ?? null;
-  const primarySize = primaryAsset?.sizeBytes ?? (primaryAsset?.platform === "windows" ? result?.windowsSizeBytes : result?.ipaSizeBytes) ?? null;
-  const isWindowsPrimary = primaryAsset ? primaryAsset.platform === "windows" : !iosRuntime && Boolean(result?.windowsDownloadUrl);
-  const canOtaUpgrade = Boolean(otaStatus?.supported && result?.otaCompatible && result?.otaBundleUrl);
+  const isCurrentTabThisDevice = (activeTab === "ios" && iosRuntime) || (activeTab === "windows" && !iosRuntime);
+  const canOtaUpgrade = Boolean(iosRuntime && otaStatus?.supported && result?.otaCompatible && result?.otaBundleUrl);
   const otaNeedsNativeUpgrade = Boolean(
-    otaStatus?.supported && result?.otaBundleUrl && !result?.otaCompatible && result?.otaMinNativeVersion
+    iosRuntime && otaStatus?.supported && result?.otaBundleUrl && !result?.otaCompatible && result?.otaMinNativeVersion
   );
   const otaPhaseLabel = otaProgress
     ? otaProgress.phase === "download"
@@ -258,48 +246,32 @@ export function UpdateCheckerPanel() {
       : "已就绪，正在自动重启生效..."
     : "";
 
+  const activeAssetUrl = activeTab === "windows" ? result?.windowsDownloadUrl ?? null : result?.ipaDownloadUrl ?? null;
+  const activeAssetSha = activeTab === "windows" ? result?.windowsSha256 ?? null : result?.ipaSha256 ?? null;
+  const activeAssetSize = activeTab === "windows" ? result?.windowsSizeBytes ?? null : result?.ipaSizeBytes ?? null;
+  const activeAssetExt = activeTab === "windows" ? "EXE" : "IPA";
+
   return (
     <section
       id="app-update-panel"
       className="zsb-card p-4 sm:p-5 space-y-4 border border-[var(--zsb-border)]"
     >
-      {/* 顶行：版本标识 + 运行模式 + 一键检查更新 */}
+      {/* 顶行：分端更新标题 + 检查更新操作 */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-1">
+        <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-[14.5px] font-semibold text-[var(--zsb-ink)] tracking-tight">
+              版本更新与运行环境
+            </h3>
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-mono-index text-[11px] font-semibold">
               {iosRuntime ? <Smartphone className="w-3.5 h-3.5" /> : <Monitor className="w-3.5 h-3.5" />}
-              {otaStatus?.active_version
-                ? `热更 v${APP_VERSION} · 底座 v${otaStatus.native_version}`
-                : `ZSB Studio ${APP_TAG}`}
-            </span>
-            {otaStatus?.supported && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--zsb-surface-soft)] text-[var(--zsb-text-secondary)] border border-[var(--zsb-border)] text-[11px]">
-                <Sparkles className="w-3 h-3 text-[var(--zsb-accent)]" />
-                支持免重签热更新
-              </span>
-            )}
-            <span
-              className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] text-[11px] font-medium border ${
-                offlineActive
-                  ? "bg-[var(--zsb-sage)]/12 text-[var(--zsb-sage)] border-[var(--zsb-sage)]/30"
-                  : "bg-[var(--zsb-surface-soft)] text-[var(--zsb-text-secondary)] border-[var(--zsb-border)]"
-              }`}
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full ${
-                  offlineActive ? "bg-[var(--zsb-sage)]" : "bg-[var(--zsb-accent)]"
-                }`}
-              />
-              {runtimeLabel}
+              {iosRuntime && otaStatus?.active_version
+                ? `本机热更 v${APP_VERSION} · 底座 v${otaStatus.native_version}`
+                : `本机 ${iosRuntime ? "iOS" : "电脑端"} ${APP_TAG}`}
             </span>
           </div>
-          <p className="text-[12.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
-            {engineMode === "desktop_offline_fallback" || engineMode === "web_offline_fallback"
-              ? "智能双模已自动兜底：当前未检测到本地 Python 后端，已无缝切换至内置本地引擎，所有刷题、背卡、模考、3D 图谱与微信导入均离线可用。"
-              : offlineActive
-              ? "纯本地独立运行：刷题判分、FSRS-5 背卡、500 分模考、3D 知识图谱与河北政策志愿均在设备本地离线完成，无需连接后端。"
-              : "当前直连桌面本地后端；若脱离开发环境独立启动桌面安装包，将自动无缝降级为内置本地引擎。"}
+          <p className="text-[12px] text-[var(--zsb-text-secondary)]">
+            电脑端（Windows）与手机端（iOS）更新通道独立管理，互不混排。
           </p>
         </div>
 
@@ -311,11 +283,11 @@ export function UpdateCheckerPanel() {
             className="zsb-btn-ink px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5 disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${checking ? "animate-spin" : ""}`} />
-            {checking ? "正在检查更新..." : "一键检查更新"}
+            {checking ? "正在检查更新..." : "检查最新版本"}
           </button>
           <a
             href={GITHUB_RELEASES_PAGE_URL}
-            target="_blank"
+            target={iosRuntime ? undefined : "_blank"}
             rel="noreferrer"
             className="zsb-btn-soft px-3 py-2 text-[12px] inline-flex items-center gap-1.5"
             title={`查看 ${GITHUB_REPO_SLUG} 发布页`}
@@ -326,183 +298,315 @@ export function UpdateCheckerPanel() {
         </div>
       </div>
 
-      {/* 检查更新结果反馈区 */}
-      {result && (
-        <div
-          className={`rounded-[1px] p-3.5 border text-[12.5px] space-y-2.5 transition-colors ${
-            result.status === "update_available"
-              ? "bg-[var(--zsb-accent-soft)] border-[var(--zsb-accent)]/40"
-              : result.status === "up_to_date"
-              ? "bg-[var(--zsb-sage)]/10 border-[var(--zsb-sage)]/35"
-              : "bg-[var(--zsb-coral-soft)] border-[var(--zsb-coral)]/35"
+      {/* 电脑端 / 手机端独立分栏切换 */}
+      <div
+        role="tablist"
+        aria-label="客户端更新通道"
+        className="grid grid-cols-2 gap-2 p-1 rounded-[4px] bg-[var(--zsb-surface-soft)] border border-[var(--zsb-border)]"
+      >
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "windows"}
+          onClick={() => setActiveTab("windows")}
+          className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-[3px] text-[12.5px] font-medium transition-colors ${
+            activeTab === "windows"
+              ? "bg-[var(--zsb-paper)] text-[var(--zsb-ink)] border border-[var(--zsb-border)] shadow-xs"
+              : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
           }`}
         >
-          {result.status === "up_to_date" && (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[var(--zsb-sage)] font-medium">
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-                <span>当前已是最新版本（{result.latestTag || APP_TAG}）</span>
-              </div>
-              {result.publishedAt && (
-                <span className="font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
-                  发布于 {formatDate(result.publishedAt)}
-                </span>
-              )}
-            </div>
+          <Monitor className="w-3.5 h-3.5" />
+          <span>电脑端（Windows）</span>
+          {!iosRuntime && (
+            <span className="px-1.5 py-0.2 rounded-[3px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] text-[10px] font-mono-index">
+              当前设备
+            </span>
           )}
+        </button>
 
-          {result.status === "update_available" && (
-            <>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "ios"}
+          onClick={() => setActiveTab("ios")}
+          className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-[3px] text-[12.5px] font-medium transition-colors ${
+            activeTab === "ios"
+              ? "bg-[var(--zsb-paper)] text-[var(--zsb-ink)] border border-[var(--zsb-border)] shadow-xs"
+              : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+          }`}
+        >
+          <Smartphone className="w-3.5 h-3.5" />
+          <span>手机端（iOS）</span>
+          {iosRuntime && (
+            <span className="px-1.5 py-0.2 rounded-[3px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] text-[10px] font-mono-index">
+              当前设备
+            </span>
+          )}
+        </button>
+      </div>
+
+      {/* 当前选中平台的通道说明与版本状态 */}
+      <div className="rounded-[2px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/45 p-3.5 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--zsb-ink)]">
+              {activeTab === "windows" ? (
+                <>
+                  <Monitor className="w-4 h-4 text-[var(--zsb-accent)]" />
+                  Windows 桌面端更新通道
+                </>
+              ) : (
+                <>
+                  <Smartphone className="w-4 h-4 text-[var(--zsb-accent)]" />
+                  iOS 手机端更新通道
+                </>
+              )}
+            </span>
+            {activeTab === "ios" && (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--zsb-surface-soft)] text-[var(--zsb-text-secondary)] border border-[var(--zsb-border)] text-[11px]">
+                <Sparkles className="w-3 h-3 text-[var(--zsb-accent)]" />
+                支持免重签 Web 热更新 + IPA 完整包
+              </span>
+            )}
+            {activeTab === "windows" && !iosRuntime && (
+              <span
+                className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] text-[11px] font-medium border ${
+                  offlineActive
+                    ? "bg-[var(--zsb-sage)]/12 text-[var(--zsb-sage)] border-[var(--zsb-sage)]/30"
+                    : "bg-[var(--zsb-surface-soft)] text-[var(--zsb-text-secondary)] border-[var(--zsb-border)]"
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    offlineActive ? "bg-[var(--zsb-sage)]" : "bg-[var(--zsb-accent)]"
+                  }`}
+                />
+                {runtimeLabel}
+              </span>
+            )}
+          </div>
+
+          {!isCurrentTabThisDevice && (
+            <span className="text-[11px] text-[var(--zsb-text-muted)]">
+              {activeTab === "ios"
+                ? "当前在电脑端查看，仅提供手机安装包下载与校验"
+                : "当前在手机端查看，仅提供电脑安装包下载与校验"}
+            </span>
+          )}
+        </div>
+
+        <p className="text-[12px] text-[var(--zsb-text-secondary)] leading-relaxed">
+          {activeTab === "windows"
+            ? !iosRuntime
+              ? engineMode === "desktop_offline_fallback" || engineMode === "web_offline_fallback"
+                ? "智能双模已自动兜底：当前未检测到本地 Python 后端，已无缝切换至内置本地引擎，所有刷题、背卡、模考、3D 图谱与微信导入均离线可用。"
+                : offlineActive
+                ? "当前以电脑端纯本地离线模式运行；覆盖安装最新 .exe 不会丢失已导入题库与复习记录。"
+                : "当前直连桌面本地 FastAPI 后端；升级电脑版时直接下载并覆盖安装最新 Windows 安装包 (.exe) 即可。"
+              : "此处用于获取 Windows 桌面版最新安装包（.exe）及 SHA-256 校验值，与手机端 IPA 通道完全分离。"
+            : iosRuntime
+            ? "手机端优先使用「一键热更新（免重签）」秒级升级页面与逻辑；仅在底座原生升级时才需重新安装 .ipa。"
+            : "此处用于获取手机端最新 .ipa 安装包与校验值；若手机端已装好底座，平时可直接在手机内点「一键热更新（免重签）」。"}
+        </p>
+
+        {/* 更新检查结果（按选中平台独立呈现） */}
+        {result && (
+          <div
+            className={`rounded-[2px] p-3.5 border text-[12.5px] space-y-2.5 transition-colors ${
+              result.status === "update_available"
+                ? "bg-[var(--zsb-accent-soft)] border-[var(--zsb-accent)]/40"
+                : result.status === "up_to_date"
+                ? "bg-[var(--zsb-sage)]/10 border-[var(--zsb-sage)]/35"
+                : "bg-[var(--zsb-coral-soft)] border-[var(--zsb-coral)]/35"
+            }`}
+          >
+            {result.status === "error" && (
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2 text-[var(--zsb-accent)] font-semibold">
-                  <ArrowUpCircle className="w-4 h-4 shrink-0" />
-                  <span>
-                    发现新版本 {result.latestTag}（当前 {APP_TAG}）
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 font-mono-index text-[11px] text-[var(--zsb-text-secondary)]">
-                  {primarySize && <span>{isWindowsPrimary ? "EXE" : "IPA"} {formatBytes(primarySize)}</span>}
-                  {result.publishedAt && <span>{formatDate(result.publishedAt)}</span>}
-                </div>
-              </div>
-
-              {result.releaseNotes && (
-                <div className="max-h-32 overflow-y-auto rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border)] p-2.5 text-[12px] text-[var(--zsb-ink-soft)] whitespace-pre-wrap leading-relaxed">
-                  {result.releaseNotes}
-                </div>
-              )}
-
-              {primarySha && (
-                <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-index text-[var(--zsb-text-secondary)]">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[var(--zsb-sage)] shrink-0" />
-                  <span className="break-all">SHA-256: {primarySha}</span>
-                  <button
-                    type="button"
-                    onClick={() => void handleCopySha(primarySha)}
-                    className="zsb-btn-soft px-2 py-0.5 text-[11px] inline-flex items-center gap-1"
-                  >
-                    {copiedSha ? <Check className="w-3 h-3 text-[var(--zsb-sage)]" /> : <Copy className="w-3 h-3" />}
-                    {copiedSha ? "已复制" : "复制"}
-                  </button>
-                </div>
-              )}
-
-              {otaNeedsNativeUpgrade && (
-                <div className="rounded-[4px] bg-[var(--zsb-coral-soft)] border border-[var(--zsb-coral)]/35 px-3 py-2 text-[12px] text-[var(--zsb-coral)] flex items-start gap-2">
-                  <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>
-                    本次更新包含底层原生升级（要求底座 v{result.otaMinNativeVersion}+，当前底座 v{otaStatus?.native_version}），请下载并重装一次最新安装包。
-                  </span>
-                </div>
-              )}
-
-              {otaInstalling && otaProgress && (
-                <div className="rounded-[1px] bg-transparent border border-[var(--zsb-accent)]/45 p-3 space-y-2">
-                  <div className="flex items-center justify-between text-[12px]">
-                    <span className="font-medium text-[var(--zsb-ink)]">{otaPhaseLabel}</span>
-                    <span className="font-mono-index text-[11.5px] text-[var(--zsb-accent)]">
-                      {otaProgress.percent}%
-                    </span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-[var(--zsb-surface-soft)] overflow-hidden">
-                    <div
-                      className="h-full bg-[var(--zsb-accent)] transition-all duration-200"
-                      style={{ width: `${Math.max(4, Math.min(100, otaProgress.percent))}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {otaError && (
-                <div className="rounded-[4px] bg-[var(--zsb-coral-soft)] border border-[var(--zsb-coral)]/35 px-3 py-2 text-[12px] text-[var(--zsb-coral)] flex items-center gap-2">
+                <div className="flex items-center gap-2 text-[var(--zsb-coral)]">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
-                  <span>热更新失败：{otaError}</span>
+                  <span>{result.errorMessage || "检查更新失败，请稍后重试"}</span>
                 </div>
-              )}
+                <button
+                  type="button"
+                  onClick={() => void handleCheckUpdate()}
+                  className="zsb-btn-soft px-2.5 py-1 text-[11.5px]"
+                >
+                  重试
+                </button>
+              </div>
+            )}
 
-              <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                {canOtaUpgrade && (
-                  <button
-                    type="button"
-                    onClick={() => void handleInstallOta()}
-                    disabled={otaInstalling}
-                    className="zsb-btn-ink px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5 disabled:opacity-60"
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    {otaInstalling
-                      ? "正在热更新..."
-                      : `一键热更新升级（免重签${result.otaSizeBytes ? ` · ${formatBytes(result.otaSizeBytes)}` : ""}）`}
-                  </button>
+            {(result.status === "up_to_date" || result.status === "update_available") && (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  {result.status === "up_to_date" ? (
+                    <div className="flex items-center gap-2 text-[var(--zsb-sage)] font-medium">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" />
+                      <span>
+                        {isCurrentTabThisDevice
+                          ? `当前${activeTab === "windows" ? "电脑端" : "手机端"}已是最新版本（${result.latestTag || APP_TAG}）`
+                          : `云端最新版本：${result.latestTag || APP_TAG}`}
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-2 text-[var(--zsb-accent)] font-semibold">
+                      <ArrowUpCircle className="w-4 h-4 shrink-0" />
+                      <span>
+                        {activeTab === "windows" ? "电脑端发现新版本" : "手机端发现新版本"} {result.latestTag}
+                        {isCurrentTabThisDevice ? `（当前 ${APP_TAG}）` : ""}
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2 font-mono-index text-[11px] text-[var(--zsb-text-secondary)]">
+                    {activeAssetSize && (
+                      <span>
+                        {activeAssetExt} {formatBytes(activeAssetSize)}
+                      </span>
+                    )}
+                    {result.publishedAt && <span>发布于 {formatDate(result.publishedAt)}</span>}
+                  </div>
+                </div>
+
+                {result.status === "update_available" && result.releaseNotes && (
+                  <div className="max-h-32 overflow-y-auto rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border)] p-2.5 text-[12px] text-[var(--zsb-ink-soft)] whitespace-pre-wrap leading-relaxed">
+                    {result.releaseNotes}
+                  </div>
                 )}
-                {primaryDownloadUrl && (
-                  <>
-                    <a
-                      href={primaryDownloadUrl}
-                      target={iosRuntime ? undefined : "_blank"}
-                      rel="noreferrer"
-                      className={`${canOtaUpgrade ? "zsb-btn-soft" : "zsb-btn-ink"} px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5`}
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      {isWindowsPrimary ? "一键下载最新 Windows 安装包 (.exe)" : "下载完整 .ipa"}
-                    </a>
+
+                {activeAssetSha && (
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono-index text-[var(--zsb-text-secondary)]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[var(--zsb-sage)] shrink-0" />
+                    <span className="break-all">
+                      {activeAssetExt} SHA-256: {activeAssetSha}
+                    </span>
                     <button
                       type="button"
-                      onClick={() => void handleCopyDownloadUrl(primaryDownloadUrl)}
-                      className="zsb-btn-soft px-3 py-2 text-[12px] inline-flex items-center gap-1.5"
+                      onClick={() => void handleCopy(`sha-${activeTab}`, activeAssetSha)}
+                      className="zsb-btn-soft px-2 py-0.5 text-[11px] inline-flex items-center gap-1"
                     >
-                      {copiedUrl ? <Check className="w-3.5 h-3.5 text-[var(--zsb-sage)]" /> : <Copy className="w-3.5 h-3.5" />}
-                      {copiedUrl
-                        ? "已复制下载链接"
-                        : isWindowsPrimary
-                        ? "复制安装包直链"
-                        : "复制直链（Safari / AltStore 打开）"}
+                      {copiedKey === `sha-${activeTab}` ? (
+                        <Check className="w-3 h-3 text-[var(--zsb-sage)]" />
+                      ) : (
+                        <Copy className="w-3 h-3" />
+                      )}
+                      {copiedKey === `sha-${activeTab}` ? "已复制" : "复制"}
                     </button>
-                  </>
+                  </div>
                 )}
-                {!iosRuntime && isWindowsPrimary && result.ipaDownloadUrl && (
+
+                {/* iOS 专属：底座升级提示 & 热更新进度 */}
+                {activeTab === "ios" && result.status === "update_available" && otaNeedsNativeUpgrade && (
+                  <div className="rounded-[4px] bg-[var(--zsb-coral-soft)] border border-[var(--zsb-coral)]/35 px-3 py-2 text-[12px] text-[var(--zsb-coral)] flex items-start gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>
+                      本次更新包含 iOS 底层原生升级（要求底座 v{result.otaMinNativeVersion}+，当前底座 v{otaStatus?.native_version}），请下载并重装一次最新 .ipa 安装包。
+                    </span>
+                  </div>
+                )}
+
+                {activeTab === "ios" && otaInstalling && otaProgress && (
+                  <div className="rounded-[1px] bg-transparent border border-[var(--zsb-accent)]/45 p-3 space-y-2">
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="font-medium text-[var(--zsb-ink)]">{otaPhaseLabel}</span>
+                      <span className="font-mono-index text-[11.5px] text-[var(--zsb-accent)]">
+                        {otaProgress.percent}%
+                      </span>
+                    </div>
+                    <div className="h-2 w-full rounded-full bg-[var(--zsb-surface-soft)] overflow-hidden">
+                      <div
+                        className="h-full bg-[var(--zsb-accent)] transition-all duration-200"
+                        style={{ width: `${Math.max(4, Math.min(100, otaProgress.percent))}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === "ios" && otaError && (
+                  <div className="rounded-[4px] bg-[var(--zsb-coral-soft)] border border-[var(--zsb-coral)]/35 px-3 py-2 text-[12px] text-[var(--zsb-coral)] flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 shrink-0" />
+                    <span>热更新失败：{otaError}</span>
+                  </div>
+                )}
+
+                {/* 当前平台专属操作按钮（绝不混入另一端按钮） */}
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  {activeTab === "ios" && result.status === "update_available" && canOtaUpgrade && (
+                    <button
+                      type="button"
+                      onClick={() => void handleInstallOta()}
+                      disabled={otaInstalling}
+                      className="zsb-btn-ink px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5 disabled:opacity-60"
+                    >
+                      <Sparkles className="w-3.5 h-3.5" />
+                      {otaInstalling
+                        ? "正在热更新..."
+                        : `一键热更新升级（免重签${result.otaSizeBytes ? ` · ${formatBytes(result.otaSizeBytes)}` : ""}）`}
+                    </button>
+                  )}
+
+                  {activeAssetUrl ? (
+                    <>
+                      <a
+                        href={activeAssetUrl}
+                        target={iosRuntime ? undefined : "_blank"}
+                        rel="noreferrer"
+                        className={`${
+                          result.status === "update_available" && !(activeTab === "ios" && canOtaUpgrade)
+                            ? "zsb-btn-ink"
+                            : "zsb-btn-soft"
+                        } px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5`}
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        {activeTab === "windows"
+                          ? result.status === "update_available"
+                            ? "下载最新 Windows 安装包 (.exe)"
+                            : `下载当前版 Windows 安装包 (${result.latestTag || APP_TAG})`
+                          : result.status === "update_available"
+                          ? "下载最新 iOS 安装包 (.ipa)"
+                          : `下载当前版 iOS 安装包 (${result.latestTag || APP_TAG})`}
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => void handleCopy(`url-${activeTab}`, activeAssetUrl)}
+                        className="zsb-btn-soft px-3 py-2 text-[12px] inline-flex items-center gap-1.5"
+                      >
+                        {copiedKey === `url-${activeTab}` ? (
+                          <Check className="w-3.5 h-3.5 text-[var(--zsb-sage)]" />
+                        ) : (
+                          <Copy className="w-3.5 h-3.5" />
+                        )}
+                        {copiedKey === `url-${activeTab}`
+                          ? "已复制下载链接"
+                          : activeTab === "windows"
+                          ? "复制 Windows 安装包直链"
+                          : "复制 IPA 直链（Safari / AltStore 打开）"}
+                      </button>
+                    </>
+                  ) : (
+                    <span className="text-[11.5px] text-[var(--zsb-text-muted)]">
+                      该 Release 尚未附带 {activeTab === "windows" ? "Windows (.exe)" : "iOS (.ipa)"} 安装包。
+                    </span>
+                  )}
+
                   <a
-                    href={result.ipaDownloadUrl}
-                    target="_blank"
+                    href={result.releaseUrl}
+                    target={iosRuntime ? undefined : "_blank"}
                     rel="noreferrer"
                     className="zsb-btn-soft px-3 py-2 text-[12px] inline-flex items-center gap-1.5"
                   >
-                    <Smartphone className="w-3.5 h-3.5" />
-                    同步下载 iOS .ipa
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    Release 详情
                   </a>
-                )}
-                <a
-                  href={result.releaseUrl}
-                  target={iosRuntime ? undefined : "_blank"}
-                  rel="noreferrer"
-                  className="zsb-btn-soft px-3 py-2 text-[12px] inline-flex items-center gap-1.5"
-                >
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  打开 Release 详情
-                </a>
-              </div>
-            </>
-          )}
+                </div>
+              </>
+            )}
+          </div>
+        )}
+      </div>
 
-          {result.status === "error" && (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-[var(--zsb-coral)]">
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-                <span>{result.errorMessage || "检查更新失败，请稍后重试"}</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => void handleCheckUpdate()}
-                className="zsb-btn-soft px-2.5 py-1 text-[11.5px]"
-              >
-                重试
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* 纯本地数据库状态与出厂重置 / 桌面预览切换 */}
-      {offlineActive && dbSummary && (
+      {/* 本机专属运行环境与离线库管理（严格只在当前设备对应分栏下显示） */}
+      {isCurrentTabThisDevice && offlineActive && dbSummary && (
         <div className="pt-2 border-t border-[var(--zsb-border)] space-y-2.5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div className="rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border)] px-3 py-2">
@@ -568,7 +672,7 @@ export function UpdateCheckerPanel() {
                 </div>
               )}
 
-              {otaStatus?.active_version && (
+              {activeTab === "ios" && otaStatus?.active_version && (
                 !confirmRollback ? (
                   <button
                     type="button"
@@ -601,7 +705,7 @@ export function UpdateCheckerPanel() {
                 )
               )}
 
-              {!iosRuntime && autoFallback && (
+              {activeTab === "windows" && autoFallback && (
                 <button
                   type="button"
                   onClick={() => void handleRetryBackend()}
@@ -613,7 +717,7 @@ export function UpdateCheckerPanel() {
                 </button>
               )}
 
-              {!iosRuntime && isForceOfflineEnabled() && (
+              {activeTab === "windows" && isForceOfflineEnabled() && (
                 <button
                   type="button"
                   onClick={handleToggleOfflinePreview}
@@ -629,9 +733,9 @@ export function UpdateCheckerPanel() {
         </div>
       )}
 
-      {!offlineActive && !iosRuntime && (
+      {activeTab === "windows" && !offlineActive && !iosRuntime && (
         <div className="pt-2 border-t border-[var(--zsb-border)] flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--zsb-text-muted)]">
-          <span>想在电脑浏览器体验与 iPhone 一致的零后端纯本地模式？</span>
+          <span>电脑端想临时切换纯本地离线预览模式？</span>
           <button
             type="button"
             onClick={handleToggleOfflinePreview}

@@ -40,3 +40,13 @@
 - 每次新建或重构页面前，先调用本项目已安装的 `ui-ux-pro-max` skill 生成或对齐设计系统（色彩、字体、间距、层次、动效、暗/亮模式一致性、无障碍对比度）。
 - 禁止直接堆砌原始无层次的深灰卡片（`bg-slate-900 border-slate-800` 铺满全屏）；必须具备清晰的视觉层级、品牌主色、阅读舒适度（长时间备考护眼）、克制的玻璃态/微光层次、以及流畅有物理反馈的微交互。
 - 面向备考学习场景，同时照顾**长时间刷题/背诵的阅读舒适性**与**电脑端 + iOS 窄屏双端适配**。
+- **双端更新与设置分栏铁律**：电脑端（Windows）与手机端（iOS）的更新通道、安装包下载、免重签热更新、本地运行模式必须分栏独立展示，严禁混排在同一按钮组内。
+
+---
+
+## 4. 发布与桌面产物自动同步铁律
+
+- **禁止遗漏桌面电脑版**：每次版本升级（升版本号、打 `vX.Y.Z` tag 推送且三路 CI 全部绿灯）后，主控必须**自动运行** `python scripts/sync_desktop_release.py --tag vX.Y.Z`，完成 SHA-256 校验并原子覆盖用户桌面上的**两份最新安装包**，严禁只更新 IPA 漏掉电脑版，也不要等用户提醒：
+  - `C:\Users\Administrator\Desktop\ZSB-Studio-windows-setup.exe`（Windows 桌面版最新安装包）
+  - `C:\Users\Administrator\Desktop\ZSB-Studio-ios-unsigned.ipa`（iOS 最新未签名 IPA）
+
