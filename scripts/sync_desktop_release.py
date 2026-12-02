@@ -13,6 +13,8 @@ import hashlib
 import json
 import os
 import plistlib
+import shutil
+import subprocess
 import sys
 import urllib.request
 import zipfile
@@ -92,11 +94,69 @@ def download_asset(url: str, dest: Path, expected_sha: str | None, expected_size
         raise
 
 
+def _ps_shell() -> str:
+    return shutil.which("pwsh") or shutil.which("powershell") or "powershell"
+
+
+def _installed_windows_app() -> tuple[Path | None, str]:
+    candidates = [
+        Path(os.environ.get("LOCALAPPDATA", "")) / "ZSB Studio" / "zsb-studio.exe",
+        Path(os.environ.get("ProgramFiles", r"C:\Program Files")) / "ZSB Studio" / "zsb-studio.exe",
+    ]
+    for exe in candidates:
+        if exe.is_file():
+            cmd = [
+                _ps_shell(),
+                "-NoProfile",
+                "-Command",
+                f"(Get-Item -LiteralPath '{exe}').VersionInfo.ProductVersion",
+            ]
+            ver = subprocess.check_output(cmd, text=True, timeout=15).strip()
+            return exe, ver
+    return None, ""
+
+
+def _shortcut_target(desktop: Path) -> str:
+    lnk = desktop / "ZSB Studio.lnk"
+    if not lnk.is_file():
+        return ""
+    cmd = [
+        _ps_shell(),
+        "-NoProfile",
+        "-Command",
+        f"(New-Object -ComObject WScript.Shell).CreateShortcut('{lnk}').TargetPath",
+    ]
+    return subprocess.check_output(cmd, text=True, timeout=15).strip()
+
+
+def install_windows_app(installer: Path, expected_version: str, desktop: Path) -> None:
+    exe, current_ver = _installed_windows_app()
+    lnk_target = _shortcut_target(desktop)
+    if exe and current_ver == expected_version and lnk_target.lower() == str(exe).lower():
+        print(f"  [APP-CURRENT] {exe} (v{current_ver}, 桌面快捷方式已同步)")
+        return
+    subprocess.run(
+        ["taskkill", "/IM", "zsb-studio.exe", "/F"],
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        check=False,
+    )
+    res = subprocess.run([str(installer), "/S"], timeout=120, check=False)
+    if res.returncode != 0:
+        raise RuntimeError(f"Windows 静默安装失败，退出码 {res.returncode}")
+    exe, actual_ver = _installed_windows_app()
+    if not exe or actual_ver != expected_version:
+        raise RuntimeError(f"电脑端升级校验失败：期望 {expected_version}，实际 {actual_ver or '未找到可执行文件'}")
+    lnk_target = _shortcut_target(desktop)
+    print(f"  [INSTALLED]  {exe} (v{actual_ver}, 快捷方式 -> {lnk_target or '未创建'})")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", help="指定 Release tag（默认 latest）")
     parser.add_argument("--desktop", type=Path, default=DEFAULT_DESKTOP, help="桌面目录路径")
     parser.add_argument("--only", choices=("all", "windows", "ios"), default="all")
+    parser.add_argument("--no-install", action="store_true", help="仅更新桌面安装包，不静默安装电脑端")
     args = parser.parse_args(argv)
 
     release = fetch_release(args.tag)
@@ -126,6 +186,11 @@ def main(argv: list[str] | None = None) -> int:
         if platform == "ios":
             verify_ipa_version(dest, version)
         print(f"  [UPDATED]    {filename} ({size:,} B, sha256={actual_sha[:16]}...)")
+
+    if sys.platform == "win32" and not args.no_install and args.only in ("all", "windows"):
+        installer = args.desktop / "ZSB-Studio-windows-setup.exe"
+        if installer.is_file():
+            install_windows_app(installer, version, args.desktop)
 
     if missing:
         print(f"[ERROR] Release {tag} 缺少产物：{', '.join(missing)}", file=sys.stderr)

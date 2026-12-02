@@ -44,9 +44,10 @@
 
 ---
 
-## 4. 发布与桌面产物自动同步铁律
+## 4. 发布与电脑端自动升级铁律
 
-- **禁止遗漏桌面电脑版**：每次版本升级（升版本号、打 `vX.Y.Z` tag 推送且三路 CI 全部绿灯）后，主控必须**自动运行** `python scripts/sync_desktop_release.py --tag vX.Y.Z`，完成 SHA-256 校验并原子覆盖用户桌面上的**两份最新安装包**，严禁只更新 IPA 漏掉电脑版，也不要等用户提醒：
-  - `C:\Users\Administrator\Desktop\ZSB-Studio-windows-setup.exe`（Windows 桌面版最新安装包）
-  - `C:\Users\Administrator\Desktop\ZSB-Studio-ios-unsigned.ipa`（iOS 最新未签名 IPA）
+- **禁止只更新安装包不升级电脑端应用**：每次版本升级（升版本号、打 `vX.Y.Z` tag 推送且三路 CI 全部绿灯）后，主控必须**自动运行** `python scripts/sync_desktop_release.py --tag vX.Y.Z`，一次性完成三件事，不要等用户提醒：
+  1. SHA-256 校验并原子覆盖 `C:\Users\Administrator\Desktop\ZSB-Studio-windows-setup.exe`（Windows 安装包）
+  2. SHA-256 + `Info.plist` 校验并原子覆盖 `C:\Users\Administrator\Desktop\ZSB-Studio-ios-unsigned.ipa`（iOS 未签名 IPA）
+  3. 自动关闭旧进程并静默安装最新 Windows 客户端到 `%LOCALAPPDATA%\ZSB Studio\zsb-studio.exe`，校验 `ProductVersion == X.Y.Z` 且桌面 `ZSB Studio.lnk` 指向该实装版本（严禁停留在旧版或 `target\release` 开发构建）
 
