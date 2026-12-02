@@ -2,6 +2,11 @@ from datetime import datetime
 from typing import Any, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.schemas.common import CardType, QType, SourceOrigin
+from app.schemas.import_records import SyncedImportInboxItem, SyncedImportReport, SyncedProvenance
+from app.schemas.knowledge import ConfusablePair, TextAnnotation
+from app.schemas.question import WrongBookErrorTag
+
 
 SyncPlatform = Literal["ios", "ipados", "desktop", "web"]
 SyncDirection = Literal["pull", "push"]
@@ -97,6 +102,7 @@ class SyncWrongBookItem(BaseModel):
     question_uid: str = Field(min_length=1, max_length=128)
     wrong_count: int = Field(default=1, ge=0)
     mastery_status: Literal["unmastered", "reviewing", "mastered"] = "unmastered"
+    error_tag: WrongBookErrorTag | None = None
     user_note_md: str = ""
     last_wrong_at: datetime
     updated_at: datetime
@@ -167,10 +173,51 @@ class SyncWorkspaceStateItem(BaseModel):
     updated_at: datetime
 
 
-from app.schemas.import_records import SyncedImportInboxItem, SyncedImportReport, SyncedProvenance
+class SyncContentItem(BaseModel):
+    uid: str = Field(min_length=1, max_length=128)
+    subject_code: str = Field(min_length=1)
+    source_ref: str = ""
+    license: str = ""
+    source_origin: SourceOrigin = "builtin_seed"
+    needs_review: bool = False
+    updated_at: datetime
+
+
+class SyncKnowledgeNoteItem(SyncContentItem):
+    title: str = Field(min_length=1, max_length=256)
+    raw_text_md: str
+    annotations_json: list[TextAnnotation] = Field(default_factory=list)
+    mnemonic_text: str = ""
+    confusable_pairs_json: list[ConfusablePair] = Field(default_factory=list)
+    verification_status: str = "unverified"
+
+
+class SyncFlashcardItem(SyncContentItem):
+    card_type: CardType
+    front_md: str
+    back_md: str
+    mnemonic_hint: str = ""
+    tags_json: list[str] = Field(default_factory=list)
+
+
+class SyncQuestionItem(SyncContentItem):
+    q_type: QType
+    current_version: int = Field(default=1, ge=1)
+    stem_md: str
+    options_json: dict[str, str] | None = None
+    answer_json: dict[str, Any] = Field(default_factory=dict)
+    analysis_md: str = ""
+    scoring_points_json: list[dict[str, Any]] = Field(default_factory=list)
+    difficulty: int = Field(default=3, ge=1, le=5)
+    verification_status: str = "unverified"
+    content_hash: str
+    tags_json: list[str] = Field(default_factory=list)
 
 
 class SyncChangesPayload(BaseModel):
+    knowledge_notes: list[SyncKnowledgeNoteItem] = Field(default_factory=list)
+    flashcards: list[SyncFlashcardItem] = Field(default_factory=list)
+    questions: list[SyncQuestionItem] = Field(default_factory=list)
     import_reports: list[SyncedImportReport] = Field(default_factory=list)
     import_inbox: list[SyncedImportInboxItem] = Field(default_factory=list)
     provenance: list[SyncedProvenance] = Field(default_factory=list)

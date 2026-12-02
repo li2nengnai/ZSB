@@ -4,8 +4,10 @@ import type {
   AdmissionTargetOverviewOut, DailyPlanOut, ExamPaperOut, ExamReportOut,
   ExamSessionOut, Flashcard, FocusStatsOut, FsrsState, ImportConfirmResponse, ImportPreviewResponse,
   KnowledgeEdge, KnowledgeGraphData, KnowledgeNodeTree, KnowledgeNote, PracticeSubmitResponse,
-  ImportReport, SyncedImportReport, SyncedImportInboxItem, SyncedProvenance, Provenance, ProvenanceFilters, QuestionFull, ScoreLineRecordOut, SprintOverviewOut, SyncChangesPayload, SyncPairClaimOut,
-  SyncPingOut, SyncPullOut, SyncPushOut, WorkspaceState, WrongBookErrorTag, WrongBookItem,
+  ImportReport, SyncedImportReport, SyncedImportInboxItem, Provenance, ProvenanceFilters,
+  QuestionFull, ScoringPoint, ScoreLineRecordOut, SprintOverviewOut, SyncApplySummary, SyncChangesPayload,
+  SyncFlashcardItem, SyncKnowledgeNoteItem, SyncPairClaimOut, SyncPingOut, SyncPullOut, SyncPushOut,
+  SyncQuestionItem, VerificationStatus, WorkspaceState, WrongBookErrorTag, WrongBookItem,
 } from "../../api/types";
 import { APP_VERSION } from "../appVersion";
 import { DAY_MS, newFsrsState, previewFsrsIntervals, scheduleFsrs5 } from "./fsrs5";
@@ -22,7 +24,8 @@ type ExtraApi = {
   exportOfflinePackageJson: (options?: Partial<ExportOptions>) => string;
   resetOfflineDatabase: () => ReturnType<typeof getOfflineStorageStats>;
   getOfflineDbSummary: () => ReturnType<typeof getOfflineStorageStats>;
-  applySyncedChangesToOfflineDb: (payload: SyncChangesPayload) => void;
+  exportOfflineSyncPayload: (since?: string | null) => SyncChangesPayload;
+  applySyncedChangesToOfflineDb: (payload: SyncChangesPayload) => SyncApplySummary;
 };
 
 const FULL_SUBJECTS = ["politics", "english", "math1", "it_intro"];
@@ -33,7 +36,8 @@ const byOrder = (a: { sort_order: number; id: number }, b: { sort_order: number;
   a.sort_order - b.sort_order || byId(a, b);
 const nextId = (rows: { id: number }[]) => rows.reduce((max, row) => Math.max(max, row.id), 0) + 1;
 const sum = <T>(rows: T[], value: (row: T) => number) => rows.reduce((total, row) => total + value(row), 0);
-const stampOrder = (a: string, b: string) => Date.parse(a) - Date.parse(b);
+const subMilliseconds = (stamp: string) => Number("0." + (stamp.match(/\.(\d{3})(\d+)/)?.[2] ?? "0"));
+const stampOrder = (a: string, b: string) => Date.parse(a) - Date.parse(b) || subMilliseconds(a) - subMilliseconds(b);
 const matches = <T>(value: T, filter?: T) => filter === undefined || value === filter;
 const matchesProvenance = (row: Provenance & { subject_id: number; node_id: number | null }, params?: ProvenanceFilters) =>
   matches(row.source_origin, params?.source_origin) && matches(row.needs_review, params?.needs_review)
@@ -234,6 +238,11 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
   const imports = new Map<string, PackageInput>();
   const exportData: ExtraApi["exportOfflinePackageData"] = (params) => packageData(load(), clock(), params);
   const exportJson: ExtraApi["exportOfflinePackageJson"] = (params) => JSON.stringify(exportData(params), null, 2);
+  let seed: OfflineDatabase | undefined;
+  const getSeed = () => seed ??= resetOfflineDb({
+    seedBundle: options.seedBundle, now: () => new Date(0),
+    storage: { getItem: () => null, setItem: () => {} },
+  });
   const lan = (host: string, path: string) => host.replace(/\/+$/, "") + "/api/v1/sync/" + path;
   return {
     async getHealth() { return { status: "ok", version: APP_VERSION }; },
@@ -463,6 +472,7 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
         }
         updateDefined(card, body, ["front_md", "back_md", "card_type"]);
         if (body.mnemonic_hint !== undefined) card.mnemonic_hint = body.mnemonic_hint ?? "";
+        card.updated_at = now.toISOString();
         return cardOutput(card, now);
       });
     },
@@ -575,7 +585,7 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
           flashcard_uids: reportUids(db.flashcards, report.inserted_flashcard_ids, previous?.flashcard_uids),
         };
         db.import_reports = mergeImportRows(db.import_reports.filter((row) => row.id !== report.id), [stored])
-          .sort(reportOrder).slice(0, 50);
+          .rows.sort(reportOrder).slice(0, 50);
         return localReport(db, stored);
       });
     },
@@ -873,36 +883,22 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
     pingLanSync: (host, token) => apiFetch<SyncPingOut>(lan(host, "ping"), { headers: { "X-ZSB-Sync-Token": token } }),
     pullLanSyncChanges: (host, token, since) => apiFetch<SyncPullOut>(lan(host, "changes" + (since ? "?since=" + encodeURIComponent(since) : "")),
       { headers: { "X-ZSB-Sync-Token": token } }),
-    pushLanSyncChanges(host, token, body) {
-      if (!body.payload) {
-        return apiFetch<SyncPushOut>(lan(host, "push"),
-          { method: "POST", headers: { "X-ZSB-Sync-Token": token }, body: JSON.stringify(body) });
-      }
-      const db = load();
-      const provenanceRows = (["questions", "flashcards", "knowledge_notes"] as const).flatMap((kind) =>
-        db[kind].flatMap((row): SyncedProvenance[] => row.updated_at && (row.source_origin !== "builtin_seed" || row.needs_review)
-          ? [{ kind, uid: row.uid, updated_at: row.updated_at, ...provenance(row) }] : []));
-      const payload = { ...body.payload,
-        import_reports: mergeImportRows(body.payload.import_reports ?? [], db.import_reports),
-        import_inbox: mergeImportRows(body.payload.import_inbox ?? [], db.import_inbox),
-        provenance: [...body.payload.provenance ?? [], ...provenanceRows],
-      };
-      return apiFetch<SyncPushOut>(lan(host, "push"),
-        { method: "POST", headers: { "X-ZSB-Sync-Token": token }, body: JSON.stringify({ ...body, payload }) });
-    },
+    pushLanSyncChanges: (host, token, body) => apiFetch<SyncPushOut>(lan(host, "push"),
+      { method: "POST", headers: { "X-ZSB-Sync-Token": token }, body: JSON.stringify(body) }),
     resetOfflineDatabase() {
       resetOfflineDb(options);
       imports.clear();
       return getOfflineStorageStats(options);
     },
     getOfflineDbSummary: () => getOfflineStorageStats(options),
-    applySyncedChangesToOfflineDb(payload) { write((db, now) => mergeSyncChanges(db, payload, now)); },
+    exportOfflineSyncPayload: (since) => exportSyncPayload(load(), since, since ? undefined : getSeed()),
+    applySyncedChangesToOfflineDb: (payload) => write((db, now) => mergeSyncChanges(db, payload, now)),
   };
 }
 
 export const offlineApi = createOfflineApi();
 export const { resetOfflineDatabase, getOfflineDbSummary, applySyncedChangesToOfflineDb,
-  exportOfflinePackageData, exportOfflinePackageJson } = offlineApi;
+  exportOfflineSyncPayload, exportOfflinePackageData, exportOfflinePackageJson } = offlineApi;
 
 function isStamp(value: unknown): value is string {
   return typeof value === "string" && Number.isFinite(Date.parse(value));
@@ -924,18 +920,157 @@ function syncedFsrsState(row: Record<string, unknown>): FsrsState | null {
 const isStudyDate = (value: unknown): value is string =>
   isStamp(value) && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
-function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now: Date) {
-  mergeImportRecords(db, payload);
+function syncNote(row: KnowledgeNote, subject_code: string): SyncKnowledgeNoteItem {
+  const { uid, title, raw_text_md, annotations_json, mnemonic_text, confusable_pairs_json,
+    source_ref, license, verification_status, updated_at } = row;
+  return { uid, subject_code, title, raw_text_md, annotations_json, mnemonic_text, confusable_pairs_json,
+    source_ref, license, verification_status, updated_at, ...provenance(row) };
+}
+
+function syncCard(row: Flashcard, subject_code: string): SyncFlashcardItem {
+  const { uid, card_type, front_md, back_md, mnemonic_hint, source_ref, license, tags_json } = row;
+  return { uid, subject_code, card_type, front_md, back_md, mnemonic_hint, source_ref, license, tags_json,
+    updated_at: row.updated_at ?? row.fsrs_state?.last_review_at ?? "1970-01-01T00:00:00.000Z", ...provenance(row) };
+}
+
+function syncQuestion(row: QuestionFull, subject_code: string): SyncQuestionItem {
+  const { uid, q_type, current_version, stem_md, options_json, answer_json, analysis_md,
+    scoring_points_json, difficulty, source_ref, license, verification_status, tags_json, updated_at } = row;
+  return { uid, subject_code, q_type, current_version, stem_md, options_json, answer_json, analysis_md,
+    scoring_points_json: scoring_points_json.map((point) => ({ ...point })), difficulty,
+    source_ref, license, verification_status, tags_json, updated_at, ...provenance(row),
+    content_hash: "", // The host derives the canonical hash from the question fields.
+  };
+}
+
+function syncContentRows<T extends { uid: string; subject_id: number }, R extends { updated_at: string } & Provenance>(
+  rows: T[], seed: T[], codeById: Map<number, string>, seedCodeById: Map<number, string>,
+  since: string | null | undefined, project: (row: T, code: string) => R,
+): R[] {
+  const seedsByUid = new Map(seed.map((row) => [row.uid, row]));
+  const content = (row: R) => {
+    const { updated_at, ...fields } = row;
+    return JSON.stringify(fields);
+  };
+  return rows.flatMap((row) => {
+    const code = codeById.get(row.subject_id);
+    if (!code) return [];
+    const item = project(row, code);
+    if (since) return stampOrder(item.updated_at, since) > 0 ? [item] : [];
+    const bundled = seedsByUid.get(row.uid);
+    return item.source_origin !== "builtin_seed" || !bundled
+      || content(item) !== content(project(bundled, seedCodeById.get(bundled.subject_id) ?? "")) ? [item] : [];
+  });
+}
+
+function exportSyncPayload(db: OfflineDatabase, since?: string | null, seed?: OfflineDatabase): SyncChangesPayload {
+  const includes = (stamp?: string) => stamp !== undefined && (!since || stampOrder(stamp, since) > 0);
+  const uidById = (rows: { id: number; uid: string }[]) => new Map(rows.map((row) => [row.id, row.uid]));
+  const codeById = (data?: OfflineDatabase) => new Map(data?.subjects.map((row) => [row.id, row.code]));
+  const codes = codeById(db), seedCodes = codeById(seed);
+  const questions = uidById(db.questions), cards = uidById(db.flashcards);
+  const flashcards = syncContentRows(db.flashcards, seed?.flashcards ?? [], codes, seedCodes, since, syncCard);
+  const exportedCards = new Set(flashcards.map((row) => row.uid));
+  const { active_profile_id, ...workspace } = db.workspace_state;
+  return {
+    knowledge_notes: syncContentRows(db.knowledge_notes, seed?.knowledge_notes ?? [], codes, seedCodes, since, syncNote),
+    flashcards,
+    questions: syncContentRows(db.questions, seed?.questions ?? [], codes, seedCodes, since, syncQuestion),
+    attempt_logs: db.attempt_logs.flatMap(({ id, question_id, ...row }) => {
+      const question_uid = questions.get(question_id);
+      return question_uid && includes(row.created_at) ? [{ ...row, question_uid }] : [];
+    }),
+    wrong_book: db.wrong_book.flatMap(({ id, question_id, ...row }) => {
+      const question_uid = questions.get(question_id);
+      return question_uid && includes(row.updated_at) ? [{ ...row, question_uid }] : [];
+    }),
+    fsrs_states: db.flashcards.flatMap(({ id, uid, fsrs_state, updated_at: cardStamp }) => {
+      const updated_at = db.fsrs_updated_at[id];
+      if (!fsrs_state) return [];
+      if (includes(updated_at)) return [{ ...fsrs_state, card_uid: uid, updated_at }];
+      return !updated_at && cardStamp && exportedCards.has(uid)
+        ? [{ ...fsrs_state, card_uid: uid, updated_at: fsrs_state.due_at }] : [];
+    }),
+    fsrs_review_logs: db.fsrs_review_logs.flatMap(({ id, card_id, ...row }) => {
+      const card_uid = cards.get(card_id);
+      return card_uid && includes(row.reviewed_at) ? [{ ...row, card_uid }] : [];
+    }),
+    daily_study_plans: db.daily_study_plans.filter((row) => includes(row.updated_at)),
+    focus_sessions: db.focus_sessions.flatMap(({ id, subject_id, subject_name, idempotent_replay, ...row }) =>
+      includes(row.completed_at) ? [{ ...row, subject_code: codes.get(subject_id ?? 0) ?? null }] : []),
+    admission_targets: db.admission_targets.flatMap(({ id, school_id, ...row }) => includes(row.updated_at) ? [row] : []),
+    workspace_state: includes(workspace.updated_at) ? workspace : null,
+    import_reports: db.import_reports.filter((row) => includes(row.updated_at)),
+    import_inbox: db.import_inbox.filter((row) => includes(row.updated_at)),
+    provenance: (["questions", "flashcards", "knowledge_notes"] as const).flatMap((kind) =>
+      db[kind].flatMap((row) => row.updated_at && includes(row.updated_at)
+        && (row.source_origin !== "builtin_seed" || row.needs_review)
+        ? [{ kind, uid: row.uid, updated_at: row.updated_at, ...provenance(row) }] : [])),
+  };
+}
+
+const newer = (incoming: string, local?: string) => !local || stampOrder(incoming, local) > 0;
+const verificationStatus = (value: string): VerificationStatus => value === "verified" ? "verified" : "unverified";
+
+function mergeSyncContent<T extends { id: number; uid: string; subject_id: number; node_id: number | null; updated_at?: string },
+  R extends { uid: string; subject_code: string; updated_at: string }>(
+  rows: T[], incoming: R[], subjects: Map<string, number>,
+  values: (row: R, previous: T | undefined) => Omit<T, "id" | "subject_id" | "node_id">,
+) {
+  const byUid = new Map(rows.map((row) => [row.uid, row]));
+  let id = nextId(rows);
+  let applied = 0;
+  for (const row of incoming) {
+    const subject_id = subjects.get(row.subject_code);
+    const old = byUid.get(row.uid);
+    if (subject_id === undefined || !isStamp(row.updated_at) || !newer(row.updated_at, old?.updated_at)) continue;
+    const node_id = old && old.subject_id === subject_id ? old.node_id : null;
+    const data = { ...values(row, old), subject_id, node_id };
+    if (old) Object.assign(old, data);
+    else {
+      const inserted = { ...data, id: id++ } as T;
+      rows.push(inserted);
+      byUid.set(row.uid, inserted);
+    }
+    applied++;
+  }
+  return applied;
+}
+
+function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now: Date): SyncApplySummary {
+  const subjects = new Map(db.subjects.map((row) => [row.code, row.id]));
+  const applied_counts: Record<string, number> = {
+    knowledge_notes: mergeSyncContent(db.knowledge_notes, payload.knowledge_notes ?? [], subjects,
+      ({ subject_code, verification_status, ...row }) => ({ ...row, verification_status: verificationStatus(verification_status) })),
+    flashcards: mergeSyncContent(db.flashcards, payload.flashcards ?? [], subjects, ({ subject_code, ...row }, old) => {
+      const sameSubject = old?.subject_id === subjects.get(subject_code);
+      return { ...row, source_question_id: sameSubject ? old?.source_question_id ?? null : null,
+        source_note_id: sameSubject ? old?.source_note_id ?? null : null,
+        fsrs_state: old?.fsrs_state ?? newFsrsState(new Date(row.updated_at)) };
+    }),
+    questions: mergeSyncContent(db.questions, payload.questions ?? [], subjects,
+      ({ subject_code, content_hash, verification_status, scoring_points_json, ...row }, old) => {
+        if (old && old.current_version !== row.current_version) db.question_versions.push({ ...old });
+        return { ...row, verification_status: verificationStatus(verification_status),
+          scoring_points_json: scoring_points_json.filter((point): point is Record<string, unknown> & ScoringPoint =>
+            typeof point.keyword === "string" && typeof point.score === "number"
+            && (point.description === undefined || typeof point.description === "string")),
+          created_at: old?.created_at ?? row.updated_at };
+      }),
+    ...mergeImportRecords(db, payload),
+    provenance: 0, attempt_logs: 0, wrong_book: 0, fsrs_states: 0, fsrs_review_logs: 0,
+    daily_study_plans: 0, focus_sessions: 0, admission_targets: 0, workspace_state: 0,
+  };
   for (const entry of payload.provenance ?? []) {
     const row = db[entry.kind].find((item) => item.uid === entry.uid);
     if (row && (!row.updated_at || stampOrder(entry.updated_at, row.updated_at) > 0)) {
       Object.assign(row, provenance(entry), { updated_at: entry.updated_at });
+      applied_counts.provenance++;
     }
   }
   const questionByUid = new Map(db.questions.map((row) => [row.uid, row]));
   const cardByUid = new Map(db.flashcards.map((row) => [row.uid, row]));
   const remoteString = (value: unknown) => typeof value === "string" ? value : "";
-  const newer = (incoming: string, local?: string) => !local || stampOrder(incoming, local) > 0;
 
   for (const row of payload.attempt_logs) {
     const question = questionByUid.get(remoteString(row.question_uid));
@@ -951,6 +1086,7 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
       user_answer_json: record(row.user_answer_json) ? row.user_answer_json : {}, grading_status: grade,
       score_obtained: syncNumber(row.score_obtained), max_score: syncNumber(row.max_score, 1),
       time_spent_sec: syncNumber(row.time_spent_sec), created_at: row.created_at });
+    applied_counts.attempt_logs++;
   }
   for (const row of payload.wrong_book) {
     const question = questionByUid.get(remoteString(row.question_uid));
@@ -959,10 +1095,15 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
       || (status !== "unmastered" && status !== "reviewing" && status !== "mastered")) continue;
     const existing = db.wrong_book.find((item) => item.question_id === question.id);
     const entry = existing ?? wrongEntry(db, question.id, row.updated_at);
-    entry.wrong_count = Math.max(entry.wrong_count, syncNumber(row.wrong_count, 1));
-    if (!existing || newer(row.updated_at, entry.updated_at)) {
+    const count = existing ? Math.max(entry.wrong_count, syncNumber(row.wrong_count, 1)) : syncNumber(row.wrong_count, 1);
+    const replace = !existing || newer(row.updated_at, entry.updated_at);
+    if (replace || count > entry.wrong_count) applied_counts.wrong_book++;
+    entry.wrong_count = count;
+    if (replace) {
       Object.assign(entry, { mastery_status: status, user_note_md: remoteString(row.user_note_md),
         last_wrong_at: row.last_wrong_at, updated_at: row.updated_at });
+      if (row.error_tag === null) entry.error_tag = null;
+      else if (WRONG_BOOK_ERROR_TAGS.some((tag) => tag === row.error_tag)) entry.error_tag = row.error_tag as WrongBookErrorTag;
     }
   }
   for (const row of payload.fsrs_states) {
@@ -971,6 +1112,7 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
     if (!card || !state || !isStamp(row.updated_at) || !newer(row.updated_at, db.fsrs_updated_at[card.id])) continue;
     card.fsrs_state = state;
     db.fsrs_updated_at[card.id] = row.updated_at;
+    applied_counts.fsrs_states++;
   }
   for (const row of payload.fsrs_review_logs) {
     const card = cardByUid.get(remoteString(row.card_uid));
@@ -985,6 +1127,7 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
     const before = previous ?? newFsrsState(reviewed);
     db.fsrs_review_logs.push({ id: nextId(db.fsrs_review_logs), card_id: card.id, client_review_id: clientId,
       rating, prev_state_json: before, next_state_json: next ?? scheduleFsrs5(before, rating, reviewed), reviewed_at: row.reviewed_at });
+    applied_counts.fsrs_review_logs++;
   }
   for (const row of payload.daily_study_plans) {
     const year = row.exam_year;
@@ -997,8 +1140,10 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
     const data: DailyPlan = { exam_year: year, plan_date: row.plan_date, updated_at: row.updated_at,
       target_questions: row.target_questions, target_flashcards: row.target_flashcards,
       target_focus_minutes: row.target_focus_minutes, note: typeof row.note === "string" ? row.note : null };
-    if (!existing) db.daily_study_plans.push(data);
-    else if (newer(data.updated_at, existing.updated_at)) Object.assign(existing, data);
+    if (existing && !newer(data.updated_at, existing.updated_at)) continue;
+    if (existing) Object.assign(existing, data);
+    else db.daily_study_plans.push(data);
+    applied_counts.daily_study_plans++;
   }
   for (const row of payload.focus_sessions) {
     const clientId = remoteString(row.client_session_id);
@@ -1010,6 +1155,7 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
       subject_id: subject?.id ?? null, subject_name: subject?.name ?? null, mode: remoteString(row.mode) || "pomodoro",
       duration_minutes: row.duration_minutes, study_date: row.study_date, started_at: row.started_at,
       completed_at: row.completed_at, note: typeof row.note === "string" ? row.note : null, idempotent_replay: false });
+    applied_counts.focus_sessions++;
   }
   for (const row of payload.admission_targets) {
     const school_name = remoteString(row.school_name), undergrad_major = remoteString(row.undergrad_major);
@@ -1022,10 +1168,11 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
       && item.undergrad_major === undergrad_major && item.joint_group === joint_group && item.candidate_category === category);
     const data = { school_name, undergrad_major, joint_group, candidate_category: category, priority_tier: priority,
       target_score: syncNumber(row.target_score), note: remoteString(row.note), updated_at: row.updated_at } satisfies Partial<AdmissionTarget>;
-    if (existing) {
-      if (newer(data.updated_at, existing.updated_at)) Object.assign(existing, data);
-    } else db.admission_targets.push({ ...data, id: nextId(db.admission_targets),
+    if (existing && !newer(data.updated_at, existing.updated_at)) continue;
+    if (existing) Object.assign(existing, data);
+    else db.admission_targets.push({ ...data, id: nextId(db.admission_targets),
       school_id: db.schools.find((school) => school.name === school_name)?.id ?? null });
+    applied_counts.admission_targets++;
   }
   const workspace = payload.workspace_state;
   if (workspace && isStamp(workspace.updated_at) && newer(workspace.updated_at, db.workspace_state.updated_at)) {
@@ -1042,7 +1189,14 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
       graph_camera_state_json: record(graph_camera_state_json) ? graph_camera_state_json : {},
       study_mask_state_json: record(study_mask_state_json) ? study_mask_state_json : {},
       timezone, day_rollover_hour: rollover, updated_at });
+    applied_counts.workspace_state++;
   }
+  const skipped_counts = Object.fromEntries(Object.entries(applied_counts).map(([key, count]) => {
+    const items = payload[key as keyof SyncChangesPayload];
+    return [key, (Array.isArray(items) ? items.length : Number(Boolean(items))) - count];
+  }));
+  return { applied_counts, skipped_counts, total_applied: sum(Object.values(applied_counts), (count) => count),
+    total_skipped: sum(Object.values(skipped_counts), (count) => count) };
 }
 
 
@@ -1076,11 +1230,15 @@ function localReport(db: OfflineDatabase, stored: SyncedImportReport): ImportRep
 
 function mergeImportRows<T extends { id: string; updated_at: string }>(current: T[], incoming: T[]) {
   const byUid = new Map(current.map((row) => [row.id, row]));
+  let applied = 0;
   for (const row of incoming) {
     const old = byUid.get(row.id);
-    if (!old || stampOrder(row.updated_at, old.updated_at) > 0) byUid.set(row.id, row);
+    if (newer(row.updated_at, old?.updated_at)) {
+      byUid.set(row.id, row);
+      applied++;
+    }
   }
-  return [...byUid.values()];
+  return { rows: [...byUid.values()], applied };
 }
 
 function replaceInbox(db: OfflineDatabase, item: SyncedImportInboxItem) {
@@ -1088,12 +1246,15 @@ function replaceInbox(db: OfflineDatabase, item: SyncedImportInboxItem) {
   if (old && stampOrder(item.updated_at, old.updated_at) <= 0) {
     item.updated_at = new Date(Date.parse(old.updated_at) + 1).toISOString();
   }
-  db.import_inbox = mergeImportRows(db.import_inbox, [item]);
+  db.import_inbox = mergeImportRows(db.import_inbox, [item]).rows;
 }
 
 function mergeImportRecords(db: OfflineDatabase, payload: ImportTransfer) {
-  db.import_reports = mergeImportRows(db.import_reports, payload.import_reports ?? []).sort(reportOrder).slice(0, 50);
-  db.import_inbox = mergeImportRows(db.import_inbox, payload.import_inbox ?? []);
+  const reports = mergeImportRows(db.import_reports, payload.import_reports ?? []);
+  const inbox = mergeImportRows(db.import_inbox, payload.import_inbox ?? []);
+  db.import_reports = reports.rows.sort(reportOrder).slice(0, 50);
+  db.import_inbox = inbox.rows;
+  return { import_reports: reports.applied, import_inbox: inbox.applied };
 }
 
 type ImportTransfer = { import_reports?: SyncedImportReport[]; import_inbox?: SyncedImportInboxItem[] };

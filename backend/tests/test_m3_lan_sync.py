@@ -89,7 +89,9 @@ def test_pair_round_trip_all_progress_and_audit(sync_app, monkeypatch):
     question = add_question(client, 1)
     card = _card(client)
     baseline = _pull(peer, headers)
-    assert baseline["total_items"] == 1
+    assert baseline["total_items"] == 3
+    assert baseline["payload"]["questions"][0]["uid"] == question["uid"]
+    assert baseline["payload"]["flashcards"][0]["uid"] == card["uid"]
     assert baseline["payload"]["fsrs_states"][0]["card_uid"] == card["uid"]
     updated = (datetime.fromisoformat(baseline["server_time"]) + timedelta(microseconds=1)).isoformat()
     profile = next(row for row in result(client.get(f"{API}/exam-profiles")) if row["is_default"])
@@ -117,7 +119,7 @@ def test_pair_round_trip_all_progress_and_audit(sync_app, monkeypatch):
     assert pushed["applied_counts"] == dict.fromkeys(payload, 1)
     assert pushed["skipped_counts"] == dict.fromkeys(payload, 0)
     pulled = _pull(peer, headers, baseline["server_time"])
-    assert pulled["since"] == baseline["server_time"] and pulled["total_items"] == 8
+    assert pulled["since"] == baseline["server_time"] and pulled["total_items"] == 10
     for domain, records in payload.items():
         expected = records[0] if isinstance(records, list) else records
         actual = pulled["payload"][domain]
@@ -132,7 +134,7 @@ def test_pair_round_trip_all_progress_and_audit(sync_app, monkeypatch):
     status = result(client.get(f"{SYNC}/status"))
     assert status["active_pairing_code_masked"] is None
     assert [log["direction"] for log in status["recent_logs"]] == ["pull", "push", "pull"]
-    assert status["recent_logs"][0]["pulled_count"] == 8
+    assert status["recent_logs"][0]["pulled_count"] == 10
     assert status["recent_logs"][1]["pushed_applied"] == 8
     assert status["devices"][0]["last_sync_at"] == pulled["server_time"]
     assert status["devices"][0]["last_ip"] == "192.168.1.20"
@@ -145,6 +147,68 @@ def test_pair_round_trip_all_progress_and_audit(sync_app, monkeypatch):
     for _ in range(20):
         _pull(peer, headers, delta["server_time"])
     assert len(result(client.get(f"{SYNC}/status"))["recent_logs"]) == 20
+
+
+def test_phone_import_and_desktop_changes_converge(sync_app):
+    client, path = sync_app
+    _, _, headers = _pair(client)
+    before = _pull(client, headers)["server_time"]
+    stamp = "2020-01-02T00:00:00Z"
+    note_uid, card_uid, question_uid = "wechat-note", "wechat-card", "wechat-question"
+    common = {"subject_code": "math1", "source_origin": "user_import", "updated_at": stamp}
+    phone = {
+        "knowledge_notes": [common | {"uid": note_uid, "title": "手机笔记", "raw_text_md": "微信原文"}],
+        "flashcards": [common | {"uid": card_uid, "card_type": "qa", "front_md": "手机闪卡", "back_md": "答案"}],
+        "questions": [common | {"uid": question_uid, "q_type": "single", "stem_md": "手机导入题",
+                               "options_json": {"A": "正确", "B": "错误"}, "answer_json": {"correct": "A"},
+                               "current_version": 2, "content_hash": ""}],
+        "attempt_logs": [{"question_uid": question_uid, "client_submission_id": "phone-wrong", "question_version": 1,
+                          "grading_status": "wrong", "user_answer_json": {"selected": "B"}, "created_at": stamp}],
+        "wrong_book": [{"question_uid": question_uid, "wrong_count": 2, "last_wrong_at": stamp, "updated_at": stamp}],
+        "fsrs_states": [{"card_uid": card_uid, "state": "review", "reps": 1, "due_at": stamp, "updated_at": stamp}],
+        "fsrs_review_logs": [{"card_uid": card_uid, "client_review_id": "phone-review", "rating": 3, "reviewed_at": stamp}],
+    }
+    pushed = result(_push(client, headers, "phone-import", phone))
+    assert all(pushed["applied_counts"][domain] == 1 for domain in phone)
+    assert _rows(path, "SELECT version FROM question_versions ORDER BY version") == [(1,), (2,)]
+    assert _rows(path, "SELECT question_version FROM attempt_logs") == [(1,)]
+    replay = result(_push(client, headers, "phone-import", phone))
+    assert replay["idempotent_replay"] is True and not replay["applied_counts"]
+
+    desktop_note = result(client.post(f"{API}/knowledge/notes", json={
+        "subject_id": 1, "title": "电脑笔记", "raw_text_md": "电脑新增",
+    }), 201)
+    desktop_question = add_question(client, 1, stem_md="电脑题")
+    assert submit(client, desktop_question, "desktop-wrong", {"selected": "B"})["grading_status"] == "wrong"
+    imported_id, = _rows(path, "SELECT id FROM knowledge_notes WHERE uid = 'wechat-note'")[0]
+    result(client.put(f"{API}/knowledge/notes/{imported_id}", json={"title": "电脑更新手机笔记"}))
+
+    older = HISTORICAL
+    stale = result(_push(client, headers, "phone-stale", {
+        "knowledge_notes": [phone["knowledge_notes"][0] | {"title": "旧笔记", "updated_at": older}],
+        "wrong_book": [phone["wrong_book"][0] | {"wrong_count": 7, "user_note_md": "旧备注", "updated_at": older}],
+    }))
+    assert stale["skipped_counts"]["knowledge_notes"] == 1
+    assert stale["applied_counts"]["wrong_book"] == 1
+
+    pull = _pull(client, headers, before)
+    changes = pull["payload"]
+    assert pull["since"] == before
+    assert {row["uid"]: row["title"] for row in changes["knowledge_notes"]} == {
+        note_uid: "电脑更新手机笔记", desktop_note["uid"]: "电脑笔记",
+    }
+    assert {row["uid"] for row in changes["questions"]} == {question_uid, desktop_question["uid"]}
+    assert [row["uid"] for row in changes["flashcards"]] == [card_uid]
+    assert {row["client_submission_id"] for row in changes["attempt_logs"]} == {"phone-wrong", "desktop-wrong"}
+    assert {row["question_uid"]: (row["wrong_count"], row["user_note_md"]) for row in changes["wrong_book"]} == {
+        question_uid: (7, ""), desktop_question["uid"]: (1, ""),
+    }
+    assert [row["client_review_id"] for row in changes["fsrs_review_logs"]] == ["phone-review"]
+    assert [row["reps"] for row in changes["fsrs_states"]] == [1]
+    assert changes == _pull(client, headers)["payload"]
+    repush = result(_push(client, headers, "converged-phone", changes))
+    assert not any(repush["applied_counts"].values())
+    assert _pull(client, headers, pull["server_time"])["total_items"] == 0
 
 
 def test_pairing_single_use_expiry_lockout_and_stop(sync_app):

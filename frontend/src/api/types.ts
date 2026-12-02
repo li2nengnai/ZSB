@@ -686,7 +686,62 @@ export interface SyncedProvenance extends Provenance {
   updated_at: string;
 }
 
+export interface SyncKnowledgeNoteItem {
+  uid: string;
+  subject_code: string;
+  title: string;
+  raw_text_md: string;
+  annotations_json: KnowledgeNote["annotations_json"];
+  mnemonic_text: string;
+  confusable_pairs_json: KnowledgeNote["confusable_pairs_json"];
+  source_ref: string;
+  license: string;
+  verification_status: string;
+  source_origin: Provenance["source_origin"];
+  needs_review: boolean;
+  updated_at: string;
+}
+
+export interface SyncFlashcardItem {
+  uid: string;
+  subject_code: string;
+  card_type: Flashcard["card_type"];
+  front_md: string;
+  back_md: string;
+  mnemonic_hint: string;
+  source_ref: string;
+  license: string;
+  tags_json: string[];
+  source_origin: Provenance["source_origin"];
+  needs_review: boolean;
+  updated_at: string;
+}
+
+export interface SyncQuestionItem {
+  uid: string;
+  subject_code: string;
+  q_type: QuestionFull["q_type"];
+  current_version: number;
+  stem_md: string;
+  options_json: Record<string, string> | null;
+  answer_json: Record<string, unknown>;
+  analysis_md: string;
+  scoring_points_json: Array<Record<string, unknown>>;
+  difficulty: number;
+  source_ref: string;
+  license: string;
+  verification_status: string;
+  content_hash: string;
+  tags_json: string[];
+  source_origin: Provenance["source_origin"];
+  needs_review: boolean;
+  updated_at: string;
+}
+
 export interface SyncChangesPayload {
+  knowledge_notes?: SyncKnowledgeNoteItem[];
+  flashcards?: SyncFlashcardItem[];
+  questions?: SyncQuestionItem[];
   import_reports?: SyncedImportReport[];
   import_inbox?: SyncedImportInboxItem[];
   provenance?: SyncedProvenance[];
@@ -698,6 +753,41 @@ export interface SyncChangesPayload {
   focus_sessions: Array<Record<string, unknown>>;
   admission_targets: Array<Record<string, unknown>>;
   workspace_state: Record<string, unknown> | null;
+}
+
+export interface SyncApplySummary {
+  applied_counts: Record<string, number>;
+  skipped_counts: Record<string, number>;
+  total_applied: number;
+  total_skipped: number;
+}
+
+export type BidirectionalSyncStage =
+  | "idle"
+  | "connecting"
+  | "scanning"
+  | "pushing"
+  | "pulling"
+  | "merging"
+  | "done"
+  | "error";
+
+export type BidirectionalSyncDirection = "bidirectional" | "push_only" | "pull_only";
+
+export interface BidirectionalSyncProgress {
+  stage: BidirectionalSyncStage;
+  percent: number;
+  direction: BidirectionalSyncDirection;
+  message: string;
+  rttMs?: number;
+  elapsedMs: number;
+  localDeltaCounts?: Record<string, number>;
+  localTotalItems?: number;
+  pushSummary?: SyncApplySummary & { idempotent_replay?: boolean };
+  pullTotalItems?: number;
+  pullSummary?: SyncApplySummary;
+  failedStage?: Exclude<BidirectionalSyncStage, "idle" | "done" | "error">;
+  error?: string;
 }
 
 export interface SyncPullOut {

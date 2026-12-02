@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
+  ArrowDownLeft,
+  ArrowLeftRight,
+  ArrowUpRight,
   Check,
   CheckCircle2,
   Copy,
@@ -16,7 +19,13 @@ import {
   XCircle,
 } from "lucide-react";
 import { api } from "@/api/endpoints";
-import type { SyncPairStartOut, SyncPlatform } from "@/api/types";
+import type {
+  BidirectionalSyncDirection,
+  BidirectionalSyncProgress,
+  SyncPairStartOut,
+  SyncPlatform,
+} from "@/api/types";
+import { SyncProgressVisualizer } from "@/components/SyncProgressVisualizer";
 import {
   clearPeerSyncConfig,
   defaultDeviceName,
@@ -25,11 +34,19 @@ import {
   loadLocalSyncSnapshot,
   loadPeerSyncConfig,
   parsePairUri,
-  pullAndCacheIncrementalSync,
+  runBidirectionalSync,
   savePeerSyncConfig,
   type LocalSyncSnapshot,
   type PeerSyncConfig,
 } from "@/lib/mobileSyncBridge";
+
+const IDLE_PROGRESS: BidirectionalSyncProgress = {
+  stage: "idle",
+  percent: 0,
+  direction: "bidirectional",
+  message: "",
+  elapsedMs: 0,
+};
 
 function formatTime(iso: string | null): string {
   if (!iso) return "尚未同步";
@@ -74,6 +91,9 @@ export function LanSyncPanel() {
   const [peerDeviceName, setPeerDeviceName] = useState(() => loadPeerSyncConfig()?.deviceName || defaultDev.name);
   const [peerPlatform, setPeerPlatform] = useState<SyncPlatform>(() => loadPeerSyncConfig()?.platform || defaultDev.platform);
   const [peerMessage, setPeerMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
+  const [syncDirection, setSyncDirection] = useState<BidirectionalSyncDirection>("bidirectional");
+  const [fullResync, setFullResync] = useState(false);
+  const [syncProgress, setSyncProgress] = useState<BidirectionalSyncProgress>(IDLE_PROGRESS);
 
   const {
     data: syncStatus,
@@ -84,6 +104,7 @@ export function LanSyncPanel() {
     queryKey: ["lan-sync-status"],
     queryFn: api.getSyncStatus,
     enabled: roleTab === "host",
+    refetchInterval: roleTab === "host" ? 3000 : false,
     retry: false,
   });
 
@@ -200,25 +221,39 @@ export function LanSyncPanel() {
     },
   });
 
-  const pullSyncMutation = useMutation({
-    mutationFn: async (fullResync: boolean) => {
+  const bidirectionalSyncMutation = useMutation({
+    mutationFn: async (opts: { direction: BidirectionalSyncDirection; fullResync: boolean }) => {
       if (!peerConfig) throw new Error("当前尚未配对电脑端");
-      return pullAndCacheIncrementalSync(peerConfig, fullResync);
+      setPeerMessage(null);
+      return runBidirectionalSync(
+        peerConfig,
+        { direction: opts.direction, fullResync: opts.fullResync },
+        (next) => setSyncProgress(next)
+      );
     },
-    onSuccess: ({ pull, snapshot: nextSnap, nextConfig }) => {
+    onSuccess: ({ config: nextConfig, snapshot: nextSnap, progress }) => {
+      setSyncProgress(progress);
       setPeerConfig(nextConfig);
-      setSnapshot(nextSnap);
+      if (nextSnap) setSnapshot(nextSnap);
+      if (progress.stage === "error") {
+        setPeerMessage({ kind: "err", text: `同步中断：${progress.error || progress.message}` });
+        return;
+      }
+      const pushed = progress.pushSummary?.total_applied ?? 0;
+      const pulled = progress.pullSummary?.total_applied ?? 0;
       setPeerMessage({
         kind: "ok",
-        text: `增量同步完成：本次拉取 ${pull.total_items} 条变更，本地共缓存 ${
-          nextSnap.counts.wrong_book
-        } 错题 / ${nextSnap.counts.fsrs_states} 记忆卡状态 / ${
-          nextSnap.counts.focus_sessions
-        } 专注记录`,
+        text: `双向同步完成（${(progress.elapsedMs / 1000).toFixed(1)}s）：手机 → 电脑写入 ${pushed} 条，电脑 → 手机合流 ${pulled} 条`,
       });
-      void qc.invalidateQueries({ queryKey: ["lan-sync-status"] });
+      void qc.invalidateQueries();
     },
     onError: (err: Error) => {
+      setSyncProgress((prev) => ({
+        ...prev,
+        stage: "error",
+        message: err.message,
+        error: err.message,
+      }));
       setPeerMessage({ kind: "err", text: `同步失败：${err.message}` });
     },
   });
@@ -244,15 +279,15 @@ export function LanSyncPanel() {
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono-index text-[10.5px] px-2 py-0.5 rounded-[4px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-semibold">
-              M3-C · LAN INCREMENTAL SYNC
+              M3-C · BIDIRECTIONAL LAN SYNC
             </span>
             <span className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)]">
-              iOS 未签名 .ipa · 6 位短效配对码 · 零云端中转
+              手机 ⇄ 电脑双向同步 · 6 位短效配对码 · 零云端中转
             </span>
           </div>
           <h2 className="font-editorial text-[18px] font-bold text-[var(--zsb-ink)] flex items-center gap-2">
             <Wifi className="w-4 h-4 text-[var(--zsb-accent)]" />
-            iOS / 局域网配对与一键增量同步
+            手机 ⇄ 电脑局域网双向同步
           </h2>
         </div>
 
@@ -288,8 +323,8 @@ export function LanSyncPanel() {
       <div className="rounded-[1px] border border-dashed border-[var(--zsb-accent)]/35 bg-transparent px-3.5 py-2.5 text-[12px] text-[var(--zsb-ink-soft)] flex items-start gap-2.5">
         <ShieldCheck className="w-4 h-4 text-[var(--zsb-accent)] shrink-0 mt-0.5" />
         <span>
-          <strong>私有子网安全门禁</strong>：仅同步错题、FSRS 复习进度、学习计划、专注记录、志愿目标与学习断点；
-          <strong>绝不同步</strong> AI 密钥与凭据，仅放行 RFC1918 局域网私有 IP，配对码 5 分钟失效且连续输错 5 次自动锁定。
+          <strong>私有子网双向同步</strong>：手机与电脑相互同步微信导入的笔记、闪卡、题目，以及错题、FSRS 复习进度、学习计划、专注记录、志愿目标与学习断点；
+          <strong>绝不同步</strong> AI 密钥与凭据，仅放行 RFC1918 局域网私有 IP。
         </span>
       </div>
 
@@ -507,30 +542,63 @@ export function LanSyncPanel() {
             </div>
 
             <div className="rounded-[1px] border border-[var(--zsb-border)] bg-transparent p-4 space-y-2.5">
-              <div className="text-[12.5px] font-semibold text-[var(--zsb-ink)]">最近同步流水</div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12.5px] font-semibold text-[var(--zsb-ink)] flex items-center gap-1.5">
+                  <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                  实时双向同步流水
+                </span>
+                <span className="font-mono-index text-[10px] text-[var(--zsb-sage)] inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--zsb-sage)] motion-safe:animate-pulse" />
+                  3s 自动监听
+                </span>
+              </div>
               {syncStatus && syncStatus.recent_logs.length > 0 ? (
-                <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1 text-[11.5px] font-mono-index">
-                  {syncStatus.recent_logs.slice(0, 8).map((log) => (
-                    <div
-                      key={log.id}
-                      className="rounded-[6px] bg-[var(--zsb-surface-soft)]/55 border border-[var(--zsb-border)] px-2.5 py-1.5 flex items-center justify-between gap-2"
-                    >
-                      <span className="text-[var(--zsb-ink)] truncate">
-                        [{log.direction.toUpperCase()}] {log.device_id.slice(0, 12)}
-                      </span>
-                      <span className="text-[var(--zsb-text-secondary)] shrink-0">
-                        {log.direction === "pull"
-                          ? `拉取 ${log.pulled_count} 条`
-                          : `写入 ${log.pushed_applied} / 跳过 ${log.pushed_skipped}`}
-                      </span>
-                      <span className="text-[var(--zsb-text-muted)] shrink-0">
-                        {formatTime(log.created_at)}
-                      </span>
-                    </div>
-                  ))}
+                <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1 text-[11.5px] font-mono-index">
+                  {syncStatus.recent_logs.slice(0, 10).map((log) => {
+                    const isPush = log.direction === "push";
+                    return (
+                      <div
+                        key={log.id}
+                        className="rounded-[1px] bg-[var(--zsb-surface-soft)]/55 border border-[var(--zsb-border)] px-2.5 py-1.5 flex items-center justify-between gap-2"
+                      >
+                        <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+                          <span
+                            className={`inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-[1px] text-[10px] font-semibold shrink-0 ${
+                              isPush
+                                ? "bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)]"
+                                : "bg-[var(--zsb-sage)]/15 text-[var(--zsb-sage)]"
+                            }`}
+                          >
+                            {isPush ? (
+                              <>
+                                <ArrowUpRight className="w-3 h-3" /> 手机→电脑
+                              </>
+                            ) : (
+                              <>
+                                <ArrowDownLeft className="w-3 h-3" /> 电脑→手机
+                              </>
+                            )}
+                          </span>
+                          <span className="text-[var(--zsb-ink)] truncate">
+                            {log.device_id.slice(0, 12)}
+                          </span>
+                        </span>
+                        <span className="text-[var(--zsb-text-secondary)] shrink-0">
+                          {isPush
+                            ? `写入 +${log.pushed_applied} / 同 ${log.pushed_skipped}`
+                            : `下发 ${log.pulled_count} 条`}
+                        </span>
+                        <span className="text-[var(--zsb-text-muted)] shrink-0">
+                          {formatTime(log.created_at)}
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               ) : (
-                <div className="text-[11.5px] text-[var(--zsb-text-muted)]">暂无同步记录。</div>
+                <div className="text-[11.5px] text-[var(--zsb-text-muted)]">
+                  暂无同步记录，手机点击「一键双向同步」后此处将实时显示推送与拉取明细。
+                </div>
               )}
             </div>
           </div>
@@ -654,22 +722,64 @@ export function LanSyncPanel() {
 
                   {snapshot && (
                     <div className="grid grid-cols-3 gap-2 font-mono-index text-[11px]">
-                      <div className="rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/60 p-2">
-                        <div className="text-[var(--zsb-text-muted)] text-[10px]">错题缓存</div>
-                        <div className="text-[var(--zsb-ink)] font-semibold mt-0.5">{snapshot.counts.wrong_book} 条</div>
+                      <div className="rounded-[1px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/60 p-2">
+                        <div className="text-[var(--zsb-text-muted)] text-[10px]">笔记 / 闪卡 / 题</div>
+                        <div className="text-[var(--zsb-ink)] font-semibold mt-0.5">
+                          {snapshot.counts.knowledge_notes ?? 0} / {snapshot.counts.flashcards ?? 0} / {snapshot.counts.questions ?? 0}
+                        </div>
                       </div>
-                      <div className="rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/60 p-2">
-                        <div className="text-[var(--zsb-text-muted)] text-[10px]">FSRS 状态</div>
-                        <div className="text-[var(--zsb-ink)] font-semibold mt-0.5">{snapshot.counts.fsrs_states} 卡</div>
+                      <div className="rounded-[1px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/60 p-2">
+                        <div className="text-[var(--zsb-text-muted)] text-[10px]">错题 / FSRS</div>
+                        <div className="text-[var(--zsb-ink)] font-semibold mt-0.5">
+                          {snapshot.counts.wrong_book} / {snapshot.counts.fsrs_states}
+                        </div>
                       </div>
-                      <div className="rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/60 p-2">
-                        <div className="text-[var(--zsb-text-muted)] text-[10px]">专注/志愿</div>
+                      <div className="rounded-[1px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/60 p-2">
+                        <div className="text-[var(--zsb-text-muted)] text-[10px]">专注 / 志愿</div>
                         <div className="text-[var(--zsb-ink)] font-semibold mt-0.5">
                           {snapshot.counts.focus_sessions} / {snapshot.counts.admission_targets}
                         </div>
                       </div>
                     </div>
                   )}
+
+                  {/* 双向同步方向与全量选项 */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                    <div className="inline-flex rounded-[1px] border border-[var(--zsb-border)] p-0.5 text-[11px]">
+                      {(
+                        [
+                          { id: "bidirectional", label: "双向同步" },
+                          { id: "push_only", label: "仅推电脑" },
+                          { id: "pull_only", label: "仅拉手机" },
+                        ] as const
+                      ).map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          disabled={bidirectionalSyncMutation.isPending}
+                          onClick={() => setSyncDirection(item.id)}
+                          className={`cursor-pointer px-2.5 py-1 rounded-[1px] transition font-medium ${
+                            syncDirection === item.id
+                              ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)]"
+                              : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+                          }`}
+                        >
+                          {item.label}
+                        </button>
+                      ))}
+                    </div>
+
+                    <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--zsb-text-secondary)] cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={fullResync}
+                        disabled={bidirectionalSyncMutation.isPending}
+                        onChange={(e) => setFullResync(e.target.checked)}
+                        className="accent-[var(--zsb-accent)]"
+                      />
+                      全量重新校准
+                    </label>
+                  </div>
                 </div>
               ) : (
                 <div className="text-[12px] text-[var(--zsb-text-muted)] py-4">
@@ -677,7 +787,21 @@ export function LanSyncPanel() {
                 </div>
               )}
 
-              {peerMessage && (
+              {/* 实时 5 阶段可视化进度条与回执 */}
+              <SyncProgressVisualizer
+                progress={syncProgress}
+                deviceName={peerConfig?.deviceName}
+                hostUrl={peerConfig?.hostUrl}
+                onRetry={() =>
+                  bidirectionalSyncMutation.mutate({
+                    direction: syncDirection,
+                    fullResync,
+                  })
+                }
+                onDismiss={() => setSyncProgress(IDLE_PROGRESS)}
+              />
+
+              {peerMessage && syncProgress.stage === "idle" && (
                 <div
                   className={`rounded-[7px] p-3 text-[12px] flex items-start gap-2 border ${
                     peerMessage.kind === "ok"
@@ -698,7 +822,7 @@ export function LanSyncPanel() {
             <div className="flex flex-wrap gap-2 pt-2">
               <button
                 type="button"
-                disabled={!peerConfig || pingMutation.isPending}
+                disabled={!peerConfig || pingMutation.isPending || bidirectionalSyncMutation.isPending}
                 onClick={() => pingMutation.mutate()}
                 className="cursor-pointer flex-1 py-2 text-[12px] zsb-btn-soft disabled:opacity-40"
               >
@@ -706,12 +830,25 @@ export function LanSyncPanel() {
               </button>
               <button
                 type="button"
-                disabled={!peerConfig || pullSyncMutation.isPending}
-                onClick={() => pullSyncMutation.mutate(false)}
-                className="cursor-pointer flex-[1.5] py-2 text-[12px] zsb-btn-ink inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
+                disabled={!peerConfig || bidirectionalSyncMutation.isPending}
+                onClick={() =>
+                  bidirectionalSyncMutation.mutate({
+                    direction: syncDirection,
+                    fullResync,
+                  })
+                }
+                className="cursor-pointer flex-[1.6] py-2 text-[12px] zsb-btn-ink inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
               >
-                <RefreshCw className={`w-3.5 h-3.5 ${pullSyncMutation.isPending ? "animate-spin" : ""}`} />
-                {pullSyncMutation.isPending ? "同步中..." : "一键增量拉取进度"}
+                <RefreshCw
+                  className={`w-3.5 h-3.5 ${bidirectionalSyncMutation.isPending ? "animate-spin" : ""}`}
+                />
+                {bidirectionalSyncMutation.isPending
+                  ? `同步中 ${Math.round(syncProgress.percent)}%`
+                  : syncDirection === "push_only"
+                    ? "一键推送到电脑"
+                    : syncDirection === "pull_only"
+                      ? "一键从电脑拉取"
+                      : "一键双向同步"}
               </button>
             </div>
           </div>

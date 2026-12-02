@@ -1,6 +1,8 @@
 from datetime import datetime, timedelta
+from functools import cache
 from hashlib import sha256
 from ipaddress import ip_address
+import json
 import secrets
 import socket
 from urllib.parse import urlencode
@@ -14,24 +16,33 @@ from sqlalchemy.orm.attributes import flag_modified
 from app.config import settings
 from app.models import (
     AdmissionSchool, AdmissionTarget, AttemptLog, DailyStudyPlan, ExamProfile,
-    Flashcard, FocusSession, FsrsReviewLog, FsrsState, Question, Subject,
+    Flashcard, FocusSession, FsrsReviewLog, FsrsState, KnowledgeNote, Question, QuestionVersion, Subject,
     SyncDevice, SyncEventLog, SyncPairingSession, UserWorkspaceState, WrongBook,
 )
 from app.models.base import utc_now
 from app.schemas.sync import (
     SyncAdmissionTargetItem, SyncAttemptLogItem, SyncChangesPayload, SyncDailyPlanItem,
-    SyncDeviceOut, SyncEventLogOut, SyncFocusSessionItem, SyncFsrsReviewLogItem,
+    SyncDeviceOut, SyncEventLogOut, SyncFlashcardItem, SyncFocusSessionItem, SyncFsrsReviewLogItem,
     SyncFsrsStateItem, SyncPairClaimIn, SyncPairClaimOut, SyncPairStartOut, SyncPullOut,
-    SyncPushIn, SyncPushOut, SyncStatusOut, SyncWorkspaceStateItem, SyncWrongBookItem,
+    SyncKnowledgeNoteItem, SyncPushIn, SyncPushOut, SyncQuestionItem, SyncStatusOut,
+    SyncWorkspaceStateItem, SyncWrongBookItem,
 )
 from app.security import AppError, is_lan_ipv4
 from app.services.admission_service import TARGET_USER
-from app.services.core import begin_write, commit
+from app.services.core import begin_write, commit, infer_source
 from app.services.import_records import export_provenance, export_records, merge_provenance, merge_records
 from app.services.fsrs import USER, as_utc, local_zone
+from app.services.grading import add_version, content_hash, snapshot
+from app.services.packages import parse_package
+from app.services.seed import SEED_DIR
 
 
 TARGET_KEY = ("school_name", "undergrad_major", "joint_group", "candidate_category")
+CONTENT_DOMAINS = (
+    ("knowledge_notes", KnowledgeNote, SyncKnowledgeNoteItem),
+    ("flashcards", Flashcard, SyncFlashcardItem),
+    ("questions", Question, SyncQuestionItem),
+)
 PRIVATE_JSON_KEYS = {
     "aiproviders", "aitaskroutes", "apikey", "credential", "credentialref", "credentials",
     "authorization", "accesstoken", "refreshtoken", "synctoken", "tokenhash", "xzsbsynctoken",
@@ -200,6 +211,9 @@ async def _export_rows(db, schema, statement, timestamp, since, *, natural_field
     seen = set()
     for row, *natural in await db.execute(statement):
         values = {key: getattr(row, key) for key in schema.model_fields if key != natural_field}
+        if "source_origin" in values:
+            values["source_origin"] = values["source_origin"] or infer_source(row.uid)
+            values["needs_review"] = bool(values["needs_review"])
         if natural_field:
             values[natural_field] = natural[0]
         if unique:
@@ -209,6 +223,41 @@ async def _export_rows(db, schema, statement, timestamp, since, *, natural_field
             seen.add(key)
         items.append(schema.model_validate(_utc_fields(_clean_json(values))))
     return items
+
+
+def _seed_fields(item):
+    return item.model_dump(exclude={"updated_at", "content_hash", "current_version",
+                                    "node_uid", "source_question_uid", "source_note_uid"})
+
+
+@cache
+def _builtin_content():
+    contents = {name: {} for name, _, _ in CONTENT_DOMAINS}
+    for path in sorted(SEED_DIR.glob("*.zsb.json")):
+        package = parse_package(json.loads(path.read_text(encoding="utf-8"))).package
+        for name, _, _ in CONTENT_DOMAINS:
+            for item in getattr(package, name):
+                fields = _seed_fields(item)
+                fields["source_origin"] = item.source_origin or infer_source(item.uid)
+                if "tags" in fields:
+                    fields["tags_json"] = fields.pop("tags")
+                contents[name].setdefault(item.uid, _clean_json(fields))
+    return contents
+
+
+async def _export_content(db: AsyncSession, since: datetime | None) -> dict:
+    output = {}
+    for name, model, schema in CONTENT_DOMAINS:
+        query = select(model, Subject.code).join(Subject, Subject.id == model.subject_id)
+        if model is Flashcard:
+            query = query.where(model.user_id == USER)
+        rows = await _export_rows(db, schema, query, model.updated_at, since, natural_field="subject_code")
+        if since is None:
+            seed = _builtin_content()[name]
+            rows = [row for row in rows if row.source_origin != "builtin_seed"
+                    or getattr(row, "current_version", 1) > 1 or _seed_fields(row) != seed.get(row.uid)]
+        output[name] = rows
+    return output
 
 
 async def _export_progress(db: AsyncSession, since: datetime | None) -> SyncChangesPayload:
@@ -240,6 +289,7 @@ async def _export_progress(db: AsyncSession, since: datetime | None) -> SyncChan
         daily_study_plans=plans, focus_sessions=focus, admission_targets=targets,
         workspace_state=workspace[0] if workspace else None,
         provenance=await export_provenance(db, since), **await export_records(db, since),
+        **await _export_content(db, since),
     )
 
 
@@ -316,6 +366,8 @@ async def _merge_rows(db, model, items, key_fields, *, user=USER, reference=None
     rows = {}
     for item in items:
         values = _utc_fields(_clean_json(item.model_dump()))
+        if model is WrongBook and "error_tag" not in item.model_fields_set:
+            values.pop("error_tag")
         if reference:
             natural, foreign_key = reference
             local_id = await _locate_fk(db, values, natural)
@@ -357,6 +409,11 @@ async def _apply_progress(db: AsyncSession, payload: SyncChangesPayload) -> tupl
         ("workspace_state", UserWorkspaceState, (), None),
     )
     applied, skipped = {}, {}
+    for name, model, _ in CONTENT_DOMAINS:
+        items = getattr(payload, name)
+        if items:
+            applied[name] = await _merge_content(db, model, items)
+            skipped[name] = len(items) - applied[name]
     for name, model, keys, reference in domains:
         items = getattr(payload, name)
         if name == "workspace_state":
@@ -375,6 +432,50 @@ async def _apply_progress(db: AsyncSession, payload: SyncChangesPayload) -> tupl
         if items:
             applied[key], skipped[key] = count, len(items) - count
     return applied, skipped
+
+
+async def _merge_content(db: AsyncSession, model, items) -> int:
+    subjects = dict((await db.execute(select(Subject.code, Subject.id))).all())
+    applied = 0
+    for item in items:
+        subject_id = subjects.get(item.subject_code)
+        if subject_id is None:
+            continue
+        query = select(model).where(model.uid == item.uid)
+        row = await db.scalar(query)
+        if model is Flashcard and row is not None and row.user_id != USER:
+            continue
+        values = _utc_fields(_clean_json(item.model_dump(exclude={"subject_code"})))
+        values["subject_id"] = subject_id
+        if model is Question:
+            values["content_hash"] = content_hash(values)
+        fresh = row is None
+        if fresh:
+            if model is Flashcard:
+                values["user_id"] = USER
+            row = model(created_at=values["updated_at"], **values)
+            db.add(row)
+        else:
+            if row.subject_id != subject_id:
+                values["node_id"] = None
+                if model is Flashcard:
+                    values.update(source_question_id=None, source_note_id=None)
+            if not _merge_fields(row, values):
+                continue
+        if model is Question:
+            await db.flush()
+            if fresh and row.current_version != 1:
+                db.add(QuestionVersion(question_id=row.id, version=1, snapshot_json=snapshot(row)))
+            existing = await db.scalar(select(QuestionVersion).filter_by(
+                question_id=row.id, version=row.current_version,
+            ))
+            if existing is None:
+                add_version(db, row)
+            else:
+                existing.snapshot_json = snapshot(row)
+        await db.flush()
+        applied += 1
+    return applied
 
 
 async def push(db: AsyncSession, token: str | None, request: SyncPushIn, ip: str) -> SyncPushOut:
