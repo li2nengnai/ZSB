@@ -1,5 +1,5 @@
 import { useWechatInboxStore } from "../../stores/wechatInbox";
-import type { TextContent } from "pdfjs-dist/types/src/display/api";
+import type { PDFDocumentProxy, TextContent } from "pdfjs-dist/types/src/display/api";
 import { repairMojibakeFilename } from "./filenameRepair";
 import type { ExtractedBinaryDocument } from "./types";
 
@@ -21,6 +21,7 @@ const documentTypes = new Map(Object.entries({
   pdf: "application/pdf", doc: "application/msword",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
 }));
 
 type ImportFile = File | { name: string; bytes: Uint8Array; mime?: string };
@@ -75,10 +76,12 @@ export async function extractFromFile(file: ImportFile): Promise<ExtractedBinary
       result.text = await extractDocx(bytes);
     } else if (ext === "xlsx") {
       result.text = await extractXlsx(bytes);
+    } else if (ext === "pptx") {
+      result.text = await extractPptx(bytes);
     } else if (ext === "doc") {
       result.text = extractLegacyDoc(bytes, result.warnings);
     } else if (ext === "pdf") {
-      result.text = await extractPdf(bytes, result.warnings);
+      Object.assign(result, await extractPdf(bytes, result.warnings));
     } else if (chatTextTypes.has(ext)) {
       result.text = decodeText(bytes).replace(/\r\n?/g, "\n");
       if (/^html?$/.test(ext)) result.text = htmlText(result.text);
@@ -385,6 +388,44 @@ async function extractXlsx(bytes: Uint8Array) {
   return lines.join("\n");
 }
 
+async function extractPptx(bytes: Uint8Array) {
+  const archive = readZipDirectory(bytes);
+  const slides = new Map<number, ZipEntry>(), notes = new Map<number, ZipEntry>();
+  for (const entry of archive.entries) {
+    const slide = entry.name.match(/^ppt\/slides\/slide(\d+)\.xml$/);
+    const note = entry.name.match(/^ppt\/notesSlides\/notesSlide(\d+)\.xml$/);
+    if (slide) slides.set(Number(slide[1]), entry);
+    if (note) notes.set(Number(note[1]), entry);
+  }
+  if (!slides.size) throw new Error("PPTX 缺少幻灯片");
+  const parts = [...slides.values(), ...notes.values()];
+  if (parts.reduce((sum, entry) => sum + entry.size, 0) > MAX_INFLATED_BYTES) {
+    throw new Error("PPTX 解压超过 10 MB 上限");
+  }
+  const pages = [];
+  for (const [number, slide] of [...slides].sort(([a], [b]) => a - b)) {
+    const page = [`## 第 ${number} 页`, drawingText(utf8.decode(await archive.read(slide)))];
+    const note = notes.get(number);
+    if (note) page.push(drawingText(utf8.decode(await archive.read(note))));
+    pages.push(page.filter(Boolean).join("\n"));
+  }
+  return pages.join("\n\n");
+}
+
+function drawingText(xml: string): string {
+  const lines: string[] = [];
+  let line = "";
+  for (const [token, text] of xml.matchAll(/<!--[^]*?-->|<a:t\b[^>]*>([^]*?)<\/a:t\s*>|<\/a:p\s*>|<a:br\b[^>]*>/g)) {
+    if (text !== undefined) line += decodeEntities(text);
+    else if (!token.startsWith("<!--")) {
+      if (line.trim()) lines.push(line.trim());
+      line = "";
+    }
+  }
+  if (line.trim()) lines.push(line.trim());
+  return lines.join("\n");
+}
+
 function crc32(bytes: Uint8Array) {
   let crc = -1;
   for (const byte of bytes) {
@@ -605,15 +646,47 @@ async function extractPdf(bytes: Uint8Array, warnings: string[]) {
       const text = pdfPageText(items);
       if (text) pages.push(text);
     }
-    const text = pages.join("\n\n");
-    if (isLikelyGarbledText(text)) {
-      warnings.push("该 PDF 可能为扫描图片版或特殊加密字库，请截图后开启 AI OCR 识别");
-      return "";
-    }
-    return text;
+    const extracted = pages.join("\n\n");
+    const garbled = isLikelyGarbledText(extracted);
+    const text = garbled ? "" : extracted;
+    if (doc.numPages === 0 || Array.from(text.replace(/\s/g, "")).length >= 40) return { text };
+
+    const images = await renderPdfOcrPages(doc, warnings);
+    if (images.length) warnings.push(`PDF 可提取文字较少，已准备 ${images.length} 页图片供 AI OCR。`);
+    else if (garbled) warnings.push("该 PDF 可能为扫描图片版或特殊加密字库，请截图后开启 AI OCR 识别");
+    return { text, needs_ocr: true, pdf_page_count: doc.numPages, ...(images.length && { ocr_page_images: images }) };
   } finally {
     await task.destroy();
   }
+}
+
+async function renderPdfOcrPages(doc: PDFDocumentProxy, warnings: string[]): Promise<string[]> {
+  if (typeof document === "undefined") return [];
+  const canvas = document.createElement("canvas");
+  if (!canvas.getContext("2d")) return [];
+  const images: string[] = [];
+  const limit = Math.min(doc.numPages, 8);
+  if (doc.numPages > limit) warnings.push(`PDF OCR 仅准备前 ${limit} 页图片（共 ${doc.numPages} 页）。`);
+  try {
+    for (let number = 1; number <= limit; number++) {
+      try {
+        const page = await doc.getPage(number);
+        const original = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale: Math.min(1.6, 2048 / Math.max(original.width, original.height)) });
+        canvas.width = Math.ceil(viewport.width);
+        canvas.height = Math.ceil(viewport.height);
+        await page.render({ canvas, viewport }).promise;
+        const image = canvas.toDataURL("image/jpeg", 0.82);
+        if (!image.startsWith("data:image/")) throw new Error("无法生成页面图片");
+        images.push(image);
+      } catch {
+        warnings.push(`PDF 第 ${number} 页无法生成 OCR 图片。`);
+      }
+    }
+  } finally {
+    canvas.width = canvas.height = 0;
+  }
+  return images;
 }
 
 function pdfPageText(items: TextContent["items"]) {

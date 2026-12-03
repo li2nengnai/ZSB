@@ -10,7 +10,7 @@ import {
   FileUp,
   MessageSquareText,
   Network,
-  RefreshCw,
+  Settings,
   ShieldCheck,
   Sparkles,
   Wand2,
@@ -56,14 +56,18 @@ export function ImportExportPage() {
 
   useEffect(() => {
     if (location.hash === "#app-update-panel") {
-      setPageTab("sync");
+      navigate("/settings?tab=update#app-update-panel", { replace: true });
       return;
     }
     const t = searchParams.get("tab");
-    if (t === "wechat" || t === "capsule" || t === "sync") {
+    if (t === "sync") {
+      navigate("/settings?tab=sync", { replace: true });
+      return;
+    }
+    if (t === "wechat" || t === "capsule") {
       setPageTab(t);
     }
-  }, [location.hash, searchParams]);
+  }, [location.hash, navigate, searchParams]);
 
   const switchPageTab = (next: SharePageTab) => {
     setPageTab(next);
@@ -209,29 +213,39 @@ export function ImportExportPage() {
 
   return (
     <div className="space-y-4">
-      {/* 顶部清晰 3 Tab：微信导入（默认首屏置顶） / 资料包与备份 / 设备同步与更新 */}
-      <div className="inline-flex w-full sm:w-auto rounded-[1px] border border-[var(--zsb-border-strong)] bg-transparent p-0.5 text-[12.5px]">
-        {(
-          [
-            ["wechat", "微信导入", MessageSquareText],
-            ["capsule", "资料包与备份", FileUp],
-            ["sync", "设备同步与更新", RefreshCw],
-          ] as const
-        ).map(([key, label, Icon]) => (
-          <button
-            key={key}
-            type="button"
-            onClick={() => switchPageTab(key)}
-            className={`flex-1 sm:flex-none px-3.5 py-2 rounded-[5px] font-medium transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap ${
-              pageTab === key
-                ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
-                : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
-            }`}
-          >
-            <Icon className="w-3.5 h-3.5 shrink-0" />
-            <span>{label}</span>
-          </button>
-        ))}
+      {/* 顶部纯净 2 Tab：万能导入台（默认） / 题库包与模板 + 右侧跳转设置中心 */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="inline-flex w-full sm:w-auto rounded-[6px] border border-[var(--zsb-border-strong)] bg-transparent p-0.5 text-[12.5px]">
+          {(
+            [
+              ["wechat", "万能投放导入", MessageSquareText],
+              ["capsule", "题库包与模板", FileUp],
+            ] as const
+          ).map(([key, label, Icon]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => switchPageTab(key)}
+              className={`flex-1 sm:flex-none px-3.5 py-2 rounded-[5px] font-medium transition inline-flex items-center justify-center gap-1.5 whitespace-nowrap cursor-pointer ${
+                pageTab === key
+                  ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+                  : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+              }`}
+            >
+              <Icon className="w-3.5 h-3.5 shrink-0" />
+              <span>{label}</span>
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => navigate("/settings")}
+          className="zsb-btn-soft px-3 py-1.5 text-[12px] inline-flex items-center gap-1.5 text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+        >
+          <Settings className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+          双端更新 · AI 号池 · 局域网同步（设置中心）
+        </button>
       </div>
 
       {/* Tab 1（默认）：微信资料导入台，置顶直达 */}

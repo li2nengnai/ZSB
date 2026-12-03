@@ -394,6 +394,28 @@ jobs:
           echo "IOS_BUILD_VERSION=${VERSION}" >> "$GITHUB_ENV"
           echo "IOS_IPA_SHA256=${IPA_SHA256}" >> "$GITHUB_ENV"
 
+      - name: Generate SideStore source manifest
+        run: |
+          set -euo pipefail
+          python3 scripts/build_sidestore_source.py \
+            --version "${IOS_RELEASE_VERSION}" \
+            --tag "${IOS_RELEASE_TAG}" \
+            --ipa-path dist/ZSB-Studio-ios-unsigned.ipa \
+            --output dist/sidestore-source.json \
+            --repo "${GITHUB_REPOSITORY}" \
+            --notes "纯本地独立运行 + Web OTA 免重装热更新；免费 Apple ID 签名 7 天后请在 SideStore 内一键续签。"
+          {
+            echo ""
+            echo "SideStore / AltStore 订阅源（固定地址）："
+            echo ""
+            echo "- \`${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/latest/download/sidestore-source.json\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate SideStore source manifest
+        run: |
+          set -euo pipefail
+          python3 scripts/validate_sidestore_source.py --source dist/sidestore-source.json
+
       - name: Upload unsigned IPA artifacts
         uses: actions/upload-artifact@v4
         with:
@@ -402,6 +424,7 @@ jobs:
             dist/ZSB-Studio-ios-unsigned.ipa
             dist/ZSB-Studio-ios-unsigned.ipa.sha256
             dist/update-manifest.json
+            dist/sidestore-source.json
           retention-days: 30
           if-no-files-found: error
 
@@ -416,13 +439,15 @@ jobs:
           IPA="dist/ZSB-Studio-ios-unsigned.ipa"
           CHECKSUM="dist/ZSB-Studio-ios-unsigned.ipa.sha256"
           MANIFEST="dist/update-manifest.json"
+          SIDESTORE_SOURCE="dist/sidestore-source.json"
           # iOS-only Release assets: publish-web-ota.yml owns the OTA bundle and
           # manifest, so they are deliberately absent from this asset list.
           test -s "$IPA"
           test -s "$CHECKSUM"
           test -s "$MANIFEST"
+          test -s "$SIDESTORE_SOURCE"
 
-          ASSETS=("$IPA" "$CHECKSUM" "$MANIFEST")
+          ASSETS=("$IPA" "$CHECKSUM" "$MANIFEST" "$SIDESTORE_SOURCE")
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release $TAG already exists; uploading assets with --clobber"
             gh release upload "$TAG" "${ASSETS[@]}" --clobber

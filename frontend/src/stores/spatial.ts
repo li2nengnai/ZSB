@@ -12,7 +12,11 @@ export type WorkbenchNodeId =
   | "flashcards"
   | "wrong"
   | "ai"
-  | "share";
+  | "share"
+  | "plan"
+  | "it_lab"
+  | "policy"
+  | "settings";
 
 export type SpatialPulseKind = "correct" | "wrong" | "flip" | "ai" | "import" | "export";
 
@@ -73,5 +77,9 @@ export function routeToNodeId(pathname: string): WorkbenchNodeId | null {
   if (pathname.startsWith("/wrong-book")) return "wrong";
   if (pathname.startsWith("/ai-tools")) return "ai";
   if (pathname.startsWith("/import-export")) return "share";
+  if (pathname.startsWith("/plan")) return "plan";
+  if (pathname.startsWith("/it-lab")) return "it_lab";
+  if (pathname.startsWith("/policy")) return "policy";
+  if (pathname.startsWith("/settings")) return "settings";
   return null;
 }

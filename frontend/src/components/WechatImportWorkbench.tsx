@@ -200,6 +200,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
   const [aiSavedNotice, setAiSavedNotice] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
 
   const pickBestBucket = (next: WechatImportDraft): PreviewBucket => {
     if (next.questions.length > 0) return "questions";
@@ -315,21 +316,39 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
           return;
         }
 
-        const nextDraft = parseWechatTextToDraft({
+        let nextDraft = parseWechatTextToDraft({
           text: extracted.text,
           source_kind: extracted.kind === "image" ? "image" : sourceKind,
           source_name: targetFile.name,
           subject_override: subjectOverride || undefined,
           image_data_url: extracted.image_data_url,
         });
+        if (extracted.needs_ocr) {
+          nextDraft.needs_ocr = true;
+        }
+        if (extracted.ocr_page_images && extracted.ocr_page_images.length > 0) {
+          nextDraft.ocr_page_images = extracted.ocr_page_images;
+        }
         const mergedWarnings = [...archiveWarnings, ...extracted.warnings];
         if (mergedWarnings.length > 0) {
           nextDraft.warnings = [...mergedWarnings, ...nextDraft.warnings];
         }
 
+        // 若启用了全站 AI 号池且当前为扫描 PDF 或图片文件，自动触发逐页/单图 OCR 与公式还原
+        const shouldAutoOcr =
+          hasActiveAiPool() &&
+          (Boolean(nextDraft.ocr_page_images?.length) || extracted.kind === "image");
+        if (shouldAutoOcr) {
+          const totalPages = nextDraft.ocr_page_images?.length ?? 1;
+          setBusyMsg(`BuddyPool 视觉 OCR 识别中：${targetFile.name}（0/${totalPages} 页）…`);
+          nextDraft = await enhanceDraftWithAi(nextDraft, null, globalThis.fetch, (done, total) => {
+            setBusyMsg(`BuddyPool 视觉 OCR 识别中：${targetFile.name}（${done}/${total} 页）…`);
+          });
+        }
+
         if (autoCommit) {
           const remainingCount = useWechatInboxStore.getState().pendingFiles.length;
-          if (extracted.kind === "image") {
+          if (extracted.kind === "image" && !shouldAutoOcr) {
             if (remainingCount > 0) {
               setCommitResult((prev) => ({
                 inserted_notes: prev?.inserted_notes ?? 0,
@@ -340,7 +359,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
                 warnings: Array.from(
                   new Set([
                     ...(prev?.warnings ?? []),
-                    `「${targetFile.name}」为图片文件，已跳过自动入库（如需 OCR 请单独导入）`,
+                    `「${targetFile.name}」为图片文件，请先在设置中心启用 BuddyPool 号池后再批量 OCR 入库`,
                   ])
                 ).slice(-8),
               }));
@@ -962,34 +981,56 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
               <button
                 type="button"
                 onClick={() => setPasteKind("chat_text")}
-                className={`px-2.5 py-1 ${
+                className={`px-2.5 py-1 cursor-pointer ${
                   pasteKind === "chat_text"
                     ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-medium"
                     : "bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)]"
                 }`}
               >
-                微信聊天记录
+                任意文字 / 聊天记录
               </button>
               <button
                 type="button"
                 onClick={() => setPasteKind("favorites")}
-                className={`px-2.5 py-1 ${
+                className={`px-2.5 py-1 cursor-pointer ${
                   pasteKind === "favorites"
                     ? "bg-[var(--zsb-ink)] text-[var(--zsb-surface)] font-medium"
                     : "bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)]"
                 }`}
               >
-                微信收藏笔记
+                笔记 / 收藏整理
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => navigate("/settings?tab=ai_pool")}
+              className="zsb-btn-soft px-2.5 py-1 text-[11.5px] inline-flex items-center gap-1"
+              title="前往设置中心配置本机 BuddyPool 号池用于图片 OCR 与智能拆题"
+            >
+              <Sparkles className="w-3 h-3 text-[var(--zsb-accent)]" />
+              {hasActiveAiPool() ? "BuddyPool 号池就绪" : "配置 BuddyPool 号池"}
+            </button>
           </div>
 
           <textarea
             value={pasteText}
             onChange={(e) => setPasteText(e.target.value)}
+            onPaste={(e) => {
+              const items = Array.from(e.clipboardData?.items ?? []);
+              const imgFiles = items
+                .filter((it) => it.type.startsWith("image/"))
+                .map((it) => it.getAsFile())
+                .filter((f): f is File => Boolean(f));
+              if (imgFiles.length > 0) {
+                e.preventDefault();
+                const dt = new DataTransfer();
+                imgFiles.forEach((f) => dt.items.add(f));
+                void handlePickMultipleFiles(dt.files);
+              }
+            }}
             rows={5}
             placeholder={
-              "在微信「合并转发的聊天记录」或「微信收藏」中复制文字粘贴到这里（支持一次粘贴多科混合记录）。\n自动识别：\n1) 按话题自动分科（政治/英语/高数/信息导论）并过滤「收到/好的/打卡」等水话\n2) 抽取出内嵌 [文件] xxx.pdf / xxx.docx 附件清单方便逐份补导\n3) 自动拆出选择题/判断题、FSRS 背卡与考点笔记"
+              "随手粘贴任意文字、题干、网课笔记、微信聊天记录或直接 Ctrl+V 粘贴截图：\n1) 自动识别图片截图并走 BuddyPool OCR 还原公式\n2) 自动按话题分科（政治/英语/高数/信息导论）并过滤水话\n3) 自动拆出选择题/判断题、FSRS 背卡与考点笔记"
             }
             className="zsb-input w-full p-3 text-[12.5px] leading-relaxed resize-y"
           />
@@ -1028,7 +1069,19 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
             ref={fileInputRef}
             type="file"
             multiple
-            accept=".zip,.xml,.pdf,.docx,.doc,.txt,.md,.csv,.html,.htm,.json,.png,.jpg,.jpeg,.webp,.heic"
+            accept=".zip,.xml,.pdf,.pptx,.docx,.doc,.xlsx,.txt,.md,.csv,.html,.htm,.json,.png,.jpg,.jpeg,.webp,.heic"
+            onChange={(e) => {
+              void handlePickMultipleFiles(e.target.files);
+              e.target.value = "";
+            }}
+            className="hidden"
+          />
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            multiple
             onChange={(e) => {
               void handlePickMultipleFiles(e.target.files);
               e.target.value = "";
@@ -1036,19 +1089,28 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
             className="hidden"
           />
 
-          {/* 一键打开微信选文件卡片（iOS 主通路 + 桌面快捷入口） */}
+          {/* 一键打开微信选文件 / 拍照连拍卡片（iOS 主通路 + 桌面快捷入口） */}
           <div className="p-4 rounded-[1px] border border-[var(--zsb-sage)]/45 bg-[var(--zsb-sage)]/6 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2.5">
               <div className="space-y-0.5 min-w-0">
                 <div className="font-editorial text-[14.5px] font-bold text-[var(--zsb-ink)] flex items-center gap-1.5">
                   <MessageSquareText className="w-4 h-4 text-[var(--zsb-sage)] shrink-0" />
-                  <span>{isIosRuntime ? "iPhone 一键跳微信选文件" : "一键打开微信 / 选本地资料"}</span>
+                  <span>{isIosRuntime ? "iPhone 一键跳微信 / 拍照连拍导入" : "万能文件投递（PDF · PPTX · Word · 截图 · 微信）"}</span>
                 </div>
                 <div className="text-[11.5px] text-[var(--zsb-text-secondary)]">
-                  在微信里通过「用其他应用打开」回传 ZSB Studio 即可直接解析入库（支持 PDF / DOCX / DOC / 图片）
+                  支持 PDF（含扫描版自动转图 OCR）/ PPTX 课件 / DOCX / XLSX / ZIP / 多图连拍与微信「用其他应用打开」回传
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => cameraInputRef.current?.click()}
+                  className="zsb-btn-soft px-3 py-2 text-[12px] inline-flex items-center gap-1.5"
+                  title="拍照或从相册多选图片批量识别入库"
+                >
+                  <ImageIcon className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                  <span>拍照 / 选图</span>
+                </button>
                 {isIosRuntime && (
                   <button
                     type="button"

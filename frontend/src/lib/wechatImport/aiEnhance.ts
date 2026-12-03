@@ -1,4 +1,4 @@
-import { executeAiPoolJson, hasActiveAiPool, loadAiPoolConfig } from "../aiPool";
+import { executeAiPoolJson, hasActiveAiPool, loadAiPoolConfig, type AiPoolConfig } from "../aiPool";
 import type { MobileAiConfig, WechatImportDraft } from "./types";
 
 const configKey = "zsb_mobile_ai_config_v1";
@@ -10,7 +10,9 @@ const instructions = [
   'questions: [{"q_type":"single|multiple|judge|fill|essay|calc","stem_md":"题干","options_json":null,"answer_json":{},"analysis_md":"","difficulty":3}]',
   '选择题用字母到文本的 options_json。answer_json 按题型填写 {"correct":"A"}、{"correct":["A","B"]}、{"correct":true}、{"blanks":[{"acceptable":["答案"]}]} 或 {"reference_md":"参考答案"}。',
   "忠实保留题干、答案和单位。无法确定答案时保留在笔记中。",
+  "数学公式统一使用标准 KaTeX 定界符 $...$（行内）或 $$...$$（块级），禁止使用 \\(...\\) 或 \\[...\\]。",
 ].join("\n");
+const imageDataUrl = /^data:(image\/[\w.+-]+);base64,([a-z\d+/=]+)$/i;
 const subjects = new Set(["politics", "english", "math1", "it_intro"]);
 const cardTypes = new Set(["basic", "cloze", "mnemonic", "vocab", "pair"]);
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -56,20 +58,51 @@ export async function enhanceDraftWithAi(
   draft: WechatImportDraft,
   config: MobileAiConfig | null = null,
   fetchImpl: typeof fetch = globalThis.fetch,
+  onProgress?: (done: number, total: number) => void,
 ): Promise<WechatImportDraft> {
-  const warn = (message: string) => ({ ...draft, warnings: [...draft.warnings, message] });
-  const text = [instructions, "科目：" + draft.detected_subject_code, "资料正文：", draft.raw_preview_text].join("\n");
-  const image = draft.image_data_url;
-  try {
-    const data = await requestWechatAiJson(text, config, fetchImpl, image);
-    if (!data) return draft;
-    if (Array.isArray(data.notes) && Array.isArray(data.flashcards) && Array.isArray(data.questions)) {
-      return mergeAi(draft, data.notes, data.flashcards, data.questions);
-    }
-    return warn("AI 返回内容无法解析为有效的笔记、背卡和题目 JSON。");
-  } catch (error) {
-    return warn(error instanceof Error ? error.message : "AI 请求失败。");
+  const prompt = [instructions, "科目：" + draft.detected_subject_code].join("\n");
+  if (draft.ocr_page_images?.length) {
+    const pool = loadAiPoolConfig();
+    if (hasActiveAiPool(pool)) return enhanceOcrPages(draft, draft.ocr_page_images, prompt, pool, fetchImpl, onProgress);
   }
+  try {
+    const text = [prompt, "资料正文：", draft.raw_preview_text].join("\n");
+    const data = await requestWechatAiJson(text, config, fetchImpl, draft.image_data_url);
+    return data ? mergeAiResponse(draft, data) : draft;
+  } catch (error) {
+    return { ...draft, warnings: [...draft.warnings, error instanceof Error ? error.message : "AI 请求失败。"] };
+  }
+}
+
+async function enhanceOcrPages(
+  draft: WechatImportDraft, images: string[], prompt: string, pool: AiPoolConfig, fetchImpl: typeof fetch,
+  onProgress?: (done: number, total: number) => void,
+): Promise<WechatImportDraft> {
+  let merged = draft;
+  for (const [index, image] of images.entries()) {
+    const done = index + 1;
+    try {
+      const dataUrl = image.match(imageDataUrl);
+      if (!dataUrl) throw new Error("无法读取图片数据。");
+      const { data } = await executeAiPoolJson({
+        prompt: `${prompt}\n请识别第 ${done}/${images.length} 张 PDF 页面图片。`,
+        images: [{ mime: dataUrl[1], base64: dataUrl[2] }],
+      }, { config: pool, fetchImpl });
+      merged = mergeAiResponse(merged, data);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : "AI 请求失败。";
+      merged = { ...merged, warnings: [...merged.warnings, `PDF OCR 第 ${done} 张图片识别失败：${detail}`] };
+    }
+    onProgress?.(done, images.length);
+  }
+  return merged;
+}
+
+function mergeAiResponse(draft: WechatImportDraft, data: Record<string, unknown>): WechatImportDraft {
+  if (!Array.isArray(data.notes) || !Array.isArray(data.flashcards) || !Array.isArray(data.questions)) {
+    throw new Error("AI 返回内容无法解析为有效的笔记、背卡和题目 JSON。");
+  }
+  return mergeAi(draft, data.notes, data.flashcards, data.questions);
 }
 
 export async function requestWechatAiJson(
@@ -77,7 +110,7 @@ export async function requestWechatAiJson(
 ): Promise<Record<string, unknown> | null> {
   const pool = loadAiPoolConfig();
   if (hasActiveAiPool(pool)) {
-    const dataUrl = image?.match(/^data:(image\/[\w.+-]+);base64,([a-z\d+/=]+)$/i);
+    const dataUrl = image?.match(imageDataUrl);
     if (image && !dataUrl) throw new Error("AI OCR 无法读取图片数据。");
     try {
       return (await executeAiPoolJson({
@@ -108,7 +141,7 @@ export async function requestWechatAiJson(
     url.pathname = /:generateContent$/.test(root) ? root
       : root + "/models/" + encodeURIComponent(model.replace(/^models\//, "")) + ":generateContent";
     headers["x-goog-api-key"] = key;
-    const data = image?.match(/^data:(image\/[\w.+-]+);base64,([a-z\d+/=]+)$/i);
+    const data = image?.match(imageDataUrl);
     if (image && !data) throw new Error("AI OCR 无法读取图片数据。");
     body = {
       contents: [{ role: "user", parts: [{ text }, ...(data ? [{ inline_data: { mime_type: data[1], data: data[2] } }] : [])] }],

@@ -10,6 +10,7 @@ import { MockExamPage } from "@/pages/MockExamPage";
 import { PlanFocusPage } from "@/pages/PlanFocusPage";
 import { PolicyAdmissionPage } from "@/pages/PolicyAdmissionPage";
 import { PracticePage } from "@/pages/PracticePage";
+import { SettingsPage } from "@/pages/SettingsPage";
 import { WrongBookPage } from "@/pages/WrongBookPage";
 
 export default function App() {
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/policy" element={<PolicyAdmissionPage />} />
         <Route path="/ai-tools" element={<AiToolsPage />} />
         <Route path="/import-export" element={<ImportExportPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

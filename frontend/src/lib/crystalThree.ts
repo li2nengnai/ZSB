@@ -12,7 +12,11 @@ export type CrystalMorphology =
   | "deck"
   | "fracture"
   | "relay"
-  | "capsule";
+  | "capsule"
+  | "sundial"
+  | "matrix"
+  | "astrolabe"
+  | "armillary";
 
 /** 保留旧类型签名兼容全站子页，线稿风统一走单色褐墨/青黑粉白+朱砂点缀 */
 export interface CrystalPalette {
@@ -612,13 +616,88 @@ export function buildCrystalSculpture(
     }
 
     case "capsule": {
-      // 乙-07 · 资料共享：双八棱截头圆台咬合封装体 + 中腰剖面刻度环
+      // 乙-07 · 万能导入：双八棱截头圆台咬合封装体 + 中腰剖面刻度环
       figureHalfHeight = 1.08;
       figureRadius = 0.92;
       addPlasterSolid(new THREE.CylinderGeometry(0.36, 0.6, 0.62, 8), crystalPivot, [0, 0.42, 0], [0, 0, 0], 14, true);
       addPlasterSolid(new THREE.CylinderGeometry(0.6, 0.36, 0.62, 8), crystalPivot, [0, -0.42, 0], [0, Math.PI / 8, 0], 14, false);
       addGraduatedInkRing(crystalPivot, 0.72, [Math.PI / 2, 0, 0], 8, false, 1);
       addInnerSkeleton(new THREE.OctahedronGeometry(0.32, 0));
+      break;
+    }
+
+    case "sundial": {
+      // 丙-01 · 计划与番茄：浑天沙漏日晷（上下对顶六棱漏斗 + 朱砂时点晶核 + 倾斜 12 时辰刻度环）
+      figureHalfHeight = 1.24;
+      figureRadius = 1.18;
+      addPlasterSolid(new THREE.CylinderGeometry(0.62, 0.14, 0.66, 6), crystalPivot, [0, 0.44, 0], undefined, 14, true);
+      addPlasterSolid(new THREE.CylinderGeometry(0.14, 0.62, 0.66, 6), crystalPivot, [0, -0.44, 0], [0, Math.PI / 6, 0], 14, false);
+      addInnerSkeleton(new THREE.OctahedronGeometry(0.24, 0), [0, 0, 0], undefined, true);
+      accentRing = new THREE.Group();
+      addGraduatedInkRing(accentRing, 1.16, [Math.PI / 2.6, 0.24, 0], 12, false, 1);
+      addGraduatedInkRing(accentRing, 0.94, [-Math.PI / 3.2, -0.35, 0], 0, true, 1);
+      root.add(accentRing);
+      break;
+    }
+
+    case "matrix": {
+      // 丙-02 · 信息演练器：2x2x2 算筹晶格矩阵 + 三轴正交虚连线 + 内切八面算核
+      figureHalfHeight = 1.06;
+      figureRadius = 1.06;
+      const offset = 0.42;
+      for (const sx of [-1, 1]) {
+        for (const sy of [-1, 1]) {
+          for (const sz of [-1, 1]) {
+            addPlasterSolid(
+              new THREE.BoxGeometry(0.32, 0.32, 0.32),
+              crystalPivot,
+              [sx * offset, sy * offset, sz * offset],
+              undefined,
+              18,
+              sx > 0 && sy > 0 && sz > 0
+            );
+          }
+        }
+      }
+      addInnerSkeleton(new THREE.OctahedronGeometry(0.32, 0));
+      const axisGeo = trackGeo(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(-0.96, 0, 0), new THREE.Vector3(0.96, 0, 0),
+          new THREE.Vector3(0, -0.96, 0), new THREE.Vector3(0, 0.96, 0),
+          new THREE.Vector3(0, 0, -0.96), new THREE.Vector3(0, 0, 0.96),
+        ])
+      );
+      const axisLines = new THREE.LineSegments(axisGeo, guideDashMat);
+      axisLines.computeLineDistances();
+      registerStroke(axisGeo, 1);
+      crystalPivot.add(axisLines);
+      break;
+    }
+
+    case "astrolabe": {
+      // 丙-03 · 河北政策志愿：古法测绘星盘（中心双尖指南棱柱 + 三重交错刻度仪环）
+      figureHalfHeight = 1.2;
+      figureRadius = 1.28;
+      addPlasterSolid(createDoubleTerminatedPrism(0.3, 0.52, 0.56, 4, 0.92), crystalPivot, undefined, undefined, 14, true);
+      addInnerSkeleton(new THREE.OctahedronGeometry(0.26, 0));
+      accentRing = new THREE.Group();
+      addGraduatedInkRing(accentRing, 1.26, [Math.PI / 2, 0, 0], 16, false, 1);
+      addGraduatedInkRing(accentRing, 1.08, [Math.PI / 4, Math.PI / 5, 0], 12, false, 1);
+      addGraduatedInkRing(accentRing, 0.88, [0, Math.PI / 3, Math.PI / 6], 8, true, 1);
+      root.add(accentRing);
+      break;
+    }
+
+    case "armillary": {
+      // 丙-04 · 设置中心：精密规矩仪核（内切正十二面体 + 八棱外框环 + 双调谐细环）
+      figureHalfHeight = 1.08;
+      figureRadius = 1.16;
+      addPlasterSolid(new THREE.DodecahedronGeometry(0.56, 0), crystalPivot, undefined, undefined, 12, true);
+      addPlasterSolid(new THREE.TorusGeometry(0.88, 0.085, 6, 8), crystalPivot, undefined, [Math.PI / 3, 0.25, 0], 16, false);
+      addInnerSkeleton(new THREE.OctahedronGeometry(0.28, 0));
+      accentRing = new THREE.Group();
+      addGraduatedInkRing(accentRing, 1.14, [-Math.PI / 3.4, Math.PI / 4, 0], 12, false, 1);
+      root.add(accentRing);
       break;
     }
   }

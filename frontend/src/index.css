@@ -184,7 +184,7 @@
     box-shadow:
       inset 0 0 0 3px rgba(242, 235, 221, 0.20),
       inset 0 0 0 3.5px rgba(44, 34, 26, 0.09);
-    transition: border-color 180ms ease, background-color 180ms ease;
+    transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms ease, box-shadow 220ms ease;
   }
 
   .zsb-facet-panel::before {
@@ -224,12 +224,17 @@
     box-shadow:
       inset 0 0 0 2px rgba(242, 235, 221, 0.25),
       inset 0 0 0 2.5px rgba(44, 34, 26, 0.08);
-    transition: border-color 160ms ease, background-color 160ms ease;
+    transition: border-color 160ms ease, background-color 160ms ease, transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .zsb-spatial-hud:hover {
     background-color: rgba(245, 239, 226, 0.78);
     border-color: rgba(44, 34, 26, 0.56);
+    transform: translateY(-1px);
+  }
+
+  .zsb-spatial-hud:active {
+    transform: translateY(0) scale(0.975);
   }
 
   .zsb-crystal-stage {

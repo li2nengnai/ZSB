@@ -19,6 +19,7 @@ import {
   Pause,
   Play,
   Search,
+  Settings,
   Sun,
   Target,
   Timer,
@@ -48,7 +49,7 @@ import { useWechatInboxStore } from "@/stores/wechatInbox";
 import { useWorkspaceStore } from "@/stores/workspace";
 
 const DROP_ALLOWED_EXTS = new Set([
-  "zip", "xml", "pdf", "docx", "doc", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg", "webp", "heic",
+  "zip", "xml", "pdf", "docx", "doc", "pptx", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg", "webp", "heic",
 ]);
 
 async function fileToPendingPayload(file: File): Promise<PendingOpenFilePayload | null> {
@@ -80,7 +81,8 @@ const MODULE_LINKS = [
   { to: "/it-lab", label: "信息演练器", short: "演练", icon: Cpu, dot: "#3A6B7C", dotDark: "#7BC3D8", carrySubject: false },
   { to: "/policy", label: "河北政策志愿", short: "志愿", icon: GraduationCap, dot: "#8F5A2B", dotDark: "#E4B26B", carrySubject: false },
   { to: "/ai-tools", label: "AI 工坊", short: "AI", icon: Wand2, dot: "#C27A1E", dotDark: "#EFA546", carrySubject: false },
-  { to: "/import-export", label: "资料共享", short: "共享", icon: FileUp, dot: "#46736A", dotDark: "#8CC2B7", carrySubject: false },
+  { to: "/import-export", label: "万能导入", short: "导入", icon: FileUp, dot: "#46736A", dotDark: "#8CC2B7", carrySubject: false },
+  { to: "/settings", label: "设置中心", short: "设置", icon: Settings, dot: "#5B6F68", dotDark: "#9EC2B8", carrySubject: false },
 ];
 
 /**
@@ -421,7 +423,7 @@ export function Layout() {
             {availableUpdate && (
               <button
                 type="button"
-                onClick={() => navigate("/import-export?tab=sync#app-update-panel")}
+                onClick={() => navigate("/settings?tab=update#app-update-panel")}
                 className="zsb-spatial-hud h-[36px] px-2.5 flex items-center gap-1.5 text-[11.5px] font-mono-index text-[var(--zsb-accent)] border-[var(--zsb-accent)]/55 hover:border-[var(--zsb-accent)] shrink-0"
                 title={`发现新版本 ${availableUpdate.tag}，点击前往${availableUpdate.otaReady ? "一键热更新" : "更新详情"}`}
               >
@@ -483,6 +485,15 @@ export function Layout() {
 
             <button
               type="button"
+              onClick={() => navigate("/settings")}
+              title="设置中心（双端更新 · AI 号池 · 局域网同步）"
+              className="zsb-spatial-hud h-[36px] w-[36px] flex items-center justify-center text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-accent)] shrink-0"
+            >
+              <Settings className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
               onClick={() => setThemeMode(isDark ? "light" : "dark")}
               title={isDark ? "切换和纸亮色" : "切换松墨暗色"}
               className="zsb-spatial-hud h-[36px] w-[36px] flex items-center justify-center text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)] shrink-0"
@@ -526,7 +537,7 @@ export function Layout() {
               {availableUpdate && (
                 <button
                   type="button"
-                  onClick={() => navigate("/import-export?tab=sync#app-update-panel")}
+                  onClick={() => navigate("/settings?tab=update#app-update-panel")}
                   className="zsb-spatial-hud h-[34px] sm:h-[36px] px-2 sm:px-2.5 inline-flex items-center gap-1.5 text-[11.5px] font-mono-index text-[var(--zsb-accent)] border-[var(--zsb-accent)]/55 hover:border-[var(--zsb-accent)] shrink-0"
                   title={`发现新版本 ${availableUpdate.tag}，点击前往${availableUpdate.otaReady ? "一键热更新" : "更新详情"}`}
                 >
@@ -583,6 +594,19 @@ export function Layout() {
 
               <button
                 type="button"
+                onClick={() => navigate("/settings")}
+                title="设置中心（双端更新 · AI 号池 · 局域网同步）"
+                className={`zsb-spatial-hud h-[34px] w-[34px] sm:h-[36px] sm:w-[36px] flex items-center justify-center shrink-0 ${
+                  location.pathname.startsWith("/settings")
+                    ? "border-[var(--zsb-accent)] text-[var(--zsb-accent)]"
+                    : "text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-accent)]"
+                }`}
+              >
+                <Settings className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setThemeMode(isDark ? "light" : "dark")}
                 title={isDark ? "切换和纸亮色" : "切换松墨暗色"}
                 className="zsb-spatial-hud h-[34px] w-[34px] sm:h-[36px] sm:w-[36px] flex items-center justify-center text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)] shrink-0"
@@ -630,10 +654,10 @@ export function Layout() {
                 <FileUp className="w-6 h-6" />
               </div>
               <div className="font-editorial text-[18px] font-bold text-[var(--zsb-ink)]">
-                松手导入微信学习资料
+                松手投递至万能导入台
               </div>
               <p className="text-[12.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
-                支持从电脑微信或文件夹直接拖入 <code className="font-mono-index">.docx / .pdf / .txt / .md / 图片 / .zsb.json</code>（单次最多 12 份，单文件 ≤ 15MB）
+                支持拖入 <code className="font-mono-index">.pdf / .pptx / .docx / .xlsx / .txt / .md / 图片 / .zip / .zsb.json</code>（单次最多 12 份，单文件 ≤ 30MB）
               </p>
             </div>
           </motion.div>

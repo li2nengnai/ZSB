@@ -64,6 +64,8 @@ export interface WechatImportDraft {
   questions: WechatDraftQuestion[];
   /** 若原始输入是图片且未开启 AI OCR，保留压缩后 dataUrl 供预览或后续 AI 解析 */
   image_data_url?: string;
+  ocr_page_images?: string[];
+  needs_ocr?: boolean;
 }
 
 export interface WechatCommitResult {
@@ -109,5 +111,8 @@ export interface ExtractedBinaryDocument {
   ext: string;
   text: string;
   image_data_url?: string;
+  needs_ocr?: boolean;
+  ocr_page_images?: string[];
+  pdf_page_count?: number;
   warnings: string[];
 }

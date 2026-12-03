@@ -22,11 +22,25 @@ export interface AiPoolPreset {
   default_models: string[];
   requires_key: boolean;
   supports_vision: boolean;
+  disable_thinking?: boolean;
   description: string;
   placeholder_key: string;
 }
 
 export const AI_POOL_PRESETS: readonly AiPoolPreset[] = [
+  {
+    id: "local-buddypool",
+    label: "本机 BuddyPool 号池（workbuddy2api）",
+    preset: "buddypool",
+    protocol: "openai_compat",
+    base_url: "http://127.0.0.1:17863/v1",
+    default_models: ["cn:deepseek-v4.1-flash", "deepseek-v4.1-flash"],
+    requires_key: true,
+    supports_vision: true,
+    disable_thinking: true,
+    description: "对接本机 workbuddy2api-panel 号池网关，自动关闭思考模式提速并兼容视觉 OCR。",
+    placeholder_key: "sk-***",
+  },
   {
     id: "local-cliproxy",
     label: "本地号池反代（CLIProxyAPI / 通用）",

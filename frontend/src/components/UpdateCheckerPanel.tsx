@@ -599,6 +599,41 @@ export function UpdateCheckerPanel() {
                     Release 详情
                   </a>
                 </div>
+
+                {/* iOS 专属：SideStore / AltStore 永久免电脑软件源 */}
+                {activeTab === "ios" && (
+                  <div className="mt-2 rounded-[6px] border border-dashed border-[var(--zsb-accent)]/40 bg-[var(--zsb-surface-2)]/50 p-3 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-[12px] font-medium text-[var(--zsb-ink)] flex items-center gap-1.5">
+                        <Smartphone className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                        SideStore / AltStore 永久软件源（Wi-Fi 自动 7 天续签 + 原生壳一键升级）
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handleCopy(
+                            "sidestore-source",
+                            `https://github.com/${GITHUB_REPO_SLUG}/releases/latest/download/sidestore-source.json`
+                          )
+                        }
+                        className="zsb-btn-soft px-2.5 py-1 text-[11.5px] inline-flex items-center gap-1"
+                      >
+                        {copiedKey === "sidestore-source" ? (
+                          <Check className="w-3 h-3 text-[var(--zsb-sage)]" />
+                        ) : (
+                          <Copy className="w-3 h-3" />
+                        )}
+                        {copiedKey === "sidestore-source" ? "已复制源地址" : "复制软件源地址"}
+                      </button>
+                    </div>
+                    <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)] break-all">
+                      https://github.com/{GITHUB_REPO_SLUG}/releases/latest/download/sidestore-source.json
+                    </div>
+                    <div className="text-[11px] text-[var(--zsb-text-secondary)]">
+                      订阅一次即可：日常界面/功能更新直接点上方「一键热更新」免重装；7 天到期或大版本升级由 SideStore 在 Wi-Fi 下自动续签与更新。
+                    </div>
+                  </div>
+                )}
               </>
             )}
           </div>

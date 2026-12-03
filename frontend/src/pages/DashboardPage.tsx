@@ -18,6 +18,7 @@ import {
   Network,
   Orbit,
   RotateCcw,
+  Settings,
   Sparkles,
   Target,
   Wand2,
@@ -40,13 +41,14 @@ const QUICK_DIRECTORY: Array<{
   { label: "考场刷题", desc: "分科与随机刷题", to: "/practice", nodeId: "practice", icon: BookOpen },
   { label: "FSRS 背卡", desc: "间隔记忆复习", to: "/flashcards", nodeId: "flashcards", icon: Brain },
   { label: "错题攻克", desc: "错因分析与重练", to: "/wrong-book", nodeId: "wrong", icon: Flame },
-  { label: "微信导入", desc: "资料解析与同步", to: "/import-export?tab=wechat", nodeId: "share", icon: FileUp },
+  { label: "万能导入", desc: "文档·PPT·截图·文字", to: "/import-export", nodeId: "share", icon: FileUp },
   { label: "3D 图谱笔记", desc: "考纲与正文通读", to: "/knowledge", nodeId: "knowledge", icon: Network },
   { label: "500分模考", desc: "全真与单科限时", to: "/mock-exam", nodeId: "mock", icon: ClipboardCheck },
-  { label: "计划与番茄", desc: "今日目标与冲刺", to: "/plan", nodeId: "practice", icon: Target },
-  { label: "信息演练器", desc: "进制/补码/子网", to: "/it-lab", nodeId: "it_intro", icon: Cpu },
-  { label: "河北政策志愿", desc: "理工3/4与分数线", to: "/policy", nodeId: "core", icon: GraduationCap },
+  { label: "计划与番茄", desc: "今日目标与冲刺", to: "/plan", nodeId: "plan", icon: Target },
+  { label: "信息演练器", desc: "进制/补码/子网", to: "/it-lab", nodeId: "it_lab", icon: Cpu },
+  { label: "河北政策志愿", desc: "理工3/4与分数线", to: "/policy", nodeId: "policy", icon: GraduationCap },
   { label: "AI 工坊", desc: "拍题识图与批改", to: "/ai-tools", nodeId: "ai", icon: Wand2 },
+  { label: "设置中心", desc: "号池·同步·双端更新", to: "/settings", nodeId: "settings", icon: Settings },
 ];
 
 /**

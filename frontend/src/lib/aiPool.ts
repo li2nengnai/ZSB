@@ -15,6 +15,7 @@ export interface AiPoolNode {
   priority: number;
   enabled: boolean;
   supports_vision?: boolean;
+  disable_thinking?: boolean;
 }
 
 export interface AiPoolConfig {
@@ -23,6 +24,12 @@ export interface AiPoolConfig {
   strategy: AiPoolStrategy;
   cooldown_sec: number;
   nodes: AiPoolNode[];
+}
+
+export interface LanPoolSharePayload {
+  kind: "zsb_ai_pool_share_v1";
+  created_at: string;
+  config: AiPoolConfig;
 }
 
 export interface AiPoolExecutionMeta {
@@ -93,6 +100,7 @@ function normalizeConfig(value: unknown): AiPoolConfig {
       api_keys: cleanList(node.api_keys), models: cleanList(node.models),
       priority: clamp(node.priority, 1, 100, 50), enabled: node.enabled === true,
       ...(typeof node.supports_vision === "boolean" ? { supports_vision: node.supports_vision } : {}),
+      ...(typeof node.disable_thinking === "boolean" ? { disable_thinking: node.disable_thinking } : {}),
     }];
   });
   return {
@@ -165,18 +173,86 @@ class PoolRequestError extends Error {
   }
 }
 
-function endpoint(node: AiPoolNode, operation: "models" | "chat", model = ""): URL {
+const loopbackHosts = new Set(["127.0.0.1", "localhost"]);
+
+function isLanHost(host: string): boolean {
+  if (/^(?:[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?\.)+local$/i.test(host)) return true;
+  if (!/^(?:\d{1,3}\.){3}\d{1,3}$/.test(host)) return false;
+  const octets = host.split(".").map(Number);
+  if (octets.join(".") !== host || octets.some((octet) => octet > 255)) return false;
+  const [first, second] = octets;
+  return first === 10 || (first === 172 && second >= 16 && second <= 31)
+    || (first === 192 && second === 168) || (first === 100 && second >= 64 && second <= 127);
+}
+
+function poolBaseUrl(base: string): URL {
   let url: URL;
   try {
-    url = new URL(node.base_url);
+    url = new URL(base);
   } catch {
     throw new PoolRequestError("号池 API 地址无效。");
   }
-  const local = ["127.0.0.1", "localhost"].includes(url.hostname);
-  if (url.username || url.password || url.search || url.hash
-    || !(url.protocol === "https:" || (local && url.protocol === "http:"))) {
-    throw new PoolRequestError("号池 API 需要 HTTPS 或本机地址。");
+  if (url.username || url.password || /[?#]/.test(url.href)) {
+    throw new PoolRequestError("号池 API 地址不能包含用户名、密码、查询参数或片段。");
   }
+  if (!(url.protocol === "https:" || (url.protocol === "http:"
+    && (loopbackHosts.has(url.hostname) || isLanHost(url.hostname))))) {
+    throw new PoolRequestError("号池 API 需要 HTTPS，或使用本机、私有局域网、Tailscale 的 HTTP 地址。");
+  }
+  return url;
+}
+
+export function buildLanSharePoolPayload(config: AiPoolConfig, lanHost?: string): LanPoolSharePayload {
+  const host = lanHost?.trim().toLowerCase() ?? "";
+  const replaceHost = isLanHost(host);
+  const nodes = config.nodes.map((node) => ({
+    ...node, api_keys: [...node.api_keys], models: [...node.models],
+    base_url: replaceHost
+      ? node.base_url.replace(/^(https?:\/\/)(?:127\.0\.0\.1|localhost)(?=[:/?#]|$)/i, (_, protocol) => protocol + host)
+      : node.base_url,
+  }));
+  return { kind: "zsb_ai_pool_share_v1", created_at: new Date().toISOString(), config: { ...config, nodes } };
+}
+
+export function parseLanSharePoolPayload(raw: string): AiPoolConfig {
+  let payload: unknown;
+  try {
+    payload = JSON.parse(raw);
+  } catch {
+    throw new Error("号池分享码不是有效的 JSON。");
+  }
+  if (!isRecord(payload) || payload.kind !== "zsb_ai_pool_share_v1") {
+    throw new Error("号池分享码类型无效。");
+  }
+  const config = payload.config;
+  if (!isRecord(config) || config.version !== 1 || !Array.isArray(config.nodes)) {
+    throw new Error("号池分享码的配置无效。");
+  }
+  const normalized = normalizeConfig(config);
+  if (normalized.nodes.length !== config.nodes.length) {
+    throw new Error("号池分享码包含无效或重复的节点。");
+  }
+  for (const [index, node] of config.nodes.entries()) {
+    const label = `号池分享码的第 ${index + 1} 个节点`;
+    if (!Array.isArray(node.api_keys) || node.api_keys.some((key: unknown) => typeof key !== "string")
+      || !Array.isArray(node.models) || node.models.some((model: unknown) => typeof model !== "string")
+      || typeof node.enabled !== "boolean"
+      || (node.disable_thinking !== undefined && typeof node.disable_thinking !== "boolean")
+      || (node.supports_vision !== undefined && typeof node.supports_vision !== "boolean")) {
+      throw new Error(`${label}字段无效。`);
+    }
+    try {
+      poolBaseUrl(normalized.nodes[index].base_url);
+    } catch (error) {
+      if (error instanceof PoolRequestError) throw new Error(`${label}：${error.message}`);
+      throw error;
+    }
+  }
+  return normalized;
+}
+
+function endpoint(node: AiPoolNode, operation: "models" | "chat", model = ""): URL {
+  const url = poolBaseUrl(node.base_url);
   let path = url.pathname.replace(/\/+$/, "");
   if (node.protocol === "gemini") {
     path = path.replace(/\/models(?:\/[^/]+:generateContent)?$/, "") || "/v1beta";
@@ -253,7 +329,12 @@ function chatPayload(node: AiPoolNode, model: string, req: PoolRequest, jsonMode
   const content = images.length ? [{ type: "text", text: req.prompt }, ...images.map(({ mime, base64 }) => ({
     type: "image_url", image_url: { url: `data:${mime};base64,${base64}` },
   }))] : req.prompt;
-  return { model, messages: [{ role: "user", content }], ...(jsonMode && { response_format: { type: "json_object" } }) };
+  const disableThinking = node.disable_thinking ?? /deepseek/i.test(model);
+  return {
+    model, messages: [{ role: "user", content }],
+    ...(jsonMode && { response_format: { type: "json_object" } }),
+    ...(disableThinking && { enable_thinking: false, thinking: { type: "disabled" } }),
+  };
 }
 
 async function chat(node: AiPoolNode, key: string, model: string, req: PoolRequest, options: TransportOptions) {
