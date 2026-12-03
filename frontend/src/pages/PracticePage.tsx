@@ -205,13 +205,23 @@ export function PracticePage() {
       originFilter,
       targetQuestionIds ? [...targetQuestionIds].join(",") : "",
     ],
-    queryFn: () =>
-      api.listQuestions({
+    queryFn: async () => {
+      const pageSize = 200;
+      const baseParams = {
         subject_id: targetQuestionIds ? undefined : subjectId || undefined,
-        page: 1,
-        page_size: 200,
+        page_size: pageSize,
         needs_review: provenanceFilter === "needs_review" ? true : undefined,
-      }),
+      };
+      const first = await api.listQuestions({ ...baseParams, page: 1 });
+      if (first.items.length >= first.total) return first;
+      const items = [...first.items];
+      const totalPages = Math.ceil(first.total / pageSize);
+      for (let page = 2; page <= totalPages; page += 1) {
+        const next = await api.listQuestions({ ...baseParams, page });
+        items.push(...next.items);
+      }
+      return { ...first, items };
+    },
     enabled: needsGlobalQuestionPool,
   });
 
