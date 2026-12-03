@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { isStandaloneOfflineMode } from "@/api/client";
 import { api } from "@/api/endpoints";
+import { CloudSyncPanel } from "@/components/CloudSyncPanel";
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { LanSyncPanel } from "@/components/LanSyncPanel";
 import { UpdateCheckerPanel } from "@/components/UpdateCheckerPanel";
@@ -57,7 +58,7 @@ const SETTINGS_PALETTE: CrystalPalette = {
 const TABS: Array<{ id: SettingsTab; label: string; desc: string; icon: typeof ArrowUpCircle }> = [
   { id: "update", label: "版本更新", desc: "本机热更与运行环境", icon: ArrowUpCircle },
   { id: "ai_pool", label: "AI 号池", desc: "BuddyPool · 多节点容灾 · 跨端共享", icon: Sparkles },
-  { id: "sync", label: "局域网同步", desc: "电脑 ↔ 手机题库进度互通", icon: Wifi },
+  { id: "sync", label: "双端同步", desc: "跨网络云同步 · 局域网直连", icon: Wifi },
   { id: "backup", label: "数据备份", desc: "导出 .zsb.json 完整包", icon: Download },
 ];
 
@@ -321,7 +322,12 @@ export function SettingsPage() {
         >
           {activeTab === "update" && <UpdateCheckerPanel />}
 
-          {activeTab === "sync" && <LanSyncPanel />}
+          {activeTab === "sync" && (
+            <div className="space-y-5">
+              <CloudSyncPanel />
+              <LanSyncPanel />
+            </div>
+          )}
 
           {activeTab === "ai_pool" && (
             <div className="space-y-4">
