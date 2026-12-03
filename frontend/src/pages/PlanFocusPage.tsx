@@ -19,12 +19,15 @@ import {
   SlidersHorizontal,
   Sparkles,
   Target,
+  TrendingUp,
   Zap,
 } from "lucide-react";
 import { ApiClientError } from "@/api/client";
 import { api } from "@/api/endpoints";
 import type { FocusMode, FocusSessionOut } from "@/api/types";
 import { renderCheckinCardDataUrl } from "@/lib/checkinCard";
+import { summarizeExamHistory } from "@/lib/examRemediation";
+import { getBenchmarkStatus, getBlueprintSubject } from "@/lib/hebeiExamBlueprint";
 import { usePomodoroStore } from "@/stores/pomodoro";
 
 type ActiveTab = "plan" | "stats" | "sprint";
@@ -131,6 +134,40 @@ export function PlanFocusPage() {
     retry: false,
     enabled: activeTab === "sprint",
   });
+
+  const { data: sprintExamSessions = [] } = useQuery({
+    queryKey: ["exam-sessions"],
+    queryFn: api.listExamSessions,
+    retry: false,
+    enabled: activeTab === "sprint",
+  });
+
+  const { data: sprintTargetOverview } = useQuery({
+    queryKey: ["admission-target-overview"],
+    queryFn: api.getAdmissionTargets,
+    retry: false,
+    enabled: activeTab === "sprint",
+  });
+
+  const sprintTargetScore = useMemo(() => {
+    const targets = sprintTargetOverview?.targets ?? [];
+    const primary = targets[0];
+    const score = primary?.target_score ?? primary?.latest_admission_min;
+    return typeof score === "number" && Number.isFinite(score) && score > 0 ? score : 340;
+  }, [sprintTargetOverview]);
+
+  const examHistoryTrend = useMemo(
+    () => summarizeExamHistory(sprintExamSessions, sprintTargetScore),
+    [sprintExamSessions, sprintTargetScore]
+  );
+
+  const weakestBlueprint = useMemo(
+    () =>
+      examHistoryTrend.weakestSubjectCode
+        ? getBlueprintSubject(examHistoryTrend.weakestSubjectCode)
+        : undefined,
+    [examHistoryTrend.weakestSubjectCode]
+  );
 
   const backendPending = useMemo(() => {
     const errs = [planError, statsError, sprintError];
@@ -1008,6 +1045,66 @@ export function PlanFocusPage() {
       {/* ==================== TAB 3: 考前 30 天冲刺急救模式 ==================== */}
       {activeTab === "sprint" && (
         <div className="space-y-4">
+          {/* Stage C：500 分模考就绪度与闭环直达 */}
+          <section className="zsb-facet-panel p-4 space-y-3">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-index text-[var(--zsb-accent)] font-semibold">
+                  <TrendingUp className="w-3.5 h-3.5" />
+                  <span>500-POINT MOCK READINESS · 考前冲刺闭环</span>
+                </div>
+                <div className="text-[13px] text-[var(--zsb-ink)] font-medium">
+                  {examHistoryTrend.latestProjected500 !== null ? (
+                    <>
+                      最近模考折算{" "}
+                      <strong className="font-mono-index text-[17px] text-[var(--zsb-accent)]">
+                        {examHistoryTrend.latestProjected500.toFixed(1)}
+                      </strong>{" "}
+                      / 500 分（{getBenchmarkStatus(examHistoryTrend.latestProjected500).label}）
+                      {examHistoryTrend.gapToTarget !== null && (
+                        <span className="ml-2 font-mono-index text-[12px] text-[var(--zsb-text-secondary)]">
+                          {examHistoryTrend.gapToTarget >= 0
+                            ? `已超目标线 +${examHistoryTrend.gapToTarget.toFixed(1)} 分`
+                            : `距目标线 ${examHistoryTrend.targetScore} 分还差 ${Math.abs(
+                                examHistoryTrend.gapToTarget
+                              ).toFixed(1)} 分`}
+                        </span>
+                      )}
+                    </>
+                  ) : (
+                    "尚未完成全真模考，建议先做一场 500 分摸底或单科限时测绘，自动锁定最弱科目。"
+                  )}
+                </div>
+                {weakestBlueprint && (
+                  <p className="text-[11.5px] text-[var(--zsb-text-secondary)]">
+                    当前最弱科目：<strong>{weakestBlueprint.name}</strong> — {weakestBlueprint.focusTip}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {weakestBlueprint && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate(`/mock-exam?mode=single_subject&subject=${weakestBlueprint.code}`)
+                    }
+                    className="px-3 py-1.5 zsb-btn-soft text-[12px] inline-flex items-center gap-1"
+                  >
+                    <Target className="w-3.5 h-3.5" /> {weakestBlueprint.name}限时模考
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => navigate("/mock-exam?mode=full_4_subjects")}
+                  className="px-3.5 py-1.5 zsb-btn-ink text-[12px] inline-flex items-center gap-1.5"
+                >
+                  <Zap className="w-3.5 h-3.5" /> 开启 500 分全真模考
+                </button>
+              </div>
+            </div>
+          </section>
+
           {/* 学科筛选与急救处方 */}
           <section className="zsb-facet-panel p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">

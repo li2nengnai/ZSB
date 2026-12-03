@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   Award,
+  Brain,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -22,8 +23,11 @@ import {
   ShieldAlert,
   Sigma,
   Sparkles,
+  Target,
   Timer,
+  TrendingUp,
   XCircle,
+  Zap,
 } from "lucide-react";
 import { ApiClientError } from "@/api/client";
 import { api } from "@/api/endpoints";
@@ -35,6 +39,7 @@ import type {
   ExamSectionStateOut,
   ExamSessionOut,
 } from "@/api/types";
+import { AiTutorBox } from "@/components/AiTutorBox";
 import { EditorialRule } from "@/components/ArchitecturalChrome";
 import { VectorProgressLine } from "@/components/CrystalPolyhedronIcon";
 import { MathFormulaModal } from "@/components/MathFormulaModal";
@@ -43,6 +48,18 @@ import { ScratchpadCanvas } from "@/components/ScratchpadCanvas";
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { InkVerdictStamp } from "@/components/SketchCraft";
 import type { CrystalPalette } from "@/lib/crystalThree";
+import {
+  analyzeExamReport,
+  buildRemediationFlashcardDrafts,
+  summarizeExamHistory,
+} from "@/lib/examRemediation";
+import {
+  getBenchmarkStatus,
+  getBlueprintSubject,
+  MOCK_EXAM_PRESETS,
+  type MockExamPreset,
+} from "@/lib/hebeiExamBlueprint";
+import { detectHorizontalSwipe } from "@/lib/touchSwipe";
 
 const COMPASS_PALETTE: CrystalPalette = {
   shellLight: 0xf2dcd2,
@@ -178,16 +195,24 @@ function getErrorMessage(err: unknown): string {
 
 export function MockExamPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const qc = useQueryClient();
 
   const [view, setView] = useState<PageView>("lobby");
   const [notice, setNotice] = useState<{ type: "ok" | "warn" | "err"; text: string } | null>(null);
 
-  // 组卷配置
-  const [genMode, setGenMode] = useState<ExamMode>("full_4_subjects");
-  const [genSubject, setGenSubject] = useState<string>("math1");
+  // 组卷配置（支持从冲刺页带参预选）
+  const [genMode, setGenMode] = useState<ExamMode>(() =>
+    searchParams.get("mode") === "single_subject" ? "single_subject" : "full_4_subjects"
+  );
+  const [genSubject, setGenSubject] = useState<string>(() => {
+    const s = searchParams.get("subject");
+    return s && ["politics", "english", "math1", "it_intro"].includes(s) ? s : "math1";
+  });
   const [genTitle, setGenTitle] = useState<string>("");
   const [genMaxQ, setGenMaxQ] = useState<number>(25);
+  const [openTutorQids, setOpenTutorQids] = useState<Record<number, boolean>>({});
+  const swipeStartRef = useRef<{ x: number; y: number; ts: number } | null>(null);
 
   // 考场会话与当前分科
   const [activeSessionId, setActiveSessionId] = useState<number | null>(null);
@@ -237,6 +262,33 @@ export function MockExamPage() {
     retry: false,
   });
 
+  const subjectsQuery = useQuery({
+    queryKey: ["subjects"],
+    queryFn: api.getSubjects,
+    retry: false,
+  });
+
+  const targetOverviewQuery = useQuery({
+    queryKey: ["admission-target-overview"],
+    queryFn: api.getAdmissionTargets,
+    retry: false,
+  });
+
+  const targetScore = useMemo(() => {
+    const targets = targetOverviewQuery.data?.targets ?? [];
+    const primary = targets[0];
+    const score = primary?.target_score ?? primary?.latest_admission_min;
+    return typeof score === "number" && Number.isFinite(score) && score > 0 ? score : 340;
+  }, [targetOverviewQuery.data]);
+
+  const subjectIdByCode = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const s of subjectsQuery.data ?? []) {
+      map[s.code] = s.id;
+    }
+    return map;
+  }, [subjectsQuery.data]);
+
   const backendNotReady = useMemo(() => {
     const err = papersQuery.error ?? sessionsQuery.error;
     return err instanceof ApiClientError && (err.status === 501 || err.code === "ERR_M2_NOT_IMPLEMENTED");
@@ -256,15 +308,52 @@ export function MockExamPage() {
     onError: (err) => showToast("err", getErrorMessage(err)),
   });
 
-  // 1. 生成试卷
+  const batchFlashcardsMutation = useMutation({
+    mutationFn: async (items: ReturnType<typeof analyzeExamReport>["remediationItems"]) => {
+      const drafts = buildRemediationFlashcardDrafts(items, subjectIdByCode, 15);
+      if (drafts.length === 0) {
+        throw new Error("未找到可转为闪卡的错题（请先确认学科列表已加载）");
+      }
+      let created = 0;
+      for (const draft of drafts) {
+        await api.createFlashcard({
+          subject_id: draft.subject_id,
+          card_type: "qa",
+          front_md: draft.front_md,
+          back_md: draft.back_md,
+          source_question_id: draft.source_question_id,
+          tags_json: draft.tags,
+        });
+        created += 1;
+      }
+      return created;
+    },
+    onSuccess: (count) => {
+      showToast("ok", `已将本次模考高失分错题批量转为 ${count} 张 FSRS 急救闪卡`);
+      void qc.invalidateQueries({ queryKey: ["flashcards"] });
+      void qc.invalidateQueries({ queryKey: ["flashcards-due"] });
+    },
+    onError: (err) => showToast("err", getErrorMessage(err)),
+  });
+
+  // 1. 生成试卷（支持默认表单或蓝图预设覆盖）
   const generatePaperMutation = useMutation({
-    mutationFn: () =>
-      api.generateExamPaper({
-        title: genTitle.trim() || undefined,
-        mode: genMode,
-        subject_code: genMode === "single_subject" ? genSubject : undefined,
-        max_questions_per_section: genMaxQ,
-      }),
+    mutationFn: (override?: {
+      title?: string;
+      mode: ExamMode;
+      subject_code?: string;
+      max_questions_per_section: number;
+    }) =>
+      api.generateExamPaper(
+        override
+          ? override
+          : {
+              title: genTitle.trim() || undefined,
+              mode: genMode,
+              subject_code: genMode === "single_subject" ? genSubject : undefined,
+              max_questions_per_section: genMaxQ,
+            }
+      ),
     onSuccess: (paper) => {
       setGenTitle("");
       showToast("ok", `已生成模拟试卷《${paper.title}》（满分 ${paper.total_score} 分）`);
@@ -272,6 +361,21 @@ export function MockExamPage() {
     },
     onError: (err) => showToast("err", getErrorMessage(err)),
   });
+
+  const applyPreset = (preset: MockExamPreset, generateNow: boolean) => {
+    setGenMode(preset.mode);
+    if (preset.subjectCode) setGenSubject(preset.subjectCode);
+    setGenMaxQ(preset.maxQuestionsPerSection);
+    setGenTitle(preset.title);
+    if (generateNow && !generatePaperMutation.isPending) {
+      generatePaperMutation.mutate({
+        title: preset.title,
+        mode: preset.mode,
+        subject_code: preset.mode === "single_subject" ? preset.subjectCode : undefined,
+        max_questions_per_section: preset.maxQuestionsPerSection,
+      });
+    }
+  };
 
   // 2. 创建考场会话
   const createSessionMutation = useMutation({
@@ -496,6 +600,21 @@ export function MockExamPage() {
   const activeSession = activeSessionQuery.data ?? null;
   const report: ExamReportOut | null = reportQuery.data ?? null;
 
+  const historyTrend = useMemo(
+    () => summarizeExamHistory(sessions, targetScore),
+    [sessions, targetScore]
+  );
+
+  const reportDiagnosis = useMemo(
+    () => (report ? analyzeExamReport(report, targetScore) : null),
+    [report, targetScore]
+  );
+
+  const reportBenchmark = useMemo(
+    () => (reportDiagnosis ? getBenchmarkStatus(reportDiagnosis.projectedScore500) : null),
+    [reportDiagnosis]
+  );
+
   return (
     <div className="space-y-4">
       {/* 顶部全局提示条 */}
@@ -688,7 +807,7 @@ export function MockExamPage() {
                   <button
                     type="button"
                     disabled={generatePaperMutation.isPending}
-                    onClick={() => generatePaperMutation.mutate()}
+                    onClick={() => generatePaperMutation.mutate(undefined)}
                     className="px-4 py-2 text-[12.5px] zsb-btn-ink inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <FilePlus2 className="w-3.5 h-3.5" />
@@ -698,6 +817,171 @@ export function MockExamPage() {
               </div>
             </div>
           </section>
+
+          {/* Stage C：河北 500 分一键模考蓝图预设 */}
+          <section className="zsb-card p-4 space-y-3">
+            <EditorialRule label="河北专升本 500 分一键蓝图预设" meta="点击即配 · 一键组卷" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {MOCK_EXAM_PRESETS.map((preset) => {
+                const subSpec = preset.subjectCode ? getBlueprintSubject(preset.subjectCode) : undefined;
+                return (
+                  <div
+                    key={preset.id}
+                    className="rounded-[1px] p-3 border border-[var(--zsb-border)] hover:border-[var(--zsb-accent)]/60 bg-[var(--zsb-surface)]/75 transition-colors flex flex-col justify-between gap-2.5"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[12.5px] font-semibold text-[var(--zsb-ink)]">
+                          {preset.title}
+                        </span>
+                        <span className="shrink-0 px-1.5 py-0.5 text-[10px] font-mono-index rounded-[2px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)]">
+                          {preset.badge}
+                        </span>
+                      </div>
+                      <p className="text-[11.5px] text-[var(--zsb-text-secondary)] leading-relaxed">
+                        {preset.subtitle}
+                      </p>
+                      {subSpec && (
+                        <p className="text-[10.5px] text-[var(--zsb-text-muted)] line-clamp-2">
+                          策略：{subSpec.focusTip}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-1.5 pt-1">
+                      <button
+                        type="button"
+                        disabled={generatePaperMutation.isPending}
+                        onClick={() => applyPreset(preset, true)}
+                        className="flex-1 py-1.5 px-2.5 text-[11.5px] zsb-btn-ink inline-flex items-center justify-center gap-1 disabled:opacity-50"
+                      >
+                        <Zap className="w-3 h-3" /> 一键组卷
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => applyPreset(preset, false)}
+                        className="py-1.5 px-2.5 text-[11.5px] zsb-btn-soft"
+                      >
+                        填入
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          {/* Stage C：历史模考 500 分折算走势与短板监控 */}
+          {historyTrend.totalCompletedSessions > 0 && (
+            <section className="zsb-facet-panel p-4 space-y-3">
+              <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-[var(--zsb-accent)]" />
+                  <h2 className="font-editorial text-[15px] font-bold text-[var(--zsb-ink)]">
+                    500 分模考走势与四科短板
+                  </h2>
+                  <span className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                    已完成 {historyTrend.totalCompletedSessions} 场 · 目标线 {historyTrend.targetScore} 分
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 text-[12px] font-mono-index">
+                  {historyTrend.latestProjected500 !== null && (
+                    <span>
+                      最新折算{" "}
+                      <strong className="text-[15px] text-[var(--zsb-accent)]">
+                        {fmtScore(historyTrend.latestProjected500)}
+                      </strong>{" "}
+                      / 500
+                    </span>
+                  )}
+                  {historyTrend.deltaFromPrev !== null && (
+                    <span
+                      className={
+                        historyTrend.deltaFromPrev >= 0
+                          ? "text-[#2A836E] dark:text-[#5CD4B6]"
+                          : "text-[#C95A4B] dark:text-[#F08A7C]"
+                      }
+                    >
+                      较上场 {historyTrend.deltaFromPrev >= 0 ? "+" : ""}
+                      {fmtScore(historyTrend.deltaFromPrev)}
+                    </span>
+                  )}
+                  {historyTrend.gapToTarget !== null && (
+                    <span
+                      className={
+                        historyTrend.gapToTarget >= 0
+                          ? "text-[#2A836E] dark:text-[#5CD4B6]"
+                          : "text-[#C28238] dark:text-[#E8B56C]"
+                      }
+                    >
+                      {historyTrend.gapToTarget >= 0
+                        ? `已超目标 +${fmtScore(historyTrend.gapToTarget)} 分`
+                        : `距目标还差 ${fmtScore(Math.abs(historyTrend.gapToTarget))} 分`}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
+                {/* 最近最多 8 场柱状走势 */}
+                <div className="lg:col-span-7 flex items-end gap-2 h-24 pt-3 px-2 rounded-[2px] border border-dashed border-[var(--zsb-border)]">
+                  {historyTrend.points.slice(-8).map((pt) => {
+                    const pct = Math.max(8, Math.min(100, Math.round((pt.projectedScore500 / 500) * 100)));
+                    const hitTarget = pt.projectedScore500 >= historyTrend.targetScore;
+                    return (
+                      <div key={pt.sessionId} className="flex-1 flex flex-col items-center gap-1 min-w-0">
+                        <span className="font-mono-index text-[10px] text-[var(--zsb-text-secondary)]">
+                          {fmtScore(pt.projectedScore500)}
+                        </span>
+                        <div className="w-full h-14 flex items-end justify-center">
+                          <div
+                            className={`w-full max-w-[28px] rounded-t-[2px] transition-all ${
+                              hitTarget ? "bg-[#2A836E] dark:bg-[#5CD4B6]" : "bg-[var(--zsb-accent)]/75"
+                            }`}
+                            style={{ height: `${pct}%` }}
+                            title={`${pt.paperTitle} · 折算 ${pt.projectedScore500} 分`}
+                          />
+                        </div>
+                        <span className="font-mono-index text-[9.5px] text-[var(--zsb-text-muted)] truncate">
+                          {pt.dateLabel}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* 四科最近得分率与最弱科直达 */}
+                <div className="lg:col-span-5 grid grid-cols-2 gap-2">
+                  {historyTrend.subjectLatest.map((sub) => {
+                    const isWeakest = historyTrend.weakestSubjectCode === sub.sectionCode;
+                    return (
+                      <div
+                        key={sub.sectionCode}
+                        className={`p-2 rounded-[2px] border text-[11.5px] ${
+                          isWeakest
+                            ? "border-[#C95A4B]/55 bg-[#FAEEEC]/55 dark:bg-[#2F1D1B]/55"
+                            : "border-[var(--zsb-border)] bg-[var(--zsb-surface)]/60"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="font-medium truncate">{sub.subjectName}</span>
+                          {isWeakest && (
+                            <span className="text-[9.5px] px-1 rounded-[2px] bg-[#C95A4B] text-white shrink-0">
+                              最弱科
+                            </span>
+                          )}
+                        </div>
+                        <div className="font-mono-index text-[11px] text-[var(--zsb-text-secondary)] mt-0.5">
+                          {sub.latestScore !== null
+                            ? `${fmtScore(sub.latestScore)}/${sub.maxScore} (${sub.accuracyPct}%)`
+                            : "待测"}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+          )}
 
           {/* 下方双栏：左「模拟试卷库」 / 右「考试记录与续考」 */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -1047,8 +1331,32 @@ export function MockExamPage() {
           {/* 沉浸答题主区 + 侧边手稿答题卡/演草纸 */}
           {sectionStartData && currentQuestion && (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-              {/* 左侧晶面测绘考卷主区 */}
-              <div className="lg:col-span-8 zsb-exam-sheet overflow-hidden flex">
+              {/* 左侧晶面测绘考卷主区（支持触屏/iOS 左右滑动切题） */}
+              <div
+                className="lg:col-span-8 zsb-exam-sheet overflow-hidden flex"
+                onTouchStart={(e) => {
+                  const t = e.touches[0];
+                  if (t) swipeStartRef.current = { x: t.clientX, y: t.clientY, ts: Date.now() };
+                }}
+                onTouchEnd={(e) => {
+                  const start = swipeStartRef.current;
+                  swipeStartRef.current = null;
+                  const t = e.changedTouches[0];
+                  if (!start || !t) return;
+                  const dir = detectHorizontalSwipe({
+                    startX: start.x,
+                    startY: start.y,
+                    endX: t.clientX,
+                    endY: t.clientY,
+                    elapsedMs: Date.now() - start.ts,
+                  });
+                  if (dir === "left" && currentIdx < questions.length - 1) {
+                    setCurrentIdx((i) => i + 1);
+                  } else if (dir === "right" && currentIdx > 0) {
+                    setCurrentIdx((i) => i - 1);
+                  }
+                }}
+              >
                 <div
                   className="hidden md:flex flex-col items-center justify-between w-10 shrink-0 py-6 border-r border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/45 select-none"
                   aria-hidden="true"
@@ -1283,16 +1591,31 @@ export function MockExamPage() {
                           )
                         );
                         return wrongQids.length > 0 ? (
-                          <button
-                            type="button"
-                            disabled={batchWrongMutation.isPending}
-                            onClick={() => batchWrongMutation.mutate(wrongQids)}
-                            className="px-3.5 py-1.5 zsb-btn-ink text-[12px] disabled:opacity-45"
-                          >
-                            {batchWrongMutation.isPending
-                              ? "收录中..."
-                              : `一键将本次 ${wrongQids.length} 道错题入错题本`}
-                          </button>
+                          <>
+                            <button
+                              type="button"
+                              disabled={batchWrongMutation.isPending}
+                              onClick={() => batchWrongMutation.mutate(wrongQids)}
+                              className="px-3.5 py-1.5 zsb-btn-ink text-[12px] disabled:opacity-45"
+                            >
+                              {batchWrongMutation.isPending
+                                ? "收录中..."
+                                : `一键将本次 ${wrongQids.length} 道错题入错题本`}
+                            </button>
+                            {reportDiagnosis && reportDiagnosis.remediationItems.length > 0 && (
+                              <button
+                                type="button"
+                                disabled={batchFlashcardsMutation.isPending}
+                                onClick={() => batchFlashcardsMutation.mutate(reportDiagnosis.remediationItems)}
+                                className="px-3.5 py-1.5 zsb-btn-soft text-[12px] inline-flex items-center gap-1 disabled:opacity-45"
+                              >
+                                <Sparkles className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                                {batchFlashcardsMutation.isPending
+                                  ? "生成闪卡中..."
+                                  : `一键转 FSRS 急救闪卡（${Math.min(15, reportDiagnosis.remediationItems.length)} 张）`}
+                              </button>
+                            )}
+                          </>
                         ) : null;
                       })()}
                       <button
@@ -1301,6 +1624,13 @@ export function MockExamPage() {
                         className="px-3 py-1.5 zsb-btn-soft text-[12px]"
                       >
                         去错题本重练
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigate("/plan?tab=sprint")}
+                        className="px-3 py-1.5 zsb-btn-soft text-[12px] inline-flex items-center gap-1"
+                      >
+                        <Target className="w-3.5 h-3.5" /> 去考前冲刺台
                       </button>
                     </div>
                   </div>
@@ -1355,6 +1685,77 @@ export function MockExamPage() {
                     );
                   })}
                 </div>
+
+                {/* Stage C：500 分折算诊断 + 目标线对比 + 题型失分 + 提分处方 */}
+                {reportDiagnosis && reportBenchmark && (
+                  <div className="relative z-10 mt-4 pt-4 border-t border-[rgba(29,42,40,0.10)] dark:border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                    <div className="lg:col-span-4 rounded-[2px] p-3 border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/75 space-y-1.5">
+                      <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                        500 分制折算预估 · {reportBenchmark.label}
+                      </div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-mono-index text-[24px] font-bold text-[var(--zsb-accent)]">
+                          {fmtScore(reportDiagnosis.projectedScore500)}
+                        </span>
+                        <span className="text-[12px] text-[var(--zsb-text-muted)]">/ 500 分</span>
+                      </div>
+                      <div className="text-[11.5px] font-mono-index">
+                        {reportDiagnosis.gapToTarget >= 0 ? (
+                          <span className="text-[#2A836E] dark:text-[#5CD4B6]">
+                            超出目标线（{reportDiagnosis.targetScore}分）+{fmtScore(reportDiagnosis.gapToTarget)} 分
+                          </span>
+                        ) : (
+                          <span className="text-[#C95A4B] dark:text-[#F08A7C]">
+                            距目标线（{reportDiagnosis.targetScore}分）还差 {fmtScore(Math.abs(reportDiagnosis.gapToTarget))} 分
+                          </span>
+                        )}
+                      </div>
+                      {reportBenchmark.nextBenchmark && (
+                        <div className="text-[11px] text-[var(--zsb-text-secondary)]">
+                          距下一档「{reportBenchmark.nextBenchmark.label}({reportBenchmark.nextBenchmark.score}分)」差{" "}
+                          {fmtScore(reportBenchmark.pointsToNext)} 分
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lg:col-span-4 rounded-[2px] p-3 border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/75 space-y-1.5">
+                      <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                        按题型失分分布
+                      </div>
+                      {reportDiagnosis.qTypeGaps.length === 0 ? (
+                        <p className="text-[12px] text-[#2A836E] dark:text-[#5CD4B6] pt-1">
+                          本卷客观题零失分，继续保持！
+                        </p>
+                      ) : (
+                        <div className="space-y-1.5">
+                          {reportDiagnosis.qTypeGaps.slice(0, 4).map((g) => (
+                            <div key={g.qType} className="flex items-center justify-between text-[12px]">
+                              <span>
+                                {QTYPE_LABEL[g.qType] ?? g.qType}（错 {g.wrongCount}/{g.totalCount}）
+                              </span>
+                              <span className="font-mono-index font-semibold text-[#C95A4B] dark:text-[#F08A7C]">
+                                -{fmtScore(g.lostScore)} 分
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="lg:col-span-4 rounded-[2px] p-3 border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/75 space-y-1.5">
+                      <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                        考后回炉提分处方
+                      </div>
+                      <ul className="space-y-1 text-[12px] text-[var(--zsb-text-secondary)]">
+                        {reportDiagnosis.actionSteps.map((step, idx) => (
+                          <li key={idx} className="leading-snug">
+                            {idx + 1}. {step}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
               </section>
 
               {/* 分科逐题复盘 */}
@@ -1442,6 +1843,37 @@ export function MockExamPage() {
                                     解析
                                   </div>
                                   <SafeMarkdown content={item.analysis_md} />
+                                </div>
+                              )}
+
+                              {!isCorrect && !isPending && (
+                                <div className="pt-2 border-t border-dashed border-[var(--zsb-border)] space-y-2">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setOpenTutorQids((prev) => ({
+                                        ...prev,
+                                        [item.question_id]: !prev[item.question_id],
+                                      }))
+                                    }
+                                    className="px-2.5 py-1 text-[11.5px] zsb-btn-soft inline-flex items-center gap-1.5"
+                                  >
+                                    <Brain className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                                    {openTutorQids[item.question_id]
+                                      ? "收起 AI 错题深度精讲"
+                                      : "AI 深度精讲 · 变式题 · 存闪卡"}
+                                  </button>
+                                  {openTutorQids[item.question_id] && (
+                                    <AiTutorBox
+                                      subjectId={subjectIdByCode[sec.section_code]}
+                                      subjectName={sec.subject_name}
+                                      stem={item.stem_md}
+                                      options={item.options_json ?? undefined}
+                                      userAnswer={formatReadableAnswer(item.user_answer)}
+                                      correctAnswer={formatReadableAnswer(item.correct_answer)}
+                                      originalAnalysis={item.analysis_md ?? undefined}
+                                    />
+                                  )}
                                 </div>
                               )}
 
