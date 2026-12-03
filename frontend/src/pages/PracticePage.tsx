@@ -26,7 +26,15 @@ import {
   XCircle,
 } from "lucide-react";
 import { api } from "@/api/endpoints";
+import { AiSubjectiveGradeBox } from "@/components/AiSubjectiveGradeBox";
 import { AiTutorBox } from "@/components/AiTutorBox";
+import {
+  classifyQuestionOrigin,
+  extractQuestionYear,
+  filterQuestionsByYearAndOrigin,
+  groupQuestionsByYear,
+  type QuestionOriginType,
+} from "@/lib/pastPaperIndex";
 import { detectHorizontalSwipe } from "@/lib/touchSwipe";
 import type {
   GradingStatus,
@@ -128,6 +136,8 @@ export function PracticePage() {
   );
   const [nodeId, setNodeId] = useState<number | null>(null);
   const [onlyWrong, setOnlyWrong] = useState(searchParams.get("only_wrong") === "1");
+  const [yearFilter, setYearFilter] = useState<number | null>(null);
+  const [originFilter, setOriginFilter] = useState<QuestionOriginType | "all">("all");
   const [qTypeFilter, setQTypeFilter] = useState<string>("");
   const [provenanceFilter, setProvenanceFilter] = useState<ProvenanceFilterValue>(() => {
     if (searchParams.get("needs_review") === "true") return "needs_review";
@@ -182,14 +192,24 @@ export function PracticePage() {
     enabled: subjectId > 0,
   });
 
-  const needsGlobalQuestionPool = Boolean(targetQuestionIds || provenanceFilter === "needs_review");
+  const needsGlobalQuestionPool = Boolean(
+    targetQuestionIds || provenanceFilter === "needs_review" || yearFilter !== null || originFilter !== "all"
+  );
 
   const { data: globalQuestionPage } = useQuery({
-    queryKey: ["practice-global-pool", provenanceFilter, targetQuestionIds ? [...targetQuestionIds].join(",") : ""],
+    queryKey: [
+      "practice-global-pool",
+      subjectId,
+      provenanceFilter,
+      yearFilter ?? "all",
+      originFilter,
+      targetQuestionIds ? [...targetQuestionIds].join(",") : "",
+    ],
     queryFn: () =>
       api.listQuestions({
+        subject_id: targetQuestionIds ? undefined : subjectId || undefined,
         page: 1,
-        page_size: 100,
+        page_size: 200,
         needs_review: provenanceFilter === "needs_review" ? true : undefined,
       }),
     enabled: needsGlobalQuestionPool,
@@ -198,6 +218,9 @@ export function PracticePage() {
   const rawQuestions = needsGlobalQuestionPool
     ? globalQuestionPage?.items ?? session?.questions ?? []
     : session?.questions ?? [];
+
+  const yearBuckets = useMemo(() => groupQuestionsByYear(rawQuestions), [rawQuestions]);
+
   const questions = useMemo(() => {
     let list = rawQuestions;
     if (targetQuestionIds) {
@@ -209,8 +232,11 @@ export function PracticePage() {
     if (provenanceFilter !== "all") {
       list = list.filter((q) => matchesProvenanceFilter(q, provenanceFilter));
     }
+    if (yearFilter !== null || originFilter !== "all") {
+      list = filterQuestionsByYearAndOrigin(list, yearFilter, originFilter);
+    }
     return list;
-  }, [rawQuestions, targetQuestionIds, qTypeFilter, provenanceFilter]);
+  }, [rawQuestions, targetQuestionIds, qTypeFilter, provenanceFilter, yearFilter, originFilter]);
   const savedCursor = state?.practice_cursors_json?.[String(subjectId)];
   const [currentIndex, setCurrentIndex] = useState(0);
   // 本轮答题卡状态记录
@@ -552,6 +578,40 @@ export function PracticePage() {
           ))}
         </select>
 
+        <select
+          value={
+            yearFilter !== null
+              ? `year:${yearFilter}`
+              : originFilter !== "all"
+              ? `origin:${originFilter}`
+              : "all"
+          }
+          onChange={(e) => {
+            const val = e.target.value;
+            if (val === "all") {
+              setYearFilter(null);
+              setOriginFilter("all");
+            } else if (val.startsWith("year:")) {
+              setYearFilter(Number(val.slice(5)));
+              setOriginFilter("all");
+            } else if (val.startsWith("origin:")) {
+              setYearFilter(null);
+              setOriginFilter(val.slice(7) as QuestionOriginType);
+            }
+          }}
+          className="zsb-clay-pill px-3 py-1.5 text-[12px] focus:outline-none"
+          title="按河北专升本历年真题年份/样题筛选"
+        >
+          <option value="all">全部年份/真题</option>
+          <option value="origin:past_exam">仅看历年真题</option>
+          <option value="origin:official_sample">仅看考试说明样题</option>
+          {(yearBuckets.length > 0 ? yearBuckets.map((b) => b.year) : [2025, 2024, 2023, 2022]).map((yr) => (
+            <option key={yr} value={`year:${yr}`}>
+              {yr} 年真题/样题
+            </option>
+          ))}
+        </select>
+
         <div className="relative isolate inline-flex rounded-[1px] bg-transparent border border-[var(--zsb-border-strong)] p-[2px] text-[12px]">
           {(
             [
@@ -667,6 +727,23 @@ export function PracticePage() {
                           sourceOrigin={currentQuestion.source_origin}
                           needsReview={currentQuestion.needs_review}
                         />
+                        {(() => {
+                          const qYear = extractQuestionYear(
+                            currentQuestion.tags_json,
+                            (currentQuestion as { source_label?: string | null }).source_label
+                          );
+                          const qOrigin = classifyQuestionOrigin(
+                            currentQuestion.tags_json,
+                            (currentQuestion as { source_label?: string | null }).source_label
+                          );
+                          if (!qYear && qOrigin === "practice") return null;
+                          return (
+                            <span className="px-2 py-0.5 rounded-[4px] bg-[#FAF0D7] dark:bg-[#2C2418] border border-[#C28238]/35 text-[#8A4D14] dark:text-[#E8B56C] font-mono-index text-[11px] font-semibold">
+                              {qYear ? `${qYear} ` : ""}
+                              {qOrigin === "official_sample" ? "考试说明样题" : "历年真题"}
+                            </span>
+                          );
+                        })()}
                         <span className="text-[#C28238] dark:text-[#EBB970] text-xs tracking-wider" title="题目难度">
                           {"★".repeat(currentQuestion.difficulty)}
                           <span className="opacity-20">{"★".repeat(5 - currentQuestion.difficulty)}</span>
@@ -691,6 +768,17 @@ export function PracticePage() {
                             <Eye className="w-3.5 h-3.5" />
                             背题模式
                           </span>
+                        )}
+                        {subjects.find((s) => s.id === currentQuestion.subject_id)?.code === "it_intro" && (
+                          <button
+                            type="button"
+                            onClick={() => navigate("/it-lab")}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 zsb-btn-soft text-[11.5px]"
+                            title="打开进制转换 / 子网掩码 / 编码演练器"
+                          >
+                            <Sigma className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                            IT 演练器
+                          </button>
                         )}
                         <button
                           type="button"
@@ -967,26 +1055,48 @@ export function PracticePage() {
                         </div>
 
                         {result.grading_status === "pending_review" && (
-                          <div className="flex flex-wrap items-center gap-2 p-3 rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border-strong)]">
-                            <span className="text-xs font-semibold text-[var(--zsb-text-secondary)]">请自评：</span>
-                            {(
-                              [
-                                ["correct", "完全掌握", "bg-[#226655]"],
-                                ["partial", "部分要点", "bg-[#B56820]"],
-                                ["wrong", "未掌握（入错题）", "bg-[#B84234]"],
-                              ] as const
-                            ).map(([st, lbl, cls]) => (
-                              <button
-                                key={st}
-                                type="button"
-                                onClick={() =>
-                                  selfGradeMutation.mutate({ attemptId: result.attempt_id, grading_status: st })
-                                }
-                                className={`px-3 py-1.5 rounded-[5px] text-xs font-bold text-white ${cls}`}
-                              >
-                                {lbl}
-                              </button>
-                            ))}
+                          <div className="space-y-2.5">
+                            <div className="flex flex-wrap items-center gap-2 p-3 rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border-strong)]">
+                              <span className="text-xs font-semibold text-[var(--zsb-text-secondary)]">请自评：</span>
+                              {(
+                                [
+                                  ["correct", "完全掌握", "bg-[#226655]"],
+                                  ["partial", "部分要点", "bg-[#B56820]"],
+                                  ["wrong", "未掌握（入错题）", "bg-[#B84234]"],
+                                ] as const
+                              ).map(([st, lbl, cls]) => (
+                                <button
+                                  key={st}
+                                  type="button"
+                                  onClick={() =>
+                                    selfGradeMutation.mutate({ attemptId: result.attempt_id, grading_status: st })
+                                  }
+                                  className={`px-3 py-1.5 rounded-[5px] text-xs font-bold text-white ${cls}`}
+                                >
+                                  {lbl}
+                                </button>
+                              ))}
+                            </div>
+                            <AiSubjectiveGradeBox
+                              subjectCode={subjects.find((s) => s.id === currentQuestion.subject_id)?.code ?? "politics"}
+                              subjectName={subjects.find((s) => s.id === currentQuestion.subject_id)?.name ?? "专升本"}
+                              qType={currentQuestion.q_type}
+                              stem={currentQuestion.stem_md}
+                              userAnswer={essayVal}
+                              referenceAnswer={formatReadableAnswer(result.correct_answer)}
+                              scoringPoints={result.scoring_points.map((sp) => ({
+                                point: sp.keyword,
+                                score: sp.score,
+                              }))}
+                              maxScore={result.max_score || 10}
+                              applying={selfGradeMutation.isPending}
+                              onApplyScore={(verdict) =>
+                                selfGradeMutation.mutate({
+                                  attemptId: result.attempt_id,
+                                  grading_status: verdict,
+                                })
+                              }
+                            />
                           </div>
                         )}
 

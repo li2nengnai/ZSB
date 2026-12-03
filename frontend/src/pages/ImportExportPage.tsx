@@ -24,6 +24,7 @@ import { UpdateCheckerPanel } from "@/components/UpdateCheckerPanel";
 import { WechatImportWorkbench } from "@/components/WechatImportWorkbench";
 import type { CrystalPalette } from "@/lib/crystalThree";
 import { exportOfflinePackageJson } from "@/lib/offlineEngine";
+import { parseRawPastPaperText } from "@/lib/pastPaperIndex";
 import { useSpatialStore } from "@/stores/spatial";
 
 type SharePageTab = "wechat" | "capsule" | "sync";
@@ -93,6 +94,62 @@ export function ImportExportPage() {
   const [incQuestions, setIncQuestions] = useState(true);
   const [incFlashcards, setIncFlashcards] = useState(true);
   const [incNotesContent, setIncNotesContent] = useState(true);
+
+  // Stage v0.12：历年真题文本一键按年份拆题导入
+  const [pastYear, setPastYear] = useState<number>(2024);
+  const [pastOrigin, setPastOrigin] = useState<"past_exam" | "official_sample">("past_exam");
+  const [pastSubjectCode, setPastSubjectCode] = useState<string>("politics");
+  const [pastSourceNote, setPastSourceNote] = useState<string>("");
+  const [pastRawText, setPastRawText] = useState<string>("");
+  const [pastImporting, setPastImporting] = useState(false);
+  const [pastImportMsg, setPastImportMsg] = useState<string | null>(null);
+
+  const parsedPastQuestions = pastRawText.trim()
+    ? parseRawPastPaperText(pastRawText, {
+        year: pastYear,
+        origin: pastOrigin,
+        subjectCode: pastSubjectCode,
+        sourceNote: pastSourceNote.trim() || undefined,
+      })
+    : [];
+
+  const handleImportPastPaperText = async () => {
+    if (parsedPastQuestions.length === 0) return;
+    setPastImporting(true);
+    setPastImportMsg(null);
+    try {
+      const payload = {
+        schema_version: "1.0",
+        package_name: `${pastYear}年河北专升本${pastOrigin === "official_sample" ? "考试说明样题" : "历年真题"}`,
+        questions: parsedPastQuestions.map((q, idx) => ({
+          uid: `past-${pastYear}-${pastSubjectCode}-${Date.now()}-${idx + 1}`,
+          subject_code: pastSubjectCode,
+          ...q,
+        })),
+      };
+      const file = new File(
+        [JSON.stringify(payload, null, 2)],
+        `hebei-${pastYear}-${pastSubjectCode}.zsb.json`,
+        { type: "application/json" }
+      );
+      const prev = await api.previewImportFile(file, true, pastSubjectCode);
+      await api.confirmImport(
+        { import_batch_id: prev.import_batch_id, duplicate_policy: "skip" },
+        true
+      );
+      setPastImportMsg(
+        `已成功按 ${pastYear} 年标注导入 ${parsedPastQuestions.length} 道题，可在刷题页按年份筛选！`
+      );
+      setPastRawText("");
+      void qc.invalidateQueries({ queryKey: ["subjects"] });
+      void qc.invalidateQueries({ queryKey: ["practice-session"] });
+      void qc.invalidateQueries({ queryKey: ["practice-global-pool"] });
+    } catch (err) {
+      setPastImportMsg(err instanceof Error ? err.message : "导入失败，请检查题目格式");
+    } finally {
+      setPastImporting(false);
+    }
+  };
 
   const { data: subjects = [] } = useQuery({
     queryKey: ["subjects"],
@@ -617,6 +674,92 @@ export function ImportExportPage() {
           </div>
         </section>
           </div>
+
+          {/* 历年真题文本一键按年份拆题导入工作台 */}
+          <section className="zsb-facet-panel p-5 space-y-3.5">
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-[11px] font-mono-index text-[var(--zsb-accent)] font-semibold">
+                  PAST PAPER IMPORTER · 年份真题一键拆题
+                </div>
+                <h2 className="font-editorial text-[16px] font-bold text-[var(--zsb-ink)]">
+                  河北专升本历年真题 / 样题文本按年份导入
+                </h2>
+              </div>
+              <span className="text-[11.5px] font-mono-index text-[var(--zsb-text-secondary)]">
+                实时识别：<strong>{parsedPastQuestions.length}</strong> 题
+              </span>
+            </div>
+
+            <div className="relative z-10 grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-[12px]">
+              <select
+                value={pastYear}
+                onChange={(e) => setPastYear(Number(e.target.value))}
+                className="zsb-input px-2.5 py-1.5"
+              >
+                {[2026, 2025, 2024, 2023, 2022, 2021, 2020].map((yr) => (
+                  <option key={yr} value={yr}>
+                    {yr} 年
+                  </option>
+                ))}
+              </select>
+              <select
+                value={pastOrigin}
+                onChange={(e) => setPastOrigin(e.target.value as "past_exam" | "official_sample")}
+                className="zsb-input px-2.5 py-1.5"
+              >
+                <option value="past_exam">历年真题（回忆整理版）</option>
+                <option value="official_sample">考试院《考试说明》样题</option>
+              </select>
+              <select
+                value={pastSubjectCode}
+                onChange={(e) => setPastSubjectCode(e.target.value)}
+                className="zsb-input px-2.5 py-1.5"
+              >
+                <option value="politics">政治</option>
+                <option value="english">英语</option>
+                <option value="math1">高等数学（一）</option>
+                <option value="it_intro">信息技术概论</option>
+              </select>
+              <input
+                type="text"
+                value={pastSourceNote}
+                onChange={(e) => setPastSourceNote(e.target.value)}
+                placeholder="来源备注（选填）"
+                className="zsb-input px-2.5 py-1.5"
+              />
+            </div>
+
+            <textarea
+              rows={5}
+              value={pastRawText}
+              onChange={(e) => setPastRawText(e.target.value)}
+              placeholder={"直接粘贴带题号的真题文本，如：\n1. 题干内容...\nA. 选项一  B. 选项二  C. 选项三  D. 选项四\n答案：A\n解析：解析内容..."}
+              className="relative z-10 w-full zsb-input p-3 text-[12.5px] font-mono-index"
+            />
+
+            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-[11.5px] text-[var(--zsb-text-muted)]">
+                自动打上 {pastOrigin === "official_sample" ? `样题:${pastYear}` : `真题:${pastYear}`} 标签，导入后可在刷题页按年份筛选。
+              </span>
+              <button
+                type="button"
+                disabled={pastImporting || parsedPastQuestions.length === 0}
+                onClick={handleImportPastPaperText}
+                className="px-4 py-2 zsb-btn-ink text-[12.5px] disabled:opacity-45"
+              >
+                {pastImporting
+                  ? "按年份入库中..."
+                  : `一键导入 ${parsedPastQuestions.length} 道 ${pastYear} 年题目`}
+              </button>
+            </div>
+
+            {pastImportMsg && (
+              <div className="relative z-10 text-[12px] px-3 py-2 rounded-[2px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-ink)]">
+                {pastImportMsg}
+              </div>
+            )}
+          </section>
         </div>
       )}
 

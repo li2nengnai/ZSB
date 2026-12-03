@@ -35,9 +35,12 @@ def start_backend() -> None:
     log_file = (log_dir / "backend.log").open("ab")
 
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
+    env = os.environ.copy()
+    env.setdefault("ZSB_LAN_ENABLED", "1")
     subprocess.Popen(
-        [str(py), "-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000"],
+        [str(py), "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"],
         cwd=str(BACKEND_DIR),
+        env=env,
         stdout=log_file,
         stderr=log_file,
         creationflags=flags,

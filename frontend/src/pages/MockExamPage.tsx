@@ -39,6 +39,7 @@ import type {
   ExamSectionStateOut,
   ExamSessionOut,
 } from "@/api/types";
+import { AiSubjectiveGradeBox } from "@/components/AiSubjectiveGradeBox";
 import { AiTutorBox } from "@/components/AiTutorBox";
 import { EditorialRule } from "@/components/ArchitecturalChrome";
 import { VectorProgressLine } from "@/components/CrystalPolyhedronIcon";
@@ -1878,35 +1879,58 @@ export function MockExamPage() {
                               )}
 
                               {isPending && item.attempt_id && (
-                                <div className="pt-2 border-t border-[rgba(29,42,40,0.09)] dark:border-white/10 flex items-center justify-between gap-2 flex-wrap">
-                                  <span className="text-[11.5px] text-[#C28238] dark:text-[#E8B56C]">
-                                    对照采分点完成自评：
-                                  </span>
-                                  <div className="flex items-center gap-1.5">
-                                    {(
-                                      [
-                                        ["correct", "全对", item.max_score],
-                                        ["partial", "部分得分", Number((item.max_score * 0.5).toFixed(1))],
-                                        ["wrong", "未掌握", 0],
-                                      ] as const
-                                    ).map(([st, label, sc]) => (
-                                      <button
-                                        key={st}
-                                        type="button"
-                                        disabled={selfGradeMutation.isPending}
-                                        onClick={() =>
-                                          selfGradeMutation.mutate({
-                                            attemptId: item.attempt_id!,
-                                            grading_status: st,
-                                            score_obtained: sc,
-                                          })
-                                        }
-                                        className="px-2.5 py-1 rounded-[5px] text-[11.5px] zsb-btn-soft"
-                                      >
-                                        {label} ({sc}分)
-                                      </button>
-                                    ))}
+                                <div className="pt-2 border-t border-[rgba(29,42,40,0.09)] dark:border-white/10 space-y-2.5">
+                                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                                    <span className="text-[11.5px] text-[#C28238] dark:text-[#E8B56C]">
+                                      对照采分点完成自评：
+                                    </span>
+                                    <div className="flex items-center gap-1.5">
+                                      {(
+                                        [
+                                          ["correct", "全对", item.max_score],
+                                          ["partial", "部分得分", Number((item.max_score * 0.5).toFixed(1))],
+                                          ["wrong", "未掌握", 0],
+                                        ] as const
+                                      ).map(([st, label, sc]) => (
+                                        <button
+                                          key={st}
+                                          type="button"
+                                          disabled={selfGradeMutation.isPending}
+                                          onClick={() =>
+                                            selfGradeMutation.mutate({
+                                              attemptId: item.attempt_id!,
+                                              grading_status: st,
+                                              score_obtained: sc,
+                                            })
+                                          }
+                                          className="px-2.5 py-1 rounded-[5px] text-[11.5px] zsb-btn-soft"
+                                        >
+                                          {label} ({sc}分)
+                                        </button>
+                                      ))}
+                                    </div>
                                   </div>
+                                  <AiSubjectiveGradeBox
+                                    subjectCode={sec.section_code}
+                                    subjectName={sec.subject_name}
+                                    qType={item.q_type}
+                                    stem={item.stem_md}
+                                    userAnswer={formatReadableAnswer(item.user_answer)}
+                                    referenceAnswer={formatReadableAnswer(item.correct_answer)}
+                                    scoringPoints={(item.scoring_points ?? []).map((sp) => ({
+                                      point: String(sp.keyword ?? ""),
+                                      score: Number(sp.score ?? 0),
+                                    }))}
+                                    maxScore={item.max_score}
+                                    applying={selfGradeMutation.isPending}
+                                    onApplyScore={(verdict, scoreObtained) =>
+                                      selfGradeMutation.mutate({
+                                        attemptId: item.attempt_id!,
+                                        grading_status: verdict,
+                                        score_obtained: scoreObtained,
+                                      })
+                                    }
+                                  />
                                 </div>
                               )}
                             </div>
