@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion, useDragControls, useMotionValue } from "framer-motion";
@@ -26,6 +26,8 @@ import {
   XCircle,
 } from "lucide-react";
 import { api } from "@/api/endpoints";
+import { AiTutorBox } from "@/components/AiTutorBox";
+import { detectHorizontalSwipe } from "@/lib/touchSwipe";
 import type {
   GradingStatus,
   KnowledgeNodeTree,
@@ -418,6 +420,33 @@ export function PracticePage() {
   const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : null;
   const elapsedClock = `${String(Math.floor(elapsedSec / 60)).padStart(2, "0")}:${String(elapsedSec % 60).padStart(2, "0")}`;
 
+  const swipeStartRef = useRef<{ x: number; y: number; ts: number } | null>(null);
+
+  const handleQuestionTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    const t = e.touches[0];
+    if (t) swipeStartRef.current = { x: t.clientX, y: t.clientY, ts: Date.now() };
+  };
+
+  const handleQuestionTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    if (!swipeStartRef.current) return;
+    const t = e.changedTouches[0];
+    const start = swipeStartRef.current;
+    swipeStartRef.current = null;
+    if (!t) return;
+    const dir = detectHorizontalSwipe({
+      startX: start.x,
+      startY: start.y,
+      endX: t.clientX,
+      endY: t.clientY,
+      elapsedMs: Date.now() - start.ts,
+    });
+    if (dir === "left" && currentIndex < questions.length - 1) {
+      setCurrentIndex((i) => Math.min(questions.length - 1, i + 1));
+    } else if (dir === "right" && currentIndex > 0) {
+      setCurrentIndex((i) => Math.max(0, i - 1));
+    }
+  };
+
   return (
     <div className="space-y-3.5 pb-16 lg:pb-0">
       {/* 顶部进度轨 + 单题计时 */}
@@ -591,6 +620,8 @@ export function PracticePage() {
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -12 }}
                 transition={{ duration: 0.18 }}
+                onTouchStart={handleQuestionTouchStart}
+                onTouchEnd={handleQuestionTouchEnd}
                 className="zsb-exam-sheet overflow-hidden flex"
               >
                 {/* 左侧精密晶面坐标刻度轨 */}
@@ -979,6 +1010,27 @@ export function PracticePage() {
                             </div>
                           )}
                           {result.analysis_md && <SafeMarkdown content={result.analysis_md} className="text-sm" />}
+                          <AiTutorBox
+                            subjectId={currentQuestion.subject_id}
+                            subjectName={subjects.find((s) => s.id === currentQuestion.subject_id)?.name ?? "专升本"}
+                            stem={currentQuestion.stem_md}
+                            options={
+                              currentQuestion.options_json && !Array.isArray(currentQuestion.options_json)
+                                ? (currentQuestion.options_json as Record<string, string>)
+                                : undefined
+                            }
+                            userAnswer={
+                              currentQuestion.q_type === "single" || currentQuestion.q_type === "judge"
+                                ? singleVal
+                                : currentQuestion.q_type === "multiple"
+                                ? multiVal.join("")
+                                : currentQuestion.q_type === "fill"
+                                ? fillVals.join(" / ")
+                                : essayVal
+                            }
+                            correctAnswer={formatReadableAnswer(result.correct_answer)}
+                            originalAnalysis={result.analysis_md ?? undefined}
+                          />
                           <div className="pt-2 flex justify-end">
                             <button
                               type="button"

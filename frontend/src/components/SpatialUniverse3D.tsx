@@ -21,6 +21,7 @@ import {
   type CrystalPalette,
 } from "@/lib/crystalThree";
 import { routeToNodeId, useSpatialStore, type WorkbenchNodeId } from "@/stores/spatial";
+import type { SpatialPaletteKey } from "@/lib/spatialModels";
 import { useThemeStore } from "@/stores/theme";
 
 interface WorkbenchNodeSpec {
@@ -78,6 +79,17 @@ const CRIMSON_PALETTE = makeMineralPalette(0xf6e9ec, 0x311e24, 0xc93b57, 0xf4607
 const AMBER_PALETTE = makeMineralPalette(0xf5efe2, 0x2e271c, 0xc27a1e, 0xefa546, "#C27A1E", "#EFA546");
 const TEAL_PALETTE = makeMineralPalette(0xe8f1ee, 0x1d2a29, 0x46736a, 0x8cc2b7, "#46736A", "#8CC2B7");
 
+const PALETTE_BY_KEY: Record<SpatialPaletteKey, CrystalPalette> = {
+  math: MATH_PALETTE,
+  it: IT_PALETTE,
+  politics: POLITICS_PALETTE,
+  english: ENGLISH_PALETTE,
+  amethyst: AMETHYST_PALETTE,
+  crimson: CRIMSON_PALETTE,
+  amber: AMBER_PALETTE,
+  teal: TEAL_PALETTE,
+};
+
 interface BranchActionSpec {
   slot: number;
   label: string;
@@ -98,7 +110,7 @@ const BRANCH_3D_VECTORS: ReadonlyArray<[number, number, number]> = [
   [2.85, -1.65, 2.1],
 ];
 
-const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
+export const BUILTIN_WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   {
     id: "core",
     code: "图〇",
@@ -359,6 +371,7 @@ const WORKBENCH_NODES: WorkbenchNodeSpec[] = [
   },
 ];
 
+const WORKBENCH_NODES = BUILTIN_WORKBENCH_NODES;
 const WORKBENCH_EDGES: WorkbenchEdgeSpec[] = [
   // 主核连接四科与模考（核心统摄脉络）
   { id: "L-01", from: "core", to: "math1", primary: true },
@@ -391,15 +404,6 @@ const WORKBENCH_EDGES: WorkbenchEdgeSpec[] = [
   { id: "D-05", from: "share", to: "settings" },
   { id: "D-06", from: "ai", to: "settings" },
 ];
-
-const NODE_BY_ID = new Map<WorkbenchNodeId, WorkbenchNodeSpec>(WORKBENCH_NODES.map((n) => [n.id, n]));
-
-const ADJACENCY = new Map<WorkbenchNodeId, Set<WorkbenchNodeId>>();
-for (const n of WORKBENCH_NODES) ADJACENCY.set(n.id, new Set());
-for (const e of WORKBENCH_EDGES) {
-  ADJACENCY.get(e.from)?.add(e.to);
-  ADJACENCY.get(e.to)?.add(e.from);
-}
 
 interface SpatialUniverse3DProps {
   subjects: SubjectSummary[];
@@ -488,7 +492,56 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     [navigate, setDivingNodeId, setFocusedNodeId]
   );
 
-  const focusedSpec = focusedNodeId ? NODE_BY_ID.get(focusedNodeId) : null;
+  const universeConfig = useSpatialStore((s) => s.universeConfig);
+
+  const activeNodes = useMemo<WorkbenchNodeSpec[]>(() => {
+    const hidden = new Set(universeConfig.hiddenNodeIds);
+    const builtins = WORKBENCH_NODES.filter((n) => n.id === "core" || !hidden.has(n.id));
+    const customs: WorkbenchNodeSpec[] = universeConfig.customNodes.map((c, idx) => ({
+      id: c.id,
+      code: `C-${String(idx + 1).padStart(2, "0")}`,
+      shortTitle: c.shortTitle,
+      dimSpec: "CUSTOM",
+      annotation: c.subtitle || c.route,
+      kind: "module",
+      title: c.title,
+      subtitle: c.subtitle || `自定义节点 · ${c.route}`,
+      route: c.route,
+      morphology: c.morphology,
+      position: c.position,
+      scale: 0.92,
+      drawDelay: 0.25 + (idx % 6) * 0.04,
+      palette: PALETTE_BY_KEY[c.paletteKey] ?? TEAL_PALETTE,
+    }));
+    return [...builtins, ...customs];
+  }, [universeConfig]);
+
+  const activeNodeById = useMemo(
+    () => new Map<WorkbenchNodeId, WorkbenchNodeSpec>(activeNodes.map((n) => [n.id, n])),
+    [activeNodes]
+  );
+
+  const activeEdges = useMemo<WorkbenchEdgeSpec[]>(() => {
+    const base = WORKBENCH_EDGES.filter((e) => activeNodeById.has(e.from) && activeNodeById.has(e.to));
+    const customEdges: WorkbenchEdgeSpec[] = universeConfig.customNodes.map((c, idx) => ({
+      id: `C-${String(idx + 1).padStart(2, "0")}`,
+      from: "core",
+      to: c.id,
+    }));
+    return [...base, ...customEdges];
+  }, [activeNodeById, universeConfig.customNodes]);
+
+  const activeAdjacency = useMemo(() => {
+    const map = new Map<WorkbenchNodeId, Set<WorkbenchNodeId>>();
+    for (const n of activeNodes) map.set(n.id, new Set());
+    for (const e of activeEdges) {
+      map.get(e.from)?.add(e.to);
+      map.get(e.to)?.add(e.from);
+    }
+    return map;
+  }, [activeNodes, activeEdges]);
+
+  const focusedSpec = focusedNodeId ? activeNodeById.get(focusedNodeId) : null;
   const focusedSubject =
     focusedSpec?.kind === "subject" && focusedSpec.subjectCode
       ? subjectByCode.get(focusedSpec.subjectCode)
@@ -593,7 +646,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
   const handleNodeInteract = useCallback(
     (nodeId: WorkbenchNodeId, isDoubleClick = false) => {
-      const spec = NODE_BY_ID.get(nodeId);
+      const spec = activeNodeById.get(nodeId);
       if (!spec) return;
 
       if (spec.kind === "core") {
@@ -827,7 +880,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     const hitMeshes: THREE.Object3D[] = [];
     const runtimeByHit = new Map<THREE.Object3D, NodeRuntime>();
 
-    WORKBENCH_NODES.forEach((spec, idx) => {
+    activeNodes.forEach((spec, idx) => {
       const sculpture = buildCrystalSculpture(
         spec.morphology,
         spec.palette,
@@ -878,9 +931,10 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     const edgeGeos: THREE.BufferGeometry[] = [];
     const edgeMats: THREE.Material[] = [];
 
-    WORKBENCH_EDGES.forEach((spec) => {
-      const fromRt = runtimeById.get(spec.from)!;
-      const toRt = runtimeById.get(spec.to)!;
+    activeEdges.forEach((spec) => {
+      const fromRt = runtimeById.get(spec.from);
+      const toRt = runtimeById.get(spec.to);
+      if (!fromRt || !toRt) return;
       const dirFull = toRt.basePos.clone().sub(fromRt.basePos);
       const len = dirFull.length();
       const unit = dirFull.clone().normalize();
@@ -1519,7 +1573,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       const spotlightId = live.isHome
         ? live.divingNodeId ?? live.hoveredId ?? live.focusedNodeId
         : live.activeRouteNode;
-      const spotlightNeighbors = spotlightId ? ADJACENCY.get(spotlightId) : null;
+      const spotlightNeighbors = spotlightId ? activeAdjacency.get(spotlightId) : null;
 
       const width = renderer.domElement.clientWidth || window.innerWidth;
       const height = renderer.domElement.clientHeight || window.innerHeight;
@@ -1921,7 +1975,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       stageMats.forEach((m) => m.dispose());
       renderer.dispose();
     };
-  }, []);
+  }, [activeNodes, activeEdges, activeAdjacency]);
 
   // 实时节点角标数据
   const getNodeBadge = (spec: WorkbenchNodeSpec): { text: string; alert?: boolean } | null => {
@@ -2031,7 +2085,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
       {/* 首页 20 条学习闭环引线的中点逻辑编号（悬停节点时浮现） */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {WORKBENCH_EDGES.map((edge) => (
+        {activeEdges.map((edge) => (
           <span
             key={edge.id}
             ref={(el) => {
@@ -2048,7 +2102,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
       {/* 首页 12 座石膏体图纸签注（引线 + 考古编号 + 标题 + 悬停手写注解） */}
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        {WORKBENCH_NODES.map((spec) => {
+        {activeNodes.map((spec) => {
           const badge = getNodeBadge(spec);
           const isHot = hoveredId === spec.id || focusedNodeId === spec.id;
           const hasAlert = Boolean(badge?.alert);

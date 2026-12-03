@@ -18,6 +18,7 @@ import type {
   WrongBookErrorTag,
   WrongBookSort,
 } from "@/api/types";
+import { AiTutorBox } from "@/components/AiTutorBox";
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import {
@@ -585,6 +586,18 @@ export function WrongBookPage() {
                     {item.question.analysis_md && (
                       <SafeMarkdown content={item.question.analysis_md} className="text-[12.5px]" />
                     )}
+                    <AiTutorBox
+                      subjectId={item.question.subject_id}
+                      subjectName={subjectMap.get(item.question.subject_id) ?? "专升本"}
+                      stem={item.question.stem_md}
+                      options={
+                        item.question.options_json && !Array.isArray(item.question.options_json)
+                          ? (item.question.options_json as Record<string, string>)
+                          : undefined
+                      }
+                      correctAnswer={formatAnswerBrief(item.question.answer_json)}
+                      originalAnalysis={item.question.analysis_md ?? undefined}
+                    />
                   </div>
 
                   <div className="flex flex-col sm:flex-row gap-2 pl-1">

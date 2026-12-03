@@ -1,6 +1,17 @@
 import { create } from "zustand";
+import type { CrystalMorphology } from "@/lib/crystalThree";
+import {
+  addCustomSpatialNode,
+  loadSpatialUniverseConfig,
+  removeCustomSpatialNode,
+  resetSpatialUniverseConfig,
+  saveSpatialUniverseConfig,
+  toggleBuiltinNodeVisibility,
+  type SpatialPaletteKey,
+  type SpatialUniverseConfig,
+} from "@/lib/spatialModels";
 
-export type WorkbenchNodeId =
+export type BuiltinWorkbenchNodeId =
   | "core"
   | "math1"
   | "it_intro"
@@ -18,6 +29,8 @@ export type WorkbenchNodeId =
   | "policy"
   | "settings";
 
+export type WorkbenchNodeId = BuiltinWorkbenchNodeId | (string & {});
+
 export type SpatialPulseKind = "correct" | "wrong" | "flip" | "ai" | "import" | "export";
 
 interface SpatialState {
@@ -33,6 +46,8 @@ interface SpatialState {
   resetCameraTick: number;
   /** 子页业务事件触发的 3D 晶核光学反馈脉冲 */
   pulseEvent: { kind: SpatialPulseKind; ts: number } | null;
+  /** 首页 3D 宇宙自定义显隐与新增模型配置 */
+  universeConfig: SpatialUniverseConfig;
 
   setFocusedNodeId: (id: WorkbenchNodeId | null) => void;
   setDivingNodeId: (id: WorkbenchNodeId | null) => void;
@@ -42,6 +57,19 @@ interface SpatialState {
   toggleAutoRotate: () => void;
   requestResetCamera: () => void;
   triggerPulse: (kind: SpatialPulseKind) => void;
+  toggleNodeVisibility: (nodeId: string) => void;
+  addCustomNode: (
+    input: {
+      title: string;
+      subtitle?: string;
+      route: string;
+      morphology: CrystalMorphology;
+      paletteKey: SpatialPaletteKey;
+    },
+    occupiedPositions?: ReadonlyArray<[number, number, number]>
+  ) => void;
+  removeCustomNode: (customId: string) => void;
+  resetUniverseConfig: () => void;
 }
 
 export const useSpatialStore = create<SpatialState>((set) => ({
@@ -51,6 +79,7 @@ export const useSpatialStore = create<SpatialState>((set) => ({
   autoRotate: true,
   resetCameraTick: 0,
   pulseEvent: null,
+  universeConfig: loadSpatialUniverseConfig(),
 
   setFocusedNodeId: (focusedNodeId) => set({ focusedNodeId }),
   setDivingNodeId: (divingNodeId) => set({ divingNodeId }),
@@ -65,6 +94,36 @@ export const useSpatialStore = create<SpatialState>((set) => ({
       resetCameraTick: s.resetCameraTick + 1,
     })),
   triggerPulse: (kind) => set({ pulseEvent: { kind, ts: Date.now() } }),
+  toggleNodeVisibility: (nodeId) =>
+    set((s) => {
+      const next = toggleBuiltinNodeVisibility(s.universeConfig, nodeId);
+      saveSpatialUniverseConfig(next);
+      return {
+        universeConfig: next,
+        focusedNodeId: s.focusedNodeId === nodeId ? null : s.focusedNodeId,
+      };
+    }),
+  addCustomNode: (input, occupiedPositions) =>
+    set((s) => {
+      const next = addCustomSpatialNode(s.universeConfig, input, occupiedPositions);
+      saveSpatialUniverseConfig(next);
+      return { universeConfig: next };
+    }),
+  removeCustomNode: (customId) =>
+    set((s) => {
+      const next = removeCustomSpatialNode(s.universeConfig, customId);
+      saveSpatialUniverseConfig(next);
+      return {
+        universeConfig: next,
+        focusedNodeId: s.focusedNodeId === customId ? null : s.focusedNodeId,
+      };
+    }),
+  resetUniverseConfig: () =>
+    set(() => {
+      const next = resetSpatialUniverseConfig();
+      saveSpatialUniverseConfig(next);
+      return { universeConfig: next, focusedNodeId: null };
+    }),
 }));
 
 /** 根据路由路径映射对应的 3D 晶核节点 */

@@ -6,26 +6,34 @@ import {
   ArrowRight,
   ArrowUpCircle,
   BookOpen,
+  Boxes,
   Brain,
   CalendarClock,
   Check,
   ClipboardCheck,
   Cpu,
+  Eye,
+  EyeOff,
   FileUp,
   Flame,
   GraduationCap,
   LayoutGrid,
   Network,
   Orbit,
+  Plus,
   RotateCcw,
   Settings,
   Sparkles,
   Target,
+  Trash2,
   Wand2,
   X,
 } from "lucide-react";
 import { api } from "@/api/endpoints";
+import { BUILTIN_WORKBENCH_NODES } from "@/components/SpatialUniverse3D";
 import { APP_TAG } from "@/lib/appVersion";
+import type { CrystalMorphology } from "@/lib/crystalThree";
+import type { SpatialPaletteKey } from "@/lib/spatialModels";
 import { getSubjectPigment } from "@/lib/subjectPalette";
 import { useSpatialStore, type WorkbenchNodeId } from "@/stores/spatial";
 import { useThemeStore } from "@/stores/theme";
@@ -48,7 +56,32 @@ const QUICK_DIRECTORY: Array<{
   { label: "信息演练器", desc: "进制/补码/子网", to: "/it-lab", nodeId: "it_lab", icon: Cpu },
   { label: "河北政策志愿", desc: "理工3/4与分数线", to: "/policy", nodeId: "policy", icon: GraduationCap },
   { label: "AI 工坊", desc: "拍题识图与批改", to: "/ai-tools", nodeId: "ai", icon: Wand2 },
-  { label: "设置中心", desc: "号池·同步·双端更新", to: "/settings", nodeId: "settings", icon: Settings },
+  { label: "设置中心", desc: "更新·号池·局域网同步", to: "/settings", nodeId: "settings", icon: Settings },
+];
+
+const MORPHOLOGY_OPTIONS: Array<{ value: CrystalMorphology; label: string }> = [
+  { value: "prism", label: "六棱柱" },
+  { value: "octa", label: "八面体" },
+  { value: "icosa", label: "二十面体" },
+  { value: "dodeca", label: "十二面体" },
+  { value: "sundial", label: "日晷" },
+  { value: "astrolabe", label: "星盘" },
+  { value: "armillary", label: "浑天仪" },
+  { value: "matrix", label: "矩阵块" },
+  { value: "compass", label: "测绘罗盘" },
+  { value: "cluster", label: "晶簇" },
+  { value: "capsule", label: "时空胶囊" },
+];
+
+const PALETTE_OPTIONS: Array<{ value: SpatialPaletteKey; label: string; dot: string }> = [
+  { value: "math", label: "松烟绿", dot: "#226655" },
+  { value: "it", label: "石青蓝", dot: "#2B6E8A" },
+  { value: "politics", label: "朱砂红", dot: "#A63A2D" },
+  { value: "english", label: "赭石金", dot: "#8F5A2B" },
+  { value: "amethyst", label: "紫晶紫", dot: "#665292" },
+  { value: "crimson", label: "绛红", dot: "#C93B57" },
+  { value: "amber", label: "琥珀", dot: "#C27A1E" },
+  { value: "teal", label: "青黛", dot: "#46736A" },
 ];
 
 /**
@@ -70,10 +103,38 @@ export function DashboardPage() {
     requestResetCamera,
     setFocusedNodeId,
     setDivingNodeId,
+    universeConfig,
+    toggleNodeVisibility,
+    addCustomNode,
+    removeCustomNode,
+    resetUniverseConfig,
   } = useSpatialStore();
 
   const [customDate, setCustomDate] = useState("");
   const [directoryOpen, setDirectoryOpen] = useState(false);
+  const [modelManagerOpen, setModelManagerOpen] = useState(false);
+  const [newModelTitle, setNewModelTitle] = useState("");
+  const [newModelSubtitle, setNewModelSubtitle] = useState("");
+  const [newModelRoute, setNewModelRoute] = useState("/practice");
+  const [newModelMorph, setNewModelMorph] = useState<CrystalMorphology>("astrolabe");
+  const [newModelPalette, setNewModelPalette] = useState<SpatialPaletteKey>("teal");
+
+  const handleCreateCustomModel = () => {
+    const title = newModelTitle.trim();
+    if (!title) return;
+    addCustomNode(
+      {
+        title,
+        subtitle: newModelSubtitle.trim(),
+        route: newModelRoute,
+        morphology: newModelMorph,
+        paletteKey: newModelPalette,
+      },
+      BUILTIN_WORKBENCH_NODES.map((n) => n.position)
+    );
+    setNewModelTitle("");
+    setNewModelSubtitle("");
+  };
 
   const { data: subjects = [] } = useQuery({
     queryKey: ["subjects"],
@@ -489,6 +550,211 @@ export function DashboardPage() {
         )}
       </AnimatePresence>
 
+      {/* 首页 3D 模型自由增删管理弹窗 */}
+      <AnimatePresence>
+        {modelManagerOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="pointer-events-auto fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] flex items-center justify-center p-4"
+            onClick={() => setModelManagerOpen(false)}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 12, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.2 }}
+              onClick={(e) => e.stopPropagation()}
+              className="zsb-facet-panel w-full max-w-[600px] max-h-[82vh] flex flex-col overflow-hidden"
+            >
+              <div className="px-4 py-3 border-b border-[var(--zsb-border)] flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Boxes className="w-4 h-4 text-[var(--zsb-accent)]" />
+                  <span className="font-editorial text-[15px] font-bold text-[var(--zsb-ink)]">
+                    首页 3D 模型管理
+                  </span>
+                  <span className="font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
+                    显示 {BUILTIN_WORKBENCH_NODES.length - universeConfig.hiddenNodeIds.length + universeConfig.customNodes.length} 座
+                  </span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={resetUniverseConfig}
+                    className="zsb-btn-soft px-2.5 py-1 text-[11px] inline-flex items-center gap-1"
+                    title="恢复默认全部 16 座内置模型并清空自定义模型"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    恢复默认
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setModelManagerOpen(false)}
+                    className="p-1 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)]"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto p-4 space-y-4">
+                {/* 新增自定义 3D 模型 */}
+                <section className="rounded-[2px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/50 p-3 space-y-2.5">
+                  <div className="text-[12px] font-semibold text-[var(--zsb-ink)] flex items-center gap-1.5">
+                    <Plus className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                    新增自定义 3D 标本模型
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input
+                      type="text"
+                      maxLength={16}
+                      value={newModelTitle}
+                      onChange={(e) => setNewModelTitle(e.target.value)}
+                      placeholder="模型名称（如：高数高频错题）"
+                      className="zsb-input px-2.5 py-1.5 text-[12px]"
+                    />
+                    <input
+                      type="text"
+                      maxLength={24}
+                      value={newModelSubtitle}
+                      onChange={(e) => setNewModelSubtitle(e.target.value)}
+                      placeholder="简短注解（可选）"
+                      className="zsb-input px-2.5 py-1.5 text-[12px]"
+                    />
+                    <select
+                      value={newModelRoute}
+                      onChange={(e) => setNewModelRoute(e.target.value)}
+                      className="zsb-input px-2.5 py-1.5 text-[12px]"
+                    >
+                      {QUICK_DIRECTORY.map((d) => (
+                        <option key={d.to} value={d.to}>
+                          跳转：{d.label}（{d.to}）
+                        </option>
+                      ))}
+                    </select>
+                    <select
+                      value={newModelMorph}
+                      onChange={(e) => setNewModelMorph(e.target.value as CrystalMorphology)}
+                      className="zsb-input px-2.5 py-1.5 text-[12px]"
+                    >
+                      {MORPHOLOGY_OPTIONS.map((m) => (
+                        <option key={m.value} value={m.value}>
+                          几何形态：{m.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {PALETTE_OPTIONS.map((p) => (
+                        <button
+                          key={p.value}
+                          type="button"
+                          onClick={() => setNewModelPalette(p.value)}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[11px] border transition ${
+                            newModelPalette === p.value
+                              ? "border-[var(--zsb-accent)] bg-[var(--zsb-accent-soft)] text-[var(--zsb-ink)] font-semibold"
+                              : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
+                          }`}
+                        >
+                          <span className="w-2 h-2 rounded-full" style={{ backgroundColor: p.dot }} />
+                          {p.label}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleCreateCustomModel}
+                      disabled={!newModelTitle.trim()}
+                      className="zsb-btn-ink px-3 py-1.5 text-[12px] inline-flex items-center gap-1 disabled:opacity-50"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      添加到宇宙
+                    </button>
+                  </div>
+                </section>
+
+                {/* 自定义模型列表 */}
+                {universeConfig.customNodes.length > 0 && (
+                  <section className="space-y-2">
+                    <div className="text-[11.5px] font-mono-index text-[var(--zsb-text-muted)]">
+                      已添加的自定义模型（{universeConfig.customNodes.length}）
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {universeConfig.customNodes.map((c) => (
+                        <div
+                          key={c.id}
+                          className="flex items-center justify-between gap-2 px-3 py-2 rounded-[2px] border border-[var(--zsb-border)] bg-[var(--zsb-paper)]/80"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-[12.5px] font-semibold text-[var(--zsb-ink)] truncate">
+                              {c.title}
+                            </div>
+                            <div className="text-[10.5px] font-mono-index text-[var(--zsb-text-muted)] truncate">
+                              {c.route} · {c.morphology}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeCustomNode(c.id)}
+                            className="p-1.5 rounded-[3px] text-[var(--zsb-coral)] hover:bg-[var(--zsb-coral-soft)] transition"
+                            title="移除该自定义模型"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* 内置 16 座标本显隐开关 */}
+                <section className="space-y-2">
+                  <div className="text-[11.5px] font-mono-index text-[var(--zsb-text-muted)]">
+                    内置 3D 标本显隐控制（点击即可去除或恢复）
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    {BUILTIN_WORKBENCH_NODES.map((n) => {
+                      const isCore = n.id === "core";
+                      const isHidden = !isCore && universeConfig.hiddenNodeIds.includes(n.id);
+                      return (
+                        <button
+                          key={n.id}
+                          type="button"
+                          disabled={isCore}
+                          onClick={() => toggleNodeVisibility(n.id)}
+                          className={`flex items-center justify-between gap-2 px-2.5 py-2 rounded-[2px] border text-left transition ${
+                            isCore
+                              ? "border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/50 opacity-75 cursor-not-allowed"
+                              : isHidden
+                              ? "border-dashed border-[var(--zsb-border)] bg-transparent text-[var(--zsb-text-muted)] hover:border-[var(--zsb-accent)]"
+                              : "border-[var(--zsb-border)] bg-[var(--zsb-paper)]/85 text-[var(--zsb-ink)] hover:border-[var(--zsb-coral)]"
+                          }`}
+                        >
+                          <div className="min-w-0">
+                            <div className="text-[12px] font-semibold truncate">{n.shortTitle}</div>
+                            <div className="text-[10px] font-mono-index text-[var(--zsb-text-muted)] truncate">
+                              {isCore ? "核心锁定" : isHidden ? "已移除" : n.code}
+                            </div>
+                          </div>
+                          {!isCore &&
+                            (isHidden ? (
+                              <EyeOff className="w-3.5 h-3.5 shrink-0 text-[var(--zsb-text-muted)]" />
+                            ) : (
+                              <Eye className="w-3.5 h-3.5 shrink-0 text-[var(--zsb-accent)]" />
+                            ))}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* 底部单行超薄透明状态遥测条（今日闭环一键直达 + 列表快跳 + 3D 控制） */}
       <div
         className="pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1rem)]"
@@ -538,6 +804,16 @@ export function DashboardPage() {
           >
             <LayoutGrid className="w-3.5 h-3.5" />
             <span>列表</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setModelManagerOpen(true)}
+            className="px-2 py-1.5 rounded-[2px] text-[var(--zsb-ink)] hover:bg-black/[0.045] dark:hover:bg-white/[0.07] inline-flex items-center gap-1 shrink-0"
+            title="随时增加或去除首页 3D 模型"
+          >
+            <Boxes className="w-3.5 h-3.5" />
+            <span>3D模型</span>
           </button>
 
           <div className="hidden sm:flex items-center gap-0.5 pl-1 border-l border-[var(--zsb-border)]">

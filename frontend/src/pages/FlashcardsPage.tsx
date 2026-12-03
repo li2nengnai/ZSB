@@ -25,6 +25,7 @@ import {
 } from "@/components/ProvenanceBadge";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import type { CrystalPalette } from "@/lib/crystalThree";
+import { detectHorizontalSwipe } from "@/lib/touchSwipe";
 import { useSpatialStore } from "@/stores/spatial";
 
 const AMETHYST_PALETTE: CrystalPalette = {
@@ -81,7 +82,7 @@ export function FlashcardsPage() {
   const [editHint, setEditHint] = useState("");
   const [pulseTick, setPulseTick] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
-  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number; ts: number } | null>(null);
 
   const [newFront, setNewFront] = useState("");
   const [newBack, setNewBack] = useState("");
@@ -174,20 +175,26 @@ export function FlashcardsPage() {
 
   const handleCardTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     const t = e.touches[0];
-    if (t) touchStartRef.current = { x: t.clientX, y: t.clientY };
+    if (t) touchStartRef.current = { x: t.clientX, y: t.clientY, ts: Date.now() };
   };
 
   const handleCardTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
     if (!touchStartRef.current || !currentCard || reviewMutation.isPending) return;
     const t = e.changedTouches[0];
-    if (!t) return;
-    const dx = t.clientX - touchStartRef.current.x;
-    const dy = t.clientY - touchStartRef.current.y;
+    const start = touchStartRef.current;
     touchStartRef.current = null;
-    if (Math.abs(dx) < 56 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    if (!t) return;
+    const dir = detectHorizontalSwipe({
+      startX: start.x,
+      startY: start.y,
+      endX: t.clientX,
+      endY: t.clientY,
+      elapsedMs: Date.now() - start.ts,
+    });
+    if (dir === "none") return;
     if (!revealed) {
       flipCard();
-    } else if (dx < 0) {
+    } else if (dir === "left") {
       reviewMutation.mutate({ cardId: currentCard.id, rating: 1 });
     } else {
       reviewMutation.mutate({ cardId: currentCard.id, rating: 3 });

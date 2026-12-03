@@ -1030,7 +1030,11 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
             }}
             rows={5}
             placeholder={
-              "随手粘贴任意文字、题干、网课笔记、微信聊天记录或直接 Ctrl+V 粘贴截图：\n1) 自动识别图片截图并走 BuddyPool OCR 还原公式\n2) 自动按话题分科（政治/英语/高数/信息导论）并过滤水话\n3) 自动拆出选择题/判断题、FSRS 背卡与考点笔记"
+              !isIosRuntime ? (
+                "随手粘贴任意文字、题干、网课笔记、微信聊天记录或直接 Ctrl+V 粘贴截图：\n1) 自动识别图片截图并走 BuddyPool OCR 还原公式\n2) 自动按话题分科（政治/英语/高数/信息导论）并过滤水话\n3) 自动拆出选择题/判断题、FSRS 背卡与考点笔记"
+              ) : (
+                "随手粘贴任意文字、题干、网课笔记或微信聊天记录：\n1) 自动按话题分科（政治/英语/高数/信息导论）并过滤水话\n2) 自动拆出选择题/判断题、FSRS 背卡与考点笔记"
+              )
             }
             className="zsb-input w-full p-3 text-[12.5px] leading-relaxed resize-y"
           />
@@ -1102,15 +1106,17 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => cameraInputRef.current?.click()}
-                  className="zsb-btn-soft px-3 py-2 text-[12px] inline-flex items-center gap-1.5"
-                  title="拍照或从相册多选图片批量识别入库"
-                >
-                  <ImageIcon className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
-                  <span>拍照 / 选图</span>
-                </button>
+                {isIosRuntime && (
+                  <button
+                    type="button"
+                    onClick={() => cameraInputRef.current?.click()}
+                    className="zsb-btn-soft px-3 py-2 text-[12px] inline-flex items-center gap-1.5"
+                    title="拍照或从相册多选图片批量识别入库"
+                  >
+                    <ImageIcon className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                    <span>拍照 / 选图</span>
+                  </button>
+                )}
                 {isIosRuntime && (
                   <button
                     type="button"

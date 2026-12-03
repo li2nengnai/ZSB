@@ -69,7 +69,7 @@ export function UpdateCheckerPanel() {
 
   const iosRuntime = useMemo(() => isIosTauriRuntime(), []);
   const runtimePlatform = useMemo(() => detectRuntimePlatform(), []);
-  const [activeTab, setActiveTab] = useState<PlatformTab>(() => (iosRuntime ? "ios" : "windows"));
+  const activeTab: PlatformTab = iosRuntime ? "ios" : "windows";
   const [offlineActive, setOfflineActive] = useState(() => isStandaloneOfflineMode());
   const [autoFallback, setAutoFallback] = useState(() => isAutoOfflineFallbackActive());
   const [retryingBackend, setRetryingBackend] = useState(false);
@@ -231,10 +231,9 @@ export function UpdateCheckerPanel() {
 
   const runtimeLabel = getRuntimeModeLabel();
   const engineMode = getRuntimeEngineMode();
-  const isCurrentTabThisDevice = (activeTab === "ios" && iosRuntime) || (activeTab === "windows" && !iosRuntime);
-  const canOtaUpgrade = Boolean(isCurrentTabThisDevice && otaStatus?.supported && result?.otaCompatible && result?.otaBundleUrl);
+  const canOtaUpgrade = Boolean(otaStatus?.supported && result?.otaCompatible && result?.otaBundleUrl);
   const otaNeedsNativeUpgrade = Boolean(
-    isCurrentTabThisDevice && otaStatus?.supported && result?.otaBundleUrl && !result?.otaCompatible && result?.otaMinNativeVersion
+    otaStatus?.supported && result?.otaBundleUrl && !result?.otaCompatible && result?.otaMinNativeVersion
   );
   const otaPhaseLabel = otaProgress
     ? otaProgress.phase === "download"
@@ -271,7 +270,9 @@ export function UpdateCheckerPanel() {
             </span>
           </div>
           <p className="text-[12px] text-[var(--zsb-text-secondary)]">
-            电脑端（Windows）与手机端（iOS）更新通道独立管理，互不混排。
+            {iosRuntime
+              ? "当前为 iOS 手机端，仅展示手机端免重签热更新、SideStore 源与本机离线状态。"
+              : "当前为 Windows 电脑端，仅展示电脑端免重装热更新与本地后端运行状态。"}
           </p>
         </div>
 
@@ -298,59 +299,12 @@ export function UpdateCheckerPanel() {
         </div>
       </div>
 
-      {/* 电脑端 / 手机端独立分栏切换 */}
-      <div
-        role="tablist"
-        aria-label="客户端更新通道"
-        className="grid grid-cols-2 gap-2 p-1 rounded-[4px] bg-[var(--zsb-surface-soft)] border border-[var(--zsb-border)]"
-      >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "windows"}
-          onClick={() => setActiveTab("windows")}
-          className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-[3px] text-[12.5px] font-medium transition-colors ${
-            activeTab === "windows"
-              ? "bg-[var(--zsb-paper)] text-[var(--zsb-ink)] border border-[var(--zsb-border)] shadow-xs"
-              : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
-          }`}
-        >
-          <Monitor className="w-3.5 h-3.5" />
-          <span>电脑端（Windows）</span>
-          {!iosRuntime && (
-            <span className="px-1.5 py-0.2 rounded-[3px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] text-[10px] font-mono-index">
-              当前设备
-            </span>
-          )}
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "ios"}
-          onClick={() => setActiveTab("ios")}
-          className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-[3px] text-[12.5px] font-medium transition-colors ${
-            activeTab === "ios"
-              ? "bg-[var(--zsb-paper)] text-[var(--zsb-ink)] border border-[var(--zsb-border)] shadow-xs"
-              : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
-          }`}
-        >
-          <Smartphone className="w-3.5 h-3.5" />
-          <span>手机端（iOS）</span>
-          {iosRuntime && (
-            <span className="px-1.5 py-0.2 rounded-[3px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] text-[10px] font-mono-index">
-              当前设备
-            </span>
-          )}
-        </button>
-      </div>
-
-      {/* 当前选中平台的通道说明与版本状态 */}
+      {/* 当前设备专属通道说明与版本状态（严格单端隔离，不展示另一端内容） */}
       <div className="rounded-[2px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/45 p-3.5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--zsb-ink)]">
-              {activeTab === "windows" ? (
+              {!iosRuntime ? (
                 <>
                   <Monitor className="w-4 h-4 text-[var(--zsb-accent)]" />
                   Windows 桌面端更新通道
@@ -362,13 +316,13 @@ export function UpdateCheckerPanel() {
                 </>
               )}
             </span>
-            {activeTab === "ios" && (
+            {iosRuntime && (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] bg-[var(--zsb-surface-soft)] text-[var(--zsb-text-secondary)] border border-[var(--zsb-border)] text-[11px]">
                 <Sparkles className="w-3 h-3 text-[var(--zsb-accent)]" />
-                支持免重签 Web 热更新 + IPA 完整包
+                支持免重签 Web 热更新 + SideStore 永久源
               </span>
             )}
-            {activeTab === "windows" && !iosRuntime && (
+            {!iosRuntime && (
               <span
                 className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] text-[11px] font-medium border ${
                   offlineActive
@@ -385,14 +339,6 @@ export function UpdateCheckerPanel() {
               </span>
             )}
           </div>
-
-          {!isCurrentTabThisDevice && (
-            <span className="text-[11px] text-[var(--zsb-text-muted)]">
-              {activeTab === "ios"
-                ? "当前在电脑端查看，仅提供手机安装包下载与校验"
-                : "当前在手机端查看，仅提供电脑安装包下载与校验"}
-            </span>
-          )}
         </div>
 
         <p className="text-[12px] text-[var(--zsb-text-secondary)] leading-relaxed">
@@ -443,17 +389,14 @@ export function UpdateCheckerPanel() {
                     <div className="flex items-center gap-2 text-[var(--zsb-sage)] font-medium">
                       <CheckCircle2 className="w-4 h-4 shrink-0" />
                       <span>
-                        {isCurrentTabThisDevice
-                          ? `当前${activeTab === "windows" ? "电脑端" : "手机端"}已是最新版本（${result.latestTag || APP_TAG}）`
-                          : `云端最新版本：${result.latestTag || APP_TAG}`}
+                        {`当前${iosRuntime ? "手机端" : "电脑端"}已是最新版本（${result.latestTag || APP_TAG}）`}
                       </span>
                     </div>
                   ) : (
                     <div className="flex items-center gap-2 text-[var(--zsb-accent)] font-semibold">
                       <ArrowUpCircle className="w-4 h-4 shrink-0" />
                       <span>
-                        {activeTab === "windows" ? "电脑端发现新版本" : "手机端发现新版本"} {result.latestTag}
-                        {isCurrentTabThisDevice ? `（当前 ${APP_TAG}）` : ""}
+                        {iosRuntime ? "手机端发现新版本" : "电脑端发现新版本"} {result.latestTag}（当前 {APP_TAG}）
                       </span>
                     </div>
                   )}
@@ -496,16 +439,16 @@ export function UpdateCheckerPanel() {
                 )}
 
                 {/* 当前端专属：底座升级提示 & 热更新进度 */}
-                {isCurrentTabThisDevice && result.status === "update_available" && otaNeedsNativeUpgrade && (
+                {result.status === "update_available" && otaNeedsNativeUpgrade && (
                   <div className="rounded-[4px] bg-[var(--zsb-coral-soft)] border border-[var(--zsb-coral)]/35 px-3 py-2 text-[12px] text-[var(--zsb-coral)] flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>
-                      本次更新包含底层原生升级（要求底座 v{result.otaMinNativeVersion}+，当前底座 v{otaStatus?.native_version}），请下载并重装一次最新 {activeTab === "windows" ? ".exe" : ".ipa"} 安装包。
+                      本次更新包含底层原生升级（要求底座 v{result.otaMinNativeVersion}+，当前底座 v{otaStatus?.native_version}），请下载并重装一次最新 {iosRuntime ? ".ipa" : ".exe"} 安装包。
                     </span>
                   </div>
                 )}
 
-                {isCurrentTabThisDevice && otaInstalling && otaProgress && (
+                {otaInstalling && otaProgress && (
                   <div className="rounded-[1px] bg-transparent border border-[var(--zsb-accent)]/45 p-3 space-y-2">
                     <div className="flex items-center justify-between text-[12px]">
                       <span className="font-medium text-[var(--zsb-ink)]">{otaPhaseLabel}</span>
@@ -522,7 +465,7 @@ export function UpdateCheckerPanel() {
                   </div>
                 )}
 
-                {isCurrentTabThisDevice && otaError && (
+                {otaError && (
                   <div className="rounded-[4px] bg-[var(--zsb-coral-soft)] border border-[var(--zsb-coral)]/35 px-3 py-2 text-[12px] text-[var(--zsb-coral)] flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     <span>热更新失败：{otaError}</span>
@@ -531,7 +474,7 @@ export function UpdateCheckerPanel() {
 
                 {/* 当前平台专属操作按钮（绝不混入另一端按钮） */}
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                  {isCurrentTabThisDevice && result.status === "update_available" && canOtaUpgrade && (
+                  {result.status === "update_available" && canOtaUpgrade && (
                     <button
                       type="button"
                       onClick={() => void handleInstallOta()}
@@ -541,7 +484,7 @@ export function UpdateCheckerPanel() {
                       <Sparkles className="w-3.5 h-3.5" />
                       {otaInstalling
                         ? "正在热更新..."
-                        : `一键热更新升级（${activeTab === "windows" ? "免重装" : "免重签"}${result.otaSizeBytes ? ` · ${formatBytes(result.otaSizeBytes)}` : ""}）`}
+                        : `一键热更新升级（${iosRuntime ? "免重签" : "免重装"}${result.otaSizeBytes ? ` · ${formatBytes(result.otaSizeBytes)}` : ""}）`}
                     </button>
                   )}
 
@@ -641,7 +584,7 @@ export function UpdateCheckerPanel() {
       </div>
 
       {/* 本机专属运行环境与离线库管理（严格只在当前设备对应分栏下显示） */}
-      {isCurrentTabThisDevice && offlineActive && dbSummary && (
+      {offlineActive && dbSummary && (
         <div className="pt-2 border-t border-[var(--zsb-border)] space-y-2.5">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div className="rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border)] px-3 py-2">
@@ -707,7 +650,7 @@ export function UpdateCheckerPanel() {
                 </div>
               )}
 
-              {isCurrentTabThisDevice && otaStatus?.active_version && (
+              {otaStatus?.active_version && (
                 !confirmRollback ? (
                   <button
                     type="button"

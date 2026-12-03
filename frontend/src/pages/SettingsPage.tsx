@@ -55,7 +55,7 @@ const SETTINGS_PALETTE: CrystalPalette = {
 };
 
 const TABS: Array<{ id: SettingsTab; label: string; desc: string; icon: typeof ArrowUpCircle }> = [
-  { id: "update", label: "双端更新", desc: "Windows · iOS 分栏与热更", icon: ArrowUpCircle },
+  { id: "update", label: "版本更新", desc: "本机热更与运行环境", icon: ArrowUpCircle },
   { id: "ai_pool", label: "AI 号池", desc: "BuddyPool · 多节点容灾 · 跨端共享", icon: Sparkles },
   { id: "sync", label: "局域网同步", desc: "电脑 ↔ 手机题库进度互通", icon: Wifi },
   { id: "backup", label: "数据备份", desc: "导出 .zsb.json 完整包", icon: Download },
