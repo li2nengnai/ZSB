@@ -167,9 +167,6 @@ def validate_workflow(errors: list[str]) -> None:
         (r"(?m)^\s{2}contents:\s+write\s*$", "contents: write permission"),
         (r"(?m)^jobs:\s*$", "top-level jobs: block"),
         (r"(?m)^\s{2}workflow_dispatch:\s*$", "workflow_dispatch trigger"),
-        (r"(?m)^\s{2}push:\s*$", "push trigger"),
-        (r"(?m)^\s{4}tags:\s*$", "tag filter"),
-        (r'(?m)^\s{6}-\s+"v\*"\s*$', "v* tag filter"),
         (r"(?m)^\s{2}build-windows-desktop:\s*$", "build-windows-desktop job"),
         (r"(?m)^\s{4}runs-on:\s+windows-latest\s*$", "windows-latest runner"),
     ]

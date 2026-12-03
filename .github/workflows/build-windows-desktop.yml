@@ -1,10 +1,8 @@
 name: Build Windows Desktop Installer
 
 on:
+  # 测试阶段改为仅手动触发，日常迭代走 Web OTA 热更新；正式发版时在 Actions 手动触发或恢复 tags 触发。
   workflow_dispatch:
-  push:
-    tags:
-      - "v*"
 
 permissions:
   contents: write
