@@ -82,10 +82,16 @@ def main(argv: list[str] | None = None) -> int:
     os.replace(tmp_state, state_file)
     print(f"[PUSHED] Local Windows OTA -> v{version} ({target})")
 
+    launcher = ROOT / "scripts" / "launch_zsb_desktop.pyw"
+    pythonw = ROOT / "backend" / ".venv" / "Scripts" / "pythonw.exe"
     exe = Path(os.environ.get("LOCALAPPDATA", "")) / "ZSB Studio" / "zsb-studio.exe"
     if not args.no_restart and exe.is_file():
-        subprocess.Popen([str(exe)], close_fds=True)
-        print(f"[LAUNCHED] {exe}")
+        if launcher.is_file() and pythonw.is_file():
+            subprocess.Popen([str(pythonw), str(launcher)], close_fds=True)
+            print(f"[LAUNCHED] {exe} (with local backend)")
+        else:
+            subprocess.Popen([str(exe)], close_fds=True)
+            print(f"[LAUNCHED] {exe}")
     return 0
 
 
