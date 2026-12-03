@@ -232,9 +232,9 @@ export function UpdateCheckerPanel() {
   const runtimeLabel = getRuntimeModeLabel();
   const engineMode = getRuntimeEngineMode();
   const isCurrentTabThisDevice = (activeTab === "ios" && iosRuntime) || (activeTab === "windows" && !iosRuntime);
-  const canOtaUpgrade = Boolean(iosRuntime && otaStatus?.supported && result?.otaCompatible && result?.otaBundleUrl);
+  const canOtaUpgrade = Boolean(isCurrentTabThisDevice && otaStatus?.supported && result?.otaCompatible && result?.otaBundleUrl);
   const otaNeedsNativeUpgrade = Boolean(
-    iosRuntime && otaStatus?.supported && result?.otaBundleUrl && !result?.otaCompatible && result?.otaMinNativeVersion
+    isCurrentTabThisDevice && otaStatus?.supported && result?.otaBundleUrl && !result?.otaCompatible && result?.otaMinNativeVersion
   );
   const otaPhaseLabel = otaProgress
     ? otaProgress.phase === "download"
@@ -265,7 +265,7 @@ export function UpdateCheckerPanel() {
             </h3>
             <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[4px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-mono-index text-[11px] font-semibold">
               {iosRuntime ? <Smartphone className="w-3.5 h-3.5" /> : <Monitor className="w-3.5 h-3.5" />}
-              {iosRuntime && otaStatus?.active_version
+              {otaStatus?.active_version
                 ? `本机热更 v${APP_VERSION} · 底座 v${otaStatus.native_version}`
                 : `本机 ${iosRuntime ? "iOS" : "电脑端"} ${APP_TAG}`}
             </span>
@@ -495,17 +495,17 @@ export function UpdateCheckerPanel() {
                   </div>
                 )}
 
-                {/* iOS 专属：底座升级提示 & 热更新进度 */}
-                {activeTab === "ios" && result.status === "update_available" && otaNeedsNativeUpgrade && (
+                {/* 当前端专属：底座升级提示 & 热更新进度 */}
+                {isCurrentTabThisDevice && result.status === "update_available" && otaNeedsNativeUpgrade && (
                   <div className="rounded-[4px] bg-[var(--zsb-coral-soft)] border border-[var(--zsb-coral)]/35 px-3 py-2 text-[12px] text-[var(--zsb-coral)] flex items-start gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                     <span>
-                      本次更新包含 iOS 底层原生升级（要求底座 v{result.otaMinNativeVersion}+，当前底座 v{otaStatus?.native_version}），请下载并重装一次最新 .ipa 安装包。
+                      本次更新包含底层原生升级（要求底座 v{result.otaMinNativeVersion}+，当前底座 v{otaStatus?.native_version}），请下载并重装一次最新 {activeTab === "windows" ? ".exe" : ".ipa"} 安装包。
                     </span>
                   </div>
                 )}
 
-                {activeTab === "ios" && otaInstalling && otaProgress && (
+                {isCurrentTabThisDevice && otaInstalling && otaProgress && (
                   <div className="rounded-[1px] bg-transparent border border-[var(--zsb-accent)]/45 p-3 space-y-2">
                     <div className="flex items-center justify-between text-[12px]">
                       <span className="font-medium text-[var(--zsb-ink)]">{otaPhaseLabel}</span>
@@ -522,7 +522,7 @@ export function UpdateCheckerPanel() {
                   </div>
                 )}
 
-                {activeTab === "ios" && otaError && (
+                {isCurrentTabThisDevice && otaError && (
                   <div className="rounded-[4px] bg-[var(--zsb-coral-soft)] border border-[var(--zsb-coral)]/35 px-3 py-2 text-[12px] text-[var(--zsb-coral)] flex items-center gap-2">
                     <AlertTriangle className="w-4 h-4 shrink-0" />
                     <span>热更新失败：{otaError}</span>
@@ -531,7 +531,7 @@ export function UpdateCheckerPanel() {
 
                 {/* 当前平台专属操作按钮（绝不混入另一端按钮） */}
                 <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                  {activeTab === "ios" && result.status === "update_available" && canOtaUpgrade && (
+                  {isCurrentTabThisDevice && result.status === "update_available" && canOtaUpgrade && (
                     <button
                       type="button"
                       onClick={() => void handleInstallOta()}
@@ -541,7 +541,7 @@ export function UpdateCheckerPanel() {
                       <Sparkles className="w-3.5 h-3.5" />
                       {otaInstalling
                         ? "正在热更新..."
-                        : `一键热更新升级（免重签${result.otaSizeBytes ? ` · ${formatBytes(result.otaSizeBytes)}` : ""}）`}
+                        : `一键热更新升级（${activeTab === "windows" ? "免重装" : "免重签"}${result.otaSizeBytes ? ` · ${formatBytes(result.otaSizeBytes)}` : ""}）`}
                     </button>
                   )}
 
@@ -552,7 +552,7 @@ export function UpdateCheckerPanel() {
                         target={iosRuntime ? undefined : "_blank"}
                         rel="noreferrer"
                         className={`${
-                          result.status === "update_available" && !(activeTab === "ios" && canOtaUpgrade)
+                          result.status === "update_available" && !canOtaUpgrade
                             ? "zsb-btn-ink"
                             : "zsb-btn-soft"
                         } px-3.5 py-2 text-[12.5px] inline-flex items-center gap-1.5`}
@@ -707,7 +707,7 @@ export function UpdateCheckerPanel() {
                 </div>
               )}
 
-              {activeTab === "ios" && otaStatus?.active_version && (
+              {isCurrentTabThisDevice && otaStatus?.active_version && (
                 !confirmRollback ? (
                   <button
                     type="button"
