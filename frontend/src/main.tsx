@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import { bootstrapOtaRuntime } from "./lib/otaUpdater";
+import { hydrateOfflineStorage } from "./lib/offlineEngine/idbBridge";
 import { initBakedPaperTextures } from "./lib/paperTexture";
 import "./index.css";
 
@@ -18,7 +19,8 @@ const queryClient = new QueryClient({
   },
 });
 
-function mountApp(): Promise<void> {
+async function mountApp(): Promise<void> {
+  await hydrateOfflineStorage();
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <QueryClientProvider client={queryClient}>

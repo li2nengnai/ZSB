@@ -12,6 +12,7 @@ import type {
 import { APP_VERSION } from "../appVersion";
 import { DAY_MS, newFsrsState, previewFsrsIntervals, scheduleFsrs5 } from "./fsrs5";
 import { gradeQuestion, scoringPoints } from "./grading";
+import { flushOfflineStorage } from "./idbBridge";
 import {
   provenance, getOfflineStorageStats, loadOfflineDb, resetOfflineDb, saveOfflineDb,
   type AdmissionTarget, type Attempt, type DailyPlan, type KnowledgeNode, type OfflineDatabase,
@@ -669,10 +670,14 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
     },
     async confirmImport(body): Promise<ImportConfirmResponse> {
       const input = imports.get(body.import_batch_id) ?? fail(404, "ERR_IMPORT_BATCH", "导入预览已失效，请重新选择文件");
-      return write((db, now) => {
+      const result = write((db, now) => {
         const { inserted, skipped, inserted_ids } = applyPackage(db, input, now);
         return body.include_inserted_ids ? { inserted, skipped, inserted_ids } : { inserted, skipped };
       });
+      if (!options.storage) {
+        await flushOfflineStorage();
+      }
+      return result;
     },
     getExportPackageUrl(params) { return "data:application/json;charset=utf-8," + encodeURIComponent(exportJson(params)); },
     exportOfflinePackageData: exportData,

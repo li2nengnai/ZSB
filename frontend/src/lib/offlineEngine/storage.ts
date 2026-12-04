@@ -8,6 +8,7 @@ import type {
 import bundledSeed from "../../data/offlineSeedBundle.json";
 import { repairMojibakeFilename } from "../wechatImport/filenameRepair";
 import { newFsrsState } from "./fsrs5";
+import { idbBackedStorage } from "./idbBridge";
 
 export const OFFLINE_DB_KEY = "zsb.standalone.db.v1";
 const IMPORT_REPORTS_KEY = "zsb_import_reports_v1";
@@ -125,7 +126,7 @@ export function provenance(row: { uid: string } & Partial<Provenance>): Provenan
 const lineAliases = { control: "provincial_control", filing: "filing_min", admission: "admission_min" } as const;
 
 function activeStorage(storage?: StorageLike): StorageLike {
-  return storage ?? (typeof window === "undefined" ? memoryStorage : window.localStorage);
+  return storage ?? (typeof window === "undefined" ? memoryStorage : idbBackedStorage);
 }
 
 function seedSignature(seed: OfflineSeedBundle): string {
