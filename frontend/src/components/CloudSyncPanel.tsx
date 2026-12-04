@@ -44,7 +44,16 @@ import {
   diagnoseCloudSyncError,
   type CloudSyncPreset,
 } from "@/lib/cloudSyncPresets";
-import { exportOfflinePackageJson } from "@/lib/offlineEngine";
+import {
+  extractProgressCounts,
+  formatProgressPullSummary,
+  formatProgressPushSummary,
+} from "@/lib/cloudProgressSummary";
+import {
+  applyOfflineProgressPayload,
+  exportOfflinePackageJson,
+  exportOfflineProgressPayload,
+} from "@/lib/offlineEngine";
 import { useSpatialStore } from "@/stores/spatial";
 
 function defaultDeviceLabel(): string {
@@ -248,6 +257,7 @@ export function CloudSyncPanel() {
 
   const exportCurrentPayload = async (): Promise<{
     payload: Record<string, unknown>;
+    progress: Record<string, unknown> | null;
     sourceLabel: string;
   }> => {
     await ensureFreshDesktopConnection();
@@ -263,8 +273,10 @@ export function CloudSyncPanel() {
 
     if (isStandaloneOfflineMode()) {
       const jsonText = exportOfflinePackageJson(params);
+      const progress = exportOfflineProgressPayload() as unknown as Record<string, unknown>;
       return {
         payload: JSON.parse(jsonText) as Record<string, unknown>,
+        progress,
         sourceLabel: "离线库",
       };
     }
@@ -274,8 +286,15 @@ export function CloudSyncPanel() {
     if (!resp.ok) {
       throw new Error(`导出本机数据包失败（HTTP ${resp.status}）`);
     }
+    let progress: Record<string, unknown> | null = null;
+    try {
+      progress = await api.getLocalProgress();
+    } catch {
+      progress = null;
+    }
     return {
       payload: (await resp.json()) as Record<string, unknown>,
+      progress,
       sourceLabel: "桌面本地库",
     };
   };
@@ -285,12 +304,16 @@ export function CloudSyncPanel() {
     setErrorDiagnosis(null);
     setStatusNotice(null);
     try {
-      const { payload, sourceLabel } = await exportCurrentPayload();
-      const envelope = wrapCloudSnapshot(payload, {
-        deviceName: config.deviceName.trim() || defaultDeviceLabel(),
-        platform: detectRuntimePlatform(),
-        appVersion: APP_VERSION,
-      });
+      const { payload, progress, sourceLabel } = await exportCurrentPayload();
+      const envelope = wrapCloudSnapshot(
+        payload,
+        {
+          deviceName: config.deviceName.trim() || defaultDeviceLabel(),
+          platform: detectRuntimePlatform(),
+          appVersion: APP_VERSION,
+        },
+        progress
+      );
       const res = await pushCloudSnapshot(config, envelope);
       const updated: CloudSyncConfig = {
         ...config,
@@ -299,10 +322,11 @@ export function CloudSyncPanel() {
       };
       persistConfig(updated);
       triggerPulse("export");
+      const progressText = formatProgressPushSummary(extractProgressCounts(progress));
       setStatusNotice({
         tone: "ok",
         title: `本机快照已上传云端（${sourceLabel}）`,
-        detail: `共打包 ${res.counts.notes} 篇笔记 / ${res.counts.flashcards} 张闪卡 / ${res.counts.questions} 道题（${formatBytes(res.sizeBytes)}）。`,
+        detail: `共打包 ${res.counts.notes} 篇笔记 / ${res.counts.flashcards} 张闪卡 / ${res.counts.questions} 道题（${formatBytes(res.sizeBytes)}）${progressText ? ` · ${progressText}` : ""}。`,
       });
     } catch (err) {
       const raw = err instanceof Error ? err.message : String(err);
@@ -333,6 +357,14 @@ export function CloudSyncPanel() {
         true
       );
 
+      let progressSummary = "";
+      if (pulled.progress && typeof pulled.progress === "object") {
+        const progRes = isStandaloneOfflineMode()
+          ? await applyOfflineProgressPayload(pulled.progress)
+          : await api.applyLocalProgress(pulled.progress);
+        progressSummary = formatProgressPullSummary(progRes.applied, progRes.skipped);
+      }
+
       const nowIso = new Date().toISOString();
       persistConfig({
         ...config,
@@ -349,6 +381,9 @@ export function CloudSyncPanel() {
         qc.invalidateQueries({ queryKey: ["flashcards"] }),
         qc.invalidateQueries({ queryKey: ["notes"] }),
         qc.invalidateQueries({ queryKey: ["wrong-book"] }),
+        qc.invalidateQueries({ queryKey: ["daily-plans"] }),
+        qc.invalidateQueries({ queryKey: ["focus-sessions"] }),
+        qc.invalidateQueries({ queryKey: ["admission-targets"] }),
       ]);
       triggerPulse("import");
 
@@ -361,7 +396,7 @@ export function CloudSyncPanel() {
       setStatusNotice({
         tone: "ok",
         title: "云端快照拉取并合并完成",
-        detail: `${sourceInfo} · 新增 ${insertedTotal} 条，去重跳过 ${skippedTotal} 条。`,
+        detail: `${sourceInfo} · 题库新增 ${insertedTotal} 条，去重跳过 ${skippedTotal} 条${progressSummary ? ` · ${progressSummary}` : ""}。`,
       });
     } catch (err) {
       const raw = err instanceof Error ? err.message : String(err);

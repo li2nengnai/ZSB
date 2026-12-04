@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Any, Literal
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
 
 from app.schemas.common import CardType, QType, SourceOrigin
 from app.schemas.import_records import SyncedImportInboxItem, SyncedImportReport, SyncedProvenance
@@ -214,20 +214,40 @@ class SyncQuestionItem(SyncContentItem):
     tags_json: list[str] = Field(default_factory=list)
 
 
-class SyncChangesPayload(BaseModel):
+class SyncProgressPayload(BaseModel):
+    attempt_logs: list[SyncAttemptLogItem] = Field(default_factory=list)
+    wrong_book: list[SyncWrongBookItem] = Field(default_factory=list)
+    fsrs_states: list[SyncFsrsStateItem] = Field(default_factory=list)
+    fsrs_review_logs: list[SyncFsrsReviewLogItem] = Field(default_factory=list)
+    daily_study_plans: list[SyncDailyPlanItem] = Field(
+        default_factory=list,
+        validation_alias=AliasChoices("daily_study_plans", "daily_plans"),
+    )
+    focus_sessions: list[SyncFocusSessionItem] = Field(default_factory=list)
+    admission_targets: list[SyncAdmissionTargetItem] = Field(default_factory=list)
+
+
+class SyncLocalProgressPayload(SyncProgressPayload):
+    daily_study_plans: list[SyncDailyPlanItem] = Field(
+        default_factory=list,
+        validation_alias=AliasChoices("daily_plans", "daily_study_plans"),
+        serialization_alias="daily_plans",
+    )
+
+
+class SyncLocalProgressOut(BaseModel):
+    applied: int
+    skipped: int
+    breakdown: dict[str, int]
+
+
+class SyncChangesPayload(SyncProgressPayload):
     knowledge_notes: list[SyncKnowledgeNoteItem] = Field(default_factory=list)
     flashcards: list[SyncFlashcardItem] = Field(default_factory=list)
     questions: list[SyncQuestionItem] = Field(default_factory=list)
     import_reports: list[SyncedImportReport] = Field(default_factory=list)
     import_inbox: list[SyncedImportInboxItem] = Field(default_factory=list)
     provenance: list[SyncedProvenance] = Field(default_factory=list)
-    attempt_logs: list[SyncAttemptLogItem] = Field(default_factory=list)
-    wrong_book: list[SyncWrongBookItem] = Field(default_factory=list)
-    fsrs_states: list[SyncFsrsStateItem] = Field(default_factory=list)
-    fsrs_review_logs: list[SyncFsrsReviewLogItem] = Field(default_factory=list)
-    daily_study_plans: list[SyncDailyPlanItem] = Field(default_factory=list)
-    focus_sessions: list[SyncFocusSessionItem] = Field(default_factory=list)
-    admission_targets: list[SyncAdmissionTargetItem] = Field(default_factory=list)
     workspace_state: SyncWorkspaceStateItem | None = None
 
 

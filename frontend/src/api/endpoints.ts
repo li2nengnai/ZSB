@@ -570,6 +570,16 @@ const httpApi = {
       body: JSON.stringify(body),
     });
   },
+  getLocalProgress: () =>
+    apiFetch<Record<string, unknown>>(`${BASE}/sync/local-progress`),
+  applyLocalProgress: (progress: Record<string, unknown>) =>
+    apiFetch<{ applied: number; skipped: number; breakdown?: Record<string, number> }>(
+      `${BASE}/sync/local-progress`,
+      {
+        method: "POST",
+        body: JSON.stringify(progress),
+      }
+    ),
 };
 
 function getOfflineQuestionContext(questionId: number) {

@@ -24,7 +24,8 @@ from app.schemas.sync import (
     SyncAdmissionTargetItem, SyncAttemptLogItem, SyncChangesPayload, SyncDailyPlanItem,
     SyncDeviceOut, SyncEventLogOut, SyncFlashcardItem, SyncFocusSessionItem, SyncFsrsReviewLogItem,
     SyncFsrsStateItem, SyncPairClaimIn, SyncPairClaimOut, SyncPairStartOut, SyncPullOut,
-    SyncKnowledgeNoteItem, SyncPushIn, SyncPushOut, SyncQuestionItem, SyncStatusOut,
+    SyncKnowledgeNoteItem, SyncLocalProgressOut, SyncLocalProgressPayload, SyncProgressPayload,
+    SyncPushIn, SyncPushOut, SyncQuestionItem, SyncStatusOut,
     SyncWorkspaceStateItem, SyncWrongBookItem,
 )
 from app.security import AppError, is_lan_ipv4
@@ -260,7 +261,7 @@ async def _export_content(db: AsyncSession, since: datetime | None) -> dict:
     return output
 
 
-async def _export_progress(db: AsyncSession, since: datetime | None) -> SyncChangesPayload:
+async def _export_learning_progress(db: AsyncSession, since: datetime | None) -> dict:
     attempts = await _export_rows(db, SyncAttemptLogItem, select(AttemptLog, Question.uid)
         .join(Question, Question.id == AttemptLog.question_id).where(AttemptLog.user_id == USER),
         AttemptLog.created_at, since, natural_field="question_uid")
@@ -282,11 +283,22 @@ async def _export_progress(db: AsyncSession, since: datetime | None) -> SyncChan
     targets = await _export_rows(db, SyncAdmissionTargetItem,
         select(AdmissionTarget).where(AdmissionTarget.user_id == TARGET_USER),
         AdmissionTarget.updated_at, since, unique=TARGET_KEY)
+    return dict(
+        attempt_logs=attempts, wrong_book=wrong, fsrs_states=states, fsrs_review_logs=reviews,
+        daily_study_plans=plans, focus_sessions=focus, admission_targets=targets,
+    )
+
+
+async def export_local_progress(db: AsyncSession) -> SyncLocalProgressPayload:
+    return SyncLocalProgressPayload(**await _export_learning_progress(db, None))
+
+
+async def _export_changes(db: AsyncSession, since: datetime | None) -> SyncChangesPayload:
+    progress = await _export_learning_progress(db, since)
     workspace = await _export_rows(db, SyncWorkspaceStateItem,
         select(UserWorkspaceState).where(UserWorkspaceState.user_id == USER), UserWorkspaceState.updated_at, since)
     return SyncChangesPayload(
-        attempt_logs=attempts, wrong_book=wrong, fsrs_states=states, fsrs_review_logs=reviews,
-        daily_study_plans=plans, focus_sessions=focus, admission_targets=targets,
+        **progress,
         workspace_state=workspace[0] if workspace else None,
         provenance=await export_provenance(db, since), **await export_records(db, since),
         **await _export_content(db, since),
@@ -304,7 +316,7 @@ async def pull(db: AsyncSession, token: str | None, since: datetime | None, ip: 
             SyncEventLog.pushed_applied > 0, SyncEventLog.server_watermark > since,
         ).limit(1)
     )
-    payload = await _export_progress(db, None if pushed_since else since)
+    payload = await _export_changes(db, None if pushed_since else since)
     total = sum(len(items) for field, items in payload if field != "workspace_state")
     total += int(payload.workspace_state is not None)
     now = utc_now()
@@ -397,7 +409,9 @@ async def _merge_rows(db, model, items, key_fields, *, user=USER, reference=None
     return applied
 
 
-async def _apply_progress(db: AsyncSession, payload: SyncChangesPayload) -> tuple[dict[str, int], dict[str, int]]:
+async def _apply_learning_progress(
+    db: AsyncSession, payload: SyncProgressPayload,
+) -> tuple[dict[str, int], dict[str, int]]:
     domains = (
         ("attempt_logs", AttemptLog, ("client_submission_id",), ("question_uid", "question_id")),
         ("wrong_book", WrongBook, ("question_id",), ("question_uid", "question_id")),
@@ -406,24 +420,41 @@ async def _apply_progress(db: AsyncSession, payload: SyncChangesPayload) -> tupl
         ("daily_study_plans", DailyStudyPlan, ("exam_profile_id", "plan_date"), ("exam_year", "exam_profile_id")),
         ("focus_sessions", FocusSession, ("client_session_id",), ("subject_code", "subject_id")),
         ("admission_targets", AdmissionTarget, TARGET_KEY, None),
-        ("workspace_state", UserWorkspaceState, (), None),
     )
+    applied, skipped = {}, {}
+    for name, model, keys, reference in domains:
+        items = getattr(payload, name)
+        applied[name] = await _merge_rows(
+            db, model, items, keys, user=TARGET_USER if model is AdmissionTarget else USER, reference=reference,
+        )
+        skipped[name] = len(items) - applied[name]
+    return applied, skipped
+
+
+async def apply_local_progress(db: AsyncSession, payload: SyncProgressPayload) -> SyncLocalProgressOut:
+    await begin_write(db)
+    applied, skipped = await _apply_learning_progress(db, payload)
+    await commit(db)
+    applied["daily_plans"] = applied.pop("daily_study_plans")
+    return SyncLocalProgressOut(applied=sum(applied.values()), skipped=sum(skipped.values()), breakdown=applied)
+
+
+async def _apply_changes(db: AsyncSession, payload: SyncChangesPayload) -> tuple[dict[str, int], dict[str, int]]:
     applied, skipped = {}, {}
     for name, model, _ in CONTENT_DOMAINS:
         items = getattr(payload, name)
         if items:
             applied[name] = await _merge_content(db, model, items)
             skipped[name] = len(items) - applied[name]
-    for name, model, keys, reference in domains:
-        items = getattr(payload, name)
-        if name == "workspace_state":
-            items = [items] if items is not None else []
-            if items:
-                local_zone(items[0].timezone)
-        applied[name] = await _merge_rows(
-            db, model, items, keys, user=TARGET_USER if model is AdmissionTarget else USER, reference=reference,
-        )
-        skipped[name] = len(items) - applied[name]
+    progress_applied, progress_skipped = await _apply_learning_progress(db, payload)
+    applied.update(progress_applied)
+    skipped.update(progress_skipped)
+    workspace = payload.workspace_state
+    applied["workspace_state"] = skipped["workspace_state"] = 0
+    if workspace is not None:
+        local_zone(workspace.timezone)
+        applied["workspace_state"] = await _merge_rows(db, UserWorkspaceState, [workspace], ())
+        skipped["workspace_state"] = 1 - applied["workspace_state"]
     saved = await merge_records(db, payload.import_reports, payload.import_inbox)
     if payload.provenance:
         saved["provenance"] = await merge_provenance(db, payload.provenance)
@@ -489,7 +520,7 @@ async def push(db: AsyncSession, token: str | None, request: SyncPushIn, ip: str
             client_sync_id=request.client_sync_id, idempotent_replay=True, applied_counts={},
             skipped_counts={}, server_time=as_utc(event.server_watermark),
         )
-    applied, skipped = await _apply_progress(db, request.payload)
+    applied, skipped = await _apply_changes(db, request.payload)
     now = utc_now()
     db.add(SyncEventLog(
         device_id=device.device_id, client_sync_id=request.client_sync_id, direction="push",

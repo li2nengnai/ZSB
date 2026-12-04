@@ -33,16 +33,22 @@ export interface CloudSnapshotEnvelope {
     notes: number;
     flashcards: number;
     questions: number;
+    attempts?: number;
+    wrong_book?: number;
+    fsrs_states?: number;
   };
   payload: Record<string, unknown>;
+  progress?: Record<string, unknown> | null;
 }
+
+type CloudSnapshotMeta = Omit<CloudSnapshotEnvelope, "payload" | "progress">;
 
 export interface CloudRemoteInfo {
   exists: boolean;
   provider: CloudSyncProvider;
   etagOrSha: string | null;
   sizeBytes: number;
-  meta: Omit<CloudSnapshotEnvelope, "payload"> | null;
+  meta: CloudSnapshotMeta | null;
 }
 
 export interface CloudPushResult {
@@ -59,8 +65,9 @@ export interface CloudPullResult {
   provider: CloudSyncProvider;
   etagOrSha: string | null;
   sizeBytes: number;
-  meta: Omit<CloudSnapshotEnvelope, "payload"> | null;
+  meta: CloudSnapshotMeta | null;
   payload: Record<string, unknown>;
+  progress: Record<string, unknown> | null;
 }
 
 export const CLOUD_SYNC_STORAGE_KEY = "zsb.cloud_sync.config.v1";
@@ -160,6 +167,7 @@ export function decodeCloudSyncShareCode(code: string): Partial<CloudSyncConfig>
 export function wrapCloudSnapshot(
   payload: Record<string, unknown>,
   meta: { deviceName: string; platform: string; appVersion: string; pushedAt?: string },
+  progress?: Record<string, unknown> | null,
 ): CloudSnapshotEnvelope {
   const data = isRecord(payload.data) ? payload.data : undefined;
   const count = (...values: unknown[]) => values.find(Array.isArray)?.length ?? 0;
@@ -173,14 +181,20 @@ export function wrapCloudSnapshot(
       notes: count(payload.notes, payload.knowledge_notes, data?.notes, data?.knowledge_notes),
       flashcards: count(payload.flashcards, data?.flashcards),
       questions: count(payload.questions, data?.questions),
+      ...(progress === undefined ? {} : {
+        attempts: count(progress?.attempt_logs),
+        wrong_book: count(progress?.wrong_book),
+        fsrs_states: count(progress?.fsrs_states),
+      }),
     },
     payload,
+    ...(progress === undefined ? {} : { progress }),
   };
 }
 
 export function unwrapCloudSnapshot(
   rawJson: string,
-): { meta: Omit<CloudSnapshotEnvelope, "payload"> | null; payload: Record<string, unknown> } {
+): { meta: CloudSnapshotMeta | null; payload: Record<string, unknown>; progress?: Record<string, unknown> | null } {
   let value: unknown;
   try {
     value = JSON.parse(rawJson);
@@ -190,19 +204,27 @@ export function unwrapCloudSnapshot(
   if (!isRecord(value)) throw new Error("云同步快照必须为 JSON 对象");
   if (!Object.hasOwn(value, "cloud_sync_version")) return { meta: null, payload: value };
 
-  const { cloud_sync_version, device_name, platform, app_version, pushed_at, counts, payload } = value;
+  const { cloud_sync_version, device_name, platform, app_version, pushed_at, counts, payload, progress } = value;
   if (cloud_sync_version !== 1) throw new Error("云同步快照版本不受支持");
   if (typeof device_name !== "string" || typeof platform !== "string" || typeof app_version !== "string"
     || typeof pushed_at !== "string" || !isRecord(counts) || !isRecord(payload)
+    || (progress !== undefined && progress !== null && !isRecord(progress))
     || !isNonnegativeInteger(counts.notes) || !isNonnegativeInteger(counts.flashcards) || !isNonnegativeInteger(counts.questions)) {
     throw new Error("云同步快照信封格式无效");
+  }
+  const parsedCounts: CloudSnapshotEnvelope["counts"] = {
+    notes: counts.notes, flashcards: counts.flashcards, questions: counts.questions,
+  };
+  for (const key of ["attempts", "wrong_book", "fsrs_states"] as const) {
+    if (isNonnegativeInteger(counts[key])) parsedCounts[key] = counts[key];
   }
   return {
     meta: {
       cloud_sync_version, device_name, platform, app_version, pushed_at,
-      counts: { notes: counts.notes, flashcards: counts.flashcards, questions: counts.questions },
+      counts: parsedCounts,
     },
     payload,
+    ...(progress === undefined ? {} : { progress }),
   };
 }
 
@@ -336,10 +358,13 @@ export async function pullCloudSnapshot(
     raw = await response.text();
     etagOrSha = response.headers.get("etag");
   }
-  return {
+  const { progress, ...snapshot } = unwrapCloudSnapshot(raw);
+  const result: CloudPullResult = {
     ok: true, provider: config.provider, etagOrSha,
-    sizeBytes: sizeBytes ?? encoder.encode(raw).byteLength, ...unwrapCloudSnapshot(raw),
+    sizeBytes: sizeBytes ?? encoder.encode(raw).byteLength, ...snapshot, progress: progress ?? null,
   };
+  // Preserve the enumerable shape of pull results from snapshots written before progress was added.
+  return progress === undefined ? Object.defineProperty(result, "progress", { enumerable: false }) : result;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

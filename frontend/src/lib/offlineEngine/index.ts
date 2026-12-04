@@ -20,6 +20,13 @@ import {
 } from "./storage";
 
 type Api = typeof api;
+type SyncProgressRows = Pick<SyncChangesPayload,
+  "attempt_logs" | "wrong_book" | "fsrs_states" | "fsrs_review_logs" |
+  "daily_study_plans" | "focus_sessions" | "admission_targets">;
+type OfflineProgressPayload = Omit<SyncProgressRows, "daily_study_plans"> & {
+  daily_plans: SyncProgressRows["daily_study_plans"];
+};
+
 type ExtraApi = {
   exportOfflinePackageData: (options?: Partial<ExportOptions>) => ReturnType<typeof packageData>;
   exportOfflinePackageJson: (options?: Partial<ExportOptions>) => string;
@@ -27,6 +34,10 @@ type ExtraApi = {
   getOfflineDbSummary: () => ReturnType<typeof getOfflineStorageStats>;
   exportOfflineSyncPayload: (since?: string | null) => SyncChangesPayload;
   applySyncedChangesToOfflineDb: (payload: SyncChangesPayload) => SyncApplySummary;
+  exportOfflineProgressPayload: () => OfflineProgressPayload;
+  applyOfflineProgressPayload: (
+    progress: Partial<SyncChangesPayload> | Record<string, unknown>,
+  ) => Promise<{ applied: number; skipped: number }>;
 };
 
 const FULL_SUBJECTS = ["politics", "english", "math1", "it_intro"];
@@ -898,12 +909,44 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
     getOfflineDbSummary: () => getOfflineStorageStats(options),
     exportOfflineSyncPayload: (since) => exportSyncPayload(load(), since, since ? undefined : getSeed()),
     applySyncedChangesToOfflineDb: (payload) => write((db, now) => mergeSyncChanges(db, payload, now)),
+    exportOfflineProgressPayload() {
+      const { daily_study_plans, ...progress } = exportSyncProgress(load());
+      return { ...progress, daily_plans: daily_study_plans };
+    },
+    async applyOfflineProgressPayload(progress) {
+      let received = 0;
+      const rows = (value: unknown) => {
+        if (!Array.isArray(value)) return [];
+        received += value.length;
+        return value.filter(record);
+      };
+      const payload: SyncProgressRows = {
+        attempt_logs: rows(progress.attempt_logs),
+        wrong_book: rows(progress.wrong_book),
+        fsrs_states: rows(progress.fsrs_states),
+        fsrs_review_logs: rows(progress.fsrs_review_logs),
+        daily_study_plans: rows("daily_plans" in progress ? progress.daily_plans : progress.daily_study_plans),
+        focus_sessions: rows(progress.focus_sessions),
+        admission_targets: rows(progress.admission_targets),
+      };
+      const applied = write((db) => sum(Object.values(mergeSyncProgress(db, payload)), (count) => count));
+      if (!options.storage) await flushOfflineStorage();
+      return { applied, skipped: received - applied };
+    },
+    async getLocalProgress() {
+      const { daily_study_plans, ...progress } = exportSyncProgress(load());
+      return { ...progress, daily_plans: daily_study_plans } as Record<string, unknown>;
+    },
+    async applyLocalProgress(progress) {
+      return this.applyOfflineProgressPayload(progress);
+    },
   };
 }
 
 export const offlineApi = createOfflineApi();
 export const { resetOfflineDatabase, getOfflineDbSummary, applySyncedChangesToOfflineDb,
-  exportOfflineSyncPayload, exportOfflinePackageData, exportOfflinePackageJson } = offlineApi;
+  exportOfflineSyncPayload, exportOfflineProgressPayload, applyOfflineProgressPayload,
+  exportOfflinePackageData, exportOfflinePackageJson } = offlineApi;
 
 function isStamp(value: unknown): value is string {
   return typeof value === "string" && Number.isFinite(Date.parse(value));
@@ -968,19 +1011,14 @@ function syncContentRows<T extends { uid: string; subject_id: number }, R extend
   });
 }
 
-function exportSyncPayload(db: OfflineDatabase, since?: string | null, seed?: OfflineDatabase): SyncChangesPayload {
+function exportSyncProgress(
+  db: OfflineDatabase, since?: string | null, exportedCards?: Set<string>,
+): SyncProgressRows {
   const includes = (stamp?: string) => stamp !== undefined && (!since || stampOrder(stamp, since) > 0);
   const uidById = (rows: { id: number; uid: string }[]) => new Map(rows.map((row) => [row.id, row.uid]));
-  const codeById = (data?: OfflineDatabase) => new Map(data?.subjects.map((row) => [row.id, row.code]));
-  const codes = codeById(db), seedCodes = codeById(seed);
+  const codes = new Map(db.subjects.map((row) => [row.id, row.code]));
   const questions = uidById(db.questions), cards = uidById(db.flashcards);
-  const flashcards = syncContentRows(db.flashcards, seed?.flashcards ?? [], codes, seedCodes, since, syncCard);
-  const exportedCards = new Set(flashcards.map((row) => row.uid));
-  const { active_profile_id, ...workspace } = db.workspace_state;
   return {
-    knowledge_notes: syncContentRows(db.knowledge_notes, seed?.knowledge_notes ?? [], codes, seedCodes, since, syncNote),
-    flashcards,
-    questions: syncContentRows(db.questions, seed?.questions ?? [], codes, seedCodes, since, syncQuestion),
     attempt_logs: db.attempt_logs.flatMap(({ id, question_id, ...row }) => {
       const question_uid = questions.get(question_id);
       return question_uid && includes(row.created_at) ? [{ ...row, question_uid }] : [];
@@ -990,10 +1028,10 @@ function exportSyncPayload(db: OfflineDatabase, since?: string | null, seed?: Of
       return question_uid && includes(row.updated_at) ? [{ ...row, question_uid }] : [];
     }),
     fsrs_states: db.flashcards.flatMap(({ id, uid, fsrs_state, updated_at: cardStamp }) => {
-      const updated_at = db.fsrs_updated_at[id];
       if (!fsrs_state) return [];
+      const updated_at = db.fsrs_updated_at[id] ?? (exportedCards ? undefined : fsrs_state.last_review_at ?? undefined);
       if (includes(updated_at)) return [{ ...fsrs_state, card_uid: uid, updated_at }];
-      return !updated_at && cardStamp && exportedCards.has(uid)
+      return !updated_at && cardStamp && exportedCards?.has(uid)
         ? [{ ...fsrs_state, card_uid: uid, updated_at: fsrs_state.due_at }] : [];
     }),
     fsrs_review_logs: db.fsrs_review_logs.flatMap(({ id, card_id, ...row }) => {
@@ -1004,6 +1042,20 @@ function exportSyncPayload(db: OfflineDatabase, since?: string | null, seed?: Of
     focus_sessions: db.focus_sessions.flatMap(({ id, subject_id, subject_name, idempotent_replay, ...row }) =>
       includes(row.completed_at) ? [{ ...row, subject_code: codes.get(subject_id ?? 0) ?? null }] : []),
     admission_targets: db.admission_targets.flatMap(({ id, school_id, ...row }) => includes(row.updated_at) ? [row] : []),
+  };
+}
+
+function exportSyncPayload(db: OfflineDatabase, since?: string | null, seed?: OfflineDatabase): SyncChangesPayload {
+  const includes = (stamp?: string) => stamp !== undefined && (!since || stampOrder(stamp, since) > 0);
+  const codeById = (data?: OfflineDatabase) => new Map(data?.subjects.map((row) => [row.id, row.code]));
+  const codes = codeById(db), seedCodes = codeById(seed);
+  const flashcards = syncContentRows(db.flashcards, seed?.flashcards ?? [], codes, seedCodes, since, syncCard);
+  const { active_profile_id, ...workspace } = db.workspace_state;
+  return {
+    knowledge_notes: syncContentRows(db.knowledge_notes, seed?.knowledge_notes ?? [], codes, seedCodes, since, syncNote),
+    flashcards,
+    questions: syncContentRows(db.questions, seed?.questions ?? [], codes, seedCodes, since, syncQuestion),
+    ...exportSyncProgress(db, since, new Set(flashcards.map((row) => row.uid))),
     workspace_state: includes(workspace.updated_at) ? workspace : null,
     import_reports: db.import_reports.filter((row) => includes(row.updated_at)),
     import_inbox: db.import_inbox.filter((row) => includes(row.updated_at)),
@@ -1014,8 +1066,9 @@ function exportSyncPayload(db: OfflineDatabase, since?: string | null, seed?: Of
   };
 }
 
-const newer = (incoming: string, local?: string) => !local || stampOrder(incoming, local) > 0;
+const newer = (incoming: string, local?: string | null) => !local || stampOrder(incoming, local) > 0;
 const verificationStatus = (value: string): VerificationStatus => value === "verified" ? "verified" : "unverified";
+const remoteString = (value: unknown) => typeof value === "string" ? value : "";
 
 function mergeSyncContent<T extends { id: number; uid: string; subject_id: number; node_id: number | null; updated_at?: string },
   R extends { uid: string; subject_code: string; updated_at: string }>(
@@ -1063,8 +1116,7 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
           created_at: old?.created_at ?? row.updated_at };
       }),
     ...mergeImportRecords(db, payload),
-    provenance: 0, attempt_logs: 0, wrong_book: 0, fsrs_states: 0, fsrs_review_logs: 0,
-    daily_study_plans: 0, focus_sessions: 0, admission_targets: 0, workspace_state: 0,
+    provenance: 0,
   };
   for (const entry of payload.provenance ?? []) {
     const row = db[entry.kind].find((item) => item.uid === entry.uid);
@@ -1073,9 +1125,39 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
       applied_counts.provenance++;
     }
   }
+  Object.assign(applied_counts, mergeSyncProgress(db, payload), { workspace_state: 0 });
+  const workspace = payload.workspace_state;
+  if (workspace && isStamp(workspace.updated_at) && newer(workspace.updated_at, db.workspace_state.updated_at)) {
+    const timezone = remoteString(workspace.timezone) || "Asia/Shanghai";
+    try { localClock(now, timezone); }
+    catch { fail(400, "ERR_TIMEZONE", "同步工作区时区无效"); }
+    const rollover = workspace.day_rollover_hour ?? 4;
+    if (typeof rollover !== "number" || !Number.isInteger(rollover) || rollover < 0 || rollover > 12) {
+      fail(400, "ERR_DAY_ROLLOVER", "同步工作区学习日切换小时无效");
+    }
+    const { last_route, practice_cursors_json, graph_camera_state_json, study_mask_state_json, updated_at } = workspace;
+    Object.assign(db.workspace_state, { last_route: remoteString(last_route) || "/",
+      practice_cursors_json: record(practice_cursors_json) ? practice_cursors_json : {},
+      graph_camera_state_json: record(graph_camera_state_json) ? graph_camera_state_json : {},
+      study_mask_state_json: record(study_mask_state_json) ? study_mask_state_json : {},
+      timezone, day_rollover_hour: rollover, updated_at });
+    applied_counts.workspace_state++;
+  }
+  const skipped_counts = Object.fromEntries(Object.entries(applied_counts).map(([key, count]) => {
+    const items = payload[key as keyof SyncChangesPayload];
+    return [key, (Array.isArray(items) ? items.length : Number(Boolean(items))) - count];
+  }));
+  return { applied_counts, skipped_counts, total_applied: sum(Object.values(applied_counts), (count) => count),
+    total_skipped: sum(Object.values(skipped_counts), (count) => count) };
+}
+
+function mergeSyncProgress(db: OfflineDatabase, payload: SyncProgressRows) {
+  const applied_counts = {
+    attempt_logs: 0, wrong_book: 0, fsrs_states: 0, fsrs_review_logs: 0,
+    daily_study_plans: 0, focus_sessions: 0, admission_targets: 0,
+  };
   const questionByUid = new Map(db.questions.map((row) => [row.uid, row]));
   const cardByUid = new Map(db.flashcards.map((row) => [row.uid, row]));
-  const remoteString = (value: unknown) => typeof value === "string" ? value : "";
 
   for (const row of payload.attempt_logs) {
     const question = questionByUid.get(remoteString(row.question_uid));
@@ -1114,7 +1196,8 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
   for (const row of payload.fsrs_states) {
     const card = cardByUid.get(remoteString(row.card_uid));
     const state = syncedFsrsState(row);
-    if (!card || !state || !isStamp(row.updated_at) || !newer(row.updated_at, db.fsrs_updated_at[card.id])) continue;
+    if (!card || !state || !isStamp(row.updated_at)
+      || !newer(row.updated_at, db.fsrs_updated_at[card.id] ?? card.fsrs_state?.last_review_at)) continue;
     card.fsrs_state = state;
     db.fsrs_updated_at[card.id] = row.updated_at;
     applied_counts.fsrs_states++;
@@ -1179,29 +1262,7 @@ function mergeSyncChanges(db: OfflineDatabase, payload: SyncChangesPayload, now:
       school_id: db.schools.find((school) => school.name === school_name)?.id ?? null });
     applied_counts.admission_targets++;
   }
-  const workspace = payload.workspace_state;
-  if (workspace && isStamp(workspace.updated_at) && newer(workspace.updated_at, db.workspace_state.updated_at)) {
-    const timezone = remoteString(workspace.timezone) || "Asia/Shanghai";
-    try { localClock(now, timezone); }
-    catch { fail(400, "ERR_TIMEZONE", "同步工作区时区无效"); }
-    const rollover = workspace.day_rollover_hour ?? 4;
-    if (typeof rollover !== "number" || !Number.isInteger(rollover) || rollover < 0 || rollover > 12) {
-      fail(400, "ERR_DAY_ROLLOVER", "同步工作区学习日切换小时无效");
-    }
-    const { last_route, practice_cursors_json, graph_camera_state_json, study_mask_state_json, updated_at } = workspace;
-    Object.assign(db.workspace_state, { last_route: remoteString(last_route) || "/",
-      practice_cursors_json: record(practice_cursors_json) ? practice_cursors_json : {},
-      graph_camera_state_json: record(graph_camera_state_json) ? graph_camera_state_json : {},
-      study_mask_state_json: record(study_mask_state_json) ? study_mask_state_json : {},
-      timezone, day_rollover_hour: rollover, updated_at });
-    applied_counts.workspace_state++;
-  }
-  const skipped_counts = Object.fromEntries(Object.entries(applied_counts).map(([key, count]) => {
-    const items = payload[key as keyof SyncChangesPayload];
-    return [key, (Array.isArray(items) ? items.length : Number(Boolean(items))) - count];
-  }));
-  return { applied_counts, skipped_counts, total_applied: sum(Object.values(applied_counts), (count) => count),
-    total_skipped: sum(Object.values(skipped_counts), (count) => count) };
+  return applied_counts;
 }
 
 
