@@ -38,6 +38,9 @@ def start_backend() -> None:
     env = os.environ.copy()
     env.setdefault("ZSB_HOST", "0.0.0.0")
     env.setdefault("ZSB_LAN_ENABLED", "1")
+    appdata_db = log_dir / "zsb.db"
+    if appdata_db.is_file():
+        env.setdefault("ZSB_DB_PATH", str(appdata_db))
     subprocess.Popen(
         [str(py), "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"],
         cwd=str(BACKEND_DIR),

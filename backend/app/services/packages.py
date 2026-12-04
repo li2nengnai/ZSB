@@ -98,19 +98,36 @@ def public_scoring_points(points: list[dict]) -> list[dict]:
 
 def public_answer(question: Question) -> dict:
     answer = question.answer_json
-    if not answer:
+    if not isinstance(answer, dict) or not answer:
         return {}
     if question.q_type == "fill":
-        return {"blanks": [
-            {key: blank[key] for key in ("acceptable", "case_sensitive") if key in blank}
-            for blank in answer["blanks"]
-        ]}
+        raw_blanks = answer.get("blanks")
+        if isinstance(raw_blanks, list):
+            blanks = []
+            for blank in raw_blanks:
+                if isinstance(blank, dict):
+                    blanks.append({key: blank[key] for key in ("acceptable", "case_sensitive") if key in blank})
+                elif isinstance(blank, list):
+                    blanks.append({"acceptable": [str(item) for item in blank], "case_sensitive": False})
+                else:
+                    blanks.append({"acceptable": [str(blank)], "case_sensitive": False})
+            return {"blanks": blanks}
+        fallback = answer.get("correct") or answer.get("value") or answer.get("reference_md")
+        if fallback is not None:
+            values = [str(v) for v in fallback] if isinstance(fallback, list) else [str(fallback)]
+            return {"blanks": [{"acceptable": values, "case_sensitive": False}]}
+        return {"blanks": []}
     if question.q_type in ("essay", "calc"):
-        fields = {"reference_md": answer["reference_md"]}
-        if "scoring_points" in answer:
+        ref = answer.get("reference_md")
+        if ref is None:
+            ref = answer.get("reference") or answer.get("correct") or ""
+        fields = {"reference_md": str(ref)}
+        if isinstance(answer.get("scoring_points"), list):
             fields["scoring_points"] = public_scoring_points(answer["scoring_points"])
         return fields
-    return {"correct": answer["correct"]}
+    if "correct" in answer:
+        return {"correct": answer["correct"]}
+    return dict(answer)
 
 
 def public_fields(key: str, row, codes: dict, uid_by_id: dict) -> dict:
@@ -131,7 +148,10 @@ def public_fields(key: str, row, codes: dict, uid_by_id: dict) -> dict:
             link_key, attribute = LINKS[name]
             fields[name] = uid_by_id[link_key].get(getattr(row, attribute))
         else:
-            fields[name] = getattr(row, "tags_json" if name == "tags" else name)
+            value = getattr(row, "tags_json" if name == "tags" else name)
+            if name in ("annotations_json", "tags") and not isinstance(value, list):
+                value = []
+            fields[name] = value
     return fields
 
 
