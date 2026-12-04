@@ -1,0 +1,1050 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-12-05T10:30:00+08:00",
+  "meta": {
+    "title": "河北专升本信息技术导论 2020-2021 历年真题同源模拟卷",
+    "exam_year_ref": 2026,
+    "joint_group": "ligong3",
+    "license": "CC-BY-4.0",
+    "source_ref": "河北专升本信息技术导论 2020-2021 同源模拟卷（自编）"
+  },
+  "subjects": [
+    {
+      "code": "it_intro",
+      "name": "信息技术导论",
+      "category": "professional",
+      "sort_order": 4
+    }
+  ],
+  "knowledge_nodes": [
+    {
+      "uid": "node-it-ch1",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "数制与编码",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "进制转换、补码与字符编码。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-it-ch2",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "计算机硬件与操作系统",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "CPU、存储层次、进程与死锁。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-it-ch3",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "计算机网络与子网划分",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "分层模型、数据封装、子网与地址计算。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-it-ch4",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "数据库与SQL",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "关系模型、范式、SQL 查询与约束。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-it-ch5",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "算法与数据结构基础",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "复杂度、栈队列、链表、树与查找。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-it-ch1-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch1",
+      "title": "进制转换",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "进制转换专项巩固与真题演练。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-it-ch1-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch1",
+      "title": "原码、反码与补码",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "原码、反码与补码专项巩固与真题演练。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-it-ch1-s3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch1",
+      "title": "字符编码",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "字符编码专项巩固与真题演练。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-it-ch2-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch2",
+      "title": "冯·诺依曼结构与CPU",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "冯·诺依曼结构与CPU专项巩固与真题演练。",
+      "sort_order": 9
+    },
+    {
+      "uid": "node-it-ch2-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch2",
+      "title": "操作系统与进程管理",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "操作系统与进程管理专项巩固与真题演练。",
+      "sort_order": 10
+    },
+    {
+      "uid": "node-it-ch3-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch3",
+      "title": "OSI与TCP/IP模型",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "OSI与TCP/IP模型专项巩固与真题演练。",
+      "sort_order": 11
+    },
+    {
+      "uid": "node-it-ch3-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch3",
+      "title": "IP地址与子网掩码",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "IP地址与子网掩码专项巩固与真题演练。",
+      "sort_order": 12
+    },
+    {
+      "uid": "node-it-ch4-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch4",
+      "title": "关系模型与范式",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "关系模型与范式专项巩固与真题演练。",
+      "sort_order": 13
+    },
+    {
+      "uid": "node-it-ch4-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch4",
+      "title": "SQL查询与约束",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "SQL查询与约束专项巩固与真题演练。",
+      "sort_order": 14
+    },
+    {
+      "uid": "node-it-ch5-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch5",
+      "title": "时间复杂度",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "时间复杂度专项巩固与真题演练。",
+      "sort_order": 15
+    },
+    {
+      "uid": "node-it-ch5-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch5",
+      "title": "线性表、栈与队列",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "线性表、栈与队列专项巩固与真题演练。",
+      "sort_order": 16
+    },
+    {
+      "uid": "node-it-ch5-s3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch5",
+      "title": "树与查找",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "树与查找专项巩固与真题演练。",
+      "sort_order": 17
+    }
+  ],
+  "questions": [
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-01",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s1",
+      "q_type": "single",
+      "stem_md": "二进制数 101011 对应的十进制数是（　　）。",
+      "options_json": {
+        "A": "41",
+        "B": "43",
+        "C": "45",
+        "D": "53"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "101011 = 32 + 8 + 2 + 1 = 43。易错点：漏加末位的 1 或把 2 的幂次写错。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:二进制与十进制互转",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-02",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s1",
+      "q_type": "single",
+      "stem_md": "十六进制数 2F 对应的二进制数是（　　）。",
+      "options_json": {
+        "A": "00101111",
+        "B": "00111111",
+        "C": "01001111",
+        "D": "00101110"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "2 → 0010，F → 1111，拼接得 00101111。易错点：把 F 误写成 1110 或漏写前导零。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:十六进制与二进制转换",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-03",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s2",
+      "q_type": "single",
+      "stem_md": "8 位补码 11100110 表示的真值是（　　）。",
+      "options_json": {
+        "A": "-26",
+        "B": "-25",
+        "C": "230",
+        "D": "26"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "符号位为 1，取反得 00011001，加一得 00011010 = 26，故真值为 -26。易错点：只取反不加一，得到 -25。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:补码表示与真值还原",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-04",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s2",
+      "q_type": "single",
+      "stem_md": "在 8 位有符号整数补码运算中，下列表达式会发生溢出的是（　　）。",
+      "options_json": {
+        "A": "100+20",
+        "B": "-100-20",
+        "C": "127+1",
+        "D": "-50-50"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "8 位补码表示范围为 -128~127，127+1=128 超出最大值，发生正溢出。其余三项结果分别为 120、-120、-100，均在范围内。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:溢出判断",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-05",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s3",
+      "q_type": "single",
+      "stem_md": "在 GB2312 编码中，一个汉字通常占用（　　）字节。",
+      "options_json": {
+        "A": "1",
+        "B": "2",
+        "C": "3",
+        "D": "4"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "GB2312 采用双字节编码，一个汉字占用 2 个字节；UTF-8 中常用汉字通常占 3 个字节。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:ASCII与汉字编码",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-06",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s3",
+      "q_type": "single",
+      "stem_md": "在 UTF-8 编码中，一个常用汉字通常占用（　　）字节。",
+      "options_json": {
+        "A": "1",
+        "B": "2",
+        "C": "3",
+        "D": "4"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "UTF-8 是变长编码，ASCII 字符占 1 字节，常用汉字位于基本多文种平面，通常占 3 字节。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:Unicode与UTF-8",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-07",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s1",
+      "q_type": "single",
+      "stem_md": "CPU 中负责算术运算和逻辑运算的部件是（　　）。",
+      "options_json": {
+        "A": "控制器",
+        "B": "运算器",
+        "C": "寄存器",
+        "D": "存储器"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "运算器（ALU）负责算术与逻辑运算；控制器负责取指、译码和发出控制信号；寄存器用于暂存数据。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:CPU组成与指令执行",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-08",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s1",
+      "q_type": "single",
+      "stem_md": "下列存储器中，断电后所存信息会丢失的是（　　）。",
+      "options_json": {
+        "A": "ROM",
+        "B": "RAM",
+        "C": "硬盘",
+        "D": "U 盘"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "RAM 为易失性存储器，断电后数据丢失；ROM 与外存（硬盘、U 盘）可长期保存信息。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:存储层次与主存",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-09",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s2",
+      "q_type": "fill",
+      "stem_md": "进程的三种基本状态是运行、就绪和 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "阻塞",
+              "等待",
+              "阻塞态",
+              "等待态"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "进程等待 I/O 或某事件时进入阻塞（等待）状态，事件完成后回到就绪状态。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:进程状态与调度",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-10",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s2",
+      "q_type": "fill",
+      "stem_md": "死锁的四个必要条件是互斥、请求与保持、不可剥夺和 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "循环等待",
+              "循环等待条件"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "死锁的四个必要条件为互斥、请求与保持、不可剥夺、循环等待，四者同时成立才可能发生死锁。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:死锁与内存管理",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-11",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s1",
+      "q_type": "fill",
+      "stem_md": "在 TCP/IP 模型中，IP 协议位于 ______ 层。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "网际层",
+              "网络层",
+              "网际",
+              "网络"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "IP 协议提供无连接的数据报服务，位于 TCP/IP 模型的网际层（网络层）。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:分层模型与协议对应",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-12",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s1",
+      "q_type": "fill",
+      "stem_md": "数据链路层将网络层分组封装成 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "帧",
+              "数据帧"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "数据链路层把网络层交下来的分组封装成帧，并添加帧头和帧尾（含校验信息）。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:数据封装与传输",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-13",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s2",
+      "q_type": "judge",
+      "stem_md": "/26 子网的可用主机数为 62。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "/26 表示主机位为 6 位，可用主机数为 2^6 - 2 = 62（去掉网络地址和广播地址）。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:子网划分与主机数",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-14",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s1",
+      "q_type": "judge",
+      "stem_md": "一个关系表可以有多个候选键，但只能有一个主键。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "从多个候选键中选定一个作为主键，其余候选键成为备用键，故主键只能有一个。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:关系模型与主键",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2021-15",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s1",
+      "q_type": "judge",
+      "stem_md": "满足 2NF 的关系一定满足 3NF。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "2NF 只消除了非主属性对候选键的部分函数依赖，仍可能存在传递函数依赖，故不一定满足 3NF。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:范式判断与分解",
+        "真题:2021河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-01",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s1",
+      "q_type": "single",
+      "stem_md": "二进制数 110010 对应的十进制数是（　　）。",
+      "options_json": {
+        "A": "48",
+        "B": "50",
+        "C": "52",
+        "D": "56"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "110010 = 32 + 16 + 2 = 50。易错点：把权值 16 误算成 8 或漏加末位。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:二进制与十进制互转",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-02",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s1",
+      "q_type": "single",
+      "stem_md": "十六进制数 A7 对应的二进制数是（　　）。",
+      "options_json": {
+        "A": "10100111",
+        "B": "10110111",
+        "C": "10010111",
+        "D": "10100110"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "A → 1010，7 → 0111，拼接得 10100111。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:十六进制与二进制转换",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-03",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s2",
+      "q_type": "single",
+      "stem_md": "8 位补码 10001100 表示的真值是（　　）。",
+      "options_json": {
+        "A": "-116",
+        "B": "-115",
+        "C": "140",
+        "D": "116"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "符号位为 1，取反得 01110011，加一得 01110100 = 116，故真值为 -116。易错点：只取反不加一得到 -115。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:补码表示与真值还原",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-04",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s3",
+      "q_type": "single",
+      "stem_md": "在 ASCII 码中，小写字母 a 的十进制编码值是（　　）。",
+      "options_json": {
+        "A": "65",
+        "B": "90",
+        "C": "97",
+        "D": "122"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "ASCII 码中大写字母 A 为 65，小写字母 a 为 97；90 对应 Z，122 对应 z。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:ASCII与汉字编码",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-05",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s1",
+      "q_type": "single",
+      "stem_md": "CPU 中程序计数器（PC）的作用是（　　）。",
+      "options_json": {
+        "A": "存放当前指令的操作数",
+        "B": "存放运算结果",
+        "C": "存放下一条要执行指令的地址",
+        "D": "存放指令的操作码"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "程序计数器 PC 存放下一条要执行指令的地址，取指后自动更新；指令寄存器 IR 存放当前指令。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:CPU组成与指令执行",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-06",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s1",
+      "q_type": "single",
+      "stem_md": "Cache 的主要作用是（　　）。",
+      "options_json": {
+        "A": "扩大主存容量",
+        "B": "缓解 CPU 与主存之间的速度差异",
+        "C": "永久保存操作系统",
+        "D": "替代硬盘存储数据"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "Cache 位于 CPU 与主存之间，速度接近 CPU，用于缓解两者速度不匹配，提高访存效率。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:存储层次与主存",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-07",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s2",
+      "q_type": "single",
+      "stem_md": "SQL 语句 SELECT COUNT(*) FROM students WHERE age > 18 的功能是（　　）。",
+      "options_json": {
+        "A": "统计年龄大于 18 岁的学生人数",
+        "B": "查询年龄大于 18 岁的学生姓名",
+        "C": "删除年龄大于 18 岁的学生记录",
+        "D": "按年龄对 students 表排序"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "COUNT(*) 统计满足 WHERE 条件的行数，即年龄大于 18 岁的学生人数；查询字段不是姓名，也不涉及删除或排序。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:SELECT查询与聚合",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-08",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s2",
+      "q_type": "single",
+      "stem_md": "关于关系数据库的主键与索引，下列叙述正确的是（　　）。",
+      "options_json": {
+        "A": "主键列允许出现 NULL 值",
+        "B": "一个表只能有一个主键",
+        "C": "建立索引一定会减少存储空间",
+        "D": "外键列的值必须唯一"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "一个表只能有一个主键，主键列不允许 NULL；索引通常增加存储开销；外键列可以有重复值。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:约束与索引",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-09",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s2",
+      "q_type": "fill",
+      "stem_md": "时间片轮转调度算法主要适用于 ______ 系统。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "分时",
+              "分时操作",
+              "交互式"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "时间片轮转让多个用户轮流获得 CPU，响应及时，适用于分时（交互式）系统。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:进程状态与调度",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-10",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s2",
+      "q_type": "fill",
+      "stem_md": "银行家算法是一种用于死锁 ______ 的经典算法。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "避免",
+              "避免策略",
+              "预防"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "银行家算法在资源分配前判断系统是否处于安全状态，属于死锁避免策略。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:死锁与内存管理",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-11",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s2",
+      "q_type": "fill",
+      "stem_md": "IP 地址 192.168.1.130/26 所在子网的广播地址是 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "192.168.1.191",
+              "$192.168.1.191$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "/26 的块大小为 64，子网边界为 128 与 192，130 落在 128~191 子网，广播地址为 192.168.1.191。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:网络地址与广播地址",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-12",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s2",
+      "q_type": "fill",
+      "stem_md": "/27 子网的可用主机数为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "30",
+              "$30$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "/27 表示主机位 5 位，可用主机数 2^5 - 2 = 30。易错点：忘记减去网络地址与广播地址而答 32。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:子网划分与主机数",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-13",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s1",
+      "q_type": "judge",
+      "stem_md": "在有序数组中采用二分查找，其时间复杂度为 O(log n)。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "二分查找每次将查找区间缩小一半，最多比较 log2 n 次，时间复杂度为 O(log n)。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:时间复杂度分析",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-14",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s2",
+      "q_type": "judge",
+      "stem_md": "栈的基本特点是先进先出。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "栈的特点是后进先出（LIFO），队列的特点才是先进先出（FIFO）。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:栈与队列应用",
+        "真题:2020河北信息"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-it-2020-15",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s3",
+      "q_type": "judge",
+      "stem_md": "一棵有 7 个结点的完全二叉树共有 4 个叶子结点。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "7 个结点的完全二叉树按层排列为 1、2、4，第 3 层 4 个结点均为叶子，故叶子结点数为 4。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本信息技术导论同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:二叉树遍历与性质",
+        "真题:2020河北信息"
+      ]
+    }
+  ]
+}

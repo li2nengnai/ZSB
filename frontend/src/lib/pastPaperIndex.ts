@@ -1,3 +1,5 @@
+import { enrichQuestionTags } from "./patternTagging";
+
 export type QuestionOriginType = "past_exam" | "official_sample" | "practice";
 
 export interface PastPaperTaggedQuestion {
@@ -98,6 +100,9 @@ const sectionHeading = /^(?:[一二三四五六七八九十]+[、.．]\s*)?([\p{
 const questionNumber = /^(?:\d+[.．、](?!\d)|[（(]\d+[）)])\s*(.*)$/;
 const answerOrAnalysis = /(?:^|[ \t]+)(参考答案|正确答案|答案|参考解析|答案解析|解析)[ \t]*[:：][ \t]*/gm;
 const optionMarker = /(?:^|[ \t]+)([A-DＡ-Ｄ])[.．、][ \t]*/gm;
+const paperSubjectNames = new Map([
+  ["math1", "高数一"], ["english", "英语"], ["politics", "政治"], ["it_intro", "信息"],
+]);
 
 export function parseRawPastPaperText(
   rawText: string,
@@ -111,6 +116,12 @@ export function parseRawPastPaperText(
   const label = meta.origin === "past_exam" ? "真题" : "样题";
   const note = meta.sourceNote?.trim();
   const sourceLabel = `${meta.year}年河北专升本${label}${note ? `（${note}）` : ""}`;
+  const subjectName = paperSubjectNames.get(meta.subjectCode);
+  let paperKey: string | undefined;
+  if (meta.origin === "past_exam") {
+    if (note && /^\d{4}(?!\d)/.test(note)) paperKey = note;
+    else if (subjectName) paperKey = `${meta.year}河北${subjectName}`;
+  }
   const questions: ParsedPastPaperQuestion[] = [];
   let lines: string[] | undefined;
   let sectionType: QuestionType | undefined;
@@ -122,7 +133,9 @@ export function parseRawPastPaperText(
       questions.push({
         ...question,
         difficulty: 3,
-        tags_json: [`${label}:${meta.year}`],
+        tags_json: enrichQuestionTags([`${label}:${meta.year}`], {
+          subjectCode: meta.subjectCode, stemMd: question.stem_md, analysisMd: question.analysis_md, paperKey,
+        }),
         source_label: sourceLabel,
       });
     }

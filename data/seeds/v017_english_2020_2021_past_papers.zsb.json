@@ -1,0 +1,1171 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-12-05T10:10:00+08:00",
+  "meta": {
+    "title": "河北专升本英语 2020-2021 历年真题同源模拟卷",
+    "exam_year_ref": 2026,
+    "joint_group": "ligong3",
+    "license": "CC-BY-4.0",
+    "source_ref": "河北专升本英语 2020-2021 同源模拟卷（自编）"
+  },
+  "subjects": [
+    {
+      "code": "english",
+      "name": "英语",
+      "category": "common",
+      "sort_order": 1
+    }
+  ],
+  "knowledge_nodes": [
+    {
+      "uid": "node-english-ch1",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "核心词汇",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "高频动词短语、词形变化与固定搭配。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-english-ch2",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "语法结构",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "时态语态、从句与非谓语等语法核心。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-english-ch3",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "阅读理解",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "主旨、标题、细节与推断类阅读题型。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-english-ch4",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "翻译与写作",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "长难句翻译、词义引申与应用文写作。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-english-ch1-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch1",
+      "title": "高频动词与短语",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "高频动词与短语专项巩固与真题演练。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-english-ch1-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch1",
+      "title": "名词与形容词辨析",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "名词与形容词辨析专项巩固与真题演练。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-english-ch2-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch2",
+      "title": "时态与语态",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "时态与语态专项巩固与真题演练。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-english-ch2-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch2",
+      "title": "从句与非谓语",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "从句与非谓语专项巩固与真题演练。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-english-ch3-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch3",
+      "title": "主旨大意题",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "主旨大意题专项巩固与真题演练。",
+      "sort_order": 9
+    },
+    {
+      "uid": "node-english-ch3-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch3",
+      "title": "细节与推断题",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "细节与推断题专项巩固与真题演练。",
+      "sort_order": 10
+    },
+    {
+      "uid": "node-english-ch4-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch4",
+      "title": "英汉互译技巧",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "英汉互译技巧专项巩固与真题演练。",
+      "sort_order": 11
+    },
+    {
+      "uid": "node-english-ch4-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch4",
+      "title": "应用文与短文写作",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "应用文与短文写作专项巩固与真题演练。",
+      "sort_order": 12
+    }
+  ],
+  "questions": [
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-01",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "q_type": "single",
+      "stem_md": "The football match was ___ because of the heavy rain.",
+      "options_json": {
+        "A": "put off",
+        "B": "put on",
+        "C": "put up",
+        "D": "put away"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "put off 意为“推迟”；put on 穿上/上演；put up 举起/搭建；put away 收起。句意为“足球赛因大雨被推迟”。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:动词短语辨析",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-02",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "q_type": "single",
+      "stem_md": "Her ___ of the poem was quite impressive.",
+      "options_json": {
+        "A": "interpret",
+        "B": "interpretation",
+        "C": "interpreter",
+        "D": "interpreted"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "形容词性物主代词 Her 后应接名词，interpret 的名词形式为 interpretation；interpreter 意为“口译者”，与句意不符。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:词形变化与固定搭配",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-03",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "q_type": "single",
+      "stem_md": "The doctor gave me some useful ___ on how to keep fit.",
+      "options_json": {
+        "A": "advice",
+        "B": "advices",
+        "C": "advise",
+        "D": "advises"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "advice 为不可数名词，没有复数形式；advise 是动词。some 后可接不可数名词 advice。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:近义名词辨析",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-04",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "q_type": "single",
+      "stem_md": "She speaks English ___ than her brother.",
+      "options_json": {
+        "A": "fluent",
+        "B": "more fluent",
+        "C": "more fluently",
+        "D": "most fluently"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "than 提示比较级；修饰动词 speaks 应用副词 fluently 的比较级 more fluently。fluent 是形容词，不能修饰动词。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:形容词与副词辨析",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-05",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "q_type": "single",
+      "stem_md": "By the end of last year, he ___ in that company for ten years.",
+      "options_json": {
+        "A": "worked",
+        "B": "has worked",
+        "C": "had worked",
+        "D": "works"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "“By the end of last year”表示过去某一时间点之前完成的动作，应用过去完成时 had worked。现在完成时不能与明确的过去时间状语连用。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:时态判断与动词形式",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-06",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "q_type": "single",
+      "stem_md": "The new bridge ___ next month.",
+      "options_json": {
+        "A": "will complete",
+        "B": "will be completed",
+        "C": "is completed",
+        "D": "completes"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "bridge 与 complete 是被动关系，next month 表示将来，故用一般将来时被动语态 will be completed。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:被动语态转换",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-07",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "q_type": "single",
+      "stem_md": "This is the house ___ I lived in when I was a child.",
+      "options_json": {
+        "A": "which",
+        "B": "where",
+        "C": "what",
+        "D": "whose"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "先行词 house 指物，从句中 in 后缺少宾语，故用关系代词 which；where 在从句中作地点状语，不能与介词 in 同时保留。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:定语从句关系词选择",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-08",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "q_type": "single",
+      "stem_md": "___ from the top of the hill, the city looks beautiful.",
+      "options_json": {
+        "A": "Seen",
+        "B": "Seeing",
+        "C": "To see",
+        "D": "See"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "句子的逻辑主语是 the city，城市是“被看”的对象，故用过去分词 Seen 作状语，表示被动。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:非谓语动词作状语",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-09",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s1",
+      "q_type": "single",
+      "stem_md": "More and more students choose to study online. They can watch lessons at any time and review difficult points again and again. However, online learning also requires strong self-control, because no one reminds them to focus. Therefore, students should make a clear plan before they start.\n\nWhat is the main idea of the passage?",
+      "options_json": {
+        "A": "Online learning has advantages but requires self-control.",
+        "B": "Online learning is always better than classroom learning.",
+        "C": "Students should never choose online learning.",
+        "D": "Teachers should remind students to focus in class."
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "首句提出在线学习流行，第二句讲优点，第三句以 However 转折指出需要自控力，最后给出建议。主旨应兼顾“优点”与“需要自控”，故选 A。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:段落主旨归纳",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-10",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s2",
+      "q_type": "single",
+      "stem_md": "The library will extend its opening hours during the exam week. From Monday to Friday, it will stay open until 11 p.m., two hours later than usual. Students can also borrow up to ten books at a time.\n\nHow many books can students borrow at a time during the exam week?",
+      "options_json": {
+        "A": "Five",
+        "B": "Eight",
+        "C": "Ten",
+        "D": "Twelve"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "原文明确说“Students can also borrow up to ten books at a time”，up to ten 对应选项 Ten。B 项 Eight 和 D 项 Twelve 均为干扰项。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:细节定位与同义替换",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-11",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "q_type": "fill",
+      "stem_md": "The report ___ (finish) yesterday.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "was finished"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "report 与 finish 是被动关系，yesterday 表示一般过去时，故填 was finished。易错点：忽略被动语态而填 finished。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:被动语态转换",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-12",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "q_type": "fill",
+      "stem_md": "When I arrived, he ___ (write) a letter.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "was writing"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "arrived 是短暂动作，到达时“写信”正在进行，故用过去进行时 was writing。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:时态判断与动词形式",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-13",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s1",
+      "q_type": "essay",
+      "stem_md": "将下面的句子翻译成英语：尽管天气恶劣，他们还是按时完成了任务。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "Despite the bad weather, they still finished the task on time.",
+        "scoring_points": [
+          {
+            "keyword": "让步结构",
+            "score": 2,
+            "description": "用 despite/although 正确表达让步关系"
+          },
+          {
+            "keyword": "按时",
+            "score": 2,
+            "description": "用 on time 表达“按时”"
+          },
+          {
+            "keyword": "时态与主谓一致",
+            "score": 2,
+            "description": "使用一般过去时，主谓一致"
+          }
+        ]
+      },
+      "analysis_md": "拆分为让步状语与主句。用 although 引导从句时，主句不能再加 but；用 despite 时后接名词短语。",
+      "scoring_points_json": [
+        {
+          "keyword": "让步结构",
+          "score": 2,
+          "description": "用 despite/although 正确表达让步关系"
+        },
+        {
+          "keyword": "按时",
+          "score": 2,
+          "description": "用 on time 表达“按时”"
+        },
+        {
+          "keyword": "时态与主谓一致",
+          "score": 2,
+          "description": "使用一般过去时，主谓一致"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:长难句拆分翻译",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-14",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s1",
+      "q_type": "essay",
+      "stem_md": "将下面的句子翻译成英语，注意“放在心上”的词义引申：请不要把这件事放在心上。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "Please don't take it to heart.",
+        "scoring_points": [
+          {
+            "keyword": "take to heart",
+            "score": 2,
+            "description": "用固定短语表达“放在心上”"
+          },
+          {
+            "keyword": "代词指代",
+            "score": 2,
+            "description": "用 it 指代“这件事”"
+          },
+          {
+            "keyword": "祈使语气",
+            "score": 2,
+            "description": "祈使句语气自然、拼写正确"
+          }
+        ]
+      },
+      "analysis_md": "“放在心上”是引申义，不能直译为 put on heart，对应固定表达 take sth. to heart。",
+      "scoring_points_json": [
+        {
+          "keyword": "take to heart",
+          "score": 2,
+          "description": "用固定短语表达“放在心上”"
+        },
+        {
+          "keyword": "代词指代",
+          "score": 2,
+          "description": "用 it 指代“这件事”"
+        },
+        {
+          "keyword": "祈使语气",
+          "score": 2,
+          "description": "祈使句语气自然、拼写正确"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:词义引申与语序调整",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2021-15",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s2",
+      "q_type": "essay",
+      "stem_md": "以 “The Importance of Teamwork” 为题写一篇约 120 词的英语短文，说明团队合作的重要性并举例。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "The Importance of Teamwork\n\nTeamwork is important in both study and work. First, when we work in a team, we can share different ideas and solve problems more quickly. Second, everyone has his or her own strengths, so dividing the work properly can save much time. For example, in a group project, one student may be good at collecting information while another is good at making slides. If we cooperate well, we can finish the task with high quality. In a word, teamwork helps us achieve more than we can do alone.",
+        "scoring_points": [
+          {
+            "keyword": "结构清晰",
+            "score": 2,
+            "description": "开头点题、主体论述、结尾总结"
+          },
+          {
+            "keyword": "例证具体",
+            "score": 2,
+            "description": "用具体例子说明团队合作的优势"
+          },
+          {
+            "keyword": "语言表达",
+            "score": 2,
+            "description": "衔接自然，语法与拼写基本正确"
+          }
+        ]
+      },
+      "analysis_md": "按“总—分—总”结构展开，主体用 first/second 衔接，并给出小组分工的具体例子。",
+      "scoring_points_json": [
+        {
+          "keyword": "结构清晰",
+          "score": 2,
+          "description": "开头点题、主体论述、结尾总结"
+        },
+        {
+          "keyword": "例证具体",
+          "score": 2,
+          "description": "用具体例子说明团队合作的优势"
+        },
+        {
+          "keyword": "语言表达",
+          "score": 2,
+          "description": "衔接自然，语法与拼写基本正确"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "2021 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:短文写作要点扩展",
+        "真题:2021河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-01",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "q_type": "single",
+      "stem_md": "Don't ___ till tomorrow what you can do today.",
+      "options_json": {
+        "A": "put off",
+        "B": "put on",
+        "C": "put up",
+        "D": "put out"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "put off 意为“推迟”，符合“今天能做的事不要拖到明天”的句意；put on 穿上/上演，put up 搭建，put out 熄灭。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:动词短语辨析",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-02",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "q_type": "single",
+      "stem_md": "The manager's ___ made all of us surprised.",
+      "options_json": {
+        "A": "decide",
+        "B": "decision",
+        "C": "decisive",
+        "D": "decided"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "所有格 manager's 后需要名词，decide 的名词形式为 decision；decisive 是形容词，decided 是过去分词。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:词形变化与固定搭配",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-03",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "q_type": "single",
+      "stem_md": "There is little ___ between the two designs.",
+      "options_json": {
+        "A": "different",
+        "B": "difference",
+        "C": "differently",
+        "D": "differ"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "little 修饰不可数名词，There is little difference 表示“几乎没有差别”。different 为形容词，differ 为动词。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:近义名词辨析",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-04",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "q_type": "single",
+      "stem_md": "The soup tastes ___, so I want some more.",
+      "options_json": {
+        "A": "well",
+        "B": "good",
+        "C": "nicely",
+        "D": "better"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "taste 是感官系动词，后接形容词作表语，表示“尝起来……”，故用 good。well 作形容词时通常表示“身体好”。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:形容词与副词辨析",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-05",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "q_type": "single",
+      "stem_md": "I ___ this book twice, so I know the story well.",
+      "options_json": {
+        "A": "read",
+        "B": "have read",
+        "C": "had read",
+        "D": "am reading"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "twice 表示到目前为止的经历，强调对现在的影响（了解故事），用现在完成时 have read。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:时态判断与动词形式",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-06",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "q_type": "single",
+      "stem_md": "A lot of trees ___ in our city every year.",
+      "options_json": {
+        "A": "plant",
+        "B": "are planted",
+        "C": "planted",
+        "D": "have planted"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "trees 与 plant 是被动关系，every year 表示一般现在时，故用一般现在时被动语态 are planted。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:被动语态转换",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-07",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "q_type": "single",
+      "stem_md": "The man ___ helped me yesterday is my English teacher.",
+      "options_json": {
+        "A": "which",
+        "B": "who",
+        "C": "whom",
+        "D": "what"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "先行词 The man 指人，关系词在从句中作主语，故用 who；whom 只能作宾语，which 指物。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:定语从句关系词选择",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-08",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "q_type": "single",
+      "stem_md": "___ the news, she couldn't help crying.",
+      "options_json": {
+        "A": "Hearing",
+        "B": "Heard",
+        "C": "To hear",
+        "D": "Hear"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "she 与 hear 是主动关系，且动作与主句动作几乎同时发生，故用现在分词 Hearing 作时间状语。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:非谓语动词作状语",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-09",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s1",
+      "q_type": "single",
+      "stem_md": "Every morning, Mr. Li spends twenty minutes walking to work instead of driving. He says walking not only saves money but also makes him feel energetic. Besides, he has lost some weight since he started the habit.\n\nWhich is the best title for the passage?",
+      "options_json": {
+        "A": "A Healthy Way to Work",
+        "B": "How to Drive a Car",
+        "C": "The Cost of Living",
+        "D": "Mr. Li's New Job"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "全文围绕李先生步行上班展开，强调省钱、精力充沛和减重等健康收益，A 项最能概括主旨。B、C、D 均偏离主题。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:文章标题选择",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-10",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s2",
+      "q_type": "single",
+      "stem_md": "Some people think that machines will replace teachers one day. However, a machine can never understand a student's feelings or encourage him when he is upset. The human touch is still the most important part of education.\n\nWhat is the author's attitude towards machines replacing teachers?",
+      "options_json": {
+        "A": "Supportive",
+        "B": "Doubtful",
+        "C": "Excited",
+        "D": "Indifferent"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "作者用 However 转折，指出机器无法理解学生情感、无法鼓励学生，强调人的作用仍最重要，说明作者对“机器取代教师”持怀疑态度。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:推理判断与作者态度",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-11",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "q_type": "fill",
+      "stem_md": "She ___ (teach) in this school since 2010.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "has taught"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "since 2010 表示从过去持续到现在，用现在完成时 has taught。易错点：误用一般过去时 taught。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:时态判断与动词形式",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-12",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "q_type": "fill",
+      "stem_md": "The book ___ cover is red is mine.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "whose"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "先行词 The book 与 cover 是所属关系，关系词在从句中作定语，故填 whose。易错点：误填 which 或 that。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:定语从句关系词选择",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-13",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s1",
+      "q_type": "essay",
+      "stem_md": "将下面的句子翻译成英语：只有通过努力工作，我们才能实现自己的梦想。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "Only by working hard can we realize our dreams.",
+        "scoring_points": [
+          {
+            "keyword": "only 倒装",
+            "score": 2,
+            "description": "Only + 状语置于句首，主句使用部分倒装"
+          },
+          {
+            "keyword": "动名词结构",
+            "score": 2,
+            "description": "by working hard 正确表达“通过努力工作”"
+          },
+          {
+            "keyword": "实现梦想",
+            "score": 2,
+            "description": "realize/achieve our dreams 表达准确"
+          }
+        ]
+      },
+      "analysis_md": "“只有……才……”对应 Only + 状语置于句首的部分倒装结构，即 Only by doing sth. can sb. do sth.。",
+      "scoring_points_json": [
+        {
+          "keyword": "only 倒装",
+          "score": 2,
+          "description": "Only + 状语置于句首，主句使用部分倒装"
+        },
+        {
+          "keyword": "动名词结构",
+          "score": 2,
+          "description": "by working hard 正确表达“通过努力工作”"
+        },
+        {
+          "keyword": "实现梦想",
+          "score": 2,
+          "description": "realize/achieve our dreams 表达准确"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:长难句拆分翻译",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-14",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s1",
+      "q_type": "essay",
+      "stem_md": "将下面的句子翻译成英语，注意“大吃一惊”的词义引申：他的话让我大吃一惊。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "His words took me by surprise.",
+        "scoring_points": [
+          {
+            "keyword": "take by surprise",
+            "score": 2,
+            "description": "用固定短语表达“使某人吃惊”"
+          },
+          {
+            "keyword": "主语与宾语",
+            "score": 2,
+            "description": "His words 作主语，me 作宾语，指代准确"
+          },
+          {
+            "keyword": "时态",
+            "score": 2,
+            "description": "使用一般过去时，拼写正确"
+          }
+        ]
+      },
+      "analysis_md": "“大吃一惊”可引申为 take sb. by surprise，比直译 make sb. surprised 更地道。",
+      "scoring_points_json": [
+        {
+          "keyword": "take by surprise",
+          "score": 2,
+          "description": "用固定短语表达“使某人吃惊”"
+        },
+        {
+          "keyword": "主语与宾语",
+          "score": 2,
+          "description": "His words 作主语，me 作宾语，指代准确"
+        },
+        {
+          "keyword": "时态",
+          "score": 2,
+          "description": "使用一般过去时，拼写正确"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:词义引申与语序调整",
+        "真题:2020河北英语"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v017-english-2020-15",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s2",
+      "q_type": "essay",
+      "stem_md": "以 “The Benefits of Reading” 为题写一篇约 120 词的英语短文，说明阅读的好处并给出建议。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "The Benefits of Reading\n\nReading is one of the best habits we can develop. First, it broadens our knowledge and helps us understand the world better. Second, reading improves our language ability, because we can learn new words and useful expressions from books. Third, it gives us peace of mind after a busy day. Therefore, we should set aside some time to read every day and choose books that interest us. In this way, reading will become a lifelong friend.",
+        "scoring_points": [
+          {
+            "keyword": "结构清晰",
+            "score": 2,
+            "description": "开头点题、主体列举好处、结尾给出建议"
+          },
+          {
+            "keyword": "好处具体",
+            "score": 2,
+            "description": "至少写出两条阅读的好处并稍作说明"
+          },
+          {
+            "keyword": "语言表达",
+            "score": 2,
+            "description": "衔接自然，语法与拼写基本正确"
+          }
+        ]
+      },
+      "analysis_md": "按“总—分—总”结构，主体用 first/second/third 展开，结尾落到“每天阅读”的可操作建议。",
+      "scoring_points_json": [
+        {
+          "keyword": "结构清晰",
+          "score": 2,
+          "description": "开头点题、主体列举好处、结尾给出建议"
+        },
+        {
+          "keyword": "好处具体",
+          "score": 2,
+          "description": "至少写出两条阅读的好处并稍作说明"
+        },
+        {
+          "keyword": "语言表达",
+          "score": 2,
+          "description": "衔接自然，语法与拼写基本正确"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "2020 河北专升本英语同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:短文写作要点扩展",
+        "真题:2020河北英语"
+      ]
+    }
+  ]
+}

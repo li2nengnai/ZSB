@@ -11219,6 +11219,61 @@
         ],
         "title": "ExamPaperSectionOut"
       },
+      "ExamPatternBreakdownOut": {
+        "properties": {
+          "pattern": {
+            "type": "string",
+            "title": "Pattern"
+          },
+          "subject_code": {
+            "type": "string",
+            "title": "Subject Code"
+          },
+          "total_count": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Total Count"
+          },
+          "wrong_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Wrong Count"
+          },
+          "earned_score": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Earned Score"
+          },
+          "max_score": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Max Score"
+          },
+          "loss_score": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Loss Score"
+          },
+          "accuracy_pct": {
+            "type": "number",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Accuracy Pct"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pattern",
+          "subject_code",
+          "total_count",
+          "wrong_count",
+          "earned_score",
+          "max_score",
+          "loss_score",
+          "accuracy_pct"
+        ],
+        "title": "ExamPatternBreakdownOut"
+      },
       "ExamProfileOut": {
         "properties": {
           "id": {
@@ -11621,6 +11676,13 @@
             },
             "type": "array",
             "title": "Sections"
+          },
+          "pattern_breakdown": {
+            "items": {
+              "$ref": "#/components/schemas/ExamPatternBreakdownOut"
+            },
+            "type": "array",
+            "title": "Pattern Breakdown"
           }
         },
         "type": "object",

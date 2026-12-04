@@ -182,6 +182,17 @@ class ExamReportSectionOut(BaseModel):
     items: list[ExamReportItemOut] = Field(default_factory=list)
 
 
+class ExamPatternBreakdownOut(BaseModel):
+    pattern: str
+    subject_code: str
+    total_count: int = Field(ge=1)
+    wrong_count: int = Field(ge=0)
+    earned_score: float = Field(ge=0)
+    max_score: float = Field(ge=0)
+    loss_score: float = Field(ge=0)
+    accuracy_pct: float = Field(ge=0, le=100)
+
+
 class ExamReportOut(BaseModel):
     session_id: int
     paper_id: int
@@ -192,3 +203,4 @@ class ExamReportOut(BaseModel):
     pending_manual_score: float
     submitted_at: datetime | None = None
     sections: list[ExamReportSectionOut]
+    pattern_breakdown: list[ExamPatternBreakdownOut] = Field(default_factory=list)

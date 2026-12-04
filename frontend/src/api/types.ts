@@ -332,6 +332,7 @@ export type ExamSectionDraftOut = Schemas["ExamSectionDraftOut"];
 export type ExamSectionSubmitIn = Schemas["ExamSectionSubmitIn"];
 export type ExamSectionSubmitOut = Schemas["ExamSectionSubmitOut"];
 export type ExamReportOut = Schemas["ExamReportOut"];
+export type ExamPatternBreakdownOut = Schemas["ExamPatternBreakdownOut"];
 
 export type AiProviderCreateIn = Schemas["AiProviderCreateIn"];
 export type AiProviderUpdateIn = Schemas["AiProviderUpdateIn"];

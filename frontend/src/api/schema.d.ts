@@ -1972,6 +1972,25 @@ export interface components {
             /** Items */
             items?: components["schemas"]["ExamPaperItemRef"][];
         };
+        /** ExamPatternBreakdownOut */
+        ExamPatternBreakdownOut: {
+            /** Pattern */
+            pattern: string;
+            /** Subject Code */
+            subject_code: string;
+            /** Total Count */
+            total_count: number;
+            /** Wrong Count */
+            wrong_count: number;
+            /** Earned Score */
+            earned_score: number;
+            /** Max Score */
+            max_score: number;
+            /** Loss Score */
+            loss_score: number;
+            /** Accuracy Pct */
+            accuracy_pct: number;
+        };
         /** ExamProfileOut */
         ExamProfileOut: {
             /** Id */
@@ -2112,6 +2131,8 @@ export interface components {
             submitted_at?: string | null;
             /** Sections */
             sections: components["schemas"]["ExamReportSectionOut"][];
+            /** Pattern Breakdown */
+            pattern_breakdown?: components["schemas"]["ExamPatternBreakdownOut"][];
         };
         /** ExamReportSectionOut */
         ExamReportSectionOut: {

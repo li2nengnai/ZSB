@@ -1,7 +1,7 @@
 import { ApiClientError, apiFetch } from "../../api/client";
 import type { api } from "../../api/endpoints";
 import type {
-  AdmissionTargetOverviewOut, DailyPlanOut, ExamPaperOut, ExamReportOut,
+  AdmissionTargetOverviewOut, DailyPlanOut, ExamPaperOut, ExamPatternBreakdownOut, ExamReportOut,
   ExamSessionOut, Flashcard, FocusStatsOut, FsrsState, ImportConfirmResponse, ImportPreviewResponse,
   KnowledgeEdge, KnowledgeGraphData, KnowledgeNodeTree, KnowledgeNote, PracticeSubmitResponse,
   ImportReport, SyncedImportReport, SyncedImportInboxItem, Provenance, ProvenanceFilters,
@@ -2022,7 +2022,50 @@ function examReport(db: OfflineDatabase, session: StoredExamSession): ExamReport
   return { session_id: session.id, paper_id: paper.id, paper_title: paper.title, status: session.status,
     total_max_score: paper.total_score, submitted_at: session.submitted_at,
     auto_graded_score: sum(sections, (row) => row.auto_graded_score),
-    pending_manual_score: sum(sections, (row) => row.pending_manual_score), sections };
+    pending_manual_score: sum(sections, (row) => row.pending_manual_score), sections,
+    pattern_breakdown: examPatternBreakdown(db, sections) };
+}
+
+function roundExamMetric(value: number, places: number): number {
+  // Match Python round() at exact binary midpoints, where toFixed rounds up.
+  if (value * 2 ** places % 1 === 0.5) {
+    const scale = 10 ** places;
+    const lower = Math.floor(value * scale);
+    return (lower + lower % 2) / scale;
+  }
+  return Number(value.toFixed(places));
+}
+
+function examPatternBreakdown(db: OfflineDatabase, sections: ExamReportOut["sections"]): ExamPatternBreakdownOut[] {
+  const tagsByQuestion = new Map(db.questions.map((row) => [row.id, row.tags_json]));
+  const rows: ExamPatternBreakdownOut[] = [];
+  for (const section of sections) {
+    const groups = new Map<string, ExamPatternBreakdownOut>();
+    for (const item of section.items ?? []) {
+      for (const tag of new Set(tagsByQuestion.get(item.question_id))) {
+        if (!tag.startsWith(PATTERN_PREFIX) || tag === PATTERN_PREFIX) continue;
+        const pattern = tag.slice(PATTERN_PREFIX.length);
+        let row = groups.get(pattern);
+        if (!row) {
+          row = { pattern, subject_code: section.section_code, total_count: 0, wrong_count: 0,
+            earned_score: 0, max_score: 0, loss_score: 0, accuracy_pct: 0 };
+          groups.set(pattern, row);
+          rows.push(row);
+        }
+        row.total_count++;
+        if (item.grading_status === "wrong" || item.grading_status === "partial"
+          || item.score_obtained < item.max_score) row.wrong_count++;
+        row.earned_score += item.score_obtained;
+        row.max_score += item.max_score;
+      }
+    }
+  }
+  for (const row of rows) {
+    row.loss_score = roundExamMetric(Math.max(0, row.max_score - row.earned_score), 2);
+    if (row.max_score) row.accuracy_pct = roundExamMetric(row.earned_score / row.max_score * 100, 1);
+  }
+  return rows.sort((a, b) => b.loss_score - a.loss_score || b.wrong_count - a.wrong_count
+    || compareText(a.pattern, b.pattern));
 }
 
 function validAnswers(paper: PaperSection, answers: Answers) {

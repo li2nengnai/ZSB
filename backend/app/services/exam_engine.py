@@ -9,13 +9,13 @@ from app.config import settings
 from app.models import AttemptLog, ExamPaper, ExamProfile, ExamSession, Question, QuestionVersion, Subject
 from app.models.base import utc_now
 from app.schemas.exam import (
-    ExamPaperGenerateIn, ExamPaperOut, ExamQuestionBlindOut, ExamReportItemOut, ExamReportOut,
-    ExamReportSectionOut, ExamSectionDraftIn, ExamSectionDraftOut, ExamSectionStartOut,
+    ExamPaperGenerateIn, ExamPaperOut, ExamPatternBreakdownOut, ExamQuestionBlindOut, ExamReportItemOut,
+    ExamReportOut, ExamReportSectionOut, ExamSectionDraftIn, ExamSectionDraftOut, ExamSectionStartOut,
     ExamSectionStateOut, ExamSectionSubmitIn, ExamSectionSubmitOut, ExamSessionOut, PastPaperSummaryOut,
 )
 from app.security import AppError
 from app.services.core import begin_write, commit, has_tag, new_uid, require
-from app.services.grading import grade, mark_wrong
+from app.services.grading import PATTERN_PREFIX, grade, mark_wrong
 
 LOCKED = {"submitted", "auto_locked"}
 FULL_SUBJECTS = ("politics", "english", "math1", "it_intro")
@@ -332,7 +332,46 @@ async def report(db: AsyncSession, session_id: int) -> ExamReportOut:
         status=session.status, total_max_score=session.paper.total_score, submitted_at=_submitted_at(session),
         auto_graded_score=sum(section.auto_graded_score for section in sections),
         pending_manual_score=sum(section.pending_manual_score for section in sections), sections=sections,
+        pattern_breakdown=await _pattern_breakdown(db, sections),
     )
+
+
+async def _pattern_breakdown(
+    db: AsyncSession, sections: list[ExamReportSectionOut],
+) -> list[ExamPatternBreakdownOut]:
+    question_ids = {item.question_id for section in sections for item in section.items}
+    if not question_ids:
+        return []
+    # Backfill updates current tags without changing the snapshots used for grading.
+    tags_by_question = {question_id: tags for question_id, tags in await db.execute(
+        select(Question.id, Question.tags_json).where(Question.id.in_(question_ids))
+    )}
+    groups: dict[tuple[str, str], ExamPatternBreakdownOut] = {}
+    for section in sections:
+        for item in section.items:
+            tags = tags_by_question.get(item.question_id, [])
+            for tag in dict.fromkeys(tags):
+                if not tag.startswith(PATTERN_PREFIX) or tag == PATTERN_PREFIX:
+                    continue
+                pattern = tag[len(PATTERN_PREFIX):]
+                key = (section.section_code, pattern)
+                wrong = item.grading_status in ("wrong", "partial") or item.score_obtained < item.max_score
+                if key not in groups:
+                    groups[key] = ExamPatternBreakdownOut(
+                        pattern=pattern, subject_code=section.section_code, total_count=1, wrong_count=int(wrong),
+                        earned_score=item.score_obtained, max_score=item.max_score, loss_score=0, accuracy_pct=0,
+                    )
+                else:
+                    row = groups[key]
+                    row.total_count += 1
+                    row.wrong_count += wrong
+                    row.earned_score += item.score_obtained
+                    row.max_score += item.max_score
+    for row in groups.values():
+        row.loss_score = round(max(0, row.max_score - row.earned_score), 2)
+        if row.max_score:
+            row.accuracy_pct = round(row.earned_score / row.max_score * 100, 1)
+    return sorted(groups.values(), key=lambda row: (-row.loss_score, -row.wrong_count, row.pattern))
 
 
 def _report_items(section: dict, snapshots: dict, attempts: list[AttemptLog]) -> list[ExamReportItemOut]:

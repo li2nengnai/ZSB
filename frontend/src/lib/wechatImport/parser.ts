@@ -1,3 +1,4 @@
+import { enrichQuestionTags } from "../patternTagging";
 import type {
   WechatDraftFlashcard, WechatDraftNote, WechatDraftQuestion, WechatImportDraft,
   WechatSourceKind, WechatSubjectCode,
@@ -220,10 +221,12 @@ function extractQuestions(lines: string[], subject: WechatSubjectCode, source: s
       answer = { reference_md: rawAnswer };
     }
     if (qType && stemText) {
+      const analysisMd = analysis.join("\n");
       questions.push({
         temp_id: "question-" + (questions.length + 1), selected: true, subject_code: subject, source_ref: source,
         q_type: qType, stem_md: stemText, options_json: Object.keys(options).length ? options : null,
-        answer_json: answer ?? {}, analysis_md: analysis.join("\n"), difficulty: 3,
+        answer_json: answer ?? {}, analysis_md: analysisMd, difficulty: 3,
+        tags: enrichQuestionTags([], { subjectCode: subject, stemMd: stemText, analysisMd }),
       });
       for (const { index } of block.entries) used.add(index);
     }

@@ -1,6 +1,7 @@
 import { isStandaloneOfflineMode } from "../../api/client";
 import { api } from "../../api/endpoints";
 import { offlineApi } from "../offlineEngine";
+import { enrichQuestionTags } from "../patternTagging";
 import type { ImportStats, QuestionUpdate } from "../../api/types";
 import { requestWechatAiJson } from "./aiEnhance";
 import { cleanWechatDraft, completeImportQuestions, importSimilarity, NEAR_DUPLICATE_THRESHOLD,
@@ -157,6 +158,9 @@ export async function commitWechatDraft(
   const packagedQuestions = questions.filter((row) => row.id === undefined)
     .map(({ id, temp_id, selected, ...row }) => ({
       ...row, uid: uidFor("question", row.subject_code, ...questionKey({ ...row, temp_id, selected })), license: "",
+      tags: enrichQuestionTags(row.tags ?? [], {
+        subjectCode: row.subject_code, stemMd: row.stem_md, analysisMd: row.analysis_md,
+      }),
     }));
   const ids = { inserted_note_ids: [] as number[], inserted_question_ids: [] as number[], inserted_flashcard_ids: [] as number[] };
   if (knowledge_notes.length || flashcards.length || packagedQuestions.length) {

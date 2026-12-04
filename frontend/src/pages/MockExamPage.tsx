@@ -1839,6 +1839,137 @@ export function MockExamPage() {
                     </div>
                   </div>
                 )}
+
+                {/* v0.17：按专门题型失分热力复盘 + 历史模考分数趋势 */}
+                {((report.pattern_breakdown && report.pattern_breakdown.length > 0) ||
+                  sessions.filter((s) => s.status === "submitted").length > 1) && (
+                  <div className="relative z-10 mt-4 pt-4 border-t border-[rgba(29,42,40,0.10)] dark:border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                    {report.pattern_breakdown && report.pattern_breakdown.length > 0 && (
+                      <div className="lg:col-span-8 rounded-[2px] p-3.5 border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/75 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11.5px] font-mono-index font-semibold text-[var(--zsb-ink)]">
+                            专门题型失分热力复盘（按失分排序）
+                          </span>
+                          <span className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                            共 {report.pattern_breakdown.length} 个题型
+                          </span>
+                        </div>
+                        <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
+                          {report.pattern_breakdown.slice(0, 8).map((item) => {
+                            const matchedSubject = (subjectsQuery.data ?? []).find(
+                              (s) => s.code === item.subject_code
+                            );
+                            const pct = Math.round(item.accuracy_pct);
+                            const barColor =
+                              item.loss_score > 0
+                                ? pct < 50
+                                  ? "#C95A4B"
+                                  : "#C27A1E"
+                                : "#2A836E";
+                            return (
+                              <div
+                                key={`${item.subject_code}-${item.pattern}`}
+                                className="rounded-[2px] border border-[var(--zsb-border)] bg-[var(--zsb-canvas)]/55 px-3 py-2 space-y-1.5"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                                  <div className="flex items-center gap-2 min-w-0">
+                                    <span className="font-semibold text-[var(--zsb-ink)] truncate">
+                                      {item.pattern}
+                                    </span>
+                                    <span className="text-[10.5px] font-mono-index text-[var(--zsb-text-muted)]">
+                                      错 {item.wrong_count}/{item.total_count} · 得分率 {pct}%
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-2 shrink-0">
+                                    <span
+                                      className={`font-mono-index text-[11.5px] font-semibold ${
+                                        item.loss_score > 0
+                                          ? "text-[#C95A4B] dark:text-[#F08A7C]"
+                                          : "text-[#2A836E] dark:text-[#5CD4B6]"
+                                      }`}
+                                    >
+                                      {item.loss_score > 0
+                                        ? `失 ${fmtScore(item.loss_score)} / ${fmtScore(item.max_score)} 分`
+                                        : `满分 ${fmtScore(item.max_score)} 分`}
+                                    </span>
+                                    {item.loss_score > 0 && (
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          navigate(
+                                            `/practice?${
+                                              matchedSubject ? `subject=${matchedSubject.id}&` : ""
+                                            }pattern=${encodeURIComponent(
+                                              item.pattern
+                                            )}&prefer_unanswered=1`
+                                          )
+                                        }
+                                        className="cursor-pointer px-2 py-0.5 rounded-[2px] border border-[var(--zsb-accent)]/45 bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] text-[11px] font-medium hover:opacity-90 transition"
+                                      >
+                                        专项突破 →
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                                <VectorProgressLine percent={pct} color={barColor} />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* 最近历史模考得分率趋势 */}
+                    {sessions.filter((s) => s.status === "submitted").length > 0 && (
+                      <div
+                        className={`${
+                          report.pattern_breakdown && report.pattern_breakdown.length > 0
+                            ? "lg:col-span-4"
+                            : "lg:col-span-12"
+                        } rounded-[2px] p-3.5 border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/75 space-y-2.5`}
+                      >
+                        <div className="text-[11.5px] font-mono-index font-semibold text-[var(--zsb-ink)]">
+                          近期已交卷模考得分率趋势
+                        </div>
+                        <div className="space-y-2">
+                          {sessions
+                            .filter((s) => s.status === "submitted")
+                            .slice(0, 5)
+                            .map((s) => {
+                              const rate =
+                                s.total_score > 0
+                                  ? Math.round((s.auto_graded_score / s.total_score) * 100)
+                                  : 0;
+                              const isCurrent = s.id === report.session_id;
+                              return (
+                                <div key={s.id} className="space-y-1">
+                                  <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                                    <span
+                                      className={`truncate ${
+                                        isCurrent
+                                          ? "font-semibold text-[var(--zsb-accent)]"
+                                          : "text-[var(--zsb-text-secondary)]"
+                                      }`}
+                                    >
+                                      {isCurrent ? "● " : ""}
+                                      {s.paper_title}
+                                    </span>
+                                    <span className="shrink-0 font-mono-index text-[11px] text-[var(--zsb-ink)]">
+                                      {fmtScore(s.auto_graded_score)}/{fmtScore(s.total_score)} ({rate}%)
+                                    </span>
+                                  </div>
+                                  <VectorProgressLine
+                                    percent={rate}
+                                    color={isCurrent ? "#2A836E" : "#8FA39E"}
+                                  />
+                                </div>
+                              );
+                            })}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </section>
 
               {/* 分科逐题复盘 */}

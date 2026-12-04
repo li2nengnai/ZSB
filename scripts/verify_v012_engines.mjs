@@ -209,7 +209,8 @@ test("原文拆分混合编号、行内选项、跨行解析和参考答案", ()
   const questions = parseRawPastPaperText(raw, {
     year: 2024, origin: "past_exam", subjectCode: "math1", sourceNote: "公开回忆整理版",
   });
-  const metadata = { difficulty: 3, tags_json: ["真题:2024"], source_label: "2024年河北专升本真题（公开回忆整理版）" };
+  const metadata = { difficulty: 3, tags_json: ["真题:2024", "真题:2024河北高数一"],
+    source_label: "2024年河北专升本真题（公开回忆整理版）" };
   assert.deepEqual(questions, [
     {
       ...metadata, q_type: "single", stem_md: "下列何者为偶数？",

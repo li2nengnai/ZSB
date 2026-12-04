@@ -122,11 +122,13 @@ export function ImportExportPage() {
     try {
       const payload = {
         schema_version: "1.0",
-        package_name: `${pastYear}年河北专升本${pastOrigin === "official_sample" ? "考试说明样题" : "历年真题"}`,
-        questions: parsedPastQuestions.map((q, idx) => ({
+        exported_at: new Date().toISOString(),
+        meta: { title: `${pastYear}年河北专升本${pastOrigin === "official_sample" ? "考试说明样题" : "历年真题"}` },
+        questions: parsedPastQuestions.map(({ tags_json, source_label, ...question }, idx) => ({
           uid: `past-${pastYear}-${pastSubjectCode}-${Date.now()}-${idx + 1}`,
           subject_code: pastSubjectCode,
-          ...q,
+          ...question, tags: tags_json, source_ref: source_label,
+          needs_review: Object.keys(question.answer_json).length === 0,
         })),
       };
       const file = new File(

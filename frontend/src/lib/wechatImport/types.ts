@@ -46,6 +46,7 @@ export interface WechatDraftQuestion extends Partial<Provenance> {
   analysis_md: string;
   difficulty: number;
   source_ref: string;
+  tags?: string[];
 }
 
 export interface WechatImportDraft {
