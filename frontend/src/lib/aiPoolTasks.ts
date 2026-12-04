@@ -3,6 +3,7 @@ import type {
   AiOcrAnnotationsOut, AiOcrQuestionDraft, AiOcrQuestionOut, AiParseDocOut,
 } from "../api/types";
 import { executeAiPoolJson } from "./aiPool";
+import { enrichQuestionTags, getSubjectPatterns, normalizePaperTag, type ParseDocOptions } from "./patternTagging";
 import { extractFromFile } from "./wechatImport/binaryExtract";
 
 type QuestionContext = {
@@ -118,16 +119,33 @@ export async function ocrAnnotationsViaPool(file: File, subjectCode: string): Pr
   };
 }
 
-export async function parseDocViaPool(file: File, subjectCode: string): Promise<AiParseDocOut> {
+export async function parseDocViaPool(file: File, subjectCode: string, options?: ParseDocOptions): Promise<AiParseDocOut> {
   const input = await readFile(file, false);
+  const allowedPatterns = options?.autoTagPatterns === false ? [] : getSubjectPatterns(subjectCode);
+  const paperTag = normalizePaperTag(options?.paperKey);
+  const instructions = "按原文顺序拆题。返回 questions_preview 和 warnings。" + questionFields
+    + (allowedPatterns.length ? '每道题的 tags 至少包含一个 "题型:<pattern>"，从 allowed_patterns 中选择最贴合的题型。' : "")
+    + (paperTag ? "每道题的 tags 必须包含输入中的 paper_tag。" : "");
   const { data, meta } = await executeAiPoolJson({
-    prompt: prompt("按原文顺序拆题。返回 questions_preview 和 warnings。" + questionFields,
-      { subject_code: subjectCode, document_text: input.text }),
+    prompt: prompt(instructions, {
+      subject_code: subjectCode, document_text: input.text,
+      ...(allowedPatterns.length ? { allowed_patterns: allowedPatterns } : {}),
+      ...(paperTag ? { paper_tag: paperTag } : {}),
+    }),
     images: input.images,
   });
   if (!Array.isArray(data.questions_preview)) throw invalidOutput();
   return {
-    meta, import_batch_id: null, questions_preview: data.questions_preview.map((item) => questionDraft(item, subjectCode)),
+    meta, import_batch_id: null, questions_preview: data.questions_preview.map((item) => {
+      const draft = questionDraft(item, subjectCode);
+      return {
+        ...draft,
+        subject_code: subjectCode,
+        tags: enrichQuestionTags(draft.tags ?? [], {
+          ...options, subjectCode, stemMd: draft.stem_md, analysisMd: draft.analysis_md,
+        }),
+      };
+    }),
     warnings: [...input.warnings, ...strings(data.warnings)],
   };
 }

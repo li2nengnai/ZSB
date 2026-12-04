@@ -39,6 +39,7 @@ from app.schemas.common import ApiErrorOut
 from app.security import AppError
 from app.services import importers
 from app.services.core import DB, ERROR_RESPONSES, begin_write, commit, require, update_fields
+from app.services.pattern_tagging import enrich_question_tags, load_subject_patterns, normalize_paper_tag
 
 
 class AiRoute(APIRoute):
@@ -190,13 +191,20 @@ async def parse_doc(
     file: UploadFile = File(...),
     subject_code: str = Form("math1"),
     confirm_remote_upload: bool = Form(False),
+    paper_key: str | None = Form(None),
+    auto_tag_patterns: bool = Form(True),
 ) -> AiParseDocOut:
     document, images = await prompts.read_document(file)
     if not await db.scalar(select(Subject.id).where(Subject.code == subject_code)):
         raise AppError(404, "ERR_NOT_FOUND", "科目不存在")
     task = "parse_doc"
+    context: dict[str, str | list[str]] = {"subject_code": subject_code, "document": document}
+    if auto_tag_patterns and (allowed_patterns := load_subject_patterns(subject_code)):
+        context["allowed_patterns"] = allowed_patterns
+    if paper_tag := normalize_paper_tag(paper_key):
+        context["paper_tag"] = paper_tag
     output = await router_engine.execute(
-        db, client, task, prompts.build(task, subject_code=subject_code, document=document), AiParseDocOut,
+        db, client, task, prompts.build(task, **context), AiParseDocOut,
         images=images, confirm_remote_upload=confirm_remote_upload,
     )
     if not output.questions_preview:
@@ -204,6 +212,10 @@ async def parse_doc(
     title = Path(file.filename or "").name[:256] or "AI 拆题"
     for draft in output.questions_preview:
         draft.subject_code = subject_code
+        draft.tags = enrich_question_tags(
+            draft.tags, subject_code=subject_code, stem_md=draft.stem_md, analysis_md=draft.analysis_md,
+            paper_key=paper_key, auto_tag_patterns=auto_tag_patterns,
+        )
     document_package = {
         "exported_at": utc_now().isoformat(), "meta": {"title": title},
         "questions": [draft.model_dump() | {"source_ref": title, "license": "unspecified"}

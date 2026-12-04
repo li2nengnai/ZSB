@@ -265,4 +265,34 @@ await check("AI 工坊七项执行器返回对应结构", async () => {
   }
 });
 
+await check("真题拆题使用科目词典打标，关闭自动匹配时仍附卷名", async () => {
+  saveAiPoolConfig(config(node()));
+  const originalFetch = globalThis.fetch;
+  const file = new File(["数学原卷"], "paper.txt");
+  const paperTag = "真题:2025河北高数一";
+  const draft = {
+    subject_code: "english", q_type: "judge", stem_md: "使用洛必达法则求极限。",
+    answer_json: { correct: true }, tags: ["复习", "题型：未收录", "复习"],
+  };
+  const contexts = [];
+  globalThis.fetch = async (_, req) => {
+    const prompt = JSON.parse(req.body).messages[0].content;
+    contexts.push(JSON.parse(prompt.split("\n").at(-1)));
+    assert.match(prompt, /必须包含输入中的 paper_tag/);
+    return reply({ questions_preview: [draft] });
+  };
+  try {
+    const paperKey = " 真题： 真题:2025河北高数一 ";
+    const enabled = await parseDocViaPool(file, "math1", { paperKey });
+    assert.equal(enabled.questions_preview[0].subject_code, "math1");
+    assert.deepEqual(enabled.questions_preview[0].tags, ["复习", "题型:洛必达法则求极限", paperTag]);
+    assert.ok(contexts[0].allowed_patterns.includes("洛必达法则求极限"));
+    const disabled = await parseDocViaPool(file, "math1", { paperKey, autoTagPatterns: false });
+    assert.deepEqual(disabled.questions_preview[0].tags, ["复习", "题型：未收录", paperTag]);
+    assert.deepEqual(contexts[1], { subject_code: "math1", document_text: "数学原卷", paper_tag: paperTag });
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 console.log(`${passed} 项号池检查全部通过`);

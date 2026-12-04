@@ -11,6 +11,7 @@ import {
 } from "@/lib/aiPoolTasks";
 import { offlineApi } from "@/lib/offlineEngine";
 import { loadOfflineDb } from "@/lib/offlineEngine/storage";
+import type { ParseDocOptions } from "@/lib/patternTagging";
 import type {
   AdmissionSchoolOut,
   AdmissionTargetCreateIn,
@@ -430,11 +431,13 @@ const httpApi = {
     fd.append("confirm_remote_upload", String(confirmRemoteUpload));
     return uploadForm<AiOcrAnnotationsOut>(`${BASE}/ai/ocr-annotations`, fd);
   },
-  parseDocWithAi: (file: File, subjectCode = "math1", confirmRemoteUpload = false) => {
+  parseDocWithAi: (file: File, subjectCode = "math1", confirmRemoteUpload = false, options?: ParseDocOptions) => {
     const fd = new FormData();
     fd.append("file", file);
     fd.append("subject_code", subjectCode);
     fd.append("confirm_remote_upload", String(confirmRemoteUpload));
+    if (options?.paperKey?.trim()) fd.append("paper_key", options.paperKey);
+    fd.append("auto_tag_patterns", String(options?.autoTagPatterns ?? true));
     return uploadForm<AiParseDocOut>(`${BASE}/ai/parse-doc`, fd);
   },
   explainWrongWithAi: (body: AiExplainWrongIn) =>
@@ -637,9 +640,9 @@ const poolAiApi = {
     ensureAiPoolReady();
     return ocrAnnotationsViaPool(file, subjectCode);
   },
-  parseDocWithAi: (file: File, subjectCode = "math1") => {
+  parseDocWithAi: (file: File, subjectCode = "math1", _confirmRemoteUpload = false, options?: ParseDocOptions) => {
     ensureAiPoolReady();
-    return parseDocViaPool(file, subjectCode);
+    return parseDocViaPool(file, subjectCode, options);
   },
   explainWrongWithAi: (body: AiExplainWrongIn) => {
     ensureAiPoolReady();

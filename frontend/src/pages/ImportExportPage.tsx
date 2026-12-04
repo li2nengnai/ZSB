@@ -84,6 +84,8 @@ export function ImportExportPage() {
   const isPackageMode = importMode === "package";
   const [importSubjectCode, setImportSubjectCode] = useState<string>("");
   const [aiConfirmRemote, setAiConfirmRemote] = useState(false);
+  const [aiPaperKey, setAiPaperKey] = useState<string>("");
+  const [aiAutoTagPatterns, setAiAutoTagPatterns] = useState(true);
   const [preview, setPreview] = useState<ImportPreviewResponse | null>(null);
   const [aiParseRes, setAiParseRes] = useState<AiParseDocOut | null>(null);
   const [confirmRes, setConfirmRes] = useState<ImportConfirmResponse | null>(null);
@@ -188,7 +190,10 @@ export function ImportExportPage() {
   const aiParseDocMutation = useMutation({
     mutationFn: () => {
       if (!selectedFile) throw new Error("请先选择待解析文档");
-      return api.parseDocWithAi(selectedFile, importSubjectCode || "math1", aiConfirmRemote);
+      return api.parseDocWithAi(selectedFile, importSubjectCode || "math1", aiConfirmRemote, {
+        paperKey: aiPaperKey.trim() || null,
+        autoTagPatterns: aiAutoTagPatterns,
+      });
     },
     onSuccess: (data) => {
       setAiParseRes(data);
@@ -223,6 +228,8 @@ export function ImportExportPage() {
       void qc.invalidateQueries({ queryKey: ["subjects"] });
       void qc.invalidateQueries({ queryKey: ["knowledge-graph"] });
       void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
+      void qc.invalidateQueries({ queryKey: ["past-papers"] });
+      void qc.invalidateQueries({ queryKey: ["weak-patterns"] });
     },
     onError: (err: Error) => {
       setErrorMsg(err.message);
@@ -447,15 +454,40 @@ export function ImportExportPage() {
           </div>
 
           {importMode === "ai_doc" && (
-            <label className="flex items-start gap-2 text-[11.5px] text-[var(--zsb-text-secondary)] p-2.5 rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-warm)]/45">
-              <input
-                type="checkbox"
-                checked={aiConfirmRemote}
-                onChange={(e) => setAiConfirmRemote(e.target.checked)}
-                className="mt-0.5 accent-[#C27A1E]"
-              />
-              <span>允许将文档发送至已授权远程 AI 渠道解析（未勾选时仅使用本机 Ollama / 离线正则抽取）</span>
-            </label>
+            <div className="space-y-2.5">
+              <div className="space-y-1">
+                <label className="block text-[11.5px] font-medium text-[var(--zsb-text-secondary)]">
+                  真题卷名（可选 · 写入后自动出现在模考页「历年真题模拟卷」）
+                </label>
+                <input
+                  type="text"
+                  value={aiPaperKey}
+                  onChange={(e) => setAiPaperKey(e.target.value)}
+                  placeholder="例如：2025河北高数一（自动打标 真题:2025河北高数一）"
+                  className="zsb-input w-full px-3 py-1.5 text-[12px]"
+                />
+              </div>
+
+              <label className="flex items-start gap-2 text-[11.5px] text-[var(--zsb-text-secondary)] p-2.5 rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border-strong)]">
+                <input
+                  type="checkbox"
+                  checked={aiAutoTagPatterns}
+                  onChange={(e) => setAiAutoTagPatterns(e.target.checked)}
+                  className="mt-0.5 accent-[var(--zsb-accent)]"
+                />
+                <span>自动匹配专门题型标签（按四科题型词典打标 <code className="font-mono-index text-[10.5px]">题型:...</code>，入库即联动薄弱题型雷达）</span>
+              </label>
+
+              <label className="flex items-start gap-2 text-[11.5px] text-[var(--zsb-text-secondary)] p-2.5 rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-warm)]/45">
+                <input
+                  type="checkbox"
+                  checked={aiConfirmRemote}
+                  onChange={(e) => setAiConfirmRemote(e.target.checked)}
+                  className="mt-0.5 accent-[#C27A1E]"
+                />
+                <span>允许将文档发送至已授权远程 AI 渠道解析（未勾选时仅使用本机 Ollama / 离线正则抽取）</span>
+              </label>
+            </div>
           )}
 
           <button
@@ -536,10 +568,34 @@ export function ImportExportPage() {
                   {(aiParseRes.questions_preview ?? []).slice(0, 8).map((q, idx) => (
                     <div
                       key={idx}
-                      className="rounded-[1px] bg-transparent border border-[var(--zsb-border)] px-3 py-2 text-[11.5px]"
+                      className="rounded-[1px] bg-transparent border border-[var(--zsb-border)] px-3 py-2 text-[11.5px] space-y-1.5"
                     >
-                      <span className="font-mono-index text-[var(--zsb-accent)] mr-1.5">[{q.q_type}]</span>
-                      <span className="text-[var(--zsb-ink)] line-clamp-2">{q.stem_md}</span>
+                      <div>
+                        <span className="font-mono-index text-[var(--zsb-accent)] mr-1.5">[{q.q_type}]</span>
+                        <span className="text-[var(--zsb-ink)] line-clamp-2">{q.stem_md}</span>
+                      </div>
+                      {Array.isArray(q.tags) && q.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {q.tags.map((tag) => {
+                            const isPast = tag.startsWith("真题:");
+                            const isPattern = tag.startsWith("题型:");
+                            return (
+                              <span
+                                key={tag}
+                                className={`inline-flex items-center px-1.5 py-0.5 rounded-[2px] text-[10.5px] font-mono-index border ${
+                                  isPast
+                                    ? "bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] border-[var(--zsb-accent)]/40"
+                                    : isPattern
+                                    ? "bg-[var(--zsb-surface-soft)] text-[var(--zsb-ink)] border-[var(--zsb-border-strong)]"
+                                    : "bg-transparent text-[var(--zsb-text-muted)] border-[var(--zsb-border)]"
+                                }`}
+                              >
+                                {tag}
+                              </span>
+                            );
+                          })}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

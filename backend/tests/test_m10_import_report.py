@@ -1,8 +1,19 @@
 import json
 import sqlite3
+from itertools import count
 
 from conftest import API, add_question, result, subject_id, submit
 from test_m3_lan_sync import _pair, _pull, _push
+
+
+def question_by_id(client, question_id):
+    for page in count(1):
+        data = result(client.get(f"{API}/questions", params={"page": page, "page_size": 200}))
+        question = next((row for row in data["items"] if row["id"] == question_id), None)
+        if question is not None:
+            return question
+        if page * data["page_size"] >= data["total"]:
+            raise AssertionError(f"Question {question_id} missing")
 
 
 def report_for(question_id):
@@ -72,8 +83,7 @@ def test_reports_and_inbox_survive_restart_and_capsule(open_app):
         restored = result(client.get(f"{API}/import-reports"))[0]
         assert restored["id"] == report["id"]
         assert restored["inserted_question_ids"] != report["inserted_question_ids"]
-        questions = result(client.get(f"{API}/questions", params={"page_size": 200}))["items"]
-        restored_question = next(row for row in questions if row["id"] == restored["inserted_question_ids"][0])
+        restored_question = question_by_id(client, restored["inserted_question_ids"][0])
         assert restored_question["uid"] == question["uid"]
         assert restored_question["answer_json"] == {} and restored_question["needs_review"] is False
         assert result(client.get(f"{API}/import-inbox")) == [inbox]
@@ -88,9 +98,8 @@ def test_existing_sqlite_adds_provenance_and_backfills_legacy_uids(open_app):
             connection.execute(f"ALTER TABLE {table} DROP COLUMN source_origin")
             connection.execute(f"ALTER TABLE {table} DROP COLUMN needs_review")
     with open_app("m10-legacy") as (client, _):
-        questions = result(client.get(f"{API}/questions", params={"page_size": 200}))["items"]
         for row, source in ((first, "user_import"), (second, "official_research")):
-            reloaded = next(item for item in questions if item["id"] == row["id"])
+            reloaded = question_by_id(client, row["id"])
             assert reloaded["source_origin"] == source
             assert reloaded["needs_review"] is False
 

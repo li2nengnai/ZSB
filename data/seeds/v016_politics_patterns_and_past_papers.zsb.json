@@ -1,0 +1,2640 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-12-04T17:30:00+08:00",
+  "meta": {
+    "title": "河北专升本政治题型专项与历年真题同源模拟卷",
+    "exam_year_ref": 2026,
+    "joint_group": "ligong3",
+    "license": "CC-BY-4.0",
+    "source_ref": "河北专升本政治 2022-2024 同源模拟卷 + 高频题型专项（自编）"
+  },
+  "subjects": [
+    {
+      "code": "politics",
+      "name": "政治",
+      "category": "common",
+      "sort_order": 2
+    }
+  ],
+  "knowledge_nodes": [
+    {
+      "uid": "node-politics-ch1",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "马克思主义哲学",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "辩证唯物论、辩证法、认识论与唯物史观。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-politics-ch2",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "毛泽东思想和中国特色社会主义理论体系概论",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "毛泽东思想与中国特色社会主义理论体系。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-politics-ch3",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "习近平新时代中国特色社会主义思想",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "习近平新时代中国特色社会主义思想。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-politics-ch4",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "时事政治与形势政策",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "重大会议、政策文件与科技民生热点。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-politics-ch1-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "辩证唯物论（物质与意识）",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "辩证唯物论（物质与意识）专项巩固与真题演练。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-politics-ch1-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "唯物辩证法（联系与发展）",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "唯物辩证法（联系与发展）专项巩固与真题演练。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-politics-ch1-s3",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "认识论（实践与认识）",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "认识论（实践与认识）专项巩固与真题演练。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-politics-ch1-s4",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "唯物史观（社会存在与社会意识）",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "唯物史观（社会存在与社会意识）专项巩固与真题演练。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-politics-ch2-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch2",
+      "title": "毛泽东思想及其历史地位",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "毛泽东思想及其历史地位专项巩固与真题演练。",
+      "sort_order": 9
+    },
+    {
+      "uid": "node-politics-ch2-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch2",
+      "title": "中国特色社会主义理论体系",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "中国特色社会主义理论体系专项巩固与真题演练。",
+      "sort_order": 10
+    },
+    {
+      "uid": "node-politics-ch3-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch3",
+      "title": "新时代坚持和发展中国特色社会主义",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "新时代坚持和发展中国特色社会主义专项巩固与真题演练。",
+      "sort_order": 11
+    },
+    {
+      "uid": "node-politics-ch3-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch3",
+      "title": "以中国式现代化全面推进中华民族伟大复兴",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "以中国式现代化全面推进中华民族伟大复兴专项巩固与真题演练。",
+      "sort_order": 12
+    },
+    {
+      "uid": "node-politics-ch4-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch4",
+      "title": "重大会议与政策",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "重大会议与政策专项巩固与真题演练。",
+      "sort_order": 13
+    },
+    {
+      "uid": "node-politics-ch4-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch4",
+      "title": "科技与社会热点",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "科技与社会热点专项巩固与真题演练。",
+      "sort_order": 14
+    }
+  ],
+  "questions": [
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-01",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "q_type": "single",
+      "stem_md": "物质的唯一特性是（　　）。",
+      "options_json": {
+        "A": "客观实在性",
+        "B": "运动性",
+        "C": "可知性",
+        "D": "永恒性"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "物质是不依赖于人的意识并能为人的意识所反映的客观实在，客观实在性是物质的唯一特性。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:物质与意识的辩证关系"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-02",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "q_type": "multiple",
+      "stem_md": "意识对物质的反作用主要表现在（　　）。",
+      "options_json": {
+        "A": "意识活动具有目的性和计划性",
+        "B": "意识具有指导实践改造客观世界的作用",
+        "C": "意识具有调控人体生理活动的作用",
+        "D": "意识能够直接创造物质"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "意识的反作用体现在目的性计划性、指导实践和调控生理活动；意识不能直接创造物质，D 项错误。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:物质与意识的辩证关系"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-03",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "q_type": "single",
+      "stem_md": "正确发挥主观能动性的前提是（　　）。",
+      "options_json": {
+        "A": "尊重客观规律",
+        "B": "改变客观规律",
+        "C": "创造客观规律",
+        "D": "摆脱客观条件"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "规律具有客观性，人不能创造、改变或消灭规律；尊重客观规律是正确发挥主观能动性的前提。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:客观规律与主观能动性"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-04",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "q_type": "judge",
+      "stem_md": "人可以创造和消灭规律。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "规律是事物内部本质的、必然的、稳定的联系，具有客观性，既不能被创造也不能被消灭。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:客观规律与主观能动性"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-05",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "single",
+      "stem_md": "唯物辩证法的总特征是（　　）。",
+      "options_json": {
+        "A": "联系和发展的观点",
+        "B": "矛盾的观点",
+        "C": "实践的观点",
+        "D": "物质第一性的观点"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "联系的观点和发展的观点是唯物辩证法的总特征；矛盾的观点是唯物辩证法的核心。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:联系与发展的基本环节"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-06",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "judge",
+      "stem_md": "联系是客观的，因此人们不能改变事物的任何联系。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "联系具有客观性，但人可以在尊重客观联系的前提下改变联系的具体形式、建立新的具体联系。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:联系与发展的基本环节"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-07",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "single",
+      "stem_md": "矛盾的两个基本属性是（　　）。",
+      "options_json": {
+        "A": "普遍性和特殊性",
+        "B": "同一性和斗争性",
+        "C": "绝对性和相对性",
+        "D": "主要方面和次要方面"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "矛盾即对立统一，同一性和斗争性是矛盾的两种基本属性。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:矛盾分析法与矛盾普遍性特殊性"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-08",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "multiple",
+      "stem_md": "矛盾特殊性原理要求我们（　　）。",
+      "options_json": {
+        "A": "具体问题具体分析",
+        "B": "坚持两点论与重点论的统一",
+        "C": "抓住主要矛盾",
+        "D": "一刀切、一风吹"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "矛盾特殊性要求具体问题具体分析，并在方法论上坚持两点论与重点论统一、抓主要矛盾；D 项是形而上学做法。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:矛盾分析法与矛盾普遍性特殊性"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-09",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "q_type": "single",
+      "stem_md": "认识来源于（　　）。",
+      "options_json": {
+        "A": "实践",
+        "B": "书本",
+        "C": "思考",
+        "D": "天赋"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "实践是认识的来源、动力、目的和检验标准；书本知识是间接经验，最终仍来源于实践。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:实践与认识的辩证运动"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-10",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "q_type": "judge",
+      "stem_md": "实践是检验真理的唯一标准。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "真理是主观与客观相符合，只有实践才能把主观认识同客观实际联系起来加以检验。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:实践与认识的辩证运动"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-11",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "q_type": "single",
+      "stem_md": "真理的最基本属性是（　　）。",
+      "options_json": {
+        "A": "客观性",
+        "B": "主观性",
+        "C": "多元性",
+        "D": "阶级性"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "真理是标志主观同客观相符合的哲学范畴，客观性是真理最基本的属性。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:真理与价值"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-12",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "q_type": "judge",
+      "stem_md": "真理与价值是辩证统一的，真理是价值的基础，价值是真理的归宿。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "真理与价值相互依存、相互贯通：真理指导人们创造价值，价值追求推动人们探索真理。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:真理与价值"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-13",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "q_type": "single",
+      "stem_md": "社会意识相对独立性最突出的表现是（　　）。",
+      "options_json": {
+        "A": "社会意识对社会存在具有能动的反作用",
+        "B": "社会意识与社会经济发展水平不平衡",
+        "C": "社会意识具有历史继承性",
+        "D": "各种社会意识形式之间相互影响"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "社会意识相对独立性表现在多个方面，其中最突出的是它对社会存在的能动反作用。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会存在与社会意识"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-14",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "q_type": "judge",
+      "stem_md": "社会存在决定社会意识，社会意识是社会存在的反映。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "这是历史唯物主义的基本原理，社会意识由社会存在决定并反作用于社会存在。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会存在与社会意识"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-15",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "q_type": "single",
+      "stem_md": "人类社会发展的根本动力是（　　）。",
+      "options_json": {
+        "A": "社会基本矛盾运动",
+        "B": "阶级斗争",
+        "C": "人民群众",
+        "D": "科学技术"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "生产力和生产关系、经济基础和上层建筑的矛盾运动是社会发展的根本动力；阶级斗争是阶级社会发展的直接动力。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会基本矛盾与改革"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-16",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "q_type": "judge",
+      "stem_md": "改革是社会主义制度的自我完善和发展。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "改革是在坚持社会主义根本制度前提下调整生产关系中不适应生产力发展的部分，是社会主义制度的自我完善和发展。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会基本矛盾与改革"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-17",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "q_type": "single",
+      "stem_md": "毛泽东思想活的灵魂是（　　）。",
+      "options_json": {
+        "A": "实事求是、群众路线、独立自主",
+        "B": "解放思想、实事求是",
+        "C": "与时俱进",
+        "D": "求真务实"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "实事求是、群众路线、独立自主是毛泽东思想活的灵魂，是贯穿其中的立场、观点和方法。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:毛泽东思想活的灵魂"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-18",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "q_type": "multiple",
+      "stem_md": "群众路线的基本内容包括（　　）。",
+      "options_json": {
+        "A": "一切为了群众",
+        "B": "一切依靠群众",
+        "C": "从群众中来",
+        "D": "到群众中去"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "analysis_md": "群众路线即一切为了群众、一切依靠群众，从群众中来、到群众中去。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:毛泽东思想活的灵魂"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-19",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "q_type": "single",
+      "stem_md": "新民主主义革命的三大法宝是（　　）。",
+      "options_json": {
+        "A": "统一战线、武装斗争、党的建设",
+        "B": "实事求是、群众路线、独立自主",
+        "C": "土地革命、武装斗争、根据地建设",
+        "D": "统一战线、土地革命、根据地建设"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "统一战线、武装斗争、党的建设是党在新民主主义革命中战胜敌人的三大法宝。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:新民主主义革命理论"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-20",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "q_type": "judge",
+      "stem_md": "新民主主义革命的领导阶级是资产阶级。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "新民主主义革命由无产阶级领导，这是新旧民主主义革命的根本区别。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:新民主主义革命理论"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-21",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "q_type": "single",
+      "stem_md": "社会主义的根本任务是（　　）。",
+      "options_json": {
+        "A": "解放和发展生产力",
+        "B": "消灭剥削",
+        "C": "消除两极分化",
+        "D": "改革开放"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "社会主义的根本任务是解放和发展生产力，这是社会主义本质的重要内容。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:邓小平理论与改革开放"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-22",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "q_type": "multiple",
+      "stem_md": "邓小平理论围绕的基本理论问题是（　　）。",
+      "options_json": {
+        "A": "什么是社会主义",
+        "B": "怎样建设社会主义",
+        "C": "建设什么样的党",
+        "D": "怎样建设党"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B"
+        ]
+      },
+      "analysis_md": "邓小平理论围绕“什么是社会主义、怎样建设社会主义”这一根本问题展开；C、D 是“三个代表”重要思想回答的问题。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:邓小平理论与改革开放"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-23",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "q_type": "single",
+      "stem_md": "中国特色社会主义理论体系不包括（　　）。",
+      "options_json": {
+        "A": "毛泽东思想",
+        "B": "邓小平理论",
+        "C": "“三个代表”重要思想",
+        "D": "习近平新时代中国特色社会主义思想"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "中国特色社会主义理论体系包括邓小平理论、“三个代表”重要思想、科学发展观和习近平新时代中国特色社会主义思想，不包括毛泽东思想。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中国特色社会主义理论体系构成"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-24",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "q_type": "judge",
+      "stem_md": "中国特色社会主义理论体系包括邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "这是中国特色社会主义理论体系的标准表述。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中国特色社会主义理论体系构成"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-25",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "q_type": "single",
+      "stem_md": "新时代我国社会主要矛盾是（　　）。",
+      "options_json": {
+        "A": "人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾",
+        "B": "人民日益增长的物质文化需要同落后的社会生产之间的矛盾",
+        "C": "无产阶级同资产阶级的矛盾",
+        "D": "城市与农村的矛盾"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "党的十九大作出重大判断：新时代我国社会主要矛盾是人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:新时代社会主要矛盾"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-26",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "q_type": "judge",
+      "stem_md": "我国社会主要矛盾的变化意味着社会主义初级阶段已经结束。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "社会主要矛盾变化没有改变我国仍处于并将长期处于社会主义初级阶段的基本国情。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:新时代社会主要矛盾"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-27",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "q_type": "single",
+      "stem_md": "中国特色社会主义的总任务是（　　）。",
+      "options_json": {
+        "A": "实现社会主义现代化和中华民族伟大复兴",
+        "B": "全面建成小康社会",
+        "C": "实现共同富裕",
+        "D": "全面深化改革"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "坚持和发展中国特色社会主义的总任务是实现社会主义现代化和中华民族伟大复兴。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:坚持和发展中国特色社会主义总任务"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-28",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "q_type": "judge",
+      "stem_md": "实现中华民族伟大复兴的中国梦，必须走中国道路、弘扬中国精神、凝聚中国力量。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "中国道路即中国特色社会主义道路，中国精神即以爱国主义为核心的民族精神和以改革创新为核心的时代精神，中国力量即全国各族人民大团结的力量。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:坚持和发展中国特色社会主义总任务"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-29",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "q_type": "multiple",
+      "stem_md": "中国式现代化的中国特色包括（　　）。",
+      "options_json": {
+        "A": "人口规模巨大的现代化",
+        "B": "全体人民共同富裕的现代化",
+        "C": "物质文明和精神文明相协调的现代化",
+        "D": "人与自然和谐共生的现代化"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "analysis_md": "中国式现代化是人口规模巨大、全体人民共同富裕、物质文明和精神文明相协调、人与自然和谐共生、走和平发展道路的现代化。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中国式现代化的中国特色"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-30",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "q_type": "single",
+      "stem_md": "中国式现代化是（　　）。",
+      "options_json": {
+        "A": "西方化",
+        "B": "照搬苏联模式",
+        "C": "中国共产党领导的社会主义现代化",
+        "D": "资本主义现代化"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "中国式现代化是中国共产党领导的社会主义现代化，既有各国现代化的共同特征，更有基于自己国情的中国特色。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中国式现代化的中国特色"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-31",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "q_type": "single",
+      "stem_md": "中国式现代化的本质要求不包括（　　）。",
+      "options_json": {
+        "A": "坚持中国共产党领导",
+        "B": "实现高质量发展",
+        "C": "照搬西方民主模式",
+        "D": "丰富人民精神世界"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "中国式现代化的本质要求包括坚持中国共产党领导、坚持中国特色社会主义、实现高质量发展、发展全过程人民民主、丰富人民精神世界等，不包括照搬西方模式。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中国式现代化的本质要求"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-32",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "q_type": "judge",
+      "stem_md": "中国式现代化的本质要求包括推动构建人类命运共同体。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "推动构建人类命运共同体是中国式现代化本质要求的重要内容之一。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中国式现代化的本质要求"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-33",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s1",
+      "q_type": "single",
+      "stem_md": "党的二十大报告指出，全面建设社会主义现代化国家的首要任务是（　　）。",
+      "options_json": {
+        "A": "高质量发展",
+        "B": "共同富裕",
+        "C": "全面深化改革",
+        "D": "科教兴国"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "党的二十大报告明确，高质量发展是全面建设社会主义现代化国家的首要任务。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:党的重大会议要点"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-34",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s1",
+      "q_type": "judge",
+      "stem_md": "党的二十届三中全会审议通过《中共中央关于进一步全面深化改革、推进中国式现代化的决定》。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "党的二十届三中全会围绕进一步全面深化改革、推进中国式现代化作出系统部署。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:党的重大会议要点"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-35",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s1",
+      "q_type": "single",
+      "stem_md": "《中华人民共和国国民经济和社会发展第十四个五年规划纲要》提出，以（　　）为主线。",
+      "options_json": {
+        "A": "深化供给侧结构性改革",
+        "B": "扩大内需",
+        "C": "科技创新",
+        "D": "乡村振兴"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "“十四五”规划纲要提出，以深化供给侧结构性改革为主线，以改革创新为根本动力。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:重要政策文件与时政"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-36",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s1",
+      "q_type": "judge",
+      "stem_md": "新发展理念包括创新、协调、绿色、开放、共享。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "创新、协调、绿色、开放、共享是新发展理念的五个方面。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:重要政策文件与时政"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-37",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s2",
+      "q_type": "single",
+      "stem_md": "实现高水平科技自立自强的关键是（　　）。",
+      "options_json": {
+        "A": "关键核心技术自主可控",
+        "B": "大量引进国外技术",
+        "C": "扩大生产规模",
+        "D": "增加产品出口"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "关键核心技术是要不来、买不来、讨不来的，必须实现自主可控。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:科技自立自强热点"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-38",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s2",
+      "q_type": "judge",
+      "stem_md": "我国把科技自立自强作为国家发展的战略支撑。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "党的十九届五中全会提出，把科技自立自强作为国家发展的战略支撑。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:科技自立自强热点"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-39",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s2",
+      "q_type": "single",
+      "stem_md": "扎实推进共同富裕，要（　　）。",
+      "options_json": {
+        "A": "鼓励勤劳创新致富",
+        "B": "搞平均主义",
+        "C": "劫富济贫",
+        "D": "取消市场经济"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "共同富裕不是平均主义，要在高质量发展中鼓励勤劳创新致富，把“蛋糕”做大分好。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会民生热点分析"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-drill-40",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s2",
+      "q_type": "judge",
+      "stem_md": "民生是人民幸福之基、社会和谐之本。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "增进民生福祉是发展的根本目的，民生是人民幸福之基、社会和谐之本。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本题型专项巩固（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会民生热点分析"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-01",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "q_type": "single",
+      "stem_md": "“世界的本原是物质，意识是物质的产物”这一观点属于（　　）。",
+      "options_json": {
+        "A": "唯物主义",
+        "B": "唯心主义",
+        "C": "二元论",
+        "D": "不可知论"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "该观点坚持物质第一性、意识第二性，属于唯物主义的基本立场。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:物质与意识的辩证关系",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-02",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "q_type": "single",
+      "stem_md": "“揠苗助长”的寓言启示我们（　　）。",
+      "options_json": {
+        "A": "要尊重客观规律",
+        "B": "要充分发挥意识能动性",
+        "C": "要抓住时机促成质变",
+        "D": "要重视量的积累"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "禾苗生长有其规律，违背规律强行拔高必然失败，说明必须尊重客观规律。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:客观规律与主观能动性",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-03",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "single",
+      "stem_md": "“事物的发展是前进性与曲折性的统一”说明（　　）。",
+      "options_json": {
+        "A": "前途是光明的，道路是曲折的",
+        "B": "发展是一帆风顺的",
+        "C": "事物只有量变没有质变",
+        "D": "联系是主观的"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "否定之否定规律揭示事物发展总趋势是前进的、上升的，道路是曲折的的。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:联系与发展的基本环节",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-04",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "single",
+      "stem_md": "“牵牛要牵牛鼻子”体现的哲学道理是（　　）。",
+      "options_json": {
+        "A": "抓主要矛盾",
+        "B": "抓矛盾的主要方面",
+        "C": "坚持两点论",
+        "D": "坚持均衡论"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "主要矛盾对事物发展起决定作用，要善于抓重点、抓关键，即抓主要矛盾。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:矛盾分析法与矛盾普遍性特殊性",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-05",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "q_type": "single",
+      "stem_md": "“纸上得来终觉浅，绝知此事要躬行”强调（　　）。",
+      "options_json": {
+        "A": "实践是认识的来源",
+        "B": "认识决定实践",
+        "C": "理论比实践重要",
+        "D": "感性认识不可靠"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "诗句强调仅靠书本知识不够，必须亲身实践，说明实践是认识的来源。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:实践与认识的辩证运动",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-06",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "q_type": "single",
+      "stem_md": "“真理面前人人平等”说明真理具有（　　）。",
+      "options_json": {
+        "A": "客观性",
+        "B": "主观性",
+        "C": "阶级性",
+        "D": "多元性"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "真理的内容是客观的，检验标准是客观的，不因人的身份地位而改变，故真理面前人人平等。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:真理与价值",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-07",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "q_type": "single",
+      "stem_md": "社会存在是指（　　）。",
+      "options_json": {
+        "A": "社会物质生活条件",
+        "B": "社会意识",
+        "C": "政治制度",
+        "D": "科学技术"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "社会存在也称社会物质生活条件，主要包括地理环境、人口因素和生产方式。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会存在与社会意识",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-08",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "q_type": "single",
+      "stem_md": "人类社会的基本矛盾是（　　）。",
+      "options_json": {
+        "A": "生产力和生产关系、经济基础和上层建筑的矛盾",
+        "B": "阶级矛盾",
+        "C": "人民内部矛盾",
+        "D": "城乡矛盾"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "生产力与生产关系、经济基础与上层建筑的矛盾是人类社会的基本矛盾。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会基本矛盾与改革",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-09",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "q_type": "multiple",
+      "stem_md": "毛泽东思想活的灵魂包括（　　）。",
+      "options_json": {
+        "A": "实事求是",
+        "B": "群众路线",
+        "C": "独立自主",
+        "D": "改革开放"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "实事求是、群众路线、独立自主是毛泽东思想活的灵魂；改革开放是新时代的鲜明特征。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:毛泽东思想活的灵魂",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-10",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "q_type": "multiple",
+      "stem_md": "新民主主义革命的对象包括（　　）。",
+      "options_json": {
+        "A": "帝国主义",
+        "B": "封建主义",
+        "C": "官僚资本主义",
+        "D": "民族资产阶级"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "新民主主义革命的对象是帝国主义、封建主义和官僚资本主义；民族资产阶级是团结对象。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:新民主主义革命理论",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-11",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "q_type": "multiple",
+      "stem_md": "社会主义的本质是（　　）。",
+      "options_json": {
+        "A": "解放生产力",
+        "B": "发展生产力",
+        "C": "消灭剥削、消除两极分化",
+        "D": "最终达到共同富裕"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "analysis_md": "邓小平指出，社会主义的本质是解放生产力、发展生产力，消灭剥削、消除两极分化，最终达到共同富裕。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:邓小平理论与改革开放",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-12",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "q_type": "judge",
+      "stem_md": "中国特色社会主义理论体系包括邓小平理论、“三个代表”重要思想、科学发展观、习近平新时代中国特色社会主义思想。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "这是中国特色社会主义理论体系的标准表述。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中国特色社会主义理论体系构成",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-13",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "q_type": "judge",
+      "stem_md": "新时代我国社会主要矛盾已经发生变化，但我国仍处于并将长期处于社会主义初级阶段。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "社会主要矛盾变化没有改变社会主义初级阶段的判断，这是“两个没有变”的重要内容。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:新时代社会主要矛盾",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-14",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "q_type": "essay",
+      "stem_md": "简述中国特色社会主义的总任务及其实现路径。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "中国特色社会主义的总任务是实现社会主义现代化和中华民族伟大复兴。实现路径包括：坚持中国道路，即中国特色社会主义道路；弘扬中国精神，即以爱国主义为核心的民族精神和以改革创新为核心的时代精神；凝聚中国力量，即全国各族人民大团结的力量；坚持党的全面领导，统筹推进“五位一体”总体布局、协调推进“四个全面”战略布局，分两步走全面建成社会主义现代化强国。",
+        "scoring_points": [
+          {
+            "keyword": "总任务",
+            "score": 2,
+            "description": "答出实现社会主义现代化和中华民族伟大复兴"
+          },
+          {
+            "keyword": "中国道路/精神/力量",
+            "score": 2,
+            "description": "答出实现路径的三个方面"
+          },
+          {
+            "keyword": "战略布局",
+            "score": 2,
+            "description": "提及党的领导和“五位一体”“四个全面”等战略安排"
+          }
+        ]
+      },
+      "analysis_md": "总任务围绕“两个一百年”目标展开，实现路径可概括为道路、精神、力量三个层面。",
+      "scoring_points_json": [
+        {
+          "keyword": "总任务",
+          "score": 2,
+          "description": "答出实现社会主义现代化和中华民族伟大复兴"
+        },
+        {
+          "keyword": "中国道路/精神/力量",
+          "score": 2,
+          "description": "答出实现路径的三个方面"
+        },
+        {
+          "keyword": "战略布局",
+          "score": 2,
+          "description": "提及党的领导和“五位一体”“四个全面”等战略安排"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:坚持和发展中国特色社会主义总任务",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2024-15",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "q_type": "essay",
+      "stem_md": "简述中国式现代化的中国特色。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "中国式现代化是人口规模巨大的现代化，是全体人民共同富裕的现代化，是物质文明和精神文明相协调的现代化，是人与自然和谐共生的现代化，是走和平发展道路的现代化。这五个方面既有各国现代化的共同特征，更有基于自己国情的中国特色。",
+        "scoring_points": [
+          {
+            "keyword": "人口规模巨大",
+            "score": 2,
+            "description": "答出人口规模巨大的现代化"
+          },
+          {
+            "keyword": "共同富裕",
+            "score": 2,
+            "description": "答出全体人民共同富裕的现代化"
+          },
+          {
+            "keyword": "协调与和谐",
+            "score": 2,
+            "description": "答出物质精神协调、人与自然和谐共生、和平发展"
+          }
+        ]
+      },
+      "analysis_md": "五个中国特色需完整列出，并强调其立足中国国情。",
+      "scoring_points_json": [
+        {
+          "keyword": "人口规模巨大",
+          "score": 2,
+          "description": "答出人口规模巨大的现代化"
+        },
+        {
+          "keyword": "共同富裕",
+          "score": 2,
+          "description": "答出全体人民共同富裕的现代化"
+        },
+        {
+          "keyword": "协调与和谐",
+          "score": 2,
+          "description": "答出物质精神协调、人与自然和谐共生、和平发展"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "2024 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中国式现代化的中国特色",
+        "真题:2024河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-01",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "q_type": "single",
+      "stem_md": "物质和意识的辩证关系是（　　）。",
+      "options_json": {
+        "A": "物质决定意识，意识对物质具有能动的反作用",
+        "B": "意识决定物质",
+        "C": "二者互不相干",
+        "D": "意识是第一性的"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "唯物主义认为物质第一性、意识第二性，同时承认意识对物质的能动反作用。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:物质与意识的辩证关系",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-02",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "single",
+      "stem_md": "矛盾普遍性与特殊性的关系是（　　）。",
+      "options_json": {
+        "A": "共性与个性、一般与个别的关系",
+        "B": "整体与部分的关系",
+        "C": "原因与结果的关系",
+        "D": "现象与本质的关系"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "矛盾的普遍性即共性，特殊性即个性，二者是共性与个性、一般与个别的关系。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:矛盾分析法与矛盾普遍性特殊性",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-03",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "q_type": "single",
+      "stem_md": "社会意识相对独立性最突出的表现是（　　）。",
+      "options_json": {
+        "A": "社会意识对社会存在具有能动的反作用",
+        "B": "社会意识与社会经济发展水平不平衡",
+        "C": "社会意识具有历史继承性",
+        "D": "各种社会意识形式之间相互影响"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "社会意识相对独立性有多方面表现，其中最突出的是它对社会存在的能动反作用。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会存在与社会意识",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-04",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "q_type": "single",
+      "stem_md": "毛泽东思想活的灵魂中，党的根本工作路线是（　　）。",
+      "options_json": {
+        "A": "群众路线",
+        "B": "实事求是",
+        "C": "独立自主",
+        "D": "统一战线"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "群众路线是党的根本工作路线，实事求是是党的思想路线。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:毛泽东思想活的灵魂",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-05",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "q_type": "single",
+      "stem_md": "社会主义的本质是解放生产力、发展生产力，消灭剥削、消除两极分化，最终达到（　　）。",
+      "options_json": {
+        "A": "共同富裕",
+        "B": "按劳分配",
+        "C": "平均主义",
+        "D": "全面小康"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "社会主义本质的最终目标是达到共同富裕。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:邓小平理论与改革开放",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-06",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "q_type": "single",
+      "stem_md": "新时代我国社会主要矛盾的变化，没有改变我们对我国社会主义所处历史阶段的判断，我国仍处于并将长期处于（　　）。",
+      "options_json": {
+        "A": "社会主义初级阶段",
+        "B": "社会主义高级阶段",
+        "C": "共产主义阶段",
+        "D": "新民主主义阶段"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "社会主要矛盾变化没有改变我国仍处于并将长期处于社会主义初级阶段的基本国情。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:新时代社会主要矛盾",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-07",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "q_type": "single",
+      "stem_md": "中国式现代化的本质要求包括坚持中国共产党领导、坚持中国特色社会主义、（　　）、丰富人民精神世界等。",
+      "options_json": {
+        "A": "实现高质量发展",
+        "B": "照搬西方模式",
+        "C": "实行全面私有化",
+        "D": "扩大贫富差距"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "实现高质量发展是中国式现代化本质要求的重要内容。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中国式现代化的本质要求",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-08",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s1",
+      "q_type": "single",
+      "stem_md": "党的二十大报告指出，全面建设社会主义现代化国家的首要任务是（　　）。",
+      "options_json": {
+        "A": "高质量发展",
+        "B": "共同富裕",
+        "C": "全面深化改革",
+        "D": "科教兴国"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "党的二十大报告明确高质量发展是全面建设社会主义现代化国家的首要任务。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:党的重大会议要点",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-09",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "q_type": "multiple",
+      "stem_md": "发挥主观能动性必须（　　）。",
+      "options_json": {
+        "A": "尊重客观规律",
+        "B": "从客观实际出发",
+        "C": "脱离客观条件",
+        "D": "按客观规律办事"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "D"
+        ]
+      },
+      "analysis_md": "发挥主观能动性必须以尊重客观规律为前提、从实际出发、按规律办事；C 项违背唯物主义。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:客观规律与主观能动性",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-10",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "q_type": "multiple",
+      "stem_md": "实践的基本形式包括（　　）。",
+      "options_json": {
+        "A": "物质生产实践",
+        "B": "社会政治实践",
+        "C": "科学文化实践",
+        "D": "纯思维活动"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "实践的三种基本形式是物质生产实践、社会政治实践和科学文化实践；纯思维活动不属于实践。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:实践与认识的辩证运动",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-11",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "q_type": "multiple",
+      "stem_md": "社会基本矛盾运动包括（　　）。",
+      "options_json": {
+        "A": "生产力与生产关系的矛盾",
+        "B": "经济基础与上层建筑的矛盾",
+        "C": "人与自然的矛盾",
+        "D": "城市与农村的矛盾"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B"
+        ]
+      },
+      "analysis_md": "社会基本矛盾是生产力与生产关系、经济基础与上层建筑的矛盾。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会基本矛盾与改革",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-12",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "q_type": "judge",
+      "stem_md": "中国式现代化是全体人民共同富裕的现代化。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "共同富裕是中国特色社会主义的本质要求，也是中国式现代化的重要特色。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中国式现代化的中国特色",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-13",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s2",
+      "q_type": "judge",
+      "stem_md": "关键核心技术是要不来、买不来、讨不来的。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "必须坚持自主创新，把关键核心技术掌握在自己手中。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:科技自立自强热点",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-14",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s1",
+      "q_type": "essay",
+      "stem_md": "简述新发展理念的内涵及其相互关系。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "新发展理念包括创新、协调、绿色、开放、共享。创新是引领发展的第一动力，协调是持续健康发展的内在要求，绿色是永续发展的必要条件和人民对美好生活追求的重要体现，开放是国家繁荣发展的必由之路，共享是中国特色社会主义的本质要求。五大发展理念相互贯通、相互促进，是具有内在联系的集合体。",
+        "scoring_points": [
+          {
+            "keyword": "五个理念",
+            "score": 2,
+            "description": "完整答出创新、协调、绿色、开放、共享"
+          },
+          {
+            "keyword": "各自定位",
+            "score": 2,
+            "description": "说明各理念在发展中地位与作用"
+          },
+          {
+            "keyword": "内在联系",
+            "score": 2,
+            "description": "指出五大理念相互贯通、相互促进"
+          }
+        ]
+      },
+      "analysis_md": "按“分别阐释 + 整体关系”作答，避免只罗列名词。",
+      "scoring_points_json": [
+        {
+          "keyword": "五个理念",
+          "score": 2,
+          "description": "完整答出创新、协调、绿色、开放、共享"
+        },
+        {
+          "keyword": "各自定位",
+          "score": 2,
+          "description": "说明各理念在发展中地位与作用"
+        },
+        {
+          "keyword": "内在联系",
+          "score": 2,
+          "description": "指出五大理念相互贯通、相互促进"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:重要政策文件与时政",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2023-15",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s2",
+      "q_type": "essay",
+      "stem_md": "结合所学知识，谈谈在发展中保障和改善民生的主要举措。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "在发展中保障和改善民生，要坚持尽力而为、量力而行，办好人民满意的教育，实施就业优先战略，完善分配制度，健全社会保障体系，推进健康中国建设，完善社会治理体系。要在高质量发展中促进共同富裕，让发展成果更多更公平惠及全体人民。",
+        "scoring_points": [
+          {
+            "keyword": "就业与收入",
+            "score": 2,
+            "description": "答出就业优先、完善分配制度"
+          },
+          {
+            "keyword": "教育社保健康",
+            "score": 2,
+            "description": "答出教育、社会保障、健康中国等举措"
+          },
+          {
+            "keyword": "原则与目标",
+            "score": 2,
+            "description": "提及尽力而为量力而行、共同富裕"
+          }
+        ]
+      },
+      "analysis_md": "民生题可从教育、就业、收入、社保、医疗等维度展开，并落到共同富裕目标。",
+      "scoring_points_json": [
+        {
+          "keyword": "就业与收入",
+          "score": 2,
+          "description": "答出就业优先、完善分配制度"
+        },
+        {
+          "keyword": "教育社保健康",
+          "score": 2,
+          "description": "答出教育、社会保障、健康中国等举措"
+        },
+        {
+          "keyword": "原则与目标",
+          "score": 2,
+          "description": "提及尽力而为量力而行、共同富裕"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "2023 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会民生热点分析",
+        "真题:2023河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-01",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "single",
+      "stem_md": "唯物辩证法认为，世界是（　　）。",
+      "options_json": {
+        "A": "普遍联系和永恒发展的",
+        "B": "静止不变的",
+        "C": "由神创造的",
+        "D": "彼此孤立的"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "唯物辩证法坚持联系和发展的观点，认为世界是普遍联系和永恒发展的。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:联系与发展的基本环节",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-02",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "q_type": "single",
+      "stem_md": "真理与价值的关系是（　　）。",
+      "options_json": {
+        "A": "辩证统一，真理是价值的基础",
+        "B": "完全对立",
+        "C": "价值决定真理",
+        "D": "二者没有关系"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "真理与价值辩证统一：真理是价值的基础，价值追求推动真理探索。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:真理与价值",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-03",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "q_type": "single",
+      "stem_md": "新民主主义革命的三大法宝是（　　）。",
+      "options_json": {
+        "A": "统一战线、武装斗争、党的建设",
+        "B": "土地革命、武装斗争、根据地建设",
+        "C": "实事求是、群众路线、独立自主",
+        "D": "统一战线、土地革命、根据地建设"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "三大法宝是统一战线、武装斗争、党的建设。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:新民主主义革命理论",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-04",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "q_type": "single",
+      "stem_md": "中国特色社会主义理论体系不包括（　　）。",
+      "options_json": {
+        "A": "毛泽东思想",
+        "B": "邓小平理论",
+        "C": "“三个代表”重要思想",
+        "D": "科学发展观"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "毛泽东思想不属于中国特色社会主义理论体系。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中国特色社会主义理论体系构成",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-05",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "q_type": "single",
+      "stem_md": "中国特色社会主义的总任务是（　　）。",
+      "options_json": {
+        "A": "实现社会主义现代化和中华民族伟大复兴",
+        "B": "全面建成小康社会",
+        "C": "实现共同富裕",
+        "D": "建设社会主义法治国家"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "总任务是实现社会主义现代化和中华民族伟大复兴。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:坚持和发展中国特色社会主义总任务",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-06",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "q_type": "single",
+      "stem_md": "中国式现代化的本质要求不包括（　　）。",
+      "options_json": {
+        "A": "坚持中国共产党领导",
+        "B": "实现高质量发展",
+        "C": "照搬西方民主模式",
+        "D": "推动构建人类命运共同体"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "中国式现代化坚持走自己的路，不照搬西方模式。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中国式现代化的本质要求",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-07",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s1",
+      "q_type": "single",
+      "stem_md": "党的二十届三中全会强调，进一步全面深化改革的总目标是继续完善和发展中国特色社会主义制度、推进（　　）现代化。",
+      "options_json": {
+        "A": "国家治理体系和治理能力",
+        "B": "经济",
+        "C": "科技",
+        "D": "教育"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "进一步全面深化改革的总目标是继续完善和发展中国特色社会主义制度，推进国家治理体系和治理能力现代化。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:党的重大会议要点",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-08",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s2",
+      "q_type": "single",
+      "stem_md": "实现高水平科技自立自强，必须（　　）。",
+      "options_json": {
+        "A": "坚决打赢关键核心技术攻坚战",
+        "B": "长期依赖国外技术",
+        "C": "放弃基础研究",
+        "D": "减少科研投入"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "必须打赢关键核心技术攻坚战，把创新主动权、发展主动权掌握在自己手中。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:科技自立自强热点",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-09",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "multiple",
+      "stem_md": "矛盾的两个基本属性是（　　）。",
+      "options_json": {
+        "A": "同一性",
+        "B": "斗争性",
+        "C": "普遍性",
+        "D": "特殊性"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B"
+        ]
+      },
+      "analysis_md": "同一性和斗争性是矛盾的两个基本属性；普遍性与特殊性是矛盾的性质。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:矛盾分析法与矛盾普遍性特殊性",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-10",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "q_type": "multiple",
+      "stem_md": "关于新时代我国社会主要矛盾，下列说法正确的有（　　）。",
+      "options_json": {
+        "A": "是人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾",
+        "B": "其变化没有改变我国社会主义初级阶段的基本国情",
+        "C": "表明我国已跨越社会主义初级阶段",
+        "D": "要在继续推动发展的基础上着力解决发展不平衡不充分问题"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "D"
+        ]
+      },
+      "analysis_md": "C 项错误，社会主要矛盾变化没有改变社会主义初级阶段的判断。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:新时代社会主要矛盾",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-11",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s2",
+      "q_type": "multiple",
+      "stem_md": "保障和改善民生要（　　）。",
+      "options_json": {
+        "A": "尽力而为、量力而行",
+        "B": "坚持在发展中保障和改善民生",
+        "C": "搞平均主义",
+        "D": "只依靠政府投入"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B"
+        ]
+      },
+      "analysis_md": "民生建设要坚持尽力而为、量力而行，在发展中保障和改善民生；平均主义和单一主体投入都不正确。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会民生热点分析",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-12",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "q_type": "judge",
+      "stem_md": "改革是社会主义社会发展的直接动力。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "改革是社会主义制度的自我完善和发展，是社会主义社会发展的直接动力。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:社会基本矛盾与改革",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-13",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "q_type": "judge",
+      "stem_md": "邓小平理论围绕的基本理论问题是“什么是社会主义、怎样建设社会主义”。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "邓小平理论紧紧围绕这一根本问题展开。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:邓小平理论与改革开放",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-14",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s1",
+      "q_type": "essay",
+      "stem_md": "简述“以人民为中心”的发展思想的基本内涵。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "以人民为中心的发展思想，强调坚持人民主体地位，把人民对美好生活的向往作为奋斗目标，依靠人民创造历史伟业，发展为了人民、发展依靠人民、发展成果由人民共享，朝着实现全体人民共同富裕方向稳步前进。",
+        "scoring_points": [
+          {
+            "keyword": "人民主体地位",
+            "score": 2,
+            "description": "答出坚持人民主体地位"
+          },
+          {
+            "keyword": "奋斗目标",
+            "score": 2,
+            "description": "答出人民对美好生活的向往是奋斗目标"
+          },
+          {
+            "keyword": "共建共享",
+            "score": 2,
+            "description": "答出发展为了人民、依靠人民、成果由人民共享"
+          }
+        ]
+      },
+      "analysis_md": "答题抓住“为了谁、依靠谁、成果由谁共享”三个层次。",
+      "scoring_points_json": [
+        {
+          "keyword": "人民主体地位",
+          "score": 2,
+          "description": "答出坚持人民主体地位"
+        },
+        {
+          "keyword": "奋斗目标",
+          "score": 2,
+          "description": "答出人民对美好生活的向往是奋斗目标"
+        },
+        {
+          "keyword": "共建共享",
+          "score": 2,
+          "description": "答出发展为了人民、依靠人民、成果由人民共享"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:重要政策文件与时政",
+        "真题:2022河北政治"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "q-v016-politics-2022-15",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "q_type": "essay",
+      "stem_md": "结合实例说明如何正确处理客观规律与主观能动性的关系。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "正确处理二者关系，必须尊重客观规律，把尊重规律作为发挥主观能动性的前提；同时要充分发挥主观能动性，认识和利用规律为人类造福；二者在实践中统一。既反对否定规律的宿命论，也反对无视规律的唯意志论。例如生态治理必须遵循自然规律，同时依靠科技进步和制度建设积极作为，才能实现人与自然和谐共生。",
+        "scoring_points": [
+          {
+            "keyword": "尊重规律",
+            "score": 2,
+            "description": "强调尊重客观规律是发挥能动性的前提"
+          },
+          {
+            "keyword": "发挥能动性",
+            "score": 2,
+            "description": "说明可认识和利用规律为人类造福"
+          },
+          {
+            "keyword": "实例结合",
+            "score": 2,
+            "description": "结合具体实例分析，反对两种错误倾向"
+          }
+        ]
+      },
+      "analysis_md": "先讲原理，再落到方法论，最后用实例佐证，注意反对宿命论和唯意志论。",
+      "scoring_points_json": [
+        {
+          "keyword": "尊重规律",
+          "score": 2,
+          "description": "强调尊重客观规律是发挥能动性的前提"
+        },
+        {
+          "keyword": "发挥能动性",
+          "score": 2,
+          "description": "说明可认识和利用规律为人类造福"
+        },
+        {
+          "keyword": "实例结合",
+          "score": 2,
+          "description": "结合具体实例分析，反对两种错误倾向"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "2022 河北专升本政治同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:客观规律与主观能动性",
+        "真题:2022河北政治"
+      ]
+    }
+  ],
+  "flashcards": [],
+  "knowledge_notes": [],
+  "knowledge_edges": [],
+  "import_reports": [],
+  "import_inbox": []
+}

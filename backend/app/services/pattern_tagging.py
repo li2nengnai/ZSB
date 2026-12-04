@@ -1,0 +1,76 @@
+from functools import cache
+import json
+from pathlib import Path
+import re
+
+
+_TAXONOMY_PATH = Path(__file__).resolve().parents[3] / "frontend/src/data/patternTaxonomy.json"
+_PAPER_PREFIX = re.compile(r"^(?:真题[:：]\s*)+")
+_PATTERN_PREFIX = "题型:"
+_WORD_RUN = re.compile(r"[一-鿿]+|[a-z][a-z0-9]*")
+
+
+@cache
+def _patterns_by_subject() -> dict[str, list[str]]:
+    try:
+        taxonomy = json.loads(_TAXONOMY_PATH.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return {}
+    return {
+        subject["subject_code"]: list(dict.fromkeys(
+            pattern for chapter in subject["chapters"] for pattern in chapter["patterns"]
+        ))
+        for subject in taxonomy["subjects"]
+    }
+
+
+def load_subject_patterns(subject_code: str) -> list[str]:
+    return list(_patterns_by_subject().get(subject_code, ()))
+
+
+def normalize_paper_tag(paper_key: str | None) -> str | None:
+    clean = _PAPER_PREFIX.sub("", (paper_key or "").strip())
+    return f"真题:{clean[:64]}" if clean else None
+
+
+def _tokens(text: str) -> set[str]:
+    tokens = set()
+    for run in _WORD_RUN.findall(text.lower()):
+        if run[0].isascii():
+            tokens.add(run)
+        else:
+            tokens.update(run[index:index + 2] for index in range(len(run) - 1))
+    return tokens
+
+
+def _best_pattern(patterns: list[str], context: str) -> str | None:
+    tokens = _tokens(context)
+    best, best_score = None, 1
+    for pattern in patterns:
+        score = len(tokens & _tokens(pattern))
+        if score > best_score:
+            best, best_score = pattern, score
+    return best
+
+
+def enrich_question_tags(
+    tags: list[str], *, subject_code: str, stem_md: str = "", analysis_md: str = "",
+    paper_key: str | None = None, auto_tag_patterns: bool = True,
+) -> list[str]:
+    cleaned = [tag.strip() for tag in tags if tag.strip()]
+    patterns = load_subject_patterns(subject_code) if auto_tag_patterns else []
+    result = cleaned
+    if patterns:
+        legal_tags = {_PATTERN_PREFIX + pattern for pattern in patterns}
+        normalized = [
+            _PATTERN_PREFIX + tag[3:].strip() if tag.startswith(("题型:", "题型：")) else tag
+            for tag in cleaned
+        ]
+        result = [tag for tag in normalized if not tag.startswith(_PATTERN_PREFIX) or tag in legal_tags]
+        if legal_tags.isdisjoint(result):
+            matched = _best_pattern(patterns, "\n".join([*cleaned, stem_md, analysis_md]))
+            if matched:
+                result.append(_PATTERN_PREFIX + matched)
+    if paper_tag := normalize_paper_tag(paper_key):
+        result.append(paper_tag)
+    return list(dict.fromkeys(result))

@@ -42,6 +42,7 @@ async def preview_shared_package(request: Request, db: DB, file: Annotated[Uploa
     return await preview(db, file, request.app.state.import_batches, package_only=True)
 
 
+@router.post("/import/commit", response_model=ImportConfirmOut, response_model_exclude_none=True)
 @router.post("/import/confirm", response_model=ImportConfirmOut, response_model_exclude_none=True)
 @router.post("/packages/confirm", response_model=ImportConfirmOut, response_model_exclude_none=True)
 async def confirm(payload: ImportConfirmIn, request: Request, db: DB):
