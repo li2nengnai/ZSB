@@ -18,7 +18,13 @@ import {
   Share2,
   ShieldCheck,
 } from "lucide-react";
-import { detectRuntimePlatform, isStandaloneOfflineMode } from "@/api/client";
+import {
+  detectRuntimePlatform,
+  isForceOfflineEnabled,
+  isIosTauriRuntime,
+  isStandaloneOfflineMode,
+  probeDesktopBackend,
+} from "@/api/client";
 import { api } from "@/api/endpoints";
 import { APP_VERSION } from "@/lib/appVersion";
 import {
@@ -234,7 +240,18 @@ export function CloudSyncPanel() {
     }
   };
 
-  const exportCurrentPayload = async (): Promise<Record<string, unknown>> => {
+  const ensureFreshDesktopConnection = async () => {
+    if (!isIosTauriRuntime() && !isForceOfflineEnabled()) {
+      await probeDesktopBackend({ timeoutMs: 1500 });
+    }
+  };
+
+  const exportCurrentPayload = async (): Promise<{
+    payload: Record<string, unknown>;
+    sourceLabel: string;
+  }> => {
+    await ensureFreshDesktopConnection();
+
     const subjectCodes =
       subjects.length > 0 ? subjects.map((s) => s.code) : ["politics", "english", "math1", "it_intro"];
     const params = {
@@ -246,7 +263,10 @@ export function CloudSyncPanel() {
 
     if (isStandaloneOfflineMode()) {
       const jsonText = exportOfflinePackageJson(params);
-      return JSON.parse(jsonText) as Record<string, unknown>;
+      return {
+        payload: JSON.parse(jsonText) as Record<string, unknown>,
+        sourceLabel: "离线库",
+      };
     }
 
     const url = api.getExportPackageUrl(params);
@@ -254,7 +274,10 @@ export function CloudSyncPanel() {
     if (!resp.ok) {
       throw new Error(`导出本机数据包失败（HTTP ${resp.status}）`);
     }
-    return (await resp.json()) as Record<string, unknown>;
+    return {
+      payload: (await resp.json()) as Record<string, unknown>,
+      sourceLabel: "桌面本地库",
+    };
   };
 
   const handlePush = async () => {
@@ -262,7 +285,7 @@ export function CloudSyncPanel() {
     setErrorDiagnosis(null);
     setStatusNotice(null);
     try {
-      const payload = await exportCurrentPayload();
+      const { payload, sourceLabel } = await exportCurrentPayload();
       const envelope = wrapCloudSnapshot(payload, {
         deviceName: config.deviceName.trim() || defaultDeviceLabel(),
         platform: detectRuntimePlatform(),
@@ -278,7 +301,7 @@ export function CloudSyncPanel() {
       triggerPulse("export");
       setStatusNotice({
         tone: "ok",
-        title: "本机快照已上传云端",
+        title: `本机快照已上传云端（${sourceLabel}）`,
         detail: `共打包 ${res.counts.notes} 篇笔记 / ${res.counts.flashcards} 张闪卡 / ${res.counts.questions} 道题（${formatBytes(res.sizeBytes)}）。`,
       });
     } catch (err) {
@@ -295,6 +318,7 @@ export function CloudSyncPanel() {
     setErrorDiagnosis(null);
     setStatusNotice(null);
     try {
+      await ensureFreshDesktopConnection();
       const pulled = await pullCloudSnapshot(config);
       const jsonText = JSON.stringify(pulled.payload);
       const file = new File([jsonText], "cloud-snapshot.zsb.json", {
