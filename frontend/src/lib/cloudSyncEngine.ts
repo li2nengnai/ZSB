@@ -257,17 +257,29 @@ export async function pushCloudSnapshot(
       if (typeof file.sha !== "string" || !file.sha) throw new Error("GitHub 快照响应缺少 SHA");
       sha = file.sha;
     }
-    const response = await request(fetcher, target.contentsUrl, {
-      method: "PUT",
-      headers: { ...target.headers, "Content-Type": jsonContentType },
-      body: JSON.stringify({
+    const putBody = (includeBranch: boolean) =>
+      JSON.stringify({
         message: "chore(sync): update ZSB snapshot (" + envelope.pushed_at + ")",
         content: utf8ToBase64(raw),
-        branch: config.github.branch,
-        sha,
-      }),
+        ...(includeBranch ? { branch: config.github.branch } : {}),
+        ...(sha ? { sha } : {}),
+      });
+    let response = await request(fetcher, target.contentsUrl, {
+      method: "PUT",
+      headers: { ...target.headers, "Content-Type": jsonContentType },
+      body: putBody(true),
     });
-    if (!response.ok) throw new Error(httpError(response.status));
+    if (response.status === 404 && !sha) {
+      response = await request(fetcher, target.contentsUrl, {
+        method: "PUT",
+        headers: { ...target.headers, "Content-Type": jsonContentType },
+        body: putBody(false),
+      });
+    }
+    if (!response.ok) {
+      const detail = await readErrorDetail(response);
+      throw new Error(httpError(response.status, false, detail));
+    }
     const body: unknown = await response.json().catch(() => null);
     const content = isRecord(body) ? body.content : undefined;
     etagOrSha = isRecord(content) && typeof content.sha === "string" ? content.sha : null;
@@ -388,9 +400,18 @@ async function readGitHubObject(response: Response): Promise<Record<string, unkn
   return value;
 }
 
-function httpError(status: number, pulling = false): string {
-  if (status === 401 || status === 403) return "Token/账号密码无效或权限不足（HTTP " + status + "）";
-  if (status === 404 && pulling) return "云端尚无同步快照，请先在另一端点击上传（HTTP 404）";
-  if (status === 409) return "云端版本冲突，请重试（HTTP 409）";
-  return "云同步请求失败（HTTP " + status + "）";
+async function readErrorDetail(response: Response): Promise<string> {
+  const body: unknown = await response.json().catch(() => null);
+  if (isRecord(body) && typeof body.message === "string" && body.message.trim()) {
+    return body.message.trim();
+  }
+  return "";
+}
+
+function httpError(status: number, pulling = false, detail = ""): string {
+  const suffix = detail ? " - " + detail : "";
+  if (status === 401 || status === 403) return "Token/账号密码无效或权限不足（HTTP " + status + suffix + "）";
+  if (status === 404 && pulling) return "云端尚无同步快照，请先在另一端点击上传（HTTP 404" + suffix + "）";
+  if (status === 409) return "云端版本冲突，请重试（HTTP 409" + suffix + "）";
+  return "云同步请求失败（HTTP " + status + suffix + "）";
 }
