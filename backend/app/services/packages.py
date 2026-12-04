@@ -125,6 +125,33 @@ def public_answer(question: Question) -> dict:
         if isinstance(answer.get("scoring_points"), list):
             fields["scoring_points"] = public_scoring_points(answer["scoring_points"])
         return fields
+    if question.q_type == "judge" and "correct" in answer:
+        raw = answer["correct"]
+        if isinstance(raw, bool):
+            return {"correct": raw}
+        if isinstance(raw, str):
+            norm = raw.strip().lower()
+            if norm in ("a", "t", "true", "1", "对", "正确", "yes", "✓", "√"):
+                return {"correct": True}
+            if norm in ("b", "f", "false", "0", "错", "错误", "no", "✗", "×"):
+                return {"correct": False}
+        return {}
+    if question.q_type == "single" and "correct" in answer:
+        raw = answer["correct"]
+        if isinstance(raw, list) and raw:
+            return {"correct": str(raw[0]).strip()}
+        if isinstance(raw, str) and raw.strip():
+            return {"correct": raw.strip()}
+        return {}
+    if question.q_type == "multiple" and "correct" in answer:
+        raw = answer["correct"]
+        if isinstance(raw, list):
+            items = [str(item).strip() for item in raw if str(item).strip()]
+            return {"correct": items} if items else {}
+        if isinstance(raw, str) and raw.strip():
+            letters = [ch for ch in raw.strip().upper() if ch.isalpha()]
+            return {"correct": letters or [raw.strip()]}
+        return {}
     if "correct" in answer:
         return {"correct": answer["correct"]}
     return dict(answer)
