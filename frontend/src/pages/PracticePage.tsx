@@ -134,7 +134,17 @@ export function PracticePage() {
   const [mode, setMode] = useState<PracticeMode>(
     (searchParams.get("mode") as PracticeMode) || "practice"
   );
-  const [nodeId, setNodeId] = useState<number | null>(null);
+  const [nodeId, setNodeId] = useState<number | null>(() => {
+    const raw = searchParams.get("node");
+    return raw ? Number(raw) : null;
+  });
+  const [patternFilter, setPatternFilter] = useState<string>(() => searchParams.get("pattern") || "");
+  const [preferUnanswered, setPreferUnanswered] = useState<boolean>(
+    () => searchParams.get("prefer_unanswered") === "1"
+  );
+  const [sourceTagFilter, setSourceTagFilter] = useState<string>(
+    () => searchParams.get("source_tag") || ""
+  );
   const [onlyWrong, setOnlyWrong] = useState(searchParams.get("only_wrong") === "1");
   const [yearFilter, setYearFilter] = useState<number | null>(null);
   const [originFilter, setOriginFilter] = useState<QuestionOriginType | "all">("all");
@@ -180,14 +190,26 @@ export function PracticePage() {
   const flatNodes = useMemo(() => flattenTree(tree), [tree]);
 
   const { data: session, isLoading, refetch } = useQuery({
-    queryKey: ["practice-session", subjectId, mode, nodeId, onlyWrong],
+    queryKey: [
+      "practice-session",
+      subjectId,
+      mode,
+      nodeId,
+      onlyWrong,
+      patternFilter,
+      preferUnanswered,
+      sourceTagFilter,
+    ],
     queryFn: () =>
       api.createPracticeSession({
         subject_id: subjectId,
-        node_id: nodeId,
+        node_id: patternFilter ? null : nodeId,
         mode,
         limit: 50,
         only_wrong: onlyWrong,
+        pattern: patternFilter || null,
+        prefer_unanswered: preferUnanswered,
+        source_tag: sourceTagFilter || null,
       }),
     enabled: subjectId > 0,
   });
@@ -534,6 +556,40 @@ export function PracticePage() {
       </div>
 
       <div className={`${mobileFilterOpen ? "flex" : "hidden lg:flex"} flex-wrap items-center gap-2`}>
+        {(patternFilter || sourceTagFilter) && (
+          <div className="w-full flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--zsb-accent)]/35 bg-[var(--zsb-accent-soft)] px-3 py-2 text-[12px]">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-semibold text-[var(--zsb-accent)]">
+                {patternFilter ? `专门题型专项攻克：${patternFilter}` : `定向标签练习：${sourceTagFilter}`}
+              </span>
+              {preferUnanswered && (
+                <span className="rounded bg-[var(--zsb-surface)] px-1.5 py-0.5 text-[11px] text-[var(--zsb-text-secondary)]">
+                  优先推送未做新题与错题
+                </span>
+              )}
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => navigate("/wrong-book?tab=weak")}
+                className="cursor-pointer text-[11.5px] text-[var(--zsb-accent)] underline underline-offset-2"
+              >
+                返回薄弱雷达
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPatternFilter("");
+                  setSourceTagFilter("");
+                  setPreferUnanswered(false);
+                }}
+                className="cursor-pointer rounded border border-[var(--zsb-border)] bg-[var(--zsb-surface)] px-2 py-0.5 text-[11px] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+              >
+                退出专项
+              </button>
+            </div>
+          </div>
+        )}
         <select
           value={subjectId}
           onChange={(e) => {

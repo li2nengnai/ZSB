@@ -11,14 +11,40 @@ from app.models.base import utc_now
 from app.schemas.exam import (
     ExamPaperGenerateIn, ExamPaperOut, ExamQuestionBlindOut, ExamReportItemOut, ExamReportOut,
     ExamReportSectionOut, ExamSectionDraftIn, ExamSectionDraftOut, ExamSectionStartOut,
-    ExamSectionStateOut, ExamSectionSubmitIn, ExamSectionSubmitOut, ExamSessionOut,
+    ExamSectionStateOut, ExamSectionSubmitIn, ExamSectionSubmitOut, ExamSessionOut, PastPaperSummaryOut,
 )
 from app.security import AppError
-from app.services.core import begin_write, commit, new_uid, require
+from app.services.core import begin_write, commit, has_tag, new_uid, require
 from app.services.grading import grade, mark_wrong
 
 LOCKED = {"submitted", "auto_locked"}
 FULL_SUBJECTS = ("politics", "english", "math1", "it_intro")
+PAST_PAPER_PREFIX = "真题:"
+
+
+async def past_papers(db: AsyncSession, subject_code: str | None) -> list[PastPaperSummaryOut]:
+    query = select(Subject, Question.q_type, Question.tags_json).join(Question, Question.subject_id == Subject.id)
+    if subject_code is not None:
+        query = query.where(Subject.code == subject_code)
+    papers = {}
+    for subject, q_type, tags in await db.execute(query):
+        for tag in dict.fromkeys(tags):
+            if not tag.startswith(PAST_PAPER_PREFIX) or tag == PAST_PAPER_PREFIX:
+                continue
+            key = tag[len(PAST_PAPER_PREFIX):]
+            group = (subject.id, key)
+            if group not in papers:
+                prefix = key[:4]
+                papers[group] = PastPaperSummaryOut(
+                    paper_key=key, source_tag=tag, title=key,
+                    year=int(prefix) if len(prefix) == 4 and prefix.isascii() and prefix.isdigit() else None,
+                    subject_id=subject.id, subject_code=subject.code, subject_name=subject.name,
+                    question_count=0, q_type_counts={},
+                )
+            paper = papers[group]
+            paper.question_count += 1
+            paper.q_type_counts[q_type] = paper.q_type_counts.get(q_type, 0) + 1
+    return sorted(papers.values(), key=lambda paper: (-(paper.year or 0), paper.paper_key, paper.subject_code))
 
 
 def paper_out(paper: ExamPaper) -> ExamPaperOut:
@@ -38,7 +64,18 @@ async def generate_paper(db: AsyncSession, payload: ExamPaperGenerateIn) -> Exam
     else:
         profile = await require(db, ExamProfile, payload.exam_profile_id)
     configs = {item["subject_code"]: item for item in profile.subject_configs_json}
-    codes = FULL_SUBJECTS if payload.mode == "full_4_subjects" else (payload.subject_code,)
+    mode = payload.mode
+    subject_code = payload.subject_code
+    if payload.source_tag is not None:
+        mode = "single_subject"
+        if subject_code is None:
+            matching = (await db.scalars(select(Subject.code).join(Question).where(
+                has_tag(Question.tags_json, payload.source_tag),
+            ).distinct())).all()
+            if len(matching) != 1:
+                raise AppError(400, "ERR_EXAM_SUBJECT", "真题套卷须匹配唯一科目")
+            subject_code = matching[0]
+    codes = FULL_SUBJECTS if mode == "full_4_subjects" else (subject_code,)
     if any(code not in configs for code in codes):
         raise AppError(400, "ERR_EXAM_SUBJECT", "考试配置缺少指定科目")
 
@@ -48,9 +85,12 @@ async def generate_paper(db: AsyncSession, payload: ExamPaperGenerateIn) -> Exam
         subject = subjects.get(code)
         if subject is None:
             raise AppError(400, "ERR_EXAM_SUBJECT", "题库缺少指定科目")
-        questions = (await db.execute(select(Question.id, Question.current_version)
-                                      .where(Question.subject_id == subject.id)
-                                      .order_by(func.random()).limit(payload.max_questions_per_section))).all()
+        query = select(Question.id, Question.current_version).where(Question.subject_id == subject.id)
+        if payload.source_tag is not None:
+            query = query.where(has_tag(Question.tags_json, payload.source_tag)).order_by(Question.uid)
+        else:
+            query = query.order_by(func.random()).limit(payload.max_questions_per_section)
+        questions = (await db.execute(query)).all()
         if not questions:
             raise AppError(400, "ERR_EXAM_EMPTY_SECTION", f"{subject.name}题库为空，无法组卷")
         total = configs[code]["full_score"]
@@ -65,7 +105,7 @@ async def generate_paper(db: AsyncSession, payload: ExamPaperGenerateIn) -> Exam
         })
     paper = ExamPaper(
         uid=new_uid(None), title=payload.title or f"{profile.name} · 模拟考", exam_profile_id=profile.id,
-        mode=payload.mode, total_score=sum(section["total_score"] for section in sections), sections_json=sections,
+        mode=mode, total_score=sum(section["total_score"] for section in sections), sections_json=sections,
     )
     db.add(paper)
     await commit(db)

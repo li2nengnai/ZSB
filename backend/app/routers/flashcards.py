@@ -12,8 +12,8 @@ from app.schemas.flashcard import (
     FlashcardCreateIn, FlashcardDeleteOut, FlashcardOut, FlashcardPatchIn, FsrsReviewIn, FsrsReviewOut,
 )
 from app.security import AppError
-from app.services.core import DB, ERROR_RESPONSES, begin_write, check_subject, commit, new_uid, require, update_fields
-from app.services.fsrs import USER, advance, new_card, preview_intervals, queue, state_output
+from app.services.core import DB, ERROR_RESPONSES, begin_write, check_subject, commit, has_tag, new_uid, require, update_fields
+from app.services.fsrs import USER, WRONG_FSRS_TAG, new_card, preview_intervals, queue, record_review, state_output
 
 router = APIRouter(prefix="/flashcards", tags=["flashcards"], responses=ERROR_RESPONSES)
 
@@ -36,8 +36,11 @@ async def require_card(db: DB, card_id: int) -> Flashcard:
 
 @router.get("", response_model=list[FlashcardOut])
 async def list_cards(db: DB, subject_id: int | None = None,
-                     source_origin: SourceOrigin | None = None, needs_review: bool | None = None):
+                     source_origin: SourceOrigin | None = None, needs_review: bool | None = None,
+                     include_wrong_fsrs: bool = False):
     query = select(Flashcard).where(Flashcard.user_id == USER).options(selectinload(Flashcard.fsrs_state))
+    if not include_wrong_fsrs:
+        query = query.where(~has_tag(Flashcard.tags_json, WRONG_FSRS_TAG))
     if subject_id is not None:
         query = query.where(Flashcard.subject_id == subject_id)
     if source_origin is not None:
@@ -48,10 +51,12 @@ async def list_cards(db: DB, subject_id: int | None = None,
 
 
 @router.get("/due", response_model=list[FlashcardOut])
-async def due_cards(db: DB, subject_id: int | None = None, limit: Annotated[int, Query(ge=1, le=500)] = 100):
+async def due_cards(db: DB, subject_id: int | None = None, limit: Annotated[int, Query(ge=1, le=500)] = 100,
+                    include_wrong_fsrs: bool = False):
     if subject_id is not None:
         await check_subject(db, subject_id)
-    return [card_output(card, state) for card, state in await queue(db, subject_id, limit)]
+    rows = await queue(db, subject_id, limit, include_wrong_fsrs=include_wrong_fsrs)
+    return [card_output(card, state) for card, state in rows]
 
 
 @router.post("", response_model=FlashcardOut, status_code=201)
@@ -105,15 +110,6 @@ async def review_card(card_id: int, payload: FsrsReviewIn, db: DB):
             user_id=USER, stability=0, difficulty=0, elapsed_days=0, scheduled_days=0,
             reps=0, lapses=0, state="new", due_at=now,
         )
-    state = card.fsrs_state
-    previous = state_output(state).model_dump(mode="json")
-    advance(state, payload.rating, now)
-    updated = state_output(state)
-    log = FsrsReviewLog(
-        user_id=USER, client_review_id=payload.client_review_id, card_id=card_id,
-        rating=payload.rating, prev_state_json=previous, next_state_json=updated.model_dump(mode="json"),
-        reviewed_at=now,
-    )
-    db.add(log)
+    log = record_review(db, card.fsrs_state, card_id, payload.client_review_id, payload.rating, now)
     await commit(db)
-    return FsrsReviewOut(review_log_id=log.id, duplicate=False, card_id=card_id, fsrs_state=updated)
+    return FsrsReviewOut(review_log_id=log.id, duplicate=False, card_id=card_id, fsrs_state=log.next_state_json)

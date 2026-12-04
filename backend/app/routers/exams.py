@@ -14,11 +14,17 @@ from app.schemas.exam import (
     ExamSectionSubmitOut,
     ExamSessionCreateIn,
     ExamSessionOut,
+    PastPaperSummaryOut,
 )
 from app.services import exam_engine
 from app.services.core import DB, ERROR_RESPONSES
 
 router = APIRouter(prefix="/exams", tags=["exams"], responses=ERROR_RESPONSES)
+
+
+@router.get("/past-papers", response_model=list[PastPaperSummaryOut])
+async def past_papers(db: DB, subject_code: str | None = None):
+    return await exam_engine.past_papers(db, subject_code)
 
 
 @router.get("/papers", response_model=list[ExamPaperOut])

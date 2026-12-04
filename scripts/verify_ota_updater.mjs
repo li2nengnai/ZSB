@@ -105,8 +105,10 @@ with ZipFile(argv[1]) as archive:
       return manifests.includes(url) ? Response.json(payload) : new Response(null, { status: 404 });
     },
   });
-  const preferred = recordRequests((url) => url === GITHUB_LATEST_RELEASE_API
-    ? Response.json(release) : Response.json(manifest));
+  const preferred = recordRequests((url, options) => {
+    assert.equal(options?.cache, "no-store");
+    return url === GITHUB_LATEST_RELEASE_API ? Response.json(release) : Response.json(manifest);
+  });
   const update = await checkForAppUpdate({ nativeVersion: "0.8.0", currentVersion: "0.8.1",
     platform: "ios", fetcher: preferred.fetcher });
   assert.deepEqual(preferred.requests, [GITHUB_LATEST_RELEASE_API, manifests[0]]);

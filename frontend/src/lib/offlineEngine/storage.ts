@@ -63,7 +63,9 @@ export interface OfflineDatabase {
   wrong_book: WrongEntry[];
   fsrs_review_logs: {
     id: number; card_id: number; client_review_id: string; rating: number;
-    prev_state_json: FsrsState; next_state_json: FsrsState; reviewed_at: string;
+    prev_state_json: FsrsState;
+    next_state_json: FsrsState & { mastery_status?: WrongEntry["mastery_status"] };
+    reviewed_at: string;
   }[];
   fsrs_updated_at: Record<number, string>;
   exam_papers: ExamPaperOut[];

@@ -1,0 +1,3114 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-12-04T16:00:00+08:00",
+  "meta": {
+    "title": "河北专升本高等数学（一）题型专项与历年真题同源模拟卷",
+    "exam_year_ref": 2026,
+    "joint_group": "ligong3",
+    "license": "CC-BY-4.0",
+    "source_ref": "河北专升本高数（一）2022-2024 同源仿真卷 + 高频题型专项（自编）"
+  },
+  "subjects": [
+    {
+      "code": "math1",
+      "name": "高等数学（一）",
+      "category": "professional",
+      "sort_order": 3
+    }
+  ],
+  "knowledge_nodes": [
+    {
+      "uid": "node-math1-ch1",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "函数与极限",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "函数与极限",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch2",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "导数与微分",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "导数与微分",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-math1-ch3",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "积分学",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "积分学",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-math1-ch4",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "常微分方程",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "常微分方程",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-math1-ch5",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "向量与解析几何",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "向量与解析几何",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-math1-ch6",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "多元函数微积分",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "多元函数微积分",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-m2-math1-root",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "高等数学（一）·M2 全真模拟考纲",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "高等数学（一）·M2 全真模拟考纲",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-math1-ch1-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch1",
+      "title": "函数概念与性质",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "定义域、复合函数与函数性质的辨析。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch1-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch1",
+      "title": "数列与函数极限",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "等价无穷小、洛必达、两个重要极限与连续性。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-math1-ch1-s3",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch1",
+      "title": "无穷小与等价无穷小",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "无穷小阶的比较与常用等价替换。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-math1-ch2-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch2",
+      "title": "导数定义与计算",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "导数定义、切线、隐函数与参数方程求导、单调极值。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-math1-ch2-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch2",
+      "title": "微分与高阶导数",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "高阶导数与微分计算。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-math1-ch3-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch3",
+      "title": "不定积分",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "凑微分、换元积分与分部积分。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-math1-ch3-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch3",
+      "title": "定积分及其应用",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "牛顿-莱布尼茨公式、对称性、面积与旋转体体积。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-math1-ch4-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch4",
+      "title": "一阶微分方程",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "一阶线性微分方程的积分因子解法。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-math1-ch4-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch4",
+      "title": "二阶常系数线性微分方程",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "二阶常系数齐次线性方程的特征根法。",
+      "sort_order": 9
+    },
+    {
+      "uid": "node-math1-ch5-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch5",
+      "title": "向量代数",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "向量点积、叉积与垂直判定。",
+      "sort_order": 10
+    },
+    {
+      "uid": "node-math1-ch5-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch5",
+      "title": "平面与直线",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "平面点法式与直线对称式方程。",
+      "sort_order": 11
+    },
+    {
+      "uid": "node-math1-ch6-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch6",
+      "title": "偏导数与全微分",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "偏导数、复合函数链式法则与隐函数偏导。",
+      "sort_order": 12
+    },
+    {
+      "uid": "node-math1-ch6-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch6",
+      "title": "二重积分",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "直角坐标与极坐标下的二重积分。",
+      "sort_order": 13
+    },
+    {
+      "uid": "node-m2-math1-ch7",
+      "subject_code": "math1",
+      "parent_uid": "node-m2-math1-root",
+      "title": "无穷级数",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "正项级数判别法与幂级数收敛半径。",
+      "sort_order": 14
+    }
+  ],
+  "questions": [
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0001",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s1",
+      "q_type": "single",
+      "stem_md": "函数 $f(x)=\\frac{\\sqrt{4-x^{2}}}{\\ln(x+1)}$ 的定义域为（　　）。",
+      "options_json": {
+        "A": "$(-1,2]$",
+        "B": "$(-1,0)\\cup(0,2]$",
+        "C": "$[-2,2]$",
+        "D": "$(0,2]$"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "需同时满足 $4-x^{2}\\ge0$、$x+1>0$ 且 $\\ln(x+1)\\ne0$，即 $x\\in[-2,2]$、$x>-1$、$x\\ne0$，取交集得 $(-1,0)\\cup(0,2]$。易错点：只解根号与真数条件而漏掉分母 $\\ln(x+1)\\ne0$，误选 $(-1,2]$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:函数定义域与复合函数"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0002",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s1",
+      "q_type": "fill",
+      "stem_md": "设 $f(x)=\\frac{1}{1-x}$，则 $f(f(x))=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$\\frac{x-1}{x}$",
+              "(x-1)/x",
+              "$1-\\frac{1}{x}$",
+              "1-1/x"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "代入得 $f(f(x))=\\frac{1}{1-\\frac{1}{1-x}}=\\frac{1-x}{-x}=\\frac{x-1}{x}$（$x\\ne0,1$）。易错点：把 $f(f(x))$ 误算成 $\\frac{1}{(1-x)^{2}}$，或忘记标注定义域限制。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:函数定义域与复合函数"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0003",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "single",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{\\sin 3x}{\\tan 5x}=$（　　）。",
+      "options_json": {
+        "A": "$\\frac{3}{5}$",
+        "B": "$\\frac{5}{3}$",
+        "C": "1",
+        "D": "0"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "$x\\to0$ 时 $\\sin 3x\\sim3x$，$\\tan 5x\\sim5x$，故极限为 $\\frac{3}{5}$。易错点：等价无穷小替换只能用于乘除因子，不能直接替换加减项中的一部分。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:等价无穷小替换求极限"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0004",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{1-\\cos 2x}{x\\sin x}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "2",
+              "$2$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$1-\\cos 2x\\sim\\frac{(2x)^{2}}{2}=2x^{2}$，$x\\sin x\\sim x^{2}$，故极限为 $2$。易错点：把 $1-\\cos 2x$ 的等价无穷小误写成 $2x$ 或 $4x^{2}$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:等价无穷小替换求极限"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0005",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "single",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{e^{2x}-1}{\\ln(1+3x)}=$（　　）。",
+      "options_json": {
+        "A": "$\\frac{2}{3}$",
+        "B": "$\\frac{3}{2}$",
+        "C": "2",
+        "D": "3"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "$e^{2x}-1\\sim2x$，$\\ln(1+3x)\\sim3x$，故极限为 $\\frac{2}{3}$。易错点：漏掉 $\\ln(1+3x)$ 中的系数 3，误选 $\\frac{3}{2}$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:等价无穷小替换求极限"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0006",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "single",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{x-\\sin x}{x^{3}}=$（　　）。",
+      "options_json": {
+        "A": "$\\frac{1}{6}$",
+        "B": "$\\frac{1}{3}$",
+        "C": "$\\frac{1}{2}$",
+        "D": "1"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "属 $\\frac{0}{0}$ 型，两次洛必达得 $\\frac{1-\\cos x}{3x^{2}}\\to\\frac{\\frac{x^{2}}{2}}{3x^{2}}=\\frac{1}{6}$；也可用泰勒展开 $x-\\sin x\\sim\\frac{x^{3}}{6}$。易错点：一次求导后得 $\\frac{1-\\cos x}{3x^{2}}$ 便直接替换分子整体，忽略 $1-\\cos x\\sim\\frac{x^{2}}{2}$ 的系数。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:洛必达法则求极限"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0007",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{e^{x}-1-x}{x^{2}}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$\\frac{1}{2}$",
+              "1/2",
+              "0.5"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "洛必达一次得 $\\lim\\limits_{x\\to0}\\frac{e^{x}-1}{2x}$，再用 $e^{x}-1\\sim x$ 得 $\\frac{1}{2}$；亦可用泰勒展开 $e^{x}=1+x+\\frac{x^{2}}{2}+o(x^{2})$。易错点：把 $e^{x}-1$ 与 $x$ 等价后直接与原式的 $-x$ 抵消，得出 0。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:洛必达法则求极限"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0008",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "single",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{\\tan x-x}{x-\\sin x}=$（　　）。",
+      "options_json": {
+        "A": "$\\frac{1}{2}$",
+        "B": "1",
+        "C": "2",
+        "D": "3"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "$\\tan x-x\\sim\\frac{x^{3}}{3}$，$x-\\sin x\\sim\\frac{x^{3}}{6}$，比值为 $2$；用洛必达则分子 $\\sec^{2}x-1=\\tan^{2}x\\sim x^{2}$，分母 $1-\\cos x\\sim\\frac{x^{2}}{2}$。易错点：对 $\\tan x-x$ 直接替换 $\\tan x\\sim x$ 得 0，属非法替换。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:洛必达法则求极限"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0009",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "single",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{\\sin 5x}{x}=$（　　）。",
+      "options_json": {
+        "A": "0",
+        "B": "1",
+        "C": "5",
+        "D": "$\\frac{1}{5}$"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "由第一重要极限 $\\lim\\limits_{t\\to0}\\frac{\\sin t}{t}=1$，令 $t=5x$ 得 $\\lim\\limits_{x\\to0}\\frac{\\sin 5x}{5x}\\cdot5=5$。易错点：漏乘 5，或把 $x\\to0$ 与 $x\\to\\infty$ 的结论混用。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:两个重要极限"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0010",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "$\\lim\\limits_{x\\to\\infty}\\left(1+\\frac{2}{x}\\right)^{x}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$e^{2}$",
+              "e^2",
+              "$\\mathrm{e}^{2}$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "由第二重要极限 $\\lim\\limits_{u\\to0}(1+u)^{\\frac{1}{u}}=e$，改写 $\\left(1+\\frac{2}{x}\\right)^{x}=\\left[\\left(1+\\frac{2}{x}\\right)^{\\frac{x}{2}}\\right]^{2}\\to e^{2}$。易错点：指数变换时漏乘 $\\frac{2}{x}\\cdot\\frac{x}{2}=1$ 的配凑，误答 $e$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:两个重要极限"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0011",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "single",
+      "stem_md": "设 $f(x)=\\begin{cases}x^{2}+a,&x<1\\\\ 2x+1,&x\\ge1\\end{cases}$ 在 $x=1$ 处连续，则 $a=$（　　）。",
+      "options_json": {
+        "A": "0",
+        "B": "1",
+        "C": "2",
+        "D": "3"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "左极限 $\\lim\\limits_{x\\to1^{-}}f(x)=1+a$，右极限与函数值均为 $f(1)=3$，由连续性 $1+a=3$ 得 $a=2$。易错点：只比较左右极限而忽略 $f(1)$，或把分段点代入错误的表达式。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:分段函数连续性与间断点"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0012",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "$x=1$ 是函数 $f(x)=\\frac{x^{2}-1}{x^{2}-3x+2}$ 的 ______ 间断点。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "可去间断点",
+              "第一类可去间断点",
+              "可去"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "因式分解得 $f(x)=\\frac{x+1}{x-2}$（$x\\ne1$），$\\lim\\limits_{x\\to1}f(x)=-2$ 存在但 $f(1)$ 无定义，故 $x=1$ 是可去间断点。易错点：误判为第二类间断点，或把 $x=2$（无穷间断点）当成本题答案。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:分段函数连续性与间断点"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0013",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s3",
+      "q_type": "single",
+      "stem_md": "当 $x\\to0$ 时，$\\alpha=x-\\sin x$ 与 $\\beta=x^{3}$ 是（　　）。",
+      "options_json": {
+        "A": "等价无穷小",
+        "B": "同阶但不等价无穷小",
+        "C": "高阶无穷小",
+        "D": "低阶无穷小"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "$\\lim\\limits_{x\\to0}\\frac{x-\\sin x}{x^{3}}=\\frac{1}{6}$，比值为非零常数但不是 1，故二者同阶不等价。易错点：把“比值为常数”误当等价，等价要求比值极限为 1。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:无穷小阶的比较与等价替换"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0014",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s3",
+      "q_type": "fill",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{\\ln(1+x^{2})}{x^{2}}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "1",
+              "$1$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$x\\to0$ 时 $x^{2}\\to0$，由 $\\ln(1+u)\\sim u$ 得 $\\ln(1+x^{2})\\sim x^{2}$，故极限为 1。易错点：把分子等价为 $x$ 导致与分母 $x^{2}$ 错配，得出无穷大。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:无穷小阶的比较与等价替换"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0015",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "single",
+      "stem_md": "设 $f'(x_{0})=3$，则 $\\lim\\limits_{h\\to0}\\frac{f(x_{0}+2h)-f(x_{0})}{h}=$（　　）。",
+      "options_json": {
+        "A": "3",
+        "B": "4",
+        "C": "6",
+        "D": "9"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "由导数定义 $\\lim\\limits_{h\\to0}\\frac{f(x_{0}+2h)-f(x_{0})}{2h}=f'(x_{0})$，故原式 $=2f'(x_{0})=6$。易错点：忘记增量中的系数 2，直接答 3。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:导数定义与切线方程"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0016",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "fill",
+      "stem_md": "曲线 $y=x^{3}+x$ 在点 $(1,2)$ 处的切线方程为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$y=4x-2$",
+              "y=4x-2",
+              "$4x-y-2=0$",
+              "4x-y-2=0"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$y'=3x^{2}+1$，$y'(1)=4$，由点斜式 $y-2=4(x-1)$ 得 $y=4x-2$。易错点：把 $x=1$ 代入原函数得切点纵坐标后，仍用 $y-y_{0}=k(x-x_{0})$ 时漏写常数整理。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:导数定义与切线方程"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0017",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "single",
+      "stem_md": "由方程 $x^{2}+y^{2}=1$ 确定的隐函数 $y=y(x)$ 满足 $y\\ne0$，则 $\\frac{dy}{dx}=$（　　）。",
+      "options_json": {
+        "A": "$-\\frac{x}{y}$",
+        "B": "$\\frac{x}{y}$",
+        "C": "$-\\frac{y}{x}$",
+        "D": "$\\frac{y}{x}$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "两边对 $x$ 求导得 $2x+2yy'=0$，故 $y'=-\\frac{x}{y}$。易错点：忘记 $y$ 是 $x$ 的函数，写成 $2x+2y=0$ 而漏出 $y'$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:隐函数与参数方程求导"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0018",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "fill",
+      "stem_md": "参数方程 $\\begin{cases}x=t^{2}\\\\ y=t^{3}\\end{cases}$（$t\\ne0$）所确定函数的导数 $\\frac{dy}{dx}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$\\frac{3t}{2}$",
+              "3t/2",
+              "$1.5t$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$\\frac{dy}{dx}=\\frac{dy/dt}{dx/dt}=\\frac{3t^{2}}{2t}=\\frac{3t}{2}$。易错点：把参数方程求导写成 $\\frac{dx/dt}{dy/dt}$，结果取倒数。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:隐函数与参数方程求导"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0019",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "single",
+      "stem_md": "函数 $f(x)=x^{3}-3x$ 的单调递减区间为（　　）。",
+      "options_json": {
+        "A": "$(-\\infty,-1)$",
+        "B": "$(-1,1)$",
+        "C": "$(1,+\\infty)$",
+        "D": "$(-\\infty,+\\infty)$"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "$f'(x)=3x^{2}-3=3(x-1)(x+1)$，当 $-1<x<1$ 时 $f'(x)<0$，故单调递减区间为 $(-1,1)$。易错点：把递减区间写成闭区间，或只看 $f'(x)=0$ 的根而不判号。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中值定理与单调极值"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0020",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "fill",
+      "stem_md": "函数 $f(x)=xe^{-x}$ 的极大值为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$\\frac{1}{e}$",
+              "1/e",
+              "$e^{-1}$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$f'(x)=e^{-x}(1-x)$，当 $x<1$ 时 $f'(x)>0$，当 $x>1$ 时 $f'(x)<0$，故极大值为 $f(1)=\\frac{1}{e}$。易错点：把驻点横坐标 $x=1$ 当作极值，或把极大值误算成极小值。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中值定理与单调极值"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0021",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s2",
+      "q_type": "single",
+      "stem_md": "设 $y=xe^{x}$，则 $y''=$（　　）。",
+      "options_json": {
+        "A": "$xe^{x}$",
+        "B": "$(x+1)e^{x}$",
+        "C": "$(x+2)e^{x}$",
+        "D": "$(x+3)e^{x}$"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "$y'=e^{x}+xe^{x}=(x+1)e^{x}$，再求导得 $y''=e^{x}+(x+1)e^{x}=(x+2)e^{x}$。易错点：乘积求导只对一项求导，漏掉 $(e^{x})'$ 项而答 $(x+1)e^{x}$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:高阶导数与微分计算"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0022",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s2",
+      "q_type": "fill",
+      "stem_md": "设 $y=x\\ln x$，则 $y''=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$\\frac{1}{x}$",
+              "1/x",
+              "$x^{-1}$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$y'=\\ln x+1$，$y''=\\frac{1}{x}$。易错点：把 $y'$ 误写成 $\\ln x$（漏掉乘积法则中的 $x\\cdot\\frac{1}{x}=1$ 项）。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:高阶导数与微分计算"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0023",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "q_type": "single",
+      "stem_md": "$\\int\\frac{x}{1+x^{2}}dx=$（　　）。",
+      "options_json": {
+        "A": "$\\frac{1}{2}\\ln(1+x^{2})+C$",
+        "B": "$\\ln(1+x^{2})+C$",
+        "C": "$\\arctan x+C$",
+        "D": "$\\frac{1}{1+x^{2}}+C$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "凑微分 $x\\,dx=\\frac{1}{2}d(1+x^{2})$，得 $\\frac{1}{2}\\int\\frac{d(1+x^{2})}{1+x^{2}}=\\frac{1}{2}\\ln(1+x^{2})+C$。易错点：漏掉系数 $\\frac{1}{2}$，或与 $\\int\\frac{dx}{1+x^{2}}=\\arctan x+C$ 混淆。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:凑微分与换元积分"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0024",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "q_type": "fill",
+      "stem_md": "$\\int_{0}^{1}2xe^{x^{2}}dx=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "e-1",
+              "$e-1$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "令 $u=x^{2}$，$du=2x\\,dx$，原式 $=\\int_{0}^{1}e^{u}du=e-1$。易错点：换元后忘记同步修改积分上下限，仍用 $x$ 的区间代入 $u$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:凑微分与换元积分"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0025",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "q_type": "single",
+      "stem_md": "$\\int\\cos 2x\\,dx=$（　　）。",
+      "options_json": {
+        "A": "$\\sin 2x+C$",
+        "B": "$\\frac{1}{2}\\sin 2x+C$",
+        "C": "$-\\frac{1}{2}\\sin 2x+C$",
+        "D": "$2\\sin 2x+C$"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "$\\int\\cos 2x\\,dx=\\frac{1}{2}\\int\\cos 2x\\,d(2x)=\\frac{1}{2}\\sin 2x+C$。易错点：漏掉替换 $d(2x)$ 产生的系数 $\\frac{1}{2}$，或与 $\\int\\sin 2x\\,dx=-\\frac{1}{2}\\cos 2x+C$ 混淆。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:凑微分与换元积分"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0026",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "q_type": "single",
+      "stem_md": "$\\int xe^{x}dx=$（　　）。",
+      "options_json": {
+        "A": "$(x-1)e^{x}+C$",
+        "B": "$(x+1)e^{x}+C$",
+        "C": "$xe^{x}+C$",
+        "D": "$\\frac{x^{2}}{2}e^{x}+C$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "取 $u=x$，$dv=e^{x}dx$，则 $\\int xe^{x}dx=xe^{x}-\\int e^{x}dx=(x-1)e^{x}+C$。易错点：分部积分公式符号取反，得到 $(x+1)e^{x}+C$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:分部积分法"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0027",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "q_type": "fill",
+      "stem_md": "$\\int_{0}^{\\frac{\\pi}{2}}x\\cos x\\,dx=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$\\frac{\\pi}{2}-1$",
+              "π/2-1",
+              "pi/2-1"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$\\int x\\cos x\\,dx=x\\sin x+\\cos x$，代入上下限得 $\\left[\\frac{\\pi}{2}\\cdot1+0\\right]-(0+1)=\\frac{\\pi}{2}-1$。易错点：定积分分部后忘记代入上下限，只写出不定积分结果。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:分部积分法"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0028",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "q_type": "single",
+      "stem_md": "$\\int_{-1}^{1}(x^{5}+x^{2})dx=$（　　）。",
+      "options_json": {
+        "A": "0",
+        "B": "$\\frac{1}{3}$",
+        "C": "$\\frac{2}{3}$",
+        "D": "2"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "$x^{5}$ 为奇函数，在对称区间上积分为 0；$x^{2}$ 为偶函数，$\\int_{-1}^{1}x^{2}dx=\\frac{2}{3}$，合计 $\\frac{2}{3}$。易错点：把偶函数项也按奇函数处理直接抵消，答 0。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:定积分牛顿-莱布尼茨与对称性"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0029",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "q_type": "fill",
+      "stem_md": "$\\int_{-a}^{a}x^{2}\\sin x\\,dx=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "0",
+              "$0$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "被积函数 $x^{2}\\sin x$ 是奇函数（偶函数乘奇函数），在对称区间 $[-a,a]$ 上积分为 0。易错点：被 $x^{2}$ 的偶性误导，把整体误判为偶函数。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:定积分牛顿-莱布尼茨与对称性"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0030",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "q_type": "single",
+      "stem_md": "曲线 $y=x^{2}$ 与直线 $y=x$ 所围成图形的面积为（　　）。",
+      "options_json": {
+        "A": "$\\frac{1}{6}$",
+        "B": "$\\frac{1}{3}$",
+        "C": "$\\frac{1}{2}$",
+        "D": "1"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "联立得交点 $x=0,1$，在 $(0,1)$ 内 $x>x^{2}$，故 $S=\\int_{0}^{1}(x-x^{2})dx=\\left[\\frac{x^{2}}{2}-\\frac{x^{3}}{3}\\right]_{0}^{1}=\\frac{1}{6}$。易错点：被积函数上下顺序颠倒，算出负面积后取错绝对值。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:定积分求面积与旋转体体积"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0031",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "q_type": "fill",
+      "stem_md": "曲线 $y=\\sqrt{x}$、$x$ 轴与直线 $x=1$ 所围成的图形绕 $x$ 轴旋转所得旋转体体积为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$\\frac{\\pi}{2}$",
+              "π/2",
+              "pi/2",
+              "$\\frac{1}{2}\\pi$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$V=\\pi\\int_{0}^{1}(\\sqrt{x})^{2}dx=\\pi\\int_{0}^{1}x\\,dx=\\frac{\\pi}{2}$。易错点：体积公式漏掉 $\\pi$，或忘记把 $y$ 平方再积分。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:定积分求面积与旋转体体积"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0032",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s1",
+      "q_type": "single",
+      "stem_md": "微分方程 $y'+y=e^{x}$ 的通解为（　　）。",
+      "options_json": {
+        "A": "$y=\\frac{1}{2}e^{x}+Ce^{-x}$",
+        "B": "$y=e^{x}+Ce^{-x}$",
+        "C": "$y=\\frac{1}{2}e^{x}+Ce^{x}$",
+        "D": "$y=e^{x}+C$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "这是一阶线性方程，$P(x)=1$，$Q(x)=e^{x}$，积分因子 $e^{x}$，故 $(ye^{x})'=e^{2x}$，积分得 $ye^{x}=\\frac{1}{2}e^{2x}+C$，即 $y=\\frac{1}{2}e^{x}+Ce^{-x}$。易错点：积分因子与齐次解指数的符号写反，得到 $Ce^{x}$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:一阶线性微分方程"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0033",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s1",
+      "q_type": "fill",
+      "stem_md": "微分方程 $y'+2xy=x$ 满足 $y(0)=0$ 的特解为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$y=\\frac{1}{2}(1-e^{-x^{2}})$",
+              "y=1/2(1-e^{-x^2})",
+              "$\\frac{1-e^{-x^{2}}}{2}$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "积分因子 $e^{x^{2}}$，$(ye^{x^{2}})'=xe^{x^{2}}$，积分得 $ye^{x^{2}}=\\frac{1}{2}e^{x^{2}}+C$，即 $y=\\frac{1}{2}+Ce^{-x^{2}}$；由 $y(0)=0$ 得 $C=-\\frac{1}{2}$，故 $y=\\frac{1}{2}(1-e^{-x^{2}})$。易错点：代入初值时把 $e^{0}=1$ 算错，或漏写常数项 $\\frac{1}{2}$。",
+      "scoring_points_json": [],
+      "difficulty": 4,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:一阶线性微分方程"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0034",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s2",
+      "q_type": "single",
+      "stem_md": "微分方程 $y''-3y'+2y=0$ 的通解为（　　）。",
+      "options_json": {
+        "A": "$y=C_{1}e^{x}+C_{2}e^{2x}$",
+        "B": "$y=C_{1}e^{-x}+C_{2}e^{-2x}$",
+        "C": "$y=C_{1}e^{x}+C_{2}e^{-2x}$",
+        "D": "$y=(C_{1}+C_{2}x)e^{x}$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "特征方程 $r^{2}-3r+2=0$，解得 $r_{1}=1,\\ r_{2}=2$，故通解为 $y=C_{1}e^{x}+C_{2}e^{2x}$。易错点：特征根与解中指数符号写反，或误把两个不同实根写成重根形式。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:二阶常系数线性微分方程"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0035",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s2",
+      "q_type": "fill",
+      "stem_md": "初值问题 $y''+4y=0,\\ y(0)=1,\\ y'(0)=0$ 的解为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$y=\\cos 2x$",
+              "y=cos2x",
+              "$\\cos 2x$",
+              "cos2x"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "特征方程 $r^{2}+4=0$，特征根 $r=\\pm2i$，通解 $y=C_{1}\\cos 2x+C_{2}\\sin 2x$；由 $y(0)=1$ 得 $C_{1}=1$，由 $y'(0)=2C_{2}=0$ 得 $C_{2}=0$，故 $y=\\cos 2x$。易错点：特征根 $2i$ 对应 $\\cos 2x$，误写成 $\\cos x$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:二阶常系数线性微分方程"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0036",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s1",
+      "q_type": "single",
+      "stem_md": "设 $\\vec a=(1,2,-1)$，$\\vec b=(2,0,1)$，则 $\\vec a\\times\\vec b=$（　　）。",
+      "options_json": {
+        "A": "$(2,-3,-4)$",
+        "B": "$(2,3,-4)$",
+        "C": "$(-2,-3,4)$",
+        "D": "$(1,0,-1)$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "按行列式展开：$\\vec a\\times\\vec b=(2\\cdot1-(-1)\\cdot0,\\ (-1)\\cdot2-1\\cdot1,\\ 1\\cdot0-2\\cdot2)=(2,-3,-4)$。易错点：第二个分量符号写反，误选 $(2,3,-4)$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:向量点积叉积"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0037",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s1",
+      "q_type": "fill",
+      "stem_md": "若向量 $\\vec a=(1,1,x)$ 与 $\\vec b=(2,-1,1)$ 垂直，则 $x=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "-1",
+              "$-1$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "两向量垂直等价于点积为零：$\\vec a\\cdot\\vec b=2-1+x=0$，得 $x=-1$。易错点：把垂直条件与平行条件（叉积为零向量）混用。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:向量点积叉积"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0038",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s2",
+      "q_type": "single",
+      "stem_md": "过点 $(1,2,3)$ 且以 $\\vec n=(2,-1,1)$ 为法向量的平面方程为（　　）。",
+      "options_json": {
+        "A": "$2x-y+z-3=0$",
+        "B": "$2x-y+z+3=0$",
+        "C": "$2x+y+z-7=0$",
+        "D": "$x-2y+z=0$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "由点法式 $2(x-1)-(y-2)+(z-3)=0$，整理得 $2x-y+z-3=0$。易错点：代入点时符号写错，常数项算成 $+3$，误选 B。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:空间平面与直线方程"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0039",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s2",
+      "q_type": "fill",
+      "stem_md": "直线 $\\frac{x-1}{2}=\\frac{y}{1}=\\frac{z+1}{-1}$ 的一个方向向量为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "(2,1,-1)",
+              "(2, 1, -1)",
+              "$\\vec{s}=(2,1,-1)$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "直线对称式方程的分母即方向向量各分量，故可取 $\\vec s=(2,1,-1)$。易错点：把直线上已知点 $(1,0,-1)$ 误当作方向向量。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:空间平面与直线方程"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0040",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s1",
+      "q_type": "single",
+      "stem_md": "设 $z=x^{2}y+y^{3}$，则 $\\left.\\frac{\\partial z}{\\partial x}\\right|_{(1,2)}=$（　　）。",
+      "options_json": {
+        "A": "2",
+        "B": "4",
+        "C": "6",
+        "D": "8"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "对 $x$ 求偏导时把 $y$ 看作常数：$\\frac{\\partial z}{\\partial x}=2xy$，代入 $(1,2)$ 得 4。易错点：把 $x$、$y$ 的角色颠倒，错算成 $x^{2}+3y^{2}=13$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:多元复合与隐函数偏导"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0041",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s1",
+      "q_type": "fill",
+      "stem_md": "设 $z=x^{2}+y^{2}$，$x=t$，$y=t^{2}$，则 $\\left.\\frac{dz}{dt}\\right|_{t=1}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "6",
+              "$6$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "由复合函数链式法则 $\\frac{dz}{dt}=\\frac{\\partial z}{\\partial x}\\cdot\\frac{dx}{dt}+\\frac{\\partial z}{\\partial y}\\cdot\\frac{dy}{dt}=2x\\cdot1+2y\\cdot2t=2t+4t^{3}$，当 $t=1$ 时为 6。易错点：漏乘 $y$ 对 $t$ 的导数 $2t$，得到 2。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:多元复合与隐函数偏导"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0042",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s2",
+      "q_type": "single",
+      "stem_md": "设 $D:0\\le x\\le1,\\ 0\\le y\\le1$，则 $\\iint_{D}(x+y)\\,d\\sigma=$（　　）。",
+      "options_json": {
+        "A": "$\\frac{1}{2}$",
+        "B": "1",
+        "C": "$\\frac{3}{2}$",
+        "D": "2"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "化为累次积分 $\\int_{0}^{1}dx\\int_{0}^{1}(x+y)dy=\\int_{0}^{1}\\left(x+\\frac{1}{2}\\right)dx=1$。易错点：内层积分漏掉对 $y$ 的项，或把 $x$ 提前当常数导致结果错误。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:直角与极坐标二重积分"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0043",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s2",
+      "q_type": "fill",
+      "stem_md": "$\\iint_{x^{2}+y^{2}\\le1}(x^{2}+y^{2})\\,d\\sigma=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$\\frac{\\pi}{2}$",
+              "π/2",
+              "pi/2"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "极坐标下 $x^{2}+y^{2}=r^{2}$，$d\\sigma=r\\,dr\\,d\\theta$，积分 $=\\int_{0}^{2\\pi}d\\theta\\int_{0}^{1}r^{3}dr=2\\pi\\cdot\\frac{1}{4}=\\frac{\\pi}{2}$。易错点：极坐标面积元漏乘雅可比因子 $r$，算成 $\\frac{\\pi}{4}$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:直角与极坐标二重积分"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0044",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch7",
+      "q_type": "single",
+      "stem_md": "下列级数中收敛的是（　　）。",
+      "options_json": {
+        "A": "$\\sum\\limits_{n=1}^{\\infty}\\frac{1}{n}$",
+        "B": "$\\sum\\limits_{n=1}^{\\infty}\\frac{1}{\\sqrt n}$",
+        "C": "$\\sum\\limits_{n=1}^{\\infty}\\frac{1}{n^{2}}$",
+        "D": "$\\sum\\limits_{n=1}^{\\infty}\\ln\\frac{n+1}{n}$"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "$p$ 级数 $\\sum\\frac{1}{n^{p}}$ 当 $p>1$ 时收敛，$p=2>1$ 收敛；A、B 分别对应 $p=1$ 与 $p=\\frac{1}{2}$，发散；D 的部分和为 $\\ln(n+1)\\to+\\infty$，发散。易错点：把调和级数误记为收敛，或把 D 误判为裂项相消收敛。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:正项级数与幂级数收敛域"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0045",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch7",
+      "q_type": "fill",
+      "stem_md": "幂级数 $\\sum\\limits_{n=1}^{\\infty}\\frac{x^{n}}{n}$ 的收敛半径 $R=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "1",
+              "$1$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "系数 $a_{n}=\\frac{1}{n}$，$\\lim\\limits_{n\\to\\infty}\\left|\\frac{a_{n}}{a_{n+1}}\\right|=\\lim\\limits_{n\\to\\infty}\\frac{n+1}{n}=1$，故 $R=1$；端点 $x=1$ 时发散、$x=-1$ 时条件收敛。易错点：把收敛半径与收敛区间的端点混为一谈。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本高数（一）题型专项母题与变式（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:正项级数与幂级数收敛域"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0046",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "single",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{\\sin 2x}{\\ln(1+3x)}=$（　　）。",
+      "options_json": {
+        "A": "$\\frac{2}{3}$",
+        "B": "$\\frac{3}{2}$",
+        "C": "2",
+        "D": "3"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "$\\sin 2x\\sim2x$，$\\ln(1+3x)\\sim3x$，故极限为 $\\frac{2}{3}$。易错点：忽略对数项系数 3，误选 $\\frac{3}{2}$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:等价无穷小替换求极限",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0047",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "single",
+      "stem_md": "曲线 $y=e^{x}$ 在点 $(0,1)$ 处的切线方程为（　　）。",
+      "options_json": {
+        "A": "$y=x+1$",
+        "B": "$y=x$",
+        "C": "$y=x-1$",
+        "D": "$y=ex$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "$y'=e^{x}$，$y'(0)=1$，由点斜式 $y-1=1\\cdot(x-0)$ 得 $y=x+1$。易错点：把 $e^{0}=1$ 误算成斜率 0 或 $e$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:导数定义与切线方程",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0048",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "single",
+      "stem_md": "函数 $f(x)=x^{3}-3x^{2}+1$ 的极大值为（　　）。",
+      "options_json": {
+        "A": "1",
+        "B": "0",
+        "C": "-3",
+        "D": "5"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "$f'(x)=3x^{2}-6x=3x(x-2)$，$x<0$ 时递增，$0<x<2$ 时递减，故在 $x=0$ 取极大值 $f(0)=1$。易错点：把极小值 $f(2)=-3$ 当作极大值。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中值定理与单调极值",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0049",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "q_type": "single",
+      "stem_md": "$\\int x\\cos x\\,dx=$（　　）。",
+      "options_json": {
+        "A": "$x\\sin x+\\cos x+C$",
+        "B": "$x\\cos x-\\sin x+C$",
+        "C": "$x\\sin x-\\cos x+C$",
+        "D": "$-x\\cos x+\\sin x+C$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "取 $u=x$，$dv=\\cos x\\,dx$，得 $\\int x\\cos x\\,dx=x\\sin x-\\int\\sin x\\,dx=x\\sin x+\\cos x+C$。易错点：分部积分第二项符号取反，误选 C。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:分部积分法",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0050",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "q_type": "single",
+      "stem_md": "$\\int_{-2}^{2}(x^{3}+x^{2})dx=$（　　）。",
+      "options_json": {
+        "A": "0",
+        "B": "$\\frac{8}{3}$",
+        "C": "$\\frac{16}{3}$",
+        "D": "$\\frac{32}{3}$"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "$x^{3}$ 为奇函数，对称区间积分为 0；$x^{2}$ 为偶函数，$\\int_{-2}^{2}x^{2}dx=2\\int_{0}^{2}x^{2}dx=\\frac{16}{3}$。易错点：偶函数项忘记乘 2，误选 $\\frac{8}{3}$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:定积分牛顿-莱布尼茨与对称性",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0051",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s1",
+      "q_type": "single",
+      "stem_md": "微分方程 $y'+y=x$ 的通解为（　　）。",
+      "options_json": {
+        "A": "$y=x-1+Ce^{-x}$",
+        "B": "$y=x+Ce^{-x}$",
+        "C": "$y=x-1+Ce^{x}$",
+        "D": "$y=x+1+Ce^{-x}$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "积分因子 $e^{x}$，$(ye^{x})'=xe^{x}$，积分得 $ye^{x}=(x-1)e^{x}+C$，故 $y=x-1+Ce^{-x}$。易错点：特解设为 $x$ 而漏掉常数项 $-1$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:一阶线性微分方程",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0052",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s1",
+      "q_type": "single",
+      "stem_md": "设 $\\vec a=(1,-1,2)$，$\\vec b=(2,1,-1)$，则 $|\\vec a\\times\\vec b|=$（　　）。",
+      "options_json": {
+        "A": "$\\sqrt{35}$",
+        "B": "$\\sqrt{33}$",
+        "C": "6",
+        "D": "35"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "$\\vec a\\times\\vec b=(-1,5,3)$，故 $|\\vec a\\times\\vec b|=\\sqrt{1+25+9}=\\sqrt{35}$。易错点：把模长平方 35 当作模长。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:向量点积叉积",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0053",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch7",
+      "q_type": "single",
+      "stem_md": "设 $p>0$，则级数 $\\sum\\limits_{n=1}^{\\infty}\\frac{1}{n^{p}}$ 收敛的充分必要条件是（　　）。",
+      "options_json": {
+        "A": "$p>0$",
+        "B": "$p\\ge1$",
+        "C": "$p>1$",
+        "D": "$p<1$"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "$p$ 级数当且仅当 $p>1$ 时收敛；$p=1$ 时为调和级数，发散。易错点：把端点 $p=1$ 误判为收敛。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:正项级数与幂级数收敛域",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0054",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "$\\lim\\limits_{x\\to\\infty}\\left(1-\\frac{2}{x}\\right)^{x}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$e^{-2}$",
+              "e^(-2)",
+              "$\\frac{1}{e^{2}}$",
+              "1/e^2"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$\\left(1-\\frac{2}{x}\\right)^{x}=\\left[\\left(1+\\frac{-2}{x}\\right)^{\\frac{x}{-2}}\\right]^{-2}\\to e^{-2}$。易错点：负号处理错误，误答 $e^{2}$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:两个重要极限",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0055",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s2",
+      "q_type": "fill",
+      "stem_md": "$\\int_{0}^{1}dx\\int_{0}^{x}(x+y)\\,dy=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$\\frac{1}{2}$",
+              "1/2",
+              "0.5"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "内层积分 $\\int_{0}^{x}(x+y)dy=\\frac{3}{2}x^{2}$，外层 $\\int_{0}^{1}\\frac{3}{2}x^{2}dx=\\frac{1}{2}$。易错点：内层积分把 $x$ 当变量重复积分，或上下限放反。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:直角与极坐标二重积分",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0056",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "fill",
+      "stem_md": "由方程 $x^{2}+xy+y^{2}=3$ 确定的隐函数在点 $(1,1)$ 处的导数 $\\frac{dy}{dx}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "-1",
+              "$-1$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "两边对 $x$ 求导得 $2x+y+xy'+2yy'=0$，解得 $y'=-\\frac{2x+y}{x+2y}$，代入 $(1,1)$ 得 $-1$。易错点：对 $xy$ 求导时漏掉乘积法则中的 $y$ 项。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:隐函数与参数方程求导",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0057",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s2",
+      "q_type": "fill",
+      "stem_md": "设 $y=x^{2}e^{x}$，则 $y''(0)=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "2",
+              "$2$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$y'=e^{x}(x^{2}+2x)$，$y''=e^{x}(x^{2}+4x+2)$，故 $y''(0)=2$。易错点：展开二阶导数时漏掉中间项 $4x$ 的常数贡献。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:高阶导数与微分计算",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0058",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "calc",
+      "stem_md": "计算 $\\lim\\limits_{x\\to0}\\frac{\\ln(1+x)-\\sin x}{x^{2}}$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "当 $x\\to0$ 时分子、分母均趋于 0，属 $\\frac{0}{0}$ 型。第一次用洛必达法则：$$\\lim_{x\\to0}\\frac{\\ln(1+x)-\\sin x}{x^{2}}=\\lim_{x\\to0}\\frac{\\frac{1}{1+x}-\\cos x}{2x},$$ 仍为 $\\frac{0}{0}$ 型；再求导得 $$\\lim_{x\\to0}\\frac{-\\frac{1}{(1+x)^{2}}+\\sin x}{2}=-\\frac{1}{2}.$$ 故原极限为 $-\\frac{1}{2}$。",
+        "scoring_points": [
+          {
+            "keyword": "识别未定式",
+            "score": 3,
+            "description": "判断为 0/0 型并首次使用洛必达法则"
+          },
+          {
+            "keyword": "二次求导",
+            "score": 4,
+            "description": "再次使用洛必达法则并写出二阶导数形式"
+          },
+          {
+            "keyword": "代入求值",
+            "score": 3,
+            "description": "取极限得 -1/2"
+          }
+        ]
+      },
+      "analysis_md": "连续两次洛必达即可；也可用泰勒展开 $\\ln(1+x)=x-\\frac{x^{2}}{2}+o(x^{2})$、$\\sin x=x-\\frac{x^{3}}{6}+o(x^{3})$ 得 $-\\frac{1}{2}$。易错点：一次求导后误判为可直接代入，忽略仍为 $\\frac{0}{0}$ 型。",
+      "scoring_points_json": [
+        {
+          "keyword": "识别未定式",
+          "score": 3,
+          "description": "判断为 0/0 型并首次使用洛必达法则"
+        },
+        {
+          "keyword": "二次求导",
+          "score": 4,
+          "description": "再次使用洛必达法则并写出二阶导数形式"
+        },
+        {
+          "keyword": "代入求值",
+          "score": 3,
+          "description": "取极限得 -1/2"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:洛必达法则求极限",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0059",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "q_type": "calc",
+      "stem_md": "计算 $\\int_{0}^{1}\\frac{x}{\\sqrt{1+x^{2}}}\\,dx$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "令 $u=1+x^{2}$，则 $du=2x\\,dx$，当 $x=0$ 时 $u=1$，当 $x=1$ 时 $u=2$。于是 $$\\int_{0}^{1}\\frac{x}{\\sqrt{1+x^{2}}}\\,dx=\\frac{1}{2}\\int_{1}^{2}u^{-\\frac{1}{2}}du=\\left[\\sqrt{u}\\right]_{1}^{2}=\\sqrt{2}-1.$$",
+        "scoring_points": [
+          {
+            "keyword": "换元",
+            "score": 4,
+            "description": "令 u=1+x^2 并正确改写积分上下限"
+          },
+          {
+            "keyword": "求原函数",
+            "score": 3,
+            "description": "得到原函数 sqrt(1+x^2)"
+          },
+          {
+            "keyword": "代值计算",
+            "score": 3,
+            "description": "代入上下限得 sqrt(2)-1"
+          }
+        ]
+      },
+      "analysis_md": "本题用凑微分：$\\frac{x\\,dx}{\\sqrt{1+x^{2}}}=d\\sqrt{1+x^{2}}$，直接得 $\\left[\\sqrt{1+x^{2}}\\right]_{0}^{1}=\\sqrt{2}-1$。易错点：换元后忘记修改上下限，仍代入 $x$ 的取值。",
+      "scoring_points_json": [
+        {
+          "keyword": "换元",
+          "score": 4,
+          "description": "令 u=1+x^2 并正确改写积分上下限"
+        },
+        {
+          "keyword": "求原函数",
+          "score": 3,
+          "description": "得到原函数 sqrt(1+x^2)"
+        },
+        {
+          "keyword": "代值计算",
+          "score": 3,
+          "description": "代入上下限得 sqrt(2)-1"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:凑微分与换元积分",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0060",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "q_type": "calc",
+      "stem_md": "求曲线 $y=x^{2}$ 与直线 $y=2x$ 所围成的平面图形的面积。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "联立 $\\begin{cases}y=x^{2}\\\\ y=2x\\end{cases}$ 得交点 $(0,0)$ 与 $(2,4)$，积分区间为 $[0,2]$，且在该区间上 $2x\\ge x^{2}$。故 $$S=\\int_{0}^{2}(2x-x^{2})dx=\\left[x^{2}-\\frac{x^{3}}{3}\\right]_{0}^{2}=4-\\frac{8}{3}=\\frac{4}{3}.$$",
+        "scoring_points": [
+          {
+            "keyword": "求交点",
+            "score": 3,
+            "description": "联立方程求出交点横坐标 0 与 2"
+          },
+          {
+            "keyword": "列积分式",
+            "score": 4,
+            "description": "确定被积函数 2x-x^2 与积分区间 [0,2]"
+          },
+          {
+            "keyword": "计算结果",
+            "score": 3,
+            "description": "算出面积 4/3"
+          }
+        ]
+      },
+      "analysis_md": "先求交点定区间，再比较上下位置确定被积函数 $S=\\int_{0}^{2}(2x-x^{2})dx$，最后用牛顿-莱布尼茨公式求值。易错点：被减数与减数颠倒导致负面积，或只取右半区间漏算。",
+      "scoring_points_json": [
+        {
+          "keyword": "求交点",
+          "score": 3,
+          "description": "联立方程求出交点横坐标 0 与 2"
+        },
+        {
+          "keyword": "列积分式",
+          "score": 4,
+          "description": "确定被积函数 2x-x^2 与积分区间 [0,2]"
+        },
+        {
+          "keyword": "计算结果",
+          "score": 3,
+          "description": "算出面积 4/3"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "2024 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:定积分求面积与旋转体体积",
+        "真题:2024河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0061",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s1",
+      "q_type": "single",
+      "stem_md": "函数 $f(x)=\\sqrt{x-1}+\\frac{1}{\\ln(3-x)}$ 的定义域为（　　）。",
+      "options_json": {
+        "A": "$[1,3)$",
+        "B": "$[1,2)\\cup(2,3)$",
+        "C": "$(1,3)$",
+        "D": "$[1,2]$"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "需 $x-1\\ge0$、$3-x>0$ 且 $\\ln(3-x)\\ne0$，即 $x\\ge1$、$x<3$、$x\\ne2$，取交集得 $[1,2)\\cup(2,3)$。易错点：只解根号与真数条件，漏掉 $\\ln(3-x)\\ne0$ 的排除。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:函数定义域与复合函数",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0062",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "single",
+      "stem_md": "设 $f(x)=\\begin{cases}\\frac{e^{2x}-1}{x},&x\\ne0\\\\ a,&x=0\\end{cases}$ 在 $x=0$ 处连续，则 $a=$（　　）。",
+      "options_json": {
+        "A": "0",
+        "B": "1",
+        "C": "2",
+        "D": "$e$"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "$\\lim\\limits_{x\\to0}\\frac{e^{2x}-1}{x}=2$（用 $e^{2x}-1\\sim2x$），由连续性 $a=2$。易错点：套用 $e^{x}-1\\sim x$ 而漏掉系数 2。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:分段函数连续性与间断点",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0063",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s3",
+      "q_type": "single",
+      "stem_md": "当 $x\\to0$ 时，$\\sqrt{1+x^{2}}-1$ 与 $x^{2}$ 是（　　）。",
+      "options_json": {
+        "A": "等价无穷小",
+        "B": "同阶但不等价无穷小",
+        "C": "高阶无穷小",
+        "D": "低阶无穷小"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "由 $(1+u)^{\\frac{1}{2}}-1\\sim\\frac{u}{2}$ 得 $\\sqrt{1+x^{2}}-1\\sim\\frac{x^{2}}{2}$，比值为 $\\frac{1}{2}$，故同阶不等价。易错点：把 $\\frac{1}{2}$ 的系数漏掉，误判为等价。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:无穷小阶的比较与等价替换",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0064",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "single",
+      "stem_md": "函数 $f(x)=x^{3}-6x^{2}+9x$ 的极小值为（　　）。",
+      "options_json": {
+        "A": "0",
+        "B": "1",
+        "C": "4",
+        "D": "-1"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "$f'(x)=3x^{2}-12x+9=3(x-1)(x-3)$，$x<1$ 增、$1<x<3$ 减、$x>3$ 增，故极小值为 $f(3)=0$。易错点：把极大值 $f(1)=4$ 当作极小值。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中值定理与单调极值",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0065",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "q_type": "single",
+      "stem_md": "$\\int_{0}^{1}xe^{x}\\,dx=$（　　）。",
+      "options_json": {
+        "A": "$e-1$",
+        "B": "1",
+        "C": "$e$",
+        "D": "0"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "$\\int xe^{x}dx=(x-1)e^{x}+C$，代入上下限得 $[(x-1)e^{x}]_{0}^{1}=0-(-1)=1$。易错点：代入下限时把 $(0-1)e^{0}=-1$ 的负号算错。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:分部积分法",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0066",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s2",
+      "q_type": "single",
+      "stem_md": "微分方程 $y''+y'-2y=0$ 的通解为（　　）。",
+      "options_json": {
+        "A": "$y=C_{1}e^{x}+C_{2}e^{-2x}$",
+        "B": "$y=C_{1}e^{-x}+C_{2}e^{2x}$",
+        "C": "$y=C_{1}e^{x}+C_{2}e^{2x}$",
+        "D": "$y=(C_{1}+C_{2}x)e^{x}$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "特征方程 $r^{2}+r-2=0$，解得 $r_{1}=1,\\ r_{2}=-2$，故通解为 $y=C_{1}e^{x}+C_{2}e^{-2x}$。易错点：特征根符号写反，误选 B。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:二阶常系数线性微分方程",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0067",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s2",
+      "q_type": "single",
+      "stem_md": "过点 $(2,0,-1)$ 且与平面 $x-2y+z=3$ 平行的平面方程为（　　）。",
+      "options_json": {
+        "A": "$x-2y+z-1=0$",
+        "B": "$x-2y+z+1=0$",
+        "C": "$x+2y+z-3=0$",
+        "D": "$2x-y+z=0$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "平行平面法向量相同，取 $\\vec n=(1,-2,1)$，由点法式 $(x-2)-2y+(z+1)=0$，整理得 $x-2y+z-1=0$。易错点：把已知点到平面的距离当成常数项。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:空间平面与直线方程",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0068",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch7",
+      "q_type": "single",
+      "stem_md": "幂级数 $\\sum\\limits_{n=1}^{\\infty}\\frac{(x-1)^{n}}{2^{n}}$ 的收敛半径为（　　）。",
+      "options_json": {
+        "A": "1",
+        "B": "2",
+        "C": "$\\frac{1}{2}$",
+        "D": "4"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "由比值判别法，$\\left|\\frac{x-1}{2}\\right|<1$ 即 $|x-1|<2$，故收敛半径 $R=2$。易错点：把 $\\frac{1}{2}$ 误当作半径，混淆系数与半径。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:正项级数与幂级数收敛域",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0069",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{\\ln(1+2x)}{\\sin 3x}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$\\frac{2}{3}$",
+              "2/3"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$\\ln(1+2x)\\sim2x$，$\\sin 3x\\sim3x$，极限为 $\\frac{2}{3}$。易错点：只替换分子而忘记分母系数 3。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:等价无穷小替换求极限",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0070",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{\\sin x-x}{x^{3}}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$-\\frac{1}{6}$",
+              "-1/6"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "由泰勒展开 $\\sin x=x-\\frac{x^{3}}{6}+o(x^{3})$ 得极限为 $-\\frac{1}{6}$；用洛必达两次同样可得。易错点：符号漏掉，误答 $\\frac{1}{6}$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:洛必达法则求极限",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0071",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s1",
+      "q_type": "fill",
+      "stem_md": "设 $|\\vec a|=2$，$|\\vec b|=3$，$\\vec a\\cdot\\vec b=3$，则向量 $\\vec a$ 与 $\\vec b$ 的夹角为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$\\frac{\\pi}{3}$",
+              "π/3",
+              "pi/3",
+              "60°",
+              "60"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "由 $\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta$ 得 $\\cos\\theta=\\frac{3}{2\\times3}=\\frac{1}{2}$，故 $\\theta=\\frac{\\pi}{3}$。易错点：把 $\\cos\\theta$ 与 $\\theta$ 混淆，或漏除模长乘积。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:向量点积叉积",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0072",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s1",
+      "q_type": "fill",
+      "stem_md": "微分方程 $y'-2y=0$ 满足 $y(0)=3$ 的特解为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$y=3e^{2x}$",
+              "y=3e^(2x)",
+              "$3e^{2x}$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "方程可分离变量或直接用通解 $y=Ce^{2x}$，由 $y(0)=3$ 得 $C=3$，故 $y=3e^{2x}$。易错点：指数符号写成 $-2x$，误求成 $y=3e^{-2x}$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:一阶线性微分方程",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0073",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "q_type": "calc",
+      "stem_md": "计算 $\\int\\frac{\\ln x}{x}\\,dx$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "注意到 $d(\\ln x)=\\frac{dx}{x}$，于是 $$\\int\\frac{\\ln x}{x}\\,dx=\\int\\ln x\\,d(\\ln x)=\\frac{1}{2}(\\ln x)^{2}+C.$$",
+        "scoring_points": [
+          {
+            "keyword": "凑微分",
+            "score": 4,
+            "description": "识别 d(ln x)=dx/x 并改写被积表达式"
+          },
+          {
+            "keyword": "求原函数",
+            "score": 3,
+            "description": "得到 1/2 (ln x)^2"
+          },
+          {
+            "keyword": "补常数",
+            "score": 3,
+            "description": "结果补上任意常数 C"
+          }
+        ]
+      },
+      "analysis_md": "本题也可换元 $u=\\ln x$，则 $du=\\frac{dx}{x}$，化为 $\\int u\\,du=\\frac{u^{2}}{2}+C$。易错点：漏写任意常数 $C$，或误把 $\\frac{1}{x}$ 的积分与本题混淆。",
+      "scoring_points_json": [
+        {
+          "keyword": "凑微分",
+          "score": 4,
+          "description": "识别 d(ln x)=dx/x 并改写被积表达式"
+        },
+        {
+          "keyword": "求原函数",
+          "score": 3,
+          "description": "得到 1/2 (ln x)^2"
+        },
+        {
+          "keyword": "补常数",
+          "score": 3,
+          "description": "结果补上任意常数 C"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:凑微分与换元积分",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0074",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "q_type": "calc",
+      "stem_md": "计算 $\\int_{-1}^{1}\\left(x^{2023}+x^{2}\\right)dx$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "被积函数中 $x^{2023}$ 为奇函数，在对称区间 $[-1,1]$ 上积分为零；$x^{2}$ 为偶函数，故 $$\\int_{-1}^{1}\\left(x^{2023}+x^{2}\\right)dx=0+\\int_{-1}^{1}x^{2}dx=\\left[\\frac{x^{3}}{3}\\right]_{-1}^{1}=\\frac{2}{3}.$$",
+        "scoring_points": [
+          {
+            "keyword": "奇偶性判断",
+            "score": 4,
+            "description": "指出 x^2023 为奇函数、x^2 为偶函数"
+          },
+          {
+            "keyword": "对称性化简",
+            "score": 3,
+            "description": "利用对称区间奇函数积分为零简化计算"
+          },
+          {
+            "keyword": "计算结果",
+            "score": 3,
+            "description": "算出定积分值 2/3"
+          }
+        ]
+      },
+      "analysis_md": "高次奇函数在对称区间积分为零是定积分常考秒杀点：$\\int_{-1}^{1}x^{2023}dx=0$，故只剩 $\\int_{-1}^{1}x^{2}dx=\\frac{2}{3}$。易错点：把偶函数项按奇函数处理一并抵消，误答 0。",
+      "scoring_points_json": [
+        {
+          "keyword": "奇偶性判断",
+          "score": 4,
+          "description": "指出 x^2023 为奇函数、x^2 为偶函数"
+        },
+        {
+          "keyword": "对称性化简",
+          "score": 3,
+          "description": "利用对称区间奇函数积分为零简化计算"
+        },
+        {
+          "keyword": "计算结果",
+          "score": 3,
+          "description": "算出定积分值 2/3"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:定积分牛顿-莱布尼茨与对称性",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0075",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s2",
+      "q_type": "calc",
+      "stem_md": "计算 $\\iint_{x^{2}+y^{2}\\le1}e^{x^{2}+y^{2}}\\,d\\sigma$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "采用极坐标 $x=r\\cos\\theta,\\ y=r\\sin\\theta$，区域化为 $0\\le r\\le1,\\ 0\\le\\theta\\le2\\pi$，且 $d\\sigma=r\\,dr\\,d\\theta$。于是 $$\\iint_{D}e^{x^{2}+y^{2}}d\\sigma=\\int_{0}^{2\\pi}d\\theta\\int_{0}^{1}e^{r^{2}}r\\,dr=2\\pi\\cdot\\frac{1}{2}\\left[e^{r^{2}}\\right]_{0}^{1}=\\pi(e-1).$$",
+        "scoring_points": [
+          {
+            "keyword": "极坐标变换",
+            "score": 4,
+            "description": "写出 x=r cosθ、y=r sinθ 与面积元 r dr dθ"
+          },
+          {
+            "keyword": "径向积分",
+            "score": 3,
+            "description": "计算 ∫e^{r^2} r dr = (e^{r^2})/2"
+          },
+          {
+            "keyword": "最终结果",
+            "score": 3,
+            "description": "得出 π(e-1)"
+          }
+        ]
+      },
+      "analysis_md": "圆域上的被积函数含 $x^{2}+y^{2}$，优先极坐标。易错点：面积元漏乘 $r$，或径向积分上下限弄错。",
+      "scoring_points_json": [
+        {
+          "keyword": "极坐标变换",
+          "score": 4,
+          "description": "写出 x=r cosθ、y=r sinθ 与面积元 r dr dθ"
+        },
+        {
+          "keyword": "径向积分",
+          "score": 3,
+          "description": "计算 ∫e^{r^2} r dr = (e^{r^2})/2"
+        },
+        {
+          "keyword": "最终结果",
+          "score": 3,
+          "description": "得出 π(e-1)"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "2023 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:直角与极坐标二重积分",
+        "真题:2023河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0076",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "single",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{\\tan 2x}{x}=$（　　）。",
+      "options_json": {
+        "A": "0",
+        "B": "1",
+        "C": "2",
+        "D": "$\\frac{1}{2}$"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "$\\tan 2x\\sim2x$，故极限为 2。易错点：漏掉系数 2，误选 1。",
+      "scoring_points_json": [],
+      "difficulty": 1,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:等价无穷小替换求极限",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0077",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "single",
+      "stem_md": "$\\lim\\limits_{x\\to0}(1+3x)^{\\frac{1}{x}}=$（　　）。",
+      "options_json": {
+        "A": "$e$",
+        "B": "$e^{2}$",
+        "C": "$e^{3}$",
+        "D": "$3e$"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "$(1+3x)^{\\frac{1}{x}}=\\left[(1+3x)^{\\frac{1}{3x}}\\right]^{3}\\to e^{3}$。易错点：指数配凑时漏乘 3，误答 $e$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:两个重要极限",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0078",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "single",
+      "stem_md": "设函数 $f(x)$ 在 $x=0$ 处可导，且 $f(0)=0$，$f'(0)=2$，则 $\\lim\\limits_{x\\to0}\\frac{f(3x)}{x}=$（　　）。",
+      "options_json": {
+        "A": "2",
+        "B": "3",
+        "C": "6",
+        "D": "0"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "$\\frac{f(3x)}{x}=3\\cdot\\frac{f(3x)-f(0)}{3x}\\to3f'(0)=6$。易错点：遗漏增量系数 3，直接用 $f'(0)=2$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:导数定义与切线方程",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0079",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "single",
+      "stem_md": "由方程 $e^{y}+xy=e$ 确定的隐函数在点 $(0,1)$ 处的导数 $\\frac{dy}{dx}=$（　　）。",
+      "options_json": {
+        "A": "$-\\frac{1}{e}$",
+        "B": "$\\frac{1}{e}$",
+        "C": "$-e$",
+        "D": "$e$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "两边对 $x$ 求导得 $e^{y}y'+y+xy'=0$，代入 $(0,1)$ 得 $ey'+1=0$，故 $y'=-\\frac{1}{e}$。易错点：对 $xy$ 求导时漏掉 $y$ 项，或忘记 $e^{y}$ 需乘 $y'$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:隐函数与参数方程求导",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0080",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s2",
+      "q_type": "single",
+      "stem_md": "设 $y=\\cos 2x$，则 $y''=$（　　）。",
+      "options_json": {
+        "A": "$-4\\cos 2x$",
+        "B": "$4\\cos 2x$",
+        "C": "$-2\\cos 2x$",
+        "D": "$-\\sin 2x$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "$y'=-2\\sin 2x$，$y''=-4\\cos 2x$。易错点：每求导一次都漏乘内层系数 2，或符号只错一次。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:高阶导数与微分计算",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0081",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "q_type": "single",
+      "stem_md": "曲线 $y=x^{3}$ 与 $y=x$ 所围成图形的面积为（　　）。",
+      "options_json": {
+        "A": "$\\frac{1}{6}$",
+        "B": "$\\frac{1}{4}$",
+        "C": "$\\frac{1}{2}$",
+        "D": "1"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "两曲线交于 $x=-1,0,1$，由对称性 $S=2\\int_{0}^{1}(x-x^{3})dx=2\\left(\\frac{1}{2}-\\frac{1}{4}\\right)=\\frac{1}{2}$。易错点：只算 $[0,1]$ 区间的一半面积，误答 $\\frac{1}{4}$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:定积分求面积与旋转体体积",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0082",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s1",
+      "q_type": "single",
+      "stem_md": "设 $z=e^{xy}$，则 $\\left.\\frac{\\partial^{2}z}{\\partial x\\partial y}\\right|_{(0,1)}=$（　　）。",
+      "options_json": {
+        "A": "0",
+        "B": "1",
+        "C": "$e$",
+        "D": "$e^{2}$"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "$z_{x}=ye^{xy}$，再对 $y$ 求偏导得 $z_{xy}=e^{xy}+xye^{xy}$，代入 $(0,1)$ 得 1。易错点：把 $z_{x}=ye^{xy}$ 直接当代入结果，误答 $e$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:多元复合与隐函数偏导",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0083",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s1",
+      "q_type": "single",
+      "stem_md": "函数 $f(x)=\\arcsin(2x-1)$ 的定义域为（　　）。",
+      "options_json": {
+        "A": "$[0,1]$",
+        "B": "$[-1,1]$",
+        "C": "$(0,1)$",
+        "D": "$[0,1)$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "反正弦要求 $-1\\le2x-1\\le1$，解得 $0\\le x\\le1$。易错点：把 $\\arcsin$ 的定义域直接当成 $[-1,1]$，误选 B。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:函数定义域与复合函数",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0084",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "$\\lim\\limits_{x\\to0}\\frac{x-\\sin x}{x^{2}\\sin x}=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$\\frac{1}{6}$",
+              "1/6"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "分母 $x^{2}\\sin x\\sim x^{3}$，分子 $x-\\sin x\\sim\\frac{x^{3}}{6}$，故极限为 $\\frac{1}{6}$。易错点：分母只替换 $\\sin x\\sim x$ 后写成 $x^{3}$ 算对，却把分子误当 $x^{3}$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:洛必达法则求极限",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0085",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "$x=0$ 是函数 $f(x)=e^{\\frac{1}{x}}$ 的 ______ 间断点。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "第二类间断点",
+              "无穷间断点",
+              "第二类（无穷）间断点",
+              "第二类(无穷)间断点",
+              "第二类"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "$x\\to0^{+}$ 时 $e^{\\frac{1}{x}}\\to+\\infty$，$x\\to0^{-}$ 时 $e^{\\frac{1}{x}}\\to0$，右极限不存在，故为第二类（无穷）间断点。易错点：只看左极限有限就误判为第一类。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:分段函数连续性与间断点",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0086",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s2",
+      "q_type": "fill",
+      "stem_md": "微分方程 $y''-4y'+4y=0$ 的通解为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "$y=(C_{1}+C_{2}x)e^{2x}$",
+              "y=(C1+C2x)e^(2x)",
+              "$(C_{1}+C_{2}x)e^{2x}$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "特征方程 $r^{2}-4r+4=0$ 有二重根 $r=2$，故通解为 $y=(C_{1}+C_{2}x)e^{2x}$。易错点：重根时漏掉 $x$ 因子，写成 $C_{1}e^{2x}+C_{2}e^{2x}$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:二阶常系数线性微分方程",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0087",
+      "subject_code": "math1",
+      "node_uid": "node-m2-math1-ch7",
+      "q_type": "fill",
+      "stem_md": "幂级数 $\\sum\\limits_{n=1}^{\\infty}nx^{n}$ 的收敛半径 $R=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "1",
+              "$1$"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "由 $\\left|\\frac{a_{n}}{a_{n+1}}\\right|=\\frac{n+1}{n}\\to1$ 得 $R=1$。易错点：把系数 $n$ 的增长误当作发散，答 $R=0$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:正项级数与幂级数收敛域",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0088",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "calc",
+      "stem_md": "求函数 $f(x)=x^{3}-3x+1$ 的单调区间与极值。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "$f'(x)=3x^{2}-3=3(x-1)(x+1)$，令 $f'(x)=0$ 得驻点 $x=\\pm1$。列表判号：$x<-1$ 时 $f'>0$，$-1<x<1$ 时 $f'<0$，$x>1$ 时 $f'>0$。故单调递增区间为 $(-\\infty,-1)$ 与 $(1,+\\infty)$，单调递减区间为 $(-1,1)$；极大值 $f(-1)=3$，极小值 $f(1)=-1$。",
+        "scoring_points": [
+          {
+            "keyword": "求导与驻点",
+            "score": 3,
+            "description": "求出一阶导数并解出驻点 x=±1"
+          },
+          {
+            "keyword": "单调区间",
+            "score": 4,
+            "description": "正确判断符号并写出增减区间"
+          },
+          {
+            "keyword": "极值",
+            "score": 3,
+            "description": "求得极大值 3、极小值 -1"
+          }
+        ]
+      },
+      "analysis_md": "用一阶导数符号表判断单调性是最稳妥的写法：$f'(x)=3(x-1)(x+1)$ 在 $x=\\pm1$ 两侧变号。易错点：只求驻点而不判号，把极大值、极小值写反。",
+      "scoring_points_json": [
+        {
+          "keyword": "求导与驻点",
+          "score": 3,
+          "description": "求出一阶导数并解出驻点 x=±1"
+        },
+        {
+          "keyword": "单调区间",
+          "score": 4,
+          "description": "正确判断符号并写出增减区间"
+        },
+        {
+          "keyword": "极值",
+          "score": 3,
+          "description": "求得极大值 3、极小值 -1"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:中值定理与单调极值",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0089",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s1",
+      "q_type": "calc",
+      "stem_md": "计算 $\\int_{0}^{1}xe^{-x}\\,dx$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "取 $u=x$，$dv=e^{-x}dx$，则 $v=-e^{-x}$，分部积分得 $$\\int xe^{-x}dx=-xe^{-x}+\\int e^{-x}dx=-(x+1)e^{-x}+C.$$ 代入上下限：$$\\int_{0}^{1}xe^{-x}dx=\\left[-(x+1)e^{-x}\\right]_{0}^{1}=-2e^{-1}-(-1)=1-\\frac{2}{e}.$$",
+        "scoring_points": [
+          {
+            "keyword": "分部积分",
+            "score": 4,
+            "description": "取 u=x、dv=e^{-x}dx 并正确求出 v=-e^{-x}"
+          },
+          {
+            "keyword": "求原函数",
+            "score": 3,
+            "description": "得到 -(x+1)e^{-x}"
+          },
+          {
+            "keyword": "定积分求值",
+            "score": 3,
+            "description": "代入上下限得 1-2/e"
+          }
+        ]
+      },
+      "analysis_md": "指数函数作 $dv$ 更容易积分。易错点：$v$ 的负号漏掉，导致结果符号错误。",
+      "scoring_points_json": [
+        {
+          "keyword": "分部积分",
+          "score": 4,
+          "description": "取 u=x、dv=e^{-x}dx 并正确求出 v=-e^{-x}"
+        },
+        {
+          "keyword": "求原函数",
+          "score": 3,
+          "description": "得到 -(x+1)e^{-x}"
+        },
+        {
+          "keyword": "定积分求值",
+          "score": 3,
+          "description": "代入上下限得 1-2/e"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:分部积分法",
+        "真题:2022河北高数一"
+      ]
+    },
+    {
+      "source_origin": "builtin_seed",
+      "needs_review": false,
+      "uid": "v015-math1-0090",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s2",
+      "q_type": "calc",
+      "stem_md": "求过三点 $A(1,0,0)$、$B(0,2,0)$、$C(0,0,3)$ 的平面方程。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "取平面内两向量 $\\vec{AB}=(-1,2,0)$，$\\vec{AC}=(-1,0,3)$，则法向量 $$\\vec n=\\vec{AB}\\times\\vec{AC}=(2\\cdot3-0\\cdot0,\\ 0\\cdot(-1)-(-1)\\cdot3,\\ (-1)\\cdot0-2\\cdot(-1))=(6,3,2).$$ 由点法式 $6(x-1)+3y+2z=0$，即 $$6x+3y+2z-6=0.$$",
+        "scoring_points": [
+          {
+            "keyword": "构造向量",
+            "score": 3,
+            "description": "写出 AB、AC 两个方向向量"
+          },
+          {
+            "keyword": "求法向量",
+            "score": 4,
+            "description": "用叉积求得法向量 (6,3,2)"
+          },
+          {
+            "keyword": "写平面方程",
+            "score": 3,
+            "description": "由点法式写出 6x+3y+2z-6=0"
+          }
+        ]
+      },
+      "analysis_md": "三点确定平面先求法向量 $\\vec n=\\vec{AB}\\times\\vec{AC}=(6,3,2)$，再用点法式。易错点：叉积分量顺序算错，或忘记把点代入点法式导致常数项缺失。",
+      "scoring_points_json": [
+        {
+          "keyword": "构造向量",
+          "score": 3,
+          "description": "写出 AB、AC 两个方向向量"
+        },
+        {
+          "keyword": "求法向量",
+          "score": 4,
+          "description": "用叉积求得法向量 (6,3,2)"
+        },
+        {
+          "keyword": "写平面方程",
+          "score": 3,
+          "description": "由点法式写出 6x+3y+2z-6=0"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "2022 河北专升本高数（一）同源模拟卷（自编）",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "tags": [
+        "题型:空间平面与直线方程",
+        "真题:2022河北高数一"
+      ]
+    }
+  ],
+  "flashcards": [],
+  "knowledge_notes": [],
+  "knowledge_edges": [],
+  "import_reports": [],
+  "import_inbox": []
+}

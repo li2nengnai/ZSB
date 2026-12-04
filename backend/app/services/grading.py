@@ -1,16 +1,20 @@
 import math
 import unicodedata
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
-from app.models import Question, QuestionVersion, WrongBook
+from app.models import Flashcard, FsrsState, Question, QuestionVersion, WrongBook
 from app.models.base import utc_now
 from app.security import AppError
-from app.services.core import digest
+from app.services.core import digest, require
+from app.services.fsrs import USER, WEIGHTS, WRONG_FSRS_TAG
+
+PATTERN_PREFIX = "题型:"
+WRONG_FSRS_PREFIX = "wrong-fsrs-"
 
 CORE_FIELDS = (
     "q_type", "stem_md", "options_json", "answer_json", "analysis_md", "scoring_points_json"
@@ -119,12 +123,48 @@ def grade(question: dict, user_answer: dict) -> tuple[str, float, float]:
     return status, fraction, 1.0
 
 
+def upsert_wrong_fsrs_card(question: Question, card: Flashcard | None = None) -> Flashcard:
+    values = {
+        "subject_id": question.subject_id, "node_id": question.node_id, "source_question_id": question.id,
+        "card_type": "qa", "front_md": question.stem_md[:500],
+        "back_md": question.analysis_md[:1000] or "请前往错题重做验真",
+        "tags_json": [WRONG_FSRS_TAG, *(tag for tag in question.tags_json if tag.startswith(PATTERN_PREFIX))],
+    }
+    if card is None:
+        return Flashcard(uid=WRONG_FSRS_PREFIX + question.uid, user_id=USER, **values)
+    for key, value in values.items():
+        setattr(card, key, value)
+    return card
+
+
 async def mark_wrong(db: AsyncSession, question_id: int, at: datetime | None = None) -> None:
     at = at or utc_now()
     statement = insert(WrongBook).values(
-        user_id=settings.default_user_id, question_id=question_id, wrong_count=1, last_wrong_at=at,
+        user_id=settings.default_user_id, question_id=question_id, wrong_count=1, last_wrong_at=at, updated_at=at,
     )
     await db.execute(statement.on_conflict_do_update(
         index_elements=[WrongBook.user_id, WrongBook.question_id],
-        set_={"wrong_count": WrongBook.wrong_count + 1, "last_wrong_at": at, "updated_at": at},
+        set_={"wrong_count": WrongBook.wrong_count + 1, "last_wrong_at": at, "updated_at": at,
+              "mastery_status": "unmastered"},
     ))
+    question = await require(db, Question, question_id)
+    card = await db.scalar(select(Flashcard).where(
+        Flashcard.uid == WRONG_FSRS_PREFIX + question.uid, Flashcard.user_id == USER,
+    ))
+    if card is None:
+        card = upsert_wrong_fsrs_card(question)
+        db.add(card)
+        await db.flush()
+    else:
+        upsert_wrong_fsrs_card(question, card)
+    state = await db.scalar(select(FsrsState).where(FsrsState.card_id == card.id, FsrsState.user_id == USER))
+    if state is None:
+        # A learning card needs the initial FSRS Again stability and difficulty.
+        db.add(FsrsState(
+            user_id=USER, card_id=card.id, state="learning", stability=WEIGHTS[0], difficulty=WEIGHTS[4],
+            due_at=at + timedelta(hours=24), scheduled_days=1, updated_at=at,
+        ))
+    else:
+        state.due_at = at + timedelta(hours=12)
+        state.lapses += 1
+        state.updated_at = at

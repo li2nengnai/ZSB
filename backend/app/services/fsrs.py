@@ -10,8 +10,10 @@ from app.models import Flashcard, FsrsReviewLog, FsrsState, UserWorkspaceState
 from app.models.base import utc_now
 from app.schemas.flashcard import FsrsStateOut
 from app.security import AppError
+from app.services.core import has_tag
 
 USER = settings.default_user_id
+WRONG_FSRS_TAG = "系统:错题FSRS"
 DAILY_NEW_LIMIT = 20
 # https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm#fsrs-5
 WEIGHTS = (
@@ -59,13 +61,18 @@ def state_output(state: FsrsState) -> FsrsStateOut:
     })
 
 
-async def queue(db: AsyncSession, subject_id: int | None = None, limit: int | None = None):
+async def queue(db: AsyncSession, subject_id: int | None = None, limit: int | None = None,
+                *, include_wrong_fsrs: bool = False):
     start, end = await day_window(db, utc_now())
+    cards = select(Flashcard.id).where(Flashcard.user_id == USER)
+    if not include_wrong_fsrs:
+        cards = cards.where(~has_tag(Flashcard.tags_json, WRONG_FSRS_TAG))
     new_seen = await db.scalar(select(func.count()).select_from(FsrsReviewLog).where(
         FsrsReviewLog.user_id == USER, FsrsReviewLog.reviewed_at >= start,
         FsrsReviewLog.reviewed_at < end, FsrsReviewLog.prev_state_json["state"].as_string() == "new",
+        FsrsReviewLog.card_id.in_(cards),
     ))
-    query = select(Flashcard, FsrsState).outerjoin(Flashcard.fsrs_state).where(Flashcard.user_id == USER)
+    query = select(Flashcard, FsrsState).outerjoin(Flashcard.fsrs_state).where(Flashcard.id.in_(cards))
     if subject_id is not None:
         query = query.where(Flashcard.subject_id == subject_id)
     reviewed = query.where(FsrsState.state != "new", FsrsState.due_at < end).order_by(
@@ -79,7 +86,7 @@ async def queue(db: AsyncSession, subject_id: int | None = None, limit: int | No
         if subject_id is not None:
             # Apply the daily allowance before filtering to keep it global across subject queues.
             fresh = fresh.where(Flashcard.id.in_(select(Flashcard.id).outerjoin(Flashcard.fsrs_state).where(
-                Flashcard.user_id == USER, (FsrsState.id.is_(None)) | (FsrsState.state == "new"),
+                Flashcard.id.in_(cards), (FsrsState.id.is_(None)) | (FsrsState.state == "new"),
             ).order_by(Flashcard.id).limit(daily_slots)))
         due.extend((await db.execute(fresh.order_by(Flashcard.id).limit(remaining))).all())
     return due
@@ -123,6 +130,19 @@ def advance(state: FsrsState, rating: int, now: datetime) -> None:
         state.state = "review"
         state.scheduled_days = min(36500, max(1, int(stability + 0.5)))
         state.due_at = now + timedelta(days=state.scheduled_days)
+
+
+def record_review(db: AsyncSession, state: FsrsState, card_id: int, client_id: str,
+                  rating: int, now: datetime) -> FsrsReviewLog:
+    previous = state_output(state).model_dump(mode="json")
+    advance(state, rating, now)
+    state.updated_at = now
+    log = FsrsReviewLog(
+        user_id=USER, client_review_id=client_id, card_id=card_id, rating=rating,
+        prev_state_json=previous, next_state_json=state_output(state).model_dump(mode="json"), reviewed_at=now,
+    )
+    db.add(log)
+    return log
 
 
 def preview_intervals(state: FsrsState | None) -> dict[str, str]:

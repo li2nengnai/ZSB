@@ -109,7 +109,7 @@ class SyncWrongBookItem(BaseModel):
 
 
 class SyncFsrsStateItem(BaseModel):
-    card_uid: str = Field(min_length=1, max_length=128)
+    card_uid: str = Field(min_length=1, max_length=139)
     stability: float = 0.0
     difficulty: float = 0.0
     elapsed_days: int = 0
@@ -123,8 +123,8 @@ class SyncFsrsStateItem(BaseModel):
 
 
 class SyncFsrsReviewLogItem(BaseModel):
-    client_review_id: str = Field(min_length=1, max_length=128)
-    card_uid: str = Field(min_length=1, max_length=128)
+    client_review_id: str = Field(min_length=1, max_length=141)
+    card_uid: str = Field(min_length=1, max_length=139)
     rating: int = Field(ge=1, le=4)
     prev_state_json: dict[str, Any] = Field(default_factory=dict)
     next_state_json: dict[str, Any] = Field(default_factory=dict)

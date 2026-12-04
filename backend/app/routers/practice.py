@@ -1,16 +1,16 @@
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 
 from fastapi import APIRouter
 
 from app.config import settings
-from app.models import AttemptLog, Question, WrongBook
+from app.models import AttemptLog, KnowledgeNode, Question, WrongBook
 from app.schemas.question import (
     PracticeSessionIn, PracticeSessionOut, PracticeSubmitIn, PracticeSubmitOut,
     QuestionBlindOut, QuestionFullOut, SelfGradeIn,
 )
 from app.security import AppError
-from app.services.core import DB, ERROR_RESPONSES, begin_write, check_subject, commit, node_scope
-from app.services.grading import grade, load_snapshot, mark_wrong
+from app.services.core import DB, ERROR_RESPONSES, begin_write, check_subject, commit, has_tag, node_scope
+from app.services.grading import PATTERN_PREFIX, grade, load_snapshot, mark_wrong
 
 router = APIRouter(prefix="/practice", tags=["practice"], responses=ERROR_RESPONSES)
 
@@ -24,6 +24,25 @@ async def practice_session(payload: PracticeSessionIn, db: DB):
         query = query.where(Question.node_id.in_(select(scope.c.id)))
     if payload.only_wrong or payload.mode == "review":
         query = query.join(WrongBook).where(WrongBook.user_id == settings.default_user_id)
+    if payload.source_tag is not None:
+        query = query.where(has_tag(Question.tags_json, payload.source_tag))
+    if payload.pattern is not None:
+        tagged = query.where(has_tag(Question.tags_json, PATTERN_PREFIX + payload.pattern))
+        if await db.scalar(tagged.with_only_columns(Question.id).limit(1)) is not None:
+            query = tagged
+        else:
+            query = query.join(KnowledgeNode, Question.node_id == KnowledgeNode.id).where(
+                KnowledgeNode.title == payload.pattern,
+            )
+    if payload.prefer_unanswered:
+        history = select(AttemptLog.id).where(
+            AttemptLog.user_id == settings.default_user_id, AttemptLog.question_id == Question.id,
+        )
+        priority = case(
+            (history.where(AttemptLog.grading_status == "correct").exists(), 2),
+            (history.exists(), 1), else_=0,
+        )
+        query = query.order_by(priority)
     order = func.random() if payload.mode == "random" else Question.id
     questions = (await db.scalars(query.order_by(order).limit(payload.limit))).all()
     schema = QuestionFullOut if payload.mode == "memorize" else QuestionBlindOut

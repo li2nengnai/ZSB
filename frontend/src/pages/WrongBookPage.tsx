@@ -28,6 +28,8 @@ import {
   type ProvenanceFilterValue,
 } from "@/components/ProvenanceBadge";
 import { WrongBookPrintSheet, formatAnswerBrief } from "@/components/WrongBookPrintSheet";
+import { WeakPatternRadarPanel } from "@/components/WeakPatternRadarPanel";
+import { WrongFsrsReviewPanel } from "@/components/WrongFsrsReviewPanel";
 import type { CrystalPalette } from "@/lib/crystalThree";
 import { useSpatialStore } from "@/stores/spatial";
 
@@ -125,6 +127,11 @@ export function WrongBookPage() {
     const raw = searchParams.get("subject");
     return raw ? Number(raw) : undefined;
   });
+  const [activeTab, setActiveTab] = useState<"weak" | "due" | "list">(() => {
+    const tab = searchParams.get("tab");
+    if (tab === "due" || tab === "list" || tab === "weak") return tab;
+    return "weak";
+  });
   const [statusFilter, setStatusFilter] = useState<MasteryStatus | "">("");
   const [errorTagFilter, setErrorTagFilter] = useState<WrongBookErrorTag | "">("");
   const [provenanceFilter, setProvenanceFilter] = useState<ProvenanceFilterValue>("all");
@@ -139,6 +146,8 @@ export function WrongBookPage() {
   useEffect(() => {
     const raw = searchParams.get("subject");
     if (raw) setSubjectId(Number(raw));
+    const tab = searchParams.get("tab");
+    if (tab === "due" || tab === "list" || tab === "weak") setActiveTab(tab);
   }, [searchParams]);
 
   const { data: subjects = [] } = useQuery({
@@ -255,6 +264,73 @@ export function WrongBookPage() {
 
   return (
     <div className="space-y-4">
+      {/* 顶部模式切换：薄弱题型雷达 / 今日到期错题 (FSRS) / 全部错题本 */}
+      <div className="zsb-facet-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {(
+            [
+              { key: "weak", label: "薄弱题型雷达" },
+              { key: "due", label: "今日到期错题 (FSRS)" },
+              { key: "list", label: `全部错题本 (${items.length})` },
+            ] as const
+          ).map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              onClick={() => setActiveTab(t.key)}
+              className={`cursor-pointer rounded-[6px] border px-3.5 py-1.5 text-[12.5px] font-medium transition ${
+                activeTab === t.key
+                  ? "border-[var(--zsb-accent)] bg-[var(--zsb-accent)] text-[#F8F5EE] dark:text-[#0C1411]"
+                  : "border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+
+        {activeTab !== "list" && (
+          <div className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
+            <button
+              type="button"
+              onClick={() => setSubjectId(undefined)}
+              className={`cursor-pointer px-2.5 py-1 rounded-[5px] border transition ${
+                subjectId === undefined
+                  ? "bg-[var(--zsb-coral-soft)] border-[var(--zsb-coral)]/55 text-[var(--zsb-ink)] font-semibold"
+                  : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
+              }`}
+            >
+              全部科目
+            </button>
+            {subjects.map((s) => (
+              <button
+                key={s.id}
+                type="button"
+                onClick={() => setSubjectId(s.id)}
+                className={`cursor-pointer px-2.5 py-1 rounded-[5px] border transition ${
+                  subjectId === s.id
+                    ? "bg-[var(--zsb-coral-soft)] border-[var(--zsb-coral)]/55 text-[var(--zsb-ink)] font-semibold"
+                    : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
+                }`}
+              >
+                {s.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      {activeTab === "weak" && (
+        <WeakPatternRadarPanel
+          subjectId={subjectId}
+          onSwitchToDue={() => setActiveTab("due")}
+        />
+      )}
+
+      {activeTab === "due" && <WrongFsrsReviewPanel subjectId={subjectId} />}
+
+      {activeTab === "list" && (
+      <>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         <aside className="lg:col-span-4 zsb-facet-panel p-4 space-y-3">
           <div className="hidden lg:block">
@@ -631,6 +707,8 @@ export function WrongBookPage() {
           </div>
         )}
       </section>
+      </>
+      )}
 
       <WrongBookPrintSheet
         open={printOpen}

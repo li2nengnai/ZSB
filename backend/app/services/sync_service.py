@@ -30,10 +30,10 @@ from app.schemas.sync import (
 )
 from app.security import AppError, is_lan_ipv4
 from app.services.admission_service import TARGET_USER
-from app.services.core import begin_write, commit, infer_source
+from app.services.core import begin_write, commit, has_tag, infer_source
 from app.services.import_records import export_provenance, export_records, merge_provenance, merge_records
-from app.services.fsrs import USER, as_utc, local_zone
-from app.services.grading import add_version, content_hash, snapshot
+from app.services.fsrs import USER, WRONG_FSRS_TAG, as_utc, local_zone
+from app.services.grading import WRONG_FSRS_PREFIX, add_version, content_hash, snapshot, upsert_wrong_fsrs_card
 from app.services.packages import parse_package
 from app.services.seed import SEED_DIR
 
@@ -251,7 +251,7 @@ async def _export_content(db: AsyncSession, since: datetime | None) -> dict:
     for name, model, schema in CONTENT_DOMAINS:
         query = select(model, Subject.code).join(Subject, Subject.id == model.subject_id)
         if model is Flashcard:
-            query = query.where(model.user_id == USER)
+            query = query.where(model.user_id == USER, ~has_tag(model.tags_json, WRONG_FSRS_TAG))
         rows = await _export_rows(db, schema, query, model.updated_at, since, natural_field="subject_code")
         if since is None:
             seed = _builtin_content()[name]
@@ -352,7 +352,18 @@ async def _locate_fk(db: AsyncSession, values: dict, natural: str) -> int | None
     if natural == "question_uid":
         return await db.scalar(select(Question.id).where(Question.uid == values[natural]))
     if natural == "card_uid":
-        return await db.scalar(select(Flashcard.id).where(Flashcard.uid == values[natural], Flashcard.user_id == USER))
+        uid = values[natural]
+        card = await db.scalar(select(Flashcard).where(Flashcard.uid == uid, Flashcard.user_id == USER))
+        if card is not None:
+            return card.id
+        if uid.startswith(WRONG_FSRS_PREFIX):
+            question = await db.scalar(select(Question).where(Question.uid == uid[len(WRONG_FSRS_PREFIX):]))
+            if question is not None:
+                card = upsert_wrong_fsrs_card(question)
+                db.add(card)
+                await db.flush()
+                return card.id
+        return None
     return await db.scalar(select(Subject.id).where(Subject.code == values[natural])) if values[natural] else None
 
 

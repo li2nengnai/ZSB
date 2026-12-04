@@ -11,11 +11,11 @@ from app.models import ExamProfile, Flashcard, KnowledgeEdge, KnowledgeNode, Kno
 from app.models.base import utc_now
 from app.schemas.package import ZsbPackageSchema
 from app.security import AppError
-from app.services.fsrs import USER, new_card
+from app.services.fsrs import USER, WRONG_FSRS_TAG, new_card
 from app.services.grading import add_version, content_hash, validate_answer
 from app.services.notes import validate_annotations
 from app.services.import_records import export_records, merge_records
-from app.services.core import digest, infer_source
+from app.services.core import digest, has_tag, infer_source
 
 MODELS = {
     "knowledge_nodes": KnowledgeNode,
@@ -314,7 +314,7 @@ async def export_package(db: AsyncSession, codes: list[str] | None, include_ques
     for key, model in MODELS.items():
         statement = select(model).where(model.subject_id.in_(code_by_id)).order_by(model.id)
         if key == "flashcards":
-            statement = statement.where(Flashcard.user_id == USER)
+            statement = statement.where(Flashcard.user_id == USER, ~has_tag(Flashcard.tags_json, WRONG_FSRS_TAG))
         rows[key] = (await db.scalars(statement)).all() if enabled[key] else []
     uid_by_id = {key: {row.id: row.uid for row in values} for key, values in rows.items()}
     payload = {key: [public_fields(key, row, code_by_id, uid_by_id) for row in values]

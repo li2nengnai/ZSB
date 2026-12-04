@@ -35,6 +35,19 @@ class ExamPaperGenerateIn(BaseModel):
         description="single_subject 模式必填：politics / english / math1 / it_intro",
     )
     max_questions_per_section: int = Field(default=30, ge=1, le=100)
+    source_tag: str | None = Field(default=None, pattern=r"^真题:.+")
+
+
+class PastPaperSummaryOut(BaseModel):
+    paper_key: str
+    source_tag: str
+    title: str
+    year: int | None
+    subject_id: int
+    subject_code: str
+    subject_name: str
+    question_count: int
+    q_type_counts: dict[str, int]
 
 
 class ExamPaperOut(OrmBase):

@@ -319,7 +319,9 @@ export interface ImportConfirmResponse {
 type Schemas = components["schemas"];
 
 export type ExamPaperOut = Schemas["ExamPaperOut"];
-export type ExamPaperGenerateIn = Schemas["ExamPaperGenerateIn"];
+export type ExamPaperGenerateIn = Schemas["ExamPaperGenerateIn"] & {
+  source_tag?: string | null;
+};
 export type ExamSessionCreateIn = Schemas["ExamSessionCreateIn"];
 export type ExamSessionOut = Schemas["ExamSessionOut"];
 export type ExamSectionStateOut = Schemas["ExamSectionStateOut"];
@@ -866,4 +868,89 @@ export interface SyncedImportReport extends ImportReport {
 export interface SyncedImportInboxItem extends ImportInboxItem {
   updated_at: string;
   deleted: boolean;
+}
+
+// ===== v0.15.0: 薄弱题型诊断、错题 FSRS-5 复习闭环与历年真题套卷 =====
+export type WeakMasteryLevel = "weak" | "improving" | "solid" | "untested";
+export type WeakTrend = "down" | "flat" | "up";
+export type WeakRecommendedAction = "drill_new" | "review_due" | "maintain";
+
+export interface WeakPatternOut {
+  subject_id: number;
+  subject_name: string;
+  node_id: number | null;
+  node_title: string;
+  pattern: string;
+  total_questions: number;
+  attempted_count: number;
+  wrong_attempts: number;
+  correct_attempts: number;
+  accuracy: number;
+  active_wrong_count: number;
+  due_fsrs_count: number;
+  weak_score: number;
+  mastery_level: WeakMasteryLevel;
+  recent_trend: WeakTrend;
+  recommended_action: WeakRecommendedAction;
+}
+
+export interface WrongFsrsStateOut {
+  state: string;
+  due_at: string;
+  reps: number;
+  lapses: number;
+  stability: number;
+  difficulty: number;
+}
+
+export interface WrongFsrsDueItemOut {
+  card_id: number;
+  wrong_book_id: number;
+  subject_id: number;
+  subject_name: string;
+  node_id: number | null;
+  node_title: string;
+  pattern: string;
+  wrong_count: number;
+  mastery_status: MasteryStatus;
+  error_tag: WrongBookErrorTag | null;
+  user_note_md: string;
+  is_due: boolean;
+  fsrs_state: WrongFsrsStateOut;
+  question: QuestionBlind;
+}
+
+export interface WrongFsrsSubmitIn {
+  client_submission_id: string;
+  user_answer: Record<string, unknown>;
+  time_spent_sec: number;
+  self_rating?: 1 | 2 | 3 | 4;
+}
+
+export interface WrongFsrsSubmitOut {
+  attempt_id: number;
+  duplicate: boolean;
+  question_id: number;
+  grading_status: GradingStatus;
+  score_obtained: number;
+  max_score: number;
+  correct_answer: Record<string, unknown>;
+  analysis_md: string;
+  scoring_points: ScoringPoint[];
+  rating_applied: 1 | 2 | 3 | 4;
+  next_due_at: string;
+  scheduled_days: number;
+  mastery_status: MasteryStatus;
+}
+
+export interface PastPaperSummaryOut {
+  paper_key: string;
+  source_tag: string;
+  title: string;
+  year: number | null;
+  subject_id: number;
+  subject_code: string;
+  subject_name: string;
+  question_count: number;
+  q_type_counts: Record<string, number>;
 }

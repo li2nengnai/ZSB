@@ -95,6 +95,9 @@ class PracticeSessionIn(BaseModel):
     mode: PracticeMode = "practice"
     limit: int = Field(default=20, ge=1, le=200)
     only_wrong: bool = False
+    pattern: str | None = None
+    prefer_unanswered: bool = False
+    source_tag: str | None = None
 
 
 class PracticeSessionOut(BaseModel):
@@ -162,3 +165,65 @@ class WrongBookBatchOut(BaseModel):
     added_count: int
     updated_count: int
     total: int
+
+
+class PatternContext(BaseModel):
+    subject_id: int
+    subject_name: str
+    node_id: int | None
+    node_title: str | None
+    pattern: str
+
+
+class WeakPatternOut(PatternContext):
+    total_questions: int
+    attempted_count: int
+    wrong_attempts: int
+    correct_attempts: int
+    accuracy: float
+    active_wrong_count: int
+    due_fsrs_count: int
+    weak_score: int
+    mastery_level: Literal["untested", "weak", "improving", "solid"]
+    recent_trend: Literal["up", "down", "flat"]
+    recommended_action: Literal["review_due", "drill_new", "maintain"]
+
+
+class WrongFsrsStateOut(OrmBase):
+    state: Literal["new", "learning", "review", "relearning"]
+    due_at: datetime
+    reps: int
+    lapses: int
+    stability: float
+    difficulty: float
+
+
+class WrongFsrsDueItemOut(PatternContext):
+    card_id: int
+    wrong_book_id: int
+    wrong_count: int
+    mastery_status: MasteryStatus
+    error_tag: WrongBookErrorTag | None
+    user_note_md: str
+    is_due: bool
+    fsrs_state: WrongFsrsStateOut
+    question: QuestionBlindOut
+
+
+class WrongFsrsSubmitIn(BaseModel):
+    client_submission_id: str = Field(min_length=1, max_length=128)
+    user_answer: dict[str, Any]
+    time_spent_sec: int = Field(default=0, ge=0, le=86400)
+    self_rating: Literal[1, 2, 3, 4] | None = None
+
+
+class WrongFsrsSubmitOut(BaseModel):
+    attempt_id: int
+    grading_status: GradingStatus
+    correct_answer: dict[str, Any]
+    analysis_md: str
+    scoring_points: list[dict[str, Any]]
+    rating_applied: int
+    next_due_at: datetime
+    scheduled_days: int
+    mastery_status: MasteryStatus

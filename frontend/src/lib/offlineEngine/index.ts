@@ -10,7 +10,7 @@ import type {
   SyncQuestionItem, VerificationStatus, WorkspaceState, WrongBookErrorTag, WrongBookItem,
 } from "../../api/types";
 import { APP_VERSION } from "../appVersion";
-import { DAY_MS, newFsrsState, previewFsrsIntervals, scheduleFsrs5 } from "./fsrs5";
+import { DAY_MS, newFsrsState, newWrongFsrsState, previewFsrsIntervals, scheduleFsrs5 } from "./fsrs5";
 import { gradeQuestion, scoringPoints } from "./grading";
 import { flushOfflineStorage } from "./idbBridge";
 import {
@@ -27,6 +27,30 @@ type OfflineProgressPayload = Omit<SyncProgressRows, "daily_study_plans"> & {
   daily_plans: SyncProgressRows["daily_study_plans"];
 };
 
+type PracticeSessionBody = Parameters<Api["createPracticeSession"]>[0] & {
+  pattern?: string | null; prefer_unanswered?: boolean; source_tag?: string | null;
+};
+type ExamPaperBody = Omit<Parameters<Api["generateExamPaper"]>[0], "mode"> & {
+  mode?: ExamPaperOut["mode"]; source_tag?: string | null;
+};
+type SubjectQuery = { subject_id?: number; limit?: number };
+type Rating = 1 | 2 | 3 | 4;
+type WrongFsrsBody = {
+  client_submission_id: string; user_answer: Record<string, unknown>;
+  time_spent_sec?: number; self_rating?: Rating | null;
+};
+
+type Version15Api = {
+  createPracticeSession: (body: PracticeSessionBody) => ReturnType<Api["createPracticeSession"]>;
+  generateExamPaper: (body: ExamPaperBody) => ReturnType<Api["generateExamPaper"]>;
+  listFlashcards: (params?: ProvenanceFilters & { include_wrong_fsrs?: boolean }) => ReturnType<Api["listFlashcards"]>;
+  getDueFlashcards: (subjectId?: number, includeWrongFsrs?: boolean) => ReturnType<Api["getDueFlashcards"]>;
+  getWeakPatterns: (params?: SubjectQuery) => Promise<ReturnType<typeof weakPatterns>>;
+  getDueWrongReviews: (params?: SubjectQuery & { include_upcoming?: boolean }) => Promise<ReturnType<typeof dueWrongReviews>>;
+  submitWrongFsrsReview: (cardId: number, body: WrongFsrsBody) => Promise<ReturnType<typeof submitWrongReview>>;
+  getPastPapers: (subjectCode?: string) => Promise<ReturnType<typeof pastPapers>>;
+};
+
 type ExtraApi = {
   exportOfflinePackageData: (options?: Partial<ExportOptions>) => ReturnType<typeof packageData>;
   exportOfflinePackageJson: (options?: Partial<ExportOptions>) => string;
@@ -41,9 +65,23 @@ type ExtraApi = {
 };
 
 const FULL_SUBJECTS = ["politics", "english", "math1", "it_intro"];
+const PATTERN_PREFIX = "题型:";
+const PAST_PAPER_PREFIX = "真题:";
+const WRONG_FSRS_TAG = "系统:错题FSRS";
+const WRONG_FSRS_PREFIX = "wrong-fsrs-";
+const WRONG_REVIEW_PREFIX = "wrong-review-";
 const WRONG_BOOK_ERROR_TAGS: WrongBookErrorTag[] = ["concept", "calculation", "reading", "careless", "other"];
 const EXAM_SCORES: Record<string, number> = { politics: 100, english: 100, math1: 150, it_intro: 150 };
 const byId = (a: { id: number }, b: { id: number }) => a.id - b.id;
+const compareText = (a: string, b: string) => {
+  const left = Array.from(a), right = Array.from(b);
+  for (let i = 0; i < Math.min(left.length, right.length); i++) {
+    const difference = left[i].codePointAt(0)! - right[i].codePointAt(0)!;
+    if (difference) return difference;
+  }
+  return left.length - right.length;
+};
+const isWrongCard = (card: Flashcard) => card.tags_json.includes(WRONG_FSRS_TAG);
 const byOrder = (a: { sort_order: number; id: number }, b: { sort_order: number; id: number }) =>
   a.sort_order - b.sort_order || byId(a, b);
 const nextId = (rows: { id: number }[]) => rows.reduce((max, row) => Math.max(max, row.id), 0) + 1;
@@ -154,15 +192,17 @@ function dueBefore(card: Flashcard, end: number) {
   return state !== null && state.state !== "new" && Date.parse(state.due_at) < end;
 }
 
-function dueQueue(db: OfflineDatabase, now: Date, subjectId?: number, limit = Infinity) {
+function dueQueue(db: OfflineDatabase, now: Date, subjectId?: number, limit = Infinity, includeWrongFsrs = false) {
   const { start, end } = dayWindow(db, now);
+  const cards = db.flashcards.filter((card) => includeWrongFsrs || !isWrongCard(card));
+  const cardIds = new Set(cards.map((card) => card.id));
   const seen = db.fsrs_review_logs.filter((review) => {
     const time = Date.parse(review.reviewed_at);
-    return review.prev_state_json.state === "new" && time >= start && time < end;
+    return cardIds.has(review.card_id) && review.prev_state_json.state === "new" && time >= start && time < end;
   }).length;
-  const due = db.flashcards.filter((card) => matches(card.subject_id, subjectId) && dueBefore(card, end))
+  const due = cards.filter((card) => matches(card.subject_id, subjectId) && dueBefore(card, end))
     .sort((a, b) => stampOrder(a.fsrs_state!.due_at, b.fsrs_state!.due_at) || byId(a, b));
-  const fresh = db.flashcards.filter((card) => !card.fsrs_state || card.fsrs_state.state === "new")
+  const fresh = cards.filter((card) => !card.fsrs_state || card.fsrs_state.state === "new")
     .sort(byId).slice(0, Math.max(0, 20 - seen)).filter((card) => matches(card.subject_id, subjectId));
   return due.concat(fresh).slice(0, limit);
 }
@@ -179,12 +219,180 @@ function wrongEntry(db: OfflineDatabase, questionId: number, stamp: string, note
 function markWrong(db: OfflineDatabase, questionId: number, stamp: string) {
   const row = wrongEntry(db, questionId, stamp);
   row.wrong_count += 1;
+  row.mastery_status = "unmastered";
   row.last_wrong_at = stamp;
   row.updated_at = stamp;
+  const now = new Date(stamp);
+  const question = requireRow(db.questions, questionId, "题目");
+  const existing = db.flashcards.find((card) => card.uid === WRONG_FSRS_PREFIX + question.uid);
+  const previous = existing?.fsrs_state;
+  const card = upsertWrongCard(db, question, now, existing);
+  card.fsrs_state = previous ? {
+    ...previous, due_at: new Date(now.getTime() + DAY_MS / 2).toISOString(), lapses: previous.lapses + 1,
+  } : newWrongFsrsState(now);
+  db.fsrs_updated_at[card.id] = stamp;
+}
+
+function upsertWrongCard(db: OfflineDatabase, question: QuestionFull, now: Date, existing?: Flashcard) {
+  const data = {
+    subject_id: question.subject_id, node_id: question.node_id, source_question_id: question.id,
+    card_type: "qa" as const, front_md: Array.from(question.stem_md).slice(0, 500).join(""),
+    back_md: Array.from(question.analysis_md).slice(0, 1000).join("") || "请前往错题重做验真",
+    tags_json: [WRONG_FSRS_TAG, ...question.tags_json.filter((tag) => tag.startsWith(PATTERN_PREFIX))],
+  };
+  if (existing) return Object.assign(existing, data);
+  return createCard(db, now, data, { uid: WRONG_FSRS_PREFIX + question.uid, source_note_id: null,
+    source_ref: "自编样例", license: "CC-BY-4.0", source_origin: "builtin_seed", needs_review: false });
 }
 
 function wrongOutput(db: OfflineDatabase, { updated_at, ...entry }: WrongEntry): WrongBookItem {
   return { ...entry, error_tag: entry.error_tag ?? null, question: requireRow(db.questions, entry.question_id, "题目") };
+}
+
+function patternContext(db: OfflineDatabase, question: QuestionFull) {
+  const nodeTitle = db.knowledge_nodes.find((row) => row.id === question.node_id)?.title ?? null;
+  return {
+    subject_id: question.subject_id, subject_name: requireRow(db.subjects, question.subject_id, "科目").name,
+    node_id: question.node_id, node_title: nodeTitle,
+    pattern: question.tags_json.find((tag) => tag.startsWith(PATTERN_PREFIX))?.slice(PATTERN_PREFIX.length)
+      ?? nodeTitle ?? "未分类题型",
+  };
+}
+
+function wrongReviewRows(db: OfflineDatabase) {
+  const questions = new Map(db.questions.map((row) => [row.id, row]));
+  const wrongEntries = new Map(db.wrong_book.map((row) => [row.question_id, row]));
+  return db.flashcards.flatMap((card) => {
+    const state = card.fsrs_state;
+    if (!isWrongCard(card) || !state || card.source_question_id == null) return [];
+    const question = questions.get(card.source_question_id);
+    const wrong = wrongEntries.get(card.source_question_id);
+    if (!question || !wrong || card.uid !== WRONG_FSRS_PREFIX + question.uid) return [];
+    return [{ card, state, question, wrong }];
+  });
+}
+
+function dueWrongReviews(db: OfflineDatabase, now: Date, params?: SubjectQuery & { include_upcoming?: boolean }) {
+  const stamp = now.toISOString();
+  const cutoff = new Date(now.getTime() + (params?.include_upcoming ? 2 * DAY_MS : 0)).toISOString();
+  return wrongReviewRows(db)
+    .filter(({ wrong, question, state }) => wrong.mastery_status !== "mastered"
+      && matches(question.subject_id, params?.subject_id) && stampOrder(state.due_at, cutoff) <= 0)
+    .sort((a, b) => stampOrder(a.state.due_at, b.state.due_at) || byId(a.card, b.card))
+    .slice(0, params?.limit ?? 20)
+    .map(({ card, state, question, wrong }) => {
+      const { due_at, reps, lapses, stability, difficulty } = state;
+      return { ...patternContext(db, question), card_id: card.id, wrong_book_id: wrong.id,
+        wrong_count: wrong.wrong_count, mastery_status: wrong.mastery_status, error_tag: wrong.error_tag ?? null,
+        user_note_md: wrong.user_note_md, is_due: stampOrder(due_at, stamp) <= 0,
+        fsrs_state: { state: state.state, due_at, reps, lapses, stability, difficulty }, question: blindQuestion(question) };
+    });
+}
+
+function weakPatterns(db: OfflineDatabase, now: Date, params?: SubjectQuery) {
+  type Group = { context: ReturnType<typeof patternContext>; total: number; active: number; due: number; history: boolean[] };
+  const groups = new Map<string, Group>();
+  const byQuestion = new Map<number, Group>();
+  const stamp = now.toISOString();
+  const active = new Set(db.wrong_book.filter((row) => row.mastery_status !== "mastered").map((row) => row.question_id));
+  const due = new Set(wrongReviewRows(db).filter(({ state, question }) =>
+    active.has(question.id) && stampOrder(state.due_at, stamp) <= 0).map(({ question }) => question.id));
+  const questions = db.questions.filter((row) => matches(row.subject_id, params?.subject_id))
+    .sort((a, b) => compareText(a.uid, b.uid));
+  for (const question of questions) {
+    const context = patternContext(db, question);
+    const key = JSON.stringify([context.subject_id, context.pattern]);
+    const group = groups.get(key) ?? { context, total: 0, active: 0, due: 0, history: [] };
+    group.total++;
+    group.active += Number(active.has(question.id));
+    group.due += Number(due.has(question.id));
+    groups.set(key, group);
+    byQuestion.set(question.id, group);
+  }
+  const attempts = db.attempt_logs.filter(isGraded)
+    .sort((a, b) => stampOrder(a.created_at, b.created_at) || byId(a, b));
+  for (const row of attempts) byQuestion.get(row.question_id)?.history.push(row.grading_status === "correct");
+  return Array.from(groups.values(), ({ context, total, active, due, history }) => {
+    const attempted = history.length;
+    const correct = sum(history, Number);
+    const accuracy = attempted ? correct / attempted : 0;
+    const raw = Math.min(100, (1 - accuracy) * 65 * Math.min(1, attempted / 3) + Math.min(25, active * 8) + Math.min(10, due * 5));
+    // Match Python's round on ties.
+    const rounded = raw % 2 === 0.5 ? Math.floor(raw) : Math.round(raw);
+    const score = attempted ? rounded : 0;
+    const mastery = !attempted ? "untested" : score >= 55 ? "weak" : score >= 25 ? "improving" : "solid";
+    const earlier = attempted - 3;
+    const recent = sum(history.slice(-3), Number);
+    const delta = 10 * (recent * earlier - 3 * (correct - recent));
+    const trend = earlier < 1 ? "flat" : delta >= 3 * earlier ? "up" : delta <= -3 * earlier ? "down" : "flat";
+    const action = !attempted ? "drill_new" : due ? "review_due" : mastery === "weak" ? "drill_new" : "maintain";
+    return { ...context, total_questions: total, attempted_count: attempted, wrong_attempts: attempted - correct,
+      correct_attempts: correct, accuracy, active_wrong_count: active, due_fsrs_count: due, weak_score: score,
+      mastery_level: mastery, recent_trend: trend, recommended_action: action };
+  }).sort((a, b) => b.weak_score - a.weak_score || b.active_wrong_count - a.active_wrong_count
+    || compareText(a.pattern, b.pattern) || a.subject_id - b.subject_id).slice(0, params?.limit ?? 30);
+}
+
+type ReviewLog = OfflineDatabase["fsrs_review_logs"][number];
+
+function recordFsrsReview(db: OfflineDatabase, card: Flashcard, clientId: string, rating: Rating, now: Date) {
+  const prev = card.fsrs_state ?? newFsrsState(now);
+  const next = scheduleFsrs5(prev, rating, now);
+  const log: ReviewLog = { id: nextId(db.fsrs_review_logs), card_id: card.id, client_review_id: clientId, rating,
+    prev_state_json: prev, next_state_json: next, reviewed_at: now.toISOString() };
+  db.fsrs_review_logs.push(log);
+  card.fsrs_state = next;
+  db.fsrs_updated_at[card.id] = log.reviewed_at;
+  return log;
+}
+
+function submitWrongReview(db: OfflineDatabase, now: Date, cardId: number, body: WrongFsrsBody) {
+  const { card, question, wrong } = wrongReviewRows(db).find(({ card }) => card.id === cardId)
+    ?? fail(404, "ERR_NOT_FOUND", "错题复习卡不存在");
+  const clientId = body.client_submission_id;
+  const reviewId = WRONG_REVIEW_PREFIX + clientId;
+  const replay = db.attempt_logs.find((row) => row.client_submission_id === clientId);
+  if (replay) {
+    const log = db.fsrs_review_logs.find((row) => row.client_review_id === reviewId && row.card_id === cardId);
+    if (!log || replay.mode !== "review" || replay.question_id !== question.id) {
+      fail(409, "ERR_SUBMISSION_CONFLICT", "提交标识已被其他作答使用");
+    }
+    return wrongReviewResult(replay, questionAt(db, question.id, replay.question_version), log);
+  }
+  const grade = gradeQuestion(question, body.user_answer);
+  let rating = body.self_rating ?? 3;
+  if (question.q_type === "calc" || question.q_type === "essay") {
+    grade.grading_status = rating === 1 ? "wrong" : rating === 2 ? "partial" : "correct";
+    grade.score_obtained = grade.max_score * (rating === 1 ? 0 : rating === 2 ? 0.5 : 1);
+  } else if (grade.grading_status !== "correct") {
+    rating = 1;
+  } else if (rating === 1) {
+    rating = 3;
+  }
+  const stamp = now.toISOString();
+  const row: Attempt = { ...grade, id: nextId(db.attempt_logs), question_id: question.id,
+    question_version: question.current_version, mode: "review", client_submission_id: clientId,
+    user_answer_json: body.user_answer, time_spent_sec: body.time_spent_sec ?? 0, created_at: stamp };
+  db.attempt_logs.push(row);
+  const log = recordFsrsReview(db, card, reviewId, rating, now);
+  const state = log.next_state_json;
+  if (rating === 1) {
+    wrong.wrong_count++;
+    wrong.last_wrong_at = stamp;
+    wrong.mastery_status = "unmastered";
+  } else if (rating >= 3) {
+    wrong.mastery_status = state.reps >= 2 && state.scheduled_days >= 7 ? "mastered" : "reviewing";
+  }
+  wrong.updated_at = stamp;
+  log.next_state_json = { ...state, mastery_status: wrong.mastery_status };
+  return wrongReviewResult(row, question, log);
+}
+
+function wrongReviewResult(row: Attempt, question: QuestionFull, log: ReviewLog) {
+  return { attempt_id: row.id, grading_status: row.grading_status, correct_answer: question.answer_json,
+    analysis_md: question.analysis_md, scoring_points: scoringPoints(question), rating_applied: log.rating,
+    next_due_at: log.next_state_json.due_at, scheduled_days: log.next_state_json.scheduled_days,
+    mastery_status: log.next_state_json.mastery_status! };
 }
 
 function validateErrorTag(errorTag?: WrongBookErrorTag | null) {
@@ -236,7 +444,7 @@ function examSection(db: OfflineDatabase, id: number, code: string, now: Date) {
 const unsupported = async (): Promise<never> =>
   fail(503, "OFFLINE_MODE_UNSUPPORTED", "纯离线模式下此功能不可用");
 
-export function createOfflineApi(options: OfflineStorageOptions = {}): Api & ExtraApi {
+export function createOfflineApi(options: OfflineStorageOptions = {}): Omit<Api, keyof Version15Api> & Version15Api & ExtraApi {
   const clock = options.now ?? (() => new Date());
   const load = () => loadOfflineDb(options);
   const save = (db: OfflineDatabase) => saveOfflineDb(db, options);
@@ -349,11 +557,26 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
         flattenTree([subtree]).forEach((row) => scopedNodes.add(row.id));
       }
       const wrongIds = new Set(db.wrong_book.map((row) => row.question_id));
-      const candidates = db.questions.filter((row) => row.subject_id === body.subject_id
-        && (!node || scopedNodes.has(row.node_id ?? 0)) && (!body.only_wrong || wrongIds.has(row.id))).sort(byId);
-      const questions = (body.mode === "random" ? shuffle(candidates) : candidates).slice(0, body.limit ?? 20)
-        .map((question) => body.mode === "memorize" ? question : blindQuestion(question));
-      return { mode: body.mode, total: questions.length, questions };
+      const mode = body.mode ?? "practice";
+      let candidates = db.questions.filter((row) => row.subject_id === body.subject_id
+        && (!node || scopedNodes.has(row.node_id ?? 0))
+        && (!(body.only_wrong || mode === "review") || wrongIds.has(row.id))
+        && (body.source_tag == null || row.tags_json.includes(body.source_tag))).sort(byId);
+      if (body.pattern != null) {
+        const tagged = candidates.filter((row) => row.tags_json.includes(PATTERN_PREFIX + body.pattern));
+        const nodes = new Set(db.knowledge_nodes.filter((row) => row.title === body.pattern).map((row) => row.id));
+        candidates = tagged.length ? tagged : candidates.filter((row) => row.node_id != null && nodes.has(row.node_id));
+      }
+      if (mode === "random") candidates = shuffle(candidates);
+      if (body.prefer_unanswered) {
+        const seen = new Set(db.attempt_logs.map((row) => row.question_id));
+        const correct = new Set(db.attempt_logs.filter((row) => row.grading_status === "correct").map((row) => row.question_id));
+        const priority = (id: number) => correct.has(id) ? 2 : seen.has(id) ? 1 : 0;
+        candidates.sort((a, b) => priority(a.id) - priority(b.id));
+      }
+      const questions = candidates.slice(0, body.limit ?? 20)
+        .map((question) => mode === "memorize" ? question : blindQuestion(question));
+      return { mode, total: questions.length, questions };
     },
     async submitPractice(body) {
       return write((db, now) => {
@@ -452,14 +675,20 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
     },
     async listFlashcards(params) {
       const now = clock();
-      return load().flashcards.filter((row) => matchesProvenance(row, params)).sort(byId)
+      return load().flashcards.filter((row) => matchesProvenance(row, params)
+        && (params?.include_wrong_fsrs || !isWrongCard(row))).sort(byId)
         .map((card) => cardOutput(card, now));
     },
-    async getDueFlashcards(subjectId) {
+    async getDueFlashcards(subjectId, includeWrongFsrs) {
       const db = load();
       if (subjectId !== undefined) requireRow(db.subjects, subjectId, "科目");
       const now = clock();
-      return dueQueue(db, now, subjectId, 100).map((card) => cardOutput(card, now));
+      return dueQueue(db, now, subjectId, 100, includeWrongFsrs).map((card) => cardOutput(card, now));
+    },
+    async getWeakPatterns(params) { return weakPatterns(load(), clock(), params); },
+    async getDueWrongReviews(params) { return dueWrongReviews(load(), clock(), params); },
+    async submitWrongFsrsReview(cardId, body) {
+      return write((db, now) => submitWrongReview(db, now, cardId, body));
     },
     async createFlashcard(body) {
       return write((db, now) => {
@@ -501,14 +730,8 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
         const replay = db.fsrs_review_logs.find((row) => row.client_review_id === body.client_review_id);
         if (replay) return { review_log_id: replay.id, duplicate: true, card_id: replay.card_id, fsrs_state: replay.next_state_json };
         const card = requireRow(db.flashcards, cardId, "背卡");
-        const prev = card.fsrs_state ?? newFsrsState(now);
-        const next = scheduleFsrs5(prev, body.rating, now);
-        const id = nextId(db.fsrs_review_logs);
-        db.fsrs_review_logs.push({ id, card_id: cardId, client_review_id: body.client_review_id, rating: body.rating,
-          prev_state_json: prev, next_state_json: next, reviewed_at: now.toISOString() });
-        card.fsrs_state = next;
-        db.fsrs_updated_at[cardId] = now.toISOString();
-        return { review_log_id: id, duplicate: false, card_id: cardId, fsrs_state: next };
+        const log = recordFsrsReview(db, card, body.client_review_id, body.rating, now);
+        return { review_log_id: log.id, duplicate: false, card_id: cardId, fsrs_state: log.next_state_json };
       });
     },
     async getKnowledgeGraph(subjectId) {
@@ -695,6 +918,7 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Api & Ext
     exportOfflinePackageJson: exportJson,
     async listExamPapers() { return load().exam_papers.sort((a, b) => byId(b, a)); },
     async generateExamPaper(body) { return write((db, now) => generatePaper(db, now, body)); },
+    async getPastPapers(subjectCode) { return pastPapers(load(), subjectCode); },
     async listExamSessions() {
       const db = load(), now = clock();
       const changed = db.exam_sessions.map((session) => reconcileExam(db, session, now)).some(Boolean);
@@ -1049,7 +1273,8 @@ function exportSyncPayload(db: OfflineDatabase, since?: string | null, seed?: Of
   const includes = (stamp?: string) => stamp !== undefined && (!since || stampOrder(stamp, since) > 0);
   const codeById = (data?: OfflineDatabase) => new Map(data?.subjects.map((row) => [row.id, row.code]));
   const codes = codeById(db), seedCodes = codeById(seed);
-  const flashcards = syncContentRows(db.flashcards, seed?.flashcards ?? [], codes, seedCodes, since, syncCard);
+  const flashcards = syncContentRows(db.flashcards.filter((row) => !isWrongCard(row)), seed?.flashcards ?? [],
+    codes, seedCodes, since, syncCard);
   const { active_profile_id, ...workspace } = db.workspace_state;
   return {
     knowledge_notes: syncContentRows(db.knowledge_notes, seed?.knowledge_notes ?? [], codes, seedCodes, since, syncNote),
@@ -1158,6 +1383,16 @@ function mergeSyncProgress(db: OfflineDatabase, payload: SyncProgressRows) {
   };
   const questionByUid = new Map(db.questions.map((row) => [row.uid, row]));
   const cardByUid = new Map(db.flashcards.map((row) => [row.uid, row]));
+  const resolveCard = (uid: string, stamp: string) => {
+    const existing = cardByUid.get(uid);
+    if (existing || !uid.startsWith(WRONG_FSRS_PREFIX)) return existing;
+    const question = questionByUid.get(uid.slice(WRONG_FSRS_PREFIX.length));
+    if (!question) return undefined;
+    const card = upsertWrongCard(db, question, new Date(stamp));
+    card.fsrs_state = null;
+    cardByUid.set(uid, card);
+    return card;
+  };
 
   for (const row of payload.attempt_logs) {
     const question = questionByUid.get(remoteString(row.question_uid));
@@ -1194,27 +1429,33 @@ function mergeSyncProgress(db: OfflineDatabase, payload: SyncProgressRows) {
     }
   }
   for (const row of payload.fsrs_states) {
-    const card = cardByUid.get(remoteString(row.card_uid));
     const state = syncedFsrsState(row);
-    if (!card || !state || !isStamp(row.updated_at)
+    if (!state || !isStamp(row.updated_at)) continue;
+    const card = resolveCard(remoteString(row.card_uid), row.updated_at);
+    if (!card
       || !newer(row.updated_at, db.fsrs_updated_at[card.id] ?? card.fsrs_state?.last_review_at)) continue;
     card.fsrs_state = state;
     db.fsrs_updated_at[card.id] = row.updated_at;
     applied_counts.fsrs_states++;
   }
   for (const row of payload.fsrs_review_logs) {
-    const card = cardByUid.get(remoteString(row.card_uid));
     const clientId = remoteString(row.client_review_id);
     const previous = record(row.prev_state_json) ? syncedFsrsState(row.prev_state_json) : null;
-    const next = record(row.next_state_json) ? syncedFsrsState(row.next_state_json) : null;
+    const nextState = record(row.next_state_json) ? row.next_state_json : null;
+    const next = nextState ? syncedFsrsState(nextState) : null;
+    const mastery = nextState?.mastery_status;
     const rating = row.rating;
-    if (!card || !clientId || !isStamp(row.reviewed_at)
+    if (!clientId || !isStamp(row.reviewed_at)
       || (rating !== 1 && rating !== 2 && rating !== 3 && rating !== 4)
       || db.fsrs_review_logs.some((item) => item.client_review_id === clientId)) continue;
+    const card = resolveCard(remoteString(row.card_uid), row.reviewed_at);
+    if (!card) continue;
     const reviewed = new Date(row.reviewed_at);
     const before = previous ?? newFsrsState(reviewed);
+    const after: ReviewLog["next_state_json"] = next ?? scheduleFsrs5(before, rating, reviewed);
+    if (mastery === "unmastered" || mastery === "reviewing" || mastery === "mastered") after.mastery_status = mastery;
     db.fsrs_review_logs.push({ id: nextId(db.fsrs_review_logs), card_id: card.id, client_review_id: clientId,
-      rating, prev_state_json: before, next_state_json: next ?? scheduleFsrs5(before, rating, reviewed), reviewed_at: row.reviewed_at });
+      rating, prev_state_json: before, next_state_json: after, reviewed_at: row.reviewed_at });
     applied_counts.fsrs_review_logs++;
   }
   for (const row of payload.daily_study_plans) {
@@ -1363,7 +1604,8 @@ function packageData(db: OfflineDatabase, now: Date, options: Partial<ExportOpti
     }),
     knowledge_notes: notes.map(({ id, subject_id, node_id, updated_at, ...row }) =>
       ({ ...row, ...scope({ subject_id }), node_uid: nodeLink(node_id) })),
-    flashcards: include_flashcards ? db.flashcards.filter(inScope).map(({ id, subject_id, node_id, source_question_id,
+    flashcards: include_flashcards ? db.flashcards.filter((row) => inScope(row) && !isWrongCard(row))
+      .map(({ id, subject_id, node_id, source_question_id,
       source_note_id, fsrs_state, tags_json, updated_at, ...row }) => ({ ...row, ...scope({ subject_id }), node_uid: nodeLink(node_id),
       source_question_uid: questionUids.get(source_question_id ?? 0) ?? null,
       source_note_uid: noteUids.get(source_note_id ?? 0) ?? null, tags: tags_json })) : [],
@@ -1624,18 +1866,55 @@ function graphData(db: OfflineDatabase, subjectId: number, now: Date): Knowledge
 }
 
 
-function generatePaper(db: OfflineDatabase, now: Date, body: Parameters<Api["generateExamPaper"]>[0]): ExamPaperOut {
+function pastPapers(db: OfflineDatabase, subjectCode?: string) {
+  type Paper = { paper_key: string; source_tag: string; title: string; year: number | null; subject_id: number;
+    subject_code: string; subject_name: string; question_count: number; q_type_counts: Record<string, number> };
+  const subjects = new Map(db.subjects.filter((row) => matches(row.code, subjectCode)).map((row) => [row.id, row]));
+  const papers = new Map<string, Paper>();
+  for (const question of db.questions) {
+    const subject = subjects.get(question.subject_id);
+    if (!subject) continue;
+    for (const tag of new Set(question.tags_json)) {
+      if (!tag.startsWith(PAST_PAPER_PREFIX) || tag === PAST_PAPER_PREFIX) continue;
+      const key = tag.slice(PAST_PAPER_PREFIX.length);
+      const group = JSON.stringify([subject.id, key]);
+      const paper = papers.get(group) ?? { paper_key: key, source_tag: tag, title: key,
+        year: /^[0-9]{4}/.test(key) ? Number(key.slice(0, 4)) : null,
+        subject_id: subject.id, subject_code: subject.code, subject_name: subject.name,
+        question_count: 0, q_type_counts: {} };
+      paper.question_count++;
+      paper.q_type_counts[question.q_type] = (paper.q_type_counts[question.q_type] ?? 0) + 1;
+      papers.set(group, paper);
+    }
+  }
+  return Array.from(papers.values()).sort((a, b) => (b.year ?? 0) - (a.year ?? 0)
+    || compareText(a.paper_key, b.paper_key) || compareText(a.subject_code, b.subject_code));
+}
+
+function generatePaper(db: OfflineDatabase, now: Date, body: ExamPaperBody): ExamPaperOut {
   const profile = (body.exam_profile_id == null ? db.exam_profiles.find((row) => row.is_default)
     : db.exam_profiles.find((row) => row.id === body.exam_profile_id))
     ?? fail(404, "ERR_NOT_FOUND", "考试配置不存在");
-  const codes = body.mode === "full_4_subjects" ? FULL_SUBJECTS : [body.subject_code];
+  const source = body.source_tag;
+  const mode = source == null ? body.mode ?? "full_4_subjects" : "single_subject";
+  let subjectCode = body.subject_code;
+  if (source != null) {
+    if (!/^真题:.+/.test(source)) fail(422, "HTTP_422", "真题标签无效");
+    if (subjectCode == null) {
+      const matching = new Set(db.questions.filter((row) => row.tags_json.includes(source)).map((row) => row.subject_id));
+      if (matching.size !== 1) fail(400, "ERR_EXAM_SUBJECT", "真题套卷须匹配唯一科目");
+      subjectCode = db.subjects.find((row) => matching.has(row.id))?.code;
+    }
+  }
+  const codes = mode === "full_4_subjects" ? FULL_SUBJECTS : [subjectCode];
   const sections = codes.map((code) => {
     const config = profile.subject_configs_json.find((row) => row.subject_code === code)
       ?? fail(400, "ERR_EXAM_SUBJECT", "考试配置缺少指定科目");
     const subject = db.subjects.find((row) => row.code === code)
       ?? fail(400, "ERR_EXAM_SUBJECT", "题库缺少指定科目");
-    const questions = shuffle(db.questions.filter((row) => row.subject_id === subject.id))
-      .slice(0, body.max_questions_per_section ?? 30);
+    const pool = db.questions.filter((row) => row.subject_id === subject.id);
+    const questions = source == null ? shuffle(pool).slice(0, body.max_questions_per_section ?? 30)
+      : pool.filter((row) => row.tags_json.includes(source)).sort((a, b) => compareText(a.uid, b.uid));
     if (!questions.length) fail(400, "ERR_EXAM_EMPTY_SECTION", subject.name + "题库为空，无法组卷");
     const score = config.full_score / questions.length;
     let assigned = 0;
@@ -1648,7 +1927,7 @@ function generatePaper(db: OfflineDatabase, now: Date, body: Parameters<Api["gen
       duration_min: config.duration_min, total_score: config.full_score, question_count: questions.length, items };
   });
   const paper: ExamPaperOut = { id: nextId(db.exam_papers), uid: newUid(),
-    title: body.title || profile.name + " · 模拟考", exam_profile_id: profile.id, mode: body.mode,
+    title: body.title || profile.name + " · 模拟考", exam_profile_id: profile.id, mode,
     total_score: sum(sections, (section) => section.total_score), sections, created_at: now.toISOString() };
   db.exam_papers.push(paper);
   return paper;

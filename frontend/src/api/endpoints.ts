@@ -88,6 +88,11 @@ import type {
   WrongBookItem,
   WrongBookListParams,
   WrongBookPatchIn,
+  WeakPatternOut,
+  WrongFsrsDueItemOut,
+  WrongFsrsSubmitIn,
+  WrongFsrsSubmitOut,
+  PastPaperSummaryOut,
 } from "./types";
 
 const BASE = `${API_ORIGIN}/api/v1`;
@@ -162,6 +167,9 @@ const httpApi = {
     mode: PracticeMode;
     limit?: number;
     only_wrong?: boolean;
+    pattern?: string | null;
+    prefer_unanswered?: boolean;
+    source_tag?: string | null;
   }) =>
     apiFetch<PracticeSessionResponse>(`${BASE}/practice/session`, {
       method: "POST",
@@ -204,6 +212,15 @@ const httpApi = {
   patchWrongBook: (id: number, body: WrongBookPatchIn) =>
     apiFetch<WrongBookItem>(`${BASE}/wrong-book/${id}`, {
       method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+  getWeakPatterns: (params?: { subject_id?: number; limit?: number }) =>
+    apiFetch<WeakPatternOut[]>(withQuery(`${BASE}/wrong-book/weak-patterns`, params)),
+  getDueWrongReviews: (params?: { subject_id?: number; limit?: number; include_upcoming?: boolean }) =>
+    apiFetch<WrongFsrsDueItemOut[]>(withQuery(`${BASE}/wrong-book/due-reviews`, params)),
+  submitWrongFsrsReview: (cardId: number, body: WrongFsrsSubmitIn) =>
+    apiFetch<WrongFsrsSubmitOut>(`${BASE}/wrong-book/due-reviews/${cardId}/submit`, {
+      method: "POST",
       body: JSON.stringify(body),
     }),
   getHeatmap: (subjectId?: number) => {
@@ -345,6 +362,8 @@ const httpApi = {
 
   // ===== M2: 500 分全真模拟考 =====
   listExamPapers: () => apiFetch<ExamPaperOut[]>(`${BASE}/exams/papers`),
+  getPastPapers: (subjectCode?: string) =>
+    apiFetch<PastPaperSummaryOut[]>(withQuery(`${BASE}/exams/past-papers`, subjectCode ? { subject_code: subjectCode } : undefined)),
   generateExamPaper: (body: ExamPaperGenerateIn) =>
     apiFetch<ExamPaperOut>(`${BASE}/exams/papers/generate`, {
       method: "POST",

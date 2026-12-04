@@ -4,7 +4,7 @@ from typing import Annotated
 from uuid import uuid4
 
 from fastapi import Depends
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -22,6 +22,11 @@ ERROR_RESPONSES = {
 def digest(value) -> str:
     data = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return sha256(data.encode()).hexdigest()
+
+
+def has_tag(column, tag: str):
+    tags = func.json_each(column).table_valued("value", joins_implicitly=True)
+    return select(1).select_from(tags).where(tags.c.value == tag).exists()
 
 
 def new_uid(uid: str | None) -> str:

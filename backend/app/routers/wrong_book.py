@@ -1,4 +1,6 @@
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Query
 from sqlalchemy import select
 from sqlalchemy.dialects.sqlite import insert
 
@@ -7,8 +9,10 @@ from app.schemas.common import MasteryStatus
 from app.schemas.question import (
     WrongBookBatchIn, WrongBookBatchOut, WrongBookCreateIn, WrongBookErrorTag,
     WrongBookItemOut, WrongBookPatchIn, WrongBookSort,
+    WeakPatternOut, WrongFsrsDueItemOut, WrongFsrsSubmitIn, WrongFsrsSubmitOut,
 )
 from app.security import AppError
+from app.services import wrong_reviews
 from app.services.core import DB, ERROR_RESPONSES, begin_write, commit, require, update_fields
 from app.services.fsrs import USER
 
@@ -17,6 +21,23 @@ router = APIRouter(prefix="/wrong-book", tags=["wrong-book"], responses=ERROR_RE
 
 def item_out(item: WrongBook, question: Question) -> WrongBookItemOut:
     return WrongBookItemOut.model_validate(vars(item) | {"question": question})
+
+
+@router.get("/weak-patterns", response_model=list[WeakPatternOut])
+async def weak_patterns(db: DB, subject_id: int | None = None,
+                        limit: Annotated[int, Query(ge=1)] = 30):
+    return await wrong_reviews.weak_patterns(db, subject_id, limit)
+
+
+@router.get("/due-reviews", response_model=list[WrongFsrsDueItemOut])
+async def due_reviews(db: DB, subject_id: int | None = None,
+                      limit: Annotated[int, Query(ge=1)] = 20, include_upcoming: bool = False):
+    return await wrong_reviews.due_reviews(db, subject_id, limit, include_upcoming)
+
+
+@router.post("/due-reviews/{card_id}/submit", response_model=WrongFsrsSubmitOut)
+async def submit_review(card_id: int, payload: WrongFsrsSubmitIn, db: DB):
+    return await wrong_reviews.submit_review(db, card_id, payload)
 
 
 @router.get("", response_model=list[WrongBookItemOut])

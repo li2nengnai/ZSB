@@ -14,6 +14,13 @@ export function newFsrsState(now: Date): FsrsState {
   };
 }
 
+export function newWrongFsrsState(now: Date): FsrsState {
+  return {
+    ...newFsrsState(now), state: "learning", stability: weights[0], difficulty: weights[4],
+    due_at: new Date(now.getTime() + DAY_MS).toISOString(), scheduled_days: 1,
+  };
+}
+
 export function scheduleFsrs5(state: FsrsState, rating: 1 | 2 | 3 | 4, now: Date): FsrsState {
   const w = weights;
   const elapsed = state.last_review_at

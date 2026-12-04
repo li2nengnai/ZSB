@@ -204,7 +204,9 @@ def test_phone_import_and_desktop_changes_converge(sync_app):
         question_uid: (7, ""), desktop_question["uid"]: (1, ""),
     }
     assert [row["client_review_id"] for row in changes["fsrs_review_logs"]] == ["phone-review"]
-    assert [row["reps"] for row in changes["fsrs_states"]] == [1]
+    assert {row["card_uid"]: row["reps"] for row in changes["fsrs_states"]} == {
+        card_uid: 1, f"wrong-fsrs-{desktop_question['uid']}": 0,
+    }
     assert changes == _pull(client, headers)["payload"]
     repush = result(_push(client, headers, "converged-phone", changes))
     assert not any(repush["applied_counts"].values())

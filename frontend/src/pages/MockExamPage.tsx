@@ -38,6 +38,7 @@ import type {
   ExamSectionStartOut,
   ExamSectionStateOut,
   ExamSessionOut,
+  PastPaperSummaryOut,
 } from "@/api/types";
 import { AiSubjectiveGradeBox } from "@/components/AiSubjectiveGradeBox";
 import { AiTutorBox } from "@/components/AiTutorBox";
@@ -338,6 +339,37 @@ export function MockExamPage() {
   });
 
   // 1. 生成试卷（支持默认表单或蓝图预设覆盖）
+  const { data: pastPapers = [] } = useQuery({
+    queryKey: ["exam-past-papers"],
+    queryFn: () => api.getPastPapers(),
+  });
+
+  const startPastPaperMutation = useMutation({
+    mutationFn: async (paper: PastPaperSummaryOut) => {
+      const generated = await api.generateExamPaper({
+        title: paper.title,
+        mode: "single_subject",
+        subject_code: paper.subject_code,
+        source_tag: paper.source_tag,
+        max_questions_per_section: Math.max(15, paper.question_count),
+      });
+      return api.createExamSession({ paper_id: generated.id });
+    },
+    onSuccess: (session) => {
+      setActiveSessionId(session.id);
+      setActiveSectionCode(null);
+      setSectionStartData(null);
+      setAnswers({});
+      setFlagged({});
+      setCurrentIdx(0);
+      setView("exam");
+      void qc.invalidateQueries({ queryKey: ["exam-papers"] });
+      void qc.invalidateQueries({ queryKey: ["exam-sessions"] });
+      showToast("ok", "历年真题考场已就绪，点击开始作答即可计时模考");
+    },
+    onError: (err) => showToast("err", getErrorMessage(err)),
+  });
+
   const generatePaperMutation = useMutation({
     mutationFn: (override?: {
       title?: string;
@@ -818,6 +850,56 @@ export function MockExamPage() {
               </div>
             </div>
           </section>
+
+          {/* v0.15 历年真题全真模拟套卷 */}
+          {pastPapers.length > 0 && (
+            <section className="zsb-card p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <EditorialRule label="历年真题套卷 · 真实考场模拟" meta={`共 ${pastPapers.length} 套真题卷 · 交卷自动喂入薄弱题型诊断`} />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                {pastPapers.map((paper) => (
+                  <div
+                    key={paper.paper_key}
+                    className="rounded-[6px] p-3.5 border border-[var(--zsb-border)] hover:border-[var(--zsb-accent)]/60 bg-[var(--zsb-surface)]/85 transition-colors flex flex-col justify-between gap-3"
+                  >
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded px-2 py-0.5 text-[11px] font-semibold bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)]">
+                          {paper.year ? `${paper.year} 真题卷` : "历年真题"}
+                        </span>
+                        <span className="text-[11px] text-[var(--zsb-text-muted)]">
+                          {paper.subject_name} · {paper.question_count} 题
+                        </span>
+                      </div>
+                      <h4 className="text-[14px] font-semibold text-[var(--zsb-ink)]">
+                        {paper.title}
+                      </h4>
+                      <div className="flex flex-wrap gap-1.5 text-[11px] text-[var(--zsb-text-secondary)]">
+                        {Object.entries(paper.q_type_counts).map(([qt, cnt]) => (
+                          <span
+                            key={qt}
+                            className="rounded bg-[var(--zsb-surface-soft)] px-1.5 py-0.5"
+                          >
+                            {QTYPE_LABEL[qt] ?? qt} {cnt}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={startPastPaperMutation.isPending}
+                      onClick={() => startPastPaperMutation.mutate(paper)}
+                      className="cursor-pointer w-full rounded-[5px] bg-[var(--zsb-accent)] px-3 py-1.5 text-[12px] font-medium text-[#F8F5EE] dark:text-[#0C1411] inline-flex items-center justify-center gap-1.5 transition hover:opacity-90 disabled:opacity-50"
+                    >
+                      <Play className="w-3.5 h-3.5" />
+                      <span>{startPastPaperMutation.isPending ? "正在组建真题考场…" : "进入真题考场"}</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
 
           {/* Stage C：河北 500 分一键模考蓝图预设 */}
           <section className="zsb-card p-4 space-y-3">

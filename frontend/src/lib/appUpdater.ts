@@ -180,7 +180,7 @@ async function fetchUpdateJson(
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetcher(url, { signal: controller.signal, headers });
+    const response = await fetcher(url, { signal: controller.signal, headers, cache: "no-store" });
     if (response.status === 403 || response.status === 429) {
       throw new Error("检查更新请求受限，请稍后重试");
     }

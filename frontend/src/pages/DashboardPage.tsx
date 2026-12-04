@@ -189,6 +189,18 @@ export function DashboardPage() {
 
   const totalDue = subjects.reduce((acc, s) => acc + s.due_card_count, 0);
 
+  const { data: weakPatterns = [] } = useQuery({
+    queryKey: ["dashboard-weak-patterns"],
+    queryFn: () => api.getWeakPatterns({ limit: 3 }),
+    retry: false,
+  });
+
+  const { data: dueWrongReviews = [] } = useQuery({
+    queryKey: ["dashboard-due-wrong-reviews"],
+    queryFn: () => api.getDueWrongReviews({ limit: 20 }),
+    retry: false,
+  });
+
   const resumeRoute = state?.last_route && state.last_route !== "/" ? state.last_route : "/practice";
 
   const diveTo = (nodeId: WorkbenchNodeId, route: string) => {
@@ -341,6 +353,63 @@ export function DashboardPage() {
                         </div>
                       );
                     })}
+                  </div>
+                </section>
+              )}
+
+              {/* v0.15 薄弱题型攻克 + FSRS 到期错题 */}
+              {(weakPatterns.length > 0 || dueWrongReviews.length > 0) && (
+                <section className="space-y-2 border-t border-[var(--zsb-border)] pt-3.5">
+                  <div className="flex items-center justify-between text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                    <span>薄弱攻克 · 遗忘曲线</span>
+                    <button
+                      type="button"
+                      onClick={() => diveTo("wrong-book", "/wrong-book?tab=weak")}
+                      className="cursor-pointer text-[var(--zsb-accent)] hover:underline"
+                    >
+                      诊断中心
+                    </button>
+                  </div>
+                  {dueWrongReviews.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => diveTo("wrong-book", "/wrong-book?tab=due")}
+                      className="cursor-pointer w-full rounded-[6px] border border-[var(--zsb-accent)]/35 bg-[var(--zsb-accent-soft)] px-2.5 py-2 text-left text-[11.5px] flex items-center justify-between"
+                    >
+                      <span className="font-medium text-[var(--zsb-accent)]">
+                        FSRS 今日到期错题待验真
+                      </span>
+                      <span className="font-mono-index font-bold text-[var(--zsb-accent)]">
+                        {dueWrongReviews.length} 题 →
+                      </span>
+                    </button>
+                  )}
+                  <div className="space-y-1.5">
+                    {weakPatterns.slice(0, 2).map((item) => (
+                      <button
+                        key={`${item.subject_id}-${item.pattern}`}
+                        type="button"
+                        onClick={() =>
+                          diveTo(
+                            "practice",
+                            `/practice?subject=${item.subject_id}&pattern=${encodeURIComponent(item.pattern)}&prefer_unanswered=1`
+                          )
+                        }
+                        className="cursor-pointer w-full rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/70 hover:border-[var(--zsb-accent)]/50 px-2.5 py-2 text-left transition"
+                      >
+                        <div className="flex items-center justify-between gap-2 text-[11.5px]">
+                          <span className="font-medium text-[var(--zsb-ink)] truncate">
+                            {item.pattern}
+                          </span>
+                          <span className="shrink-0 font-mono-index text-[10.5px] text-[var(--zsb-coral)]">
+                            薄弱 {item.weak_score}
+                          </span>
+                        </div>
+                        <div className="mt-0.5 text-[10px] text-[var(--zsb-text-muted)]">
+                          {item.subject_name} · 点击专项攻克 →
+                        </div>
+                      </button>
+                    ))}
                   </div>
                 </section>
               )}

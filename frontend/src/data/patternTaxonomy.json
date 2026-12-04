@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "exam_region": "河北专升本",
+  "subjects": [
+    {
+      "subject_code": "math1",
+      "subject_name": "高等数学（一）",
+      "chapters": [
+        {
+          "node_uid": "node-math1-ch1-s1",
+          "node_title": "函数概念与性质",
+          "patterns": ["函数定义域与复合函数"]
+        },
+        {
+          "node_uid": "node-math1-ch1-s2",
+          "node_title": "数列与函数极限",
+          "patterns": ["等价无穷小替换求极限", "洛必达法则求极限", "两个重要极限", "分段函数连续性与间断点"]
+        },
+        {
+          "node_uid": "node-math1-ch1-s3",
+          "node_title": "无穷小与等价无穷小",
+          "patterns": ["无穷小阶的比较与等价替换"]
+        },
+        {
+          "node_uid": "node-math1-ch2-s1",
+          "node_title": "导数定义与计算",
+          "patterns": ["导数定义与切线方程", "隐函数与参数方程求导", "中值定理与单调极值"]
+        },
+        {
+          "node_uid": "node-math1-ch2-s2",
+          "node_title": "微分与高阶导数",
+          "patterns": ["高阶导数与微分计算"]
+        },
+        {
+          "node_uid": "node-math1-ch3-s1",
+          "node_title": "不定积分",
+          "patterns": ["凑微分与换元积分", "分部积分法"]
+        },
+        {
+          "node_uid": "node-math1-ch3-s2",
+          "node_title": "定积分及其应用",
+          "patterns": ["定积分牛顿-莱布尼茨与对称性", "定积分求面积与旋转体体积"]
+        },
+        {
+          "node_uid": "node-math1-ch4-s1",
+          "node_title": "一阶微分方程",
+          "patterns": ["一阶线性微分方程"]
+        },
+        {
+          "node_uid": "node-math1-ch4-s2",
+          "node_title": "二阶常系数线性微分方程",
+          "patterns": ["二阶常系数线性微分方程"]
+        },
+        {
+          "node_uid": "node-math1-ch5-s1",
+          "node_title": "向量代数",
+          "patterns": ["向量点积叉积"]
+        },
+        {
+          "node_uid": "node-math1-ch5-s2",
+          "node_title": "平面与直线",
+          "patterns": ["空间平面与直线方程"]
+        },
+        {
+          "node_uid": "node-math1-ch6-s1",
+          "node_title": "偏导数与全微分",
+          "patterns": ["多元复合与隐函数偏导"]
+        },
+        {
+          "node_uid": "node-math1-ch6-s2",
+          "node_title": "二重积分",
+          "patterns": ["直角与极坐标二重积分"]
+        },
+        {
+          "node_uid": "node-m2-math1-ch7",
+          "node_title": "无穷级数",
+          "patterns": ["正项级数与幂级数收敛域"]
+        }
+      ]
+    },
+    {
+      "subject_code": "english",
+      "subject_name": "英语",
+      "chapters": [
+        {
+          "node_uid": "node-english-ch1-s1",
+          "node_title": "高频动词与短语",
+          "patterns": ["动词短语辨析", "词形变化与固定搭配"]
+        },
+        {
+          "node_uid": "node-english-ch1-s2",
+          "node_title": "名词与形容词辨析",
+          "patterns": ["近义名词辨析", "形容词与副词辨析"]
+        },
+        {
+          "node_uid": "node-english-ch2-s1",
+          "node_title": "时态与语态",
+          "patterns": ["时态判断与动词形式", "被动语态转换"]
+        },
+        {
+          "node_uid": "node-english-ch2-s2",
+          "node_title": "从句与非谓语",
+          "patterns": ["定语从句关系词选择", "非谓语动词作状语"]
+        },
+        {
+          "node_uid": "node-english-ch3-s1",
+          "node_title": "主旨大意题",
+          "patterns": ["段落主旨归纳", "文章标题选择"]
+        },
+        {
+          "node_uid": "node-english-ch3-s2",
+          "node_title": "细节与推断题",
+          "patterns": ["细节定位与同义替换", "推理判断与作者态度"]
+        },
+        {
+          "node_uid": "node-english-ch4-s1",
+          "node_title": "英汉互译技巧",
+          "patterns": ["长难句拆分翻译", "词义引申与语序调整"]
+        },
+        {
+          "node_uid": "node-english-ch4-s2",
+          "node_title": "应用文与短文写作",
+          "patterns": ["应用文书信格式", "短文写作要点扩展"]
+        }
+      ]
+    },
+    {
+      "subject_code": "politics",
+      "subject_name": "政治",
+      "chapters": [
+        {
+          "node_uid": "node-politics-ch1-s1",
+          "node_title": "辩证唯物论（物质与意识）",
+          "patterns": ["物质与意识的辩证关系", "客观规律与主观能动性"]
+        },
+        {
+          "node_uid": "node-politics-ch1-s2",
+          "node_title": "唯物辩证法（联系与发展）",
+          "patterns": ["联系与发展的基本环节", "矛盾分析法与矛盾普遍性特殊性"]
+        },
+        {
+          "node_uid": "node-politics-ch1-s3",
+          "node_title": "认识论（实践与认识）",
+          "patterns": ["实践与认识的辩证运动", "真理与价值"]
+        },
+        {
+          "node_uid": "node-politics-ch1-s4",
+          "node_title": "唯物史观（社会存在与社会意识）",
+          "patterns": ["社会存在与社会意识", "社会基本矛盾与改革"]
+        },
+        {
+          "node_uid": "node-politics-ch2-s1",
+          "node_title": "毛泽东思想及其历史地位",
+          "patterns": ["毛泽东思想活的灵魂", "新民主主义革命理论"]
+        },
+        {
+          "node_uid": "node-politics-ch2-s2",
+          "node_title": "中国特色社会主义理论体系",
+          "patterns": ["邓小平理论与改革开放", "中国特色社会主义理论体系构成"]
+        },
+        {
+          "node_uid": "node-politics-ch3-s1",
+          "node_title": "新时代坚持和发展中国特色社会主义",
+          "patterns": ["新时代社会主要矛盾", "坚持和发展中国特色社会主义总任务"]
+        },
+        {
+          "node_uid": "node-politics-ch3-s2",
+          "node_title": "以中国式现代化全面推进中华民族伟大复兴",
+          "patterns": ["中国式现代化的中国特色", "中国式现代化的本质要求"]
+        },
+        {
+          "node_uid": "node-politics-ch4-s1",
+          "node_title": "重大会议与政策",
+          "patterns": ["党的重大会议要点", "重要政策文件与时政"]
+        },
+        {
+          "node_uid": "node-politics-ch4-s2",
+          "node_title": "科技与社会热点",
+          "patterns": ["科技自立自强热点", "社会民生热点分析"]
+        }
+      ]
+    },
+    {
+      "subject_code": "it_intro",
+      "subject_name": "信息技术导论",
+      "chapters": [
+        {
+          "node_uid": "node-it-ch1-s1",
+          "node_title": "进制转换",
+          "patterns": ["二进制与十进制互转", "十六进制与二进制转换"]
+        },
+        {
+          "node_uid": "node-it-ch1-s2",
+          "node_title": "原码、反码与补码",
+          "patterns": ["补码表示与真值还原", "溢出判断"]
+        },
+        {
+          "node_uid": "node-it-ch1-s3",
+          "node_title": "字符编码",
+          "patterns": ["ASCII与汉字编码", "Unicode与UTF-8"]
+        },
+        {
+          "node_uid": "node-it-ch2-s1",
+          "node_title": "冯·诺依曼结构与CPU",
+          "patterns": ["CPU组成与指令执行", "存储层次与主存"]
+        },
+        {
+          "node_uid": "node-it-ch2-s2",
+          "node_title": "操作系统与进程管理",
+          "patterns": ["进程状态与调度", "死锁与内存管理"]
+        },
+        {
+          "node_uid": "node-it-ch3-s1",
+          "node_title": "OSI与TCP/IP模型",
+          "patterns": ["分层模型与协议对应", "数据封装与传输"]
+        },
+        {
+          "node_uid": "node-it-ch3-s2",
+          "node_title": "IP地址与子网掩码",
+          "patterns": ["子网划分与主机数", "网络地址与广播地址"]
+        },
+        {
+          "node_uid": "node-it-ch4-s1",
+          "node_title": "关系模型与范式",
+          "patterns": ["关系模型与主键", "范式判断与分解"]
+        },
+        {
+          "node_uid": "node-it-ch4-s2",
+          "node_title": "SQL查询与约束",
+          "patterns": ["SELECT查询与聚合", "约束与索引"]
+        },
+        {
+          "node_uid": "node-it-ch5-s1",
+          "node_title": "时间复杂度",
+          "patterns": ["时间复杂度分析", "常见算法复杂度比较"]
+        },
+        {
+          "node_uid": "node-it-ch5-s2",
+          "node_title": "线性表、栈与队列",
+          "patterns": ["栈与队列应用", "链表操作"]
+        },
+        {
+          "node_uid": "node-it-ch5-s3",
+          "node_title": "树与查找",
+          "patterns": ["二叉树遍历与性质", "查找算法与哈希"]
+        }
+      ]
+    }
+  ]
+}
