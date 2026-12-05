@@ -86,7 +86,7 @@ export function ScratchpadCanvas() {
                 setColor(c.hex);
               }}
               className={`w-5 h-5 rounded-full border-2 transition ${
-                !eraser && color === c.hex ? "scale-115 border-[#2A836E] ring-2 ring-[#2A836E]/30" : "border-white dark:border-[#2C2E36]"
+                !eraser && color === c.hex ? "scale-115 border-[var(--zsb-success)] ring-2 ring-[var(--zsb-success)]/30" : "border-white dark:border-[var(--zsb-surface)]"
               }`}
               style={{ backgroundColor: c.hex }}
             />
@@ -99,7 +99,7 @@ export function ScratchpadCanvas() {
             onClick={() => setEraser((v) => !v)}
             className={`p-1.5 rounded-full text-xs transition ${
               eraser
-                ? "bg-[#171615] dark:bg-[#FAF7F2] text-white dark:text-[#171615]"
+                ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)]"
                 : "zsb-clay-pill"
             }`}
             title={eraser ? "切换画笔" : "橡皮擦"}
@@ -109,7 +109,7 @@ export function ScratchpadCanvas() {
           <button
             type="button"
             onClick={clear}
-            className="p-1.5 rounded-full zsb-clay-pill hover:text-[#D94B64] transition"
+            className="p-1.5 rounded-full zsb-clay-pill hover:text-[var(--zsb-danger)] transition"
             title="清空草稿"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -127,7 +127,7 @@ export function ScratchpadCanvas() {
           className="w-full h-[220px] touch-none block cursor-crosshair"
         />
       </div>
-      <div className="text-[10.5px] text-[#857D74] text-center">
+      <div className="text-[10.5px] text-[var(--zsb-text-muted)] text-center">
         高数推导 / 进制计算随手草稿板（支持鼠标与触控笔）
       </div>
     </div>

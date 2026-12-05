@@ -10,6 +10,17 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Stable vendor chunks stay cached across OTA releases.
+        manualChunks(id) {
+          if (id.includes("node_modules/three/")) return "vendor-three";
+          if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler)\//.test(id)) return "vendor-react";
+        },
+      },
+    },
+  },
   server: {
     host: "127.0.0.1",
     port: 5173,

@@ -82,7 +82,7 @@ export function AiSubjectiveGradeBox({
       </div>
 
       {errorMsg && (
-        <div className="text-[11.5px] text-[#C95A4B] dark:text-[#F08A7C] bg-[#FAEEEC] dark:bg-[#2F1D1B] px-2.5 py-1.5 rounded-[2px]">
+        <div className="text-[11.5px] text-[var(--zsb-danger)] bg-[var(--zsb-danger-soft)] px-2.5 py-1.5 rounded-[2px]">
           {errorMsg}
         </div>
       )}
@@ -120,9 +120,9 @@ export function AiSubjectiveGradeBox({
                     className="flex items-start gap-1.5 text-[11.5px] p-1.5 rounded-[2px] bg-[var(--zsb-surface-soft)]/50"
                   >
                     {pt.hit ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-[#2A836E] dark:text-[#5CD4B6] shrink-0 mt-0.5" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[var(--zsb-success)] shrink-0 mt-0.5" />
                     ) : (
-                      <XCircle className="w-3.5 h-3.5 text-[#C95A4B] dark:text-[#F08A7C] shrink-0 mt-0.5" />
+                      <XCircle className="w-3.5 h-3.5 text-[var(--zsb-danger)] shrink-0 mt-0.5" />
                     )}
                     <div className="min-w-0">
                       <span className="font-medium text-[var(--zsb-ink)]">{pt.point}</span>
@@ -144,8 +144,8 @@ export function AiSubjectiveGradeBox({
           )}
 
           {result.improvedAnswerMd && (
-            <div className="text-[12px] space-y-1 p-2.5 rounded-[2px] border border-[#2A836E]/25 bg-[#E8F5F1]/45 dark:bg-[#172C26]/45">
-              <div className="text-[11px] font-semibold text-[#2A836E] dark:text-[#5CD4B6]">
+            <div className="text-[12px] space-y-1 p-2.5 rounded-[2px] border border-[var(--zsb-success)]/25 bg-[var(--zsb-success-soft)]/45">
+              <div className="text-[11px] font-semibold text-[var(--zsb-success)]">
                 {isEnglish ? "高分范文 / 润色示范" : "满分规范作答示范"}
               </div>
               <SafeMarkdown content={result.improvedAnswerMd} />

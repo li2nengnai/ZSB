@@ -753,10 +753,10 @@ export function AiToolsPage() {
             exit={{ opacity: 0, y: -6 }}
             className={`px-4 py-2.5 rounded-[1px] border text-[12.5px] flex items-center justify-between gap-3 ${
               notice.type === "ok"
-                ? "bg-[#E8F5F1] dark:bg-[#172C26] border-[#2A836E]/35 text-[#1D4E42] dark:text-[#7EE3CA]"
+                ? "bg-[var(--zsb-success-soft)] border-[var(--zsb-success)]/35 text-[var(--zsb-success-strong)]"
                 : notice.type === "warn"
-                ? "bg-[#FAF3E8] dark:bg-[#2C2418] border-[#C28238]/35 text-[#784C1C] dark:text-[#E8B56C]"
-                : "bg-[#FAEEEC] dark:bg-[#2E1C1A] border-[#C95A4B]/35 text-[#8A352A] dark:text-[#F08A7C]"
+                ? "bg-[var(--zsb-warning-soft)] border-[var(--zsb-warning)]/35 text-[var(--zsb-warning-strong)]"
+                : "bg-[var(--zsb-danger-soft)] border-[var(--zsb-danger)]/35 text-[var(--zsb-danger-strong)]"
             }`}
           >
             <span className="flex items-center gap-2">
@@ -857,8 +857,8 @@ export function AiToolsPage() {
         <div
           className={`zsb-card p-3.5 flex flex-wrap items-center justify-between gap-2.5 text-[12.5px] ${
             poolActive
-              ? "border-[#2A836E]/40 bg-[#E8F5F1]/75 dark:bg-[#172C26]/80 text-[#1D4E42] dark:text-[#7EE3CA]"
-              : "border-[#C28238]/40 bg-[#FAF3E8]/75 dark:bg-[#272017]/80 text-[#6D471B] dark:text-[#E8B56C]"
+              ? "border-[var(--zsb-success)]/40 bg-[var(--zsb-success-soft)]/75 text-[var(--zsb-success-strong)]"
+              : "border-[var(--zsb-warning)]/40 bg-[var(--zsb-warning-soft)]/75 text-[var(--zsb-warning-strong)]"
           }`}
         >
           <div className="flex items-center gap-2.5">
@@ -884,7 +884,7 @@ export function AiToolsPage() {
       )}
 
       {backendNotReady && (
-        <div className="zsb-card p-3.5 border-[#C28238]/40 bg-[#FAF3E8]/70 dark:bg-[#272017]/80 flex items-center gap-3 text-[12.5px] text-[#6D471B] dark:text-[#E8B56C]">
+        <div className="zsb-card p-3.5 border-[var(--zsb-warning)]/40 bg-[var(--zsb-warning-soft)]/70 flex items-center gap-3 text-[12.5px] text-[var(--zsb-warning-strong)]">
           <ShieldAlert className="w-4 h-4 shrink-0" />
           <span>
             本地后端 AI 路由暂未激活（501）；你仍可直接使用下方「桌面统一号池中心」执行全部 AI 能力。
@@ -903,8 +903,8 @@ export function AiToolsPage() {
                   <span
                     className={`font-mono-index text-[10px] px-2 py-0.5 border font-semibold ${
                       poolActive
-                        ? "bg-[#E8F5F1] dark:bg-[#172C26] border-[#2A836E]/45 text-[#1D4E42] dark:text-[#7EE3CA]"
-                        : "bg-[#FAF3E8] dark:bg-[#2C2418] border-[#C28238]/45 text-[#784C1C] dark:text-[#E8B56C]"
+                        ? "bg-[var(--zsb-success-soft)] border-[var(--zsb-success)]/45 text-[var(--zsb-success-strong)]"
+                        : "bg-[var(--zsb-warning-soft)] border-[var(--zsb-warning)]/45 text-[var(--zsb-warning-strong)]"
                     }`}
                   >
                     {poolActive ? `UNIFIED AI POOL · 已激活 (${enabledPoolNodesCount} 节点)` : "UNIFIED AI POOL · 待配置"}
@@ -981,7 +981,7 @@ export function AiToolsPage() {
                   <button
                     type="button"
                     onClick={handleResetPoolCooldowns}
-                    className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1 border-[#C28238]/50 text-[#8F5F22] dark:text-[#E8B56C]"
+                    className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1 border-[var(--zsb-warning)]/50 text-[var(--zsb-warning-strong)]"
                   >
                     <RotateCcw className="w-3 h-3" />
                     清除冷却 ({poolCooldowns.length})
@@ -1039,7 +1039,7 @@ export function AiToolsPage() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                    <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                       节点名称
                     </label>
                     <input
@@ -1051,7 +1051,7 @@ export function AiToolsPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                    <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                       接口协议
                     </label>
                     <select
@@ -1067,7 +1067,7 @@ export function AiToolsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                  <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                     号池 Base URL（支持本机 127.0.0.1 或公网 HTTPS）
                   </label>
                   <input
@@ -1081,7 +1081,7 @@ export function AiToolsPage() {
 
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-1">
-                    <label className="text-[11px] text-[#536360] dark:text-[#95A5A0]">
+                    <label className="text-[11px] text-[var(--zsb-text-secondary)]">
                       API Keys（支持多 Key，每行或逗号分隔；429 自动切换）
                     </label>
                     {editingPoolNodeId && (
@@ -1105,7 +1105,7 @@ export function AiToolsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                  <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                     首选与备用模型（逗号分隔，留空时自动拉取 /models）
                   </label>
                   <input
@@ -1119,7 +1119,7 @@ export function AiToolsPage() {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[12px]">
                   <div className="flex items-center gap-2">
-                    <span className="text-[#536360] dark:text-[#95A5A0]">优先级</span>
+                    <span className="text-[var(--zsb-text-secondary)]">优先级</span>
                     <input
                       type="number"
                       min={1}
@@ -1130,7 +1130,7 @@ export function AiToolsPage() {
                     />
                   </div>
                   <div className="flex items-center gap-3">
-                    <label className="inline-flex items-center gap-1.5 text-[#354744] dark:text-[#CFD8D3]">
+                    <label className="inline-flex items-center gap-1.5 text-[var(--zsb-ink-soft)]">
                       <input
                         type="checkbox"
                         checked={poolNodeVision}
@@ -1139,7 +1139,7 @@ export function AiToolsPage() {
                       />
                       支持识图 OCR
                     </label>
-                    <label className="inline-flex items-center gap-1.5 text-[#354744] dark:text-[#CFD8D3]">
+                    <label className="inline-flex items-center gap-1.5 text-[var(--zsb-ink-soft)]">
                       <input
                         type="checkbox"
                         checked={poolNodeEnabled}
@@ -1180,7 +1180,7 @@ export function AiToolsPage() {
                 />
 
                 {poolCfg.nodes.length === 0 ? (
-                  <div className="py-10 text-center space-y-2 text-[12.5px] text-[#7F8E8B]">
+                  <div className="py-10 text-center space-y-2 text-[12.5px] text-[var(--zsb-text-muted)]">
                     <Server className="w-7 h-7 mx-auto opacity-45" />
                     <p>尚未接入任何号池节点。点击上方预设（如本地反代 8317 / Workbuddy / BuddyPool），粘贴你的 Key 即可一键启用。</p>
                   </div>
@@ -1198,20 +1198,20 @@ export function AiToolsPage() {
                             key={node.id}
                             className={`rounded-[1px] p-3.5 border space-y-2 transition ${
                               node.enabled
-                                ? "bg-[#F7F5F0]/85 dark:bg-[#1A2124]/85 border-[rgba(29,42,40,0.12)] dark:border-white/12"
-                                : "bg-[#F7F5F0]/45 dark:bg-[#1A2124]/45 border-[rgba(29,42,40,0.08)] dark:border-white/8 opacity-75"
+                                ? "bg-[var(--zsb-surface)]/85 border-[var(--zsb-border)]"
+                                : "bg-[var(--zsb-surface)]/45 border-[var(--zsb-border)] opacity-75"
                             }`}
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0 space-y-1">
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="font-semibold text-[13.5px] text-[#1D2A28] dark:text-[#EDF2EF]">
+                                  <span className="font-semibold text-[13.5px] text-[var(--zsb-ink)]">
                                     {node.name}
                                   </span>
-                                  <span className="px-1.5 py-0.5 rounded-[4px] text-[10.5px] font-medium bg-[#FAF3E8] dark:bg-[#2C2418] text-[#9A6321] dark:text-[#E8B56C]">
+                                  <span className="px-1.5 py-0.5 rounded-[4px] text-[10.5px] font-medium bg-[var(--zsb-warning-soft)] text-[var(--zsb-warning-strong)]">
                                     {PROTOCOL_LABELS[node.protocol]}
                                   </span>
-                                  <span className="inline-flex items-center gap-0.5 text-[10.5px] text-[#2A836E] dark:text-[#5CD4B6]">
+                                  <span className="inline-flex items-center gap-0.5 text-[10.5px] text-[var(--zsb-success)]">
                                     <KeyRound className="w-3 h-3" />
                                     {node.api_keys.length > 0
                                       ? `${node.api_keys.length} 把 Key (${maskKeyPreview(node.api_keys[0])}${
@@ -1220,17 +1220,17 @@ export function AiToolsPage() {
                                       : "免 Key"}
                                   </span>
                                   {node.supports_vision !== false && (
-                                    <span className="text-[10.5px] px-1.5 py-0.5 rounded-[4px] bg-[#E8F5F1] dark:bg-[#18302A] text-[#2A836E] dark:text-[#5CD4B6]">
+                                    <span className="text-[10.5px] px-1.5 py-0.5 rounded-[4px] bg-[var(--zsb-success-soft)] text-[var(--zsb-success)]">
                                       视觉 OCR
                                     </span>
                                   )}
                                   {nodeCools.length > 0 && (
-                                    <span className="text-[10.5px] px-1.5 py-0.5 rounded-[4px] bg-[#FAEEEC] dark:bg-[#2E1C1A] text-[#C95A4B] dark:text-[#F08A7C]">
+                                    <span className="text-[10.5px] px-1.5 py-0.5 rounded-[4px] bg-[var(--zsb-danger-soft)] text-[var(--zsb-danger)]">
                                       冷却中 ({nodeCools.map((c) => `#${c.key_slot}`).join(",")})
                                     </span>
                                   )}
                                 </div>
-                                <div className="font-mono-index text-[11px] text-[#7F8E8B] truncate">
+                                <div className="font-mono-index text-[11px] text-[var(--zsb-text-muted)] truncate">
                                   {node.base_url} · 优先级 {node.priority}
                                   {node.models.length > 0 ? ` · 模型: ${node.models.slice(0, 3).join(", ")}` : " · 自动探测模型"}
                                 </div>
@@ -1263,7 +1263,7 @@ export function AiToolsPage() {
                                 <button
                                   type="button"
                                   onClick={() => handleDeletePoolNode(node.id)}
-                                  className="h-7 w-7 rounded-[5px] zsb-clay-pill text-[#C95A4B] flex items-center justify-center"
+                                  className="h-7 w-7 rounded-[5px] zsb-clay-pill text-[var(--zsb-danger)] flex items-center justify-center"
                                   title="删除号池节点"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -1275,8 +1275,8 @@ export function AiToolsPage() {
                               <div
                                 className={`text-[11.5px] px-2.5 py-1.5 rounded-[4px] flex flex-wrap items-center justify-between gap-2 ${
                                   probe.ok
-                                    ? "bg-[#E8F5F1]/80 dark:bg-[#172C26]/80 text-[#1D4E42] dark:text-[#7EE3CA]"
-                                    : "bg-[#FAEEEC]/85 dark:bg-[#2E1C1A]/85 text-[#8A352A] dark:text-[#F08A7C]"
+                                    ? "bg-[var(--zsb-success-soft)]/80 text-[var(--zsb-success-strong)]"
+                                    : "bg-[var(--zsb-danger-soft)]/85 text-[var(--zsb-danger-strong)]"
                                 }`}
                               >
                                 <span>
@@ -1341,7 +1341,7 @@ export function AiToolsPage() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                  <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                     渠道名称
                   </label>
                   <input
@@ -1353,7 +1353,7 @@ export function AiToolsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                  <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                     协议类型
                   </label>
                   <select
@@ -1376,7 +1376,7 @@ export function AiToolsPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                   Base URL
                 </label>
                 <input
@@ -1390,7 +1390,7 @@ export function AiToolsPage() {
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                  <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                     凭据引用（env: 或 keyring:）
                   </label>
                   <input
@@ -1402,7 +1402,7 @@ export function AiToolsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                  <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                     一次性写入 Keyring 密钥
                   </label>
                   <input
@@ -1417,7 +1417,7 @@ export function AiToolsPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                   模型列表（逗号分隔）
                 </label>
                 <input
@@ -1431,7 +1431,7 @@ export function AiToolsPage() {
 
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-[12px]">
-                  <span className="text-[#536360] dark:text-[#95A5A0]">优先级</span>
+                  <span className="text-[var(--zsb-text-secondary)]">优先级</span>
                   <input
                     type="number"
                     min={1}
@@ -1441,7 +1441,7 @@ export function AiToolsPage() {
                     className="w-16 px-2 py-1 text-[12px] font-mono-index zsb-input"
                   />
                 </div>
-                <label className="inline-flex items-center gap-1.5 text-[12px] text-[#354744] dark:text-[#CFD8D3]">
+                <label className="inline-flex items-center gap-1.5 text-[12px] text-[var(--zsb-ink-soft)]">
                   <input
                     type="checkbox"
                     checked={formEnabled}
@@ -1492,7 +1492,7 @@ export function AiToolsPage() {
               </div>
 
               {providers.length === 0 ? (
-                <div className="py-10 text-center space-y-2 text-[12.5px] text-[#7F8E8B]">
+                <div className="py-10 text-center space-y-2 text-[12.5px] text-[var(--zsb-text-muted)]">
                   <Cpu className="w-7 h-7 mx-auto opacity-45" />
                   <p>尚未添加任何 AI 渠道。在左侧配置本地 Ollama 或 OpenAI 兼容端点即可启用智能提效。</p>
                 </div>
@@ -1508,26 +1508,26 @@ export function AiToolsPage() {
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-semibold text-[13.5px] text-[#1D2A28] dark:text-[#EDF2EF]">
+                              <span className="font-semibold text-[13.5px] text-[var(--zsb-ink)]">
                                 {p.name}
                               </span>
                               <span
                                 className={`px-1.5 py-0.5 rounded-[4px] text-[10.5px] font-medium ${
                                   p.is_remote
-                                    ? "bg-[#FAF3E8] dark:bg-[#2C2418] text-[#C28238] dark:text-[#E8B56C]"
-                                    : "bg-[#E8F5F1] dark:bg-[#18302A] text-[#2A836E] dark:text-[#5CD4B6]"
+                                    ? "bg-[var(--zsb-warning-soft)] text-[var(--zsb-warning)]"
+                                    : "bg-[var(--zsb-success-soft)] text-[var(--zsb-success)]"
                                 }`}
                               >
                                 {p.is_remote ? "远程 API" : "本机引擎"}
                               </span>
                               {p.has_credential && (
-                                <span className="inline-flex items-center gap-0.5 text-[10.5px] text-[#2A836E] dark:text-[#5CD4B6]">
+                                <span className="inline-flex items-center gap-0.5 text-[10.5px] text-[var(--zsb-success)]">
                                   <KeyRound className="w-3 h-3" />
                                   密钥已托管
                                 </span>
                               )}
                             </div>
-                            <div className="mt-0.5 font-mono-index text-[11px] text-[#7F8E8B] truncate">
+                            <div className="mt-0.5 font-mono-index text-[11px] text-[var(--zsb-text-muted)] truncate">
                               {p.base_url} · 优先级 {p.priority}
                             </div>
                           </div>
@@ -1552,7 +1552,7 @@ export function AiToolsPage() {
                             <button
                               type="button"
                               onClick={() => deleteProviderMutation.mutate(p.id)}
-                              className="h-7 w-7 rounded-[5px] zsb-clay-pill text-[#C95A4B] flex items-center justify-center"
+                              className="h-7 w-7 rounded-[5px] zsb-clay-pill text-[var(--zsb-danger)] flex items-center justify-center"
                               title="删除渠道"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -1564,8 +1564,8 @@ export function AiToolsPage() {
                           <div
                             className={`text-[11.5px] px-2.5 py-1.5 rounded-[4px] flex items-center justify-between ${
                               tr.ok
-                                ? "bg-[#E8F5F1]/75 dark:bg-[#172C26]/75 text-[#1D4E42] dark:text-[#7EE3CA]"
-                                : "bg-[#FAEEEC]/80 dark:bg-[#2E1C1A]/80 text-[#8A352A] dark:text-[#F08A7C]"
+                                ? "bg-[var(--zsb-success-soft)]/75 text-[var(--zsb-success-strong)]"
+                                : "bg-[var(--zsb-danger-soft)]/80 text-[var(--zsb-danger-strong)]"
                             }`}
                           >
                             <span>
@@ -1602,7 +1602,7 @@ export function AiToolsPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-[12px]">
                 <thead>
-                  <tr className="border-b border-[rgba(29,42,40,0.12)] dark:border-white/10 text-[#536360] dark:text-[#95A5A0]">
+                  <tr className="border-b border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]">
                     <th className="py-2 pr-3 font-medium">任务能力</th>
                     <th className="py-2 px-2 font-medium">主渠道</th>
                     <th className="py-2 px-2 font-medium">备用渠道</th>
@@ -1617,8 +1617,8 @@ export function AiToolsPage() {
                     return (
                       <tr key={t}>
                         <td className="py-2.5 pr-3">
-                          <div className="font-semibold text-[#1D2A28] dark:text-[#EDF2EF]">{meta.label}</div>
-                          <div className="text-[11px] text-[#7F8E8B]">{meta.desc}</div>
+                          <div className="font-semibold text-[var(--zsb-ink)]">{meta.label}</div>
+                          <div className="text-[11px] text-[var(--zsb-text-muted)]">{meta.desc}</div>
                         </td>
                         <td className="py-2.5 px-2">
                           <select
@@ -1689,9 +1689,9 @@ export function AiToolsPage() {
                                   [t]: { ...prev[t], allow_remote_upload: e.target.checked },
                                 }))
                               }
-                              className="accent-[#C28238]"
+                              className="accent-[var(--zsb-warning)]"
                             />
-                            <span className={row.allow_remote_upload ? "text-[#C28238] font-medium" : "text-[#7F8E8B]"}>
+                            <span className={row.allow_remote_upload ? "text-[var(--zsb-warning)] font-medium" : "text-[var(--zsb-text-muted)]"}>
                               {row.allow_remote_upload ? "已授权远程" : "仅限本机"}
                             </span>
                           </label>
@@ -1716,7 +1716,7 @@ export function AiToolsPage() {
             <EditorialRule label="截图录题输入" meta="支持 Ctrl+V 粘贴" />
 
             <div className="flex items-center gap-2">
-              <span className="text-[12px] text-[#536360] dark:text-[#95A5A0] shrink-0">目标科目</span>
+              <span className="text-[12px] text-[var(--zsb-text-secondary)] shrink-0">目标科目</span>
               <select
                 value={ocrQSubject}
                 onChange={(e) => setOcrQSubject(e.target.value)}
@@ -1754,27 +1754,27 @@ export function AiToolsPage() {
                 <img
                   src={ocrQPreview}
                   alt="待识别题目截图"
-                  className="max-h-64 mx-auto rounded-[5px] border border-[rgba(29,42,40,0.12)] object-contain"
+                  className="max-h-64 mx-auto rounded-[5px] border border-[var(--zsb-border)] object-contain"
                 />
               ) : (
-                <div className="py-6 space-y-2 text-[#536360] dark:text-[#95A5A0]">
-                  <ClipboardPaste className="w-8 h-8 mx-auto text-[#2A836E] dark:text-[#5CD4B6]" />
-                  <div className="text-[13px] font-semibold text-[#1D2A28] dark:text-[#EDF2EF]">
+                <div className="py-6 space-y-2 text-[var(--zsb-text-secondary)]">
+                  <ClipboardPaste className="w-8 h-8 mx-auto text-[var(--zsb-accent)]" />
+                  <div className="text-[13px] font-semibold text-[var(--zsb-ink)]">
                     按 Ctrl+V 粘贴截图，或点击 / 拖拽上传
                   </div>
-                  <div className="text-[11.5px] text-[#7F8E8B]">
+                  <div className="text-[11.5px] text-[var(--zsb-text-muted)]">
                     支持 PNG / JPG / WebP，单图上限 8MB
                   </div>
                 </div>
               )}
             </div>
 
-            <label className="flex items-start gap-2 text-[12px] text-[#536360] dark:text-[#95A5A0] p-2.5 rounded-[5px] bg-[#FAF3E8]/70 dark:bg-[#272017]/70 border border-[#C28238]/30">
+            <label className="flex items-start gap-2 text-[12px] text-[var(--zsb-text-secondary)] p-2.5 rounded-[5px] bg-[var(--zsb-warning-soft)]/70 border border-[var(--zsb-warning)]/30">
               <input
                 type="checkbox"
                 checked={ocrQConfirmRemote}
                 onChange={(e) => setOcrQConfirmRemote(e.target.checked)}
-                className="mt-0.5 accent-[#C28238]"
+                className="mt-0.5 accent-[var(--zsb-warning)]"
               />
               <span>
                 本次允许将截图发送至已授权的远程视觉模型（未勾选时仅使用本机 Ollama，绝不自动外传）
@@ -1828,20 +1828,20 @@ export function AiToolsPage() {
             </div>
 
             {!ocrQDraft ? (
-              <div className="py-16 text-center text-[12.5px] text-[#7F8E8B] space-y-2">
+              <div className="py-16 text-center text-[12.5px] text-[var(--zsb-text-muted)] space-y-2">
                 <ImagePlus className="w-7 h-7 mx-auto opacity-45" />
                 <p>在左侧粘贴试题截图并点击识别，此处将生成可编辑的 Markdown + LaTeX 题干与解析。</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {ocrQRes?.warnings && ocrQRes.warnings.length > 0 && (
-                  <div className="p-2.5 rounded-[5px] bg-[#FAF3E8] dark:bg-[#2C2418] text-[12px] text-[#784C1C] dark:text-[#E8B56C]">
+                  <div className="p-2.5 rounded-[5px] bg-[var(--zsb-warning-soft)] text-[12px] text-[var(--zsb-warning-strong)]">
                     {ocrQRes.warnings.join("；")}
                   </div>
                 )}
 
                 <div>
-                  <label className="block text-[11px] text-[#7F8E8B] mb-1">题干 Markdown / LaTeX</label>
+                  <label className="block text-[11px] text-[var(--zsb-text-muted)] mb-1">题干 Markdown / LaTeX</label>
                   <textarea
                     rows={4}
                     value={ocrQDraft.stem_md}
@@ -1851,12 +1851,12 @@ export function AiToolsPage() {
                 </div>
 
                 <div className="rounded-[1px] p-3 bg-transparent border border-dashed border-[var(--zsb-border)]">
-                  <div className="text-[11px] text-[#7F8E8B] mb-1">KaTeX 实时渲染预览</div>
+                  <div className="text-[11px] text-[var(--zsb-text-muted)] mb-1">KaTeX 实时渲染预览</div>
                   <SafeMarkdown content={ocrQDraft.stem_md} />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] text-[#7F8E8B] mb-1">解析</label>
+                  <label className="block text-[11px] text-[var(--zsb-text-muted)] mb-1">解析</label>
                   <textarea
                     rows={3}
                     value={ocrQDraft.analysis_md ?? ""}
@@ -1877,7 +1877,7 @@ export function AiToolsPage() {
             <EditorialRule label="书页勾画拍照上传" meta="支持 Ctrl+V 粘贴" />
 
             <div className="flex items-center gap-2">
-              <span className="text-[12px] text-[#536360] dark:text-[#95A5A0] shrink-0">归属科目</span>
+              <span className="text-[12px] text-[var(--zsb-text-secondary)] shrink-0">归属科目</span>
               <select
                 value={ocrASubject}
                 onChange={(e) => setOcrASubject(e.target.value)}
@@ -1915,27 +1915,27 @@ export function AiToolsPage() {
                 <img
                   src={ocrAPreview}
                   alt="待识别书页照片"
-                  className="max-h-64 mx-auto rounded-[5px] border border-[rgba(29,42,40,0.12)] object-contain"
+                  className="max-h-64 mx-auto rounded-[5px] border border-[var(--zsb-border)] object-contain"
                 />
               ) : (
-                <div className="py-6 space-y-2 text-[#536360] dark:text-[#95A5A0]">
-                  <BookMarked className="w-8 h-8 mx-auto text-[#C95A4B] dark:text-[#F08A7C]" />
-                  <div className="text-[13px] font-semibold text-[#1D2A28] dark:text-[#EDF2EF]">
+                <div className="py-6 space-y-2 text-[var(--zsb-text-secondary)]">
+                  <BookMarked className="w-8 h-8 mx-auto text-[var(--zsb-danger)]" />
+                  <div className="text-[13px] font-semibold text-[var(--zsb-ink)]">
                     粘贴或上传教材 / 笔记勾画照片
                   </div>
-                  <div className="text-[11.5px] text-[#7F8E8B]">
+                  <div className="text-[11.5px] text-[var(--zsb-text-muted)]">
                     自动提取方框重点、下划线定义、括号辨析与记忆口诀
                   </div>
                 </div>
               )}
             </div>
 
-            <label className="flex items-start gap-2 text-[12px] text-[#536360] dark:text-[#95A5A0] p-2.5 rounded-[5px] bg-[#FAF3E8]/70 dark:bg-[#272017]/70 border border-[#C28238]/30">
+            <label className="flex items-start gap-2 text-[12px] text-[var(--zsb-text-secondary)] p-2.5 rounded-[5px] bg-[var(--zsb-warning-soft)]/70 border border-[var(--zsb-warning)]/30">
               <input
                 type="checkbox"
                 checked={ocrAConfirmRemote}
                 onChange={(e) => setOcrAConfirmRemote(e.target.checked)}
-                className="mt-0.5 accent-[#C28238]"
+                className="mt-0.5 accent-[var(--zsb-warning)]"
               />
               <span>本次允许上传至已授权远程视觉模型（默认仅本机识别）</span>
             </label>
@@ -1972,7 +1972,7 @@ export function AiToolsPage() {
             </div>
 
             {!ocrARes ? (
-              <div className="py-16 text-center text-[12.5px] text-[#7F8E8B] space-y-2">
+              <div className="py-16 text-center text-[12.5px] text-[var(--zsb-text-muted)] space-y-2">
                 <FileText className="w-7 h-7 mx-auto opacity-45" />
                 <p>识别完成后，可在此核对原文、方框/下划线/括号勾画与助记口诀，一键存入立体知识图笔记库。</p>
               </div>
@@ -2001,17 +2001,17 @@ export function AiToolsPage() {
 
                 {ocrARes.annotations_json && ocrARes.annotations_json.length > 0 && (
                   <div className="space-y-1.5">
-                    <div className="text-[11.5px] text-[#7F8E8B]">已识别勾画列表</div>
+                    <div className="text-[11.5px] text-[var(--zsb-text-muted)]">已识别勾画列表</div>
                     <div className="flex flex-wrap gap-1.5">
                       {ocrARes.annotations_json.map((ann, i) => (
                         <span
                           key={i}
                           className={`px-2 py-1 rounded-[4px] text-[12px] border ${
                             ann.kind === "box"
-                              ? "border-[#C95A4B] bg-[#FAEEEC]/80 dark:bg-[#2E1C1A] text-[#8A352A] dark:text-[#F08A7C]"
+                              ? "border-[var(--zsb-danger)] bg-[var(--zsb-danger-soft)]/80 text-[var(--zsb-danger-strong)]"
                               : ann.kind === "underline"
-                              ? "border-[#2A836E] bg-[#E8F5F1]/80 dark:bg-[#172C26] text-[#1D4E42] dark:text-[#7EE3CA] underline"
-                              : "border-[#C28238] bg-[#FAF3E8]/80 dark:bg-[#2C2418] text-[#784C1C] dark:text-[#E8B56C]"
+                              ? "border-[var(--zsb-success)] bg-[var(--zsb-success-soft)]/80 text-[var(--zsb-success-strong)] underline"
+                              : "border-[var(--zsb-warning)] bg-[var(--zsb-warning-soft)]/80 text-[var(--zsb-warning-strong)]"
                           }`}
                         >
                           [{ann.kind}] {ann.text}
@@ -2035,8 +2035,8 @@ export function AiToolsPage() {
               onClick={() => setGradeMode("politics")}
               className={`px-4 py-1.5 rounded-[4px] font-medium ${
                 gradeMode === "politics"
-                  ? "bg-[#FCFBF8] dark:bg-[#273236] text-[#C95A4B] dark:text-[#F08A7C] font-semibold shadow-xs"
-                  : "text-[#536360] dark:text-[#95A5A0]"
+                  ? "bg-[var(--zsb-surface)] text-[var(--zsb-danger)] font-semibold shadow-xs"
+                  : "text-[var(--zsb-text-secondary)]"
               }`}
             >
               政治主观题采分点批改
@@ -2046,8 +2046,8 @@ export function AiToolsPage() {
               onClick={() => setGradeMode("english")}
               className={`px-4 py-1.5 rounded-[4px] font-medium ${
                 gradeMode === "english"
-                  ? "bg-[#FCFBF8] dark:bg-[#273236] text-[#C28238] dark:text-[#E8B56C] font-semibold shadow-xs"
-                  : "text-[#536360] dark:text-[#95A5A0]"
+                  ? "bg-[var(--zsb-surface)] text-[var(--zsb-warning)] font-semibold shadow-xs"
+                  : "text-[var(--zsb-text-secondary)]"
               }`}
             >
               英语作文语法与升格批改
@@ -2059,7 +2059,7 @@ export function AiToolsPage() {
               <section className="lg:col-span-6 zsb-card p-4 space-y-3">
                 <EditorialRule label="政治主观题作答" meta="按采分点批改" />
                 <div>
-                  <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                  <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                     题库题目 ID
                   </label>
                   <input
@@ -2071,7 +2071,7 @@ export function AiToolsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                  <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                     我的主观作答（最多 6000 字）
                   </label>
                   <textarea
@@ -2099,7 +2099,7 @@ export function AiToolsPage() {
                   meta={polResult ? `${polResult.total_awarded} / ${polResult.max_score} 分` : "待批改"}
                 />
                 {!polResult ? (
-                  <div className="py-14 text-center text-[12.5px] text-[#7F8E8B]">
+                  <div className="py-14 text-center text-[12.5px] text-[var(--zsb-text-muted)]">
                     提交作答后，将逐条列出命中的关键词采分点与补漏建议（离线时自动降级关键词匹配）。
                   </div>
                 ) : (
@@ -2108,19 +2108,19 @@ export function AiToolsPage() {
                       {(polResult.point_hits ?? []).map((hit, idx) => (
                         <div
                           key={idx}
-                          className="rounded-[5px] p-2.5 bg-[#F7F5F0] dark:bg-[#1A2124] border border-[rgba(29,42,40,0.10)] dark:border-white/10 flex items-start justify-between gap-3 text-[12.5px]"
+                          className="rounded-[5px] p-2.5 bg-[var(--zsb-surface)] border border-[var(--zsb-border)] flex items-start justify-between gap-3 text-[12.5px]"
                         >
                           <div className="space-y-0.5">
                             <div className="flex items-center gap-1.5 font-semibold">
                               {hit.matched ? (
-                                <CheckCircle2 className="w-3.5 h-3.5 text-[#2A836E] dark:text-[#5CD4B6]" />
+                                <CheckCircle2 className="w-3.5 h-3.5 text-[var(--zsb-success)]" />
                               ) : (
-                                <XCircle className="w-3.5 h-3.5 text-[#C95A4B] dark:text-[#F08A7C]" />
+                                <XCircle className="w-3.5 h-3.5 text-[var(--zsb-danger)]" />
                               )}
                               <span>{hit.keyword}</span>
                             </div>
                             {hit.comment && (
-                              <div className="text-[11.5px] text-[#536360] dark:text-[#95A5A0]">
+                              <div className="text-[11.5px] text-[var(--zsb-text-secondary)]">
                                 {hit.comment}
                               </div>
                             )}
@@ -2132,8 +2132,8 @@ export function AiToolsPage() {
                       ))}
                     </div>
                     {polResult.improvement_md && (
-                      <div className="rounded-[5px] p-3 bg-[#E8F5F1]/60 dark:bg-[#172C26]/70 border border-[#2A836E]/25 text-[12.5px]">
-                        <div className="text-[11px] font-semibold text-[#2A836E] dark:text-[#5CD4B6] mb-1">
+                      <div className="rounded-[5px] p-3 bg-[var(--zsb-success-soft)]/60 border border-[var(--zsb-success)]/25 text-[12.5px]">
+                        <div className="text-[11px] font-semibold text-[var(--zsb-success)] mb-1">
                           提分建议
                         </div>
                         <SafeMarkdown content={polResult.improvement_md} />
@@ -2149,7 +2149,7 @@ export function AiToolsPage() {
                 <EditorialRule label="英语作文提交" meta={`${engWordCount} words`} />
                 <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                   <div className="sm:col-span-3">
-                    <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                    <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                       写作题目要求
                     </label>
                     <input
@@ -2160,7 +2160,7 @@ export function AiToolsPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                    <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                       满分分值
                     </label>
                     <input
@@ -2174,7 +2174,7 @@ export function AiToolsPage() {
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                  <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                     英文作文正文
                   </label>
                   <textarea
@@ -2202,14 +2202,14 @@ export function AiToolsPage() {
                   meta={engResult ? `预估 ${engResult.estimated_score} / ${engResult.max_score} 分` : "待批改"}
                 />
                 {!engResult ? (
-                  <div className="py-14 text-center text-[12.5px] text-[#7F8E8B]">
+                  <div className="py-14 text-center text-[12.5px] text-[var(--zsb-text-muted)]">
                     提交英文作文后，此处将输出预估分、语法问题清单、地道高分句型升级与综合评语。
                   </div>
                 ) : (
                   <div className="space-y-3 text-[12.5px]">
                     {engResult.grammar_issues && engResult.grammar_issues.length > 0 && (
-                      <div className="rounded-[5px] p-3 bg-[#FAEEEC]/70 dark:bg-[#2E1C1A]/75 border border-[#C95A4B]/25 space-y-1">
-                        <div className="text-[11px] font-semibold text-[#C95A4B] dark:text-[#F08A7C]">
+                      <div className="rounded-[5px] p-3 bg-[var(--zsb-danger-soft)]/70 border border-[var(--zsb-danger)]/25 space-y-1">
+                        <div className="text-[11px] font-semibold text-[var(--zsb-danger)]">
                           语法与表达问题
                         </div>
                         <ul className="list-disc pl-4 space-y-1">
@@ -2221,8 +2221,8 @@ export function AiToolsPage() {
                     )}
 
                     {engResult.upgraded_sentences && engResult.upgraded_sentences.length > 0 && (
-                      <div className="rounded-[5px] p-3 bg-[#E8F5F1]/70 dark:bg-[#172C26]/75 border border-[#2A836E]/25 space-y-1">
-                        <div className="text-[11px] font-semibold text-[#2A836E] dark:text-[#5CD4B6]">
+                      <div className="rounded-[5px] p-3 bg-[var(--zsb-success-soft)]/70 border border-[var(--zsb-success)]/25 space-y-1">
+                        <div className="text-[11px] font-semibold text-[var(--zsb-success)]">
                           高分句式升级推荐
                         </div>
                         <ul className="list-disc pl-4 space-y-1">
@@ -2234,8 +2234,8 @@ export function AiToolsPage() {
                     )}
 
                     {engResult.feedback_md && (
-                      <div className="rounded-[5px] p-3 bg-[#F7F5F0] dark:bg-[#1A2124] border border-[rgba(29,42,40,0.10)] dark:border-white/10">
-                        <div className="text-[11px] font-semibold text-[#7F8E8B] mb-1">综合点评</div>
+                      <div className="rounded-[5px] p-3 bg-[var(--zsb-surface)] border border-[var(--zsb-border)]">
+                        <div className="text-[11px] font-semibold text-[var(--zsb-text-muted)] mb-1">综合点评</div>
                         <SafeMarkdown content={engResult.feedback_md} />
                       </div>
                     )}

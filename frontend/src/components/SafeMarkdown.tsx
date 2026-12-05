@@ -27,7 +27,7 @@ function safeUrlTransform(url: string): string {
 export function SafeMarkdown({ content, className = "", inline = false }: SafeMarkdownProps) {
   return (
     <div
-      className={`max-w-none leading-7 break-words text-[#1D2A28] dark:text-[#EDF2EF] ${
+      className={`max-w-none leading-7 break-words text-[var(--zsb-ink)] ${
         inline ? "inline [&>p]:inline" : "space-y-2"
       } ${className}`}
     >
@@ -47,7 +47,7 @@ export function SafeMarkdown({ content, className = "", inline = false }: SafeMa
         urlTransform={safeUrlTransform}
         components={{
           img: ({ alt }) => (
-            <span className="inline-block rounded-[4px] bg-[#ECECE7] dark:bg-white/[0.08] px-2.5 py-0.5 text-xs text-[#6B6C72] dark:text-[#9899A1]">
+            <span className="inline-block rounded-[4px] bg-[var(--zsb-surface-soft)] dark:bg-white/[0.08] px-2.5 py-0.5 text-xs text-[var(--zsb-text-secondary)]">
               [已拦截外部图片{alt ? `: ${alt}` : ""}]
             </span>
           ),
@@ -57,7 +57,7 @@ export function SafeMarkdown({ content, className = "", inline = false }: SafeMa
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#2A836E] dark:text-[#5CD4B6] underline decoration-[#2A836E]/45 underline-offset-2 hover:brightness-110"
+                className="text-[var(--zsb-success)] underline decoration-[var(--zsb-success)]/45 underline-offset-2 hover:brightness-110"
               >
                 {children}
               </a>
@@ -74,7 +74,7 @@ export function SafeMarkdown({ content, className = "", inline = false }: SafeMa
               );
             }
             return (
-              <code className="rounded-[4px] bg-[#E8F5F1] dark:bg-[#192C27] border border-[#2A836E]/26 dark:border-[#5CD4B6]/25 px-1.5 py-0.5 text-[0.85em] font-mono text-[#1F6A58] dark:text-[#7EE3CA]">
+              <code className="rounded-[4px] bg-[var(--zsb-success-soft)] border border-[var(--zsb-success)]/26 px-1.5 py-0.5 text-[0.85em] font-mono text-[var(--zsb-success)]">
                 {children}
               </code>
             );
@@ -85,7 +85,7 @@ export function SafeMarkdown({ content, className = "", inline = false }: SafeMa
             </div>
           ),
           th: ({ children }) => (
-            <th className="border-b border-[rgba(29,42,40,0.12)] dark:border-white/[0.10] bg-[#F2F0EB] dark:bg-white/[0.05] px-3 py-2 text-left font-semibold text-[#1D2A28] dark:text-[#EDF2EF]">
+            <th className="border-b border-[var(--zsb-border)] dark:border-white/[0.10] bg-[var(--zsb-surface)] dark:bg-white/[0.05] px-3 py-2 text-left font-semibold text-[var(--zsb-ink)]">
               {children}
             </th>
           ),
@@ -93,7 +93,7 @@ export function SafeMarkdown({ content, className = "", inline = false }: SafeMa
             <td className="border-b border-[rgba(22,22,24,0.06)] dark:border-white/[0.06] px-3 py-2">{children}</td>
           ),
           strong: ({ children }) => (
-            <strong className="font-semibold text-[#1D2A28] dark:text-[#FFFFFF]">{children}</strong>
+            <strong className="font-semibold text-[var(--zsb-ink)]">{children}</strong>
           ),
         }}
       >

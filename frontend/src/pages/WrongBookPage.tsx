@@ -280,7 +280,7 @@ export function WrongBookPage() {
               onClick={() => setActiveTab(t.key)}
               className={`cursor-pointer rounded-[6px] border px-3.5 py-1.5 text-[12.5px] font-medium transition ${
                 activeTab === t.key
-                  ? "border-[var(--zsb-accent)] bg-[var(--zsb-accent)] text-[#F8F5EE] dark:text-[#0C1411]"
+                  ? "border-[var(--zsb-accent)] bg-[var(--zsb-accent)] text-[var(--zsb-on-solid)]"
                   : "border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
               }`}
             >
@@ -467,10 +467,10 @@ export function WrongBookPage() {
               考纲薄弱晶簇热力矩阵
             </h2>
             <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono-index text-[var(--zsb-text-secondary)]">
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rotate-45 bg-[#989286]" /> 待测</span>
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rotate-45 bg-[#C93B57]" /> &lt;50%</span>
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rotate-45 bg-[#C27A1E]" /> 50–79%</span>
-              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rotate-45 bg-[#22845B]" /> ≥80%</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rotate-45 bg-[var(--zsb-text-muted)]" /> 待测</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rotate-45 bg-[var(--zsb-danger)]" /> &lt;50%</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rotate-45 bg-[var(--zsb-warning)]" /> 50–79%</span>
+              <span className="flex items-center gap-1.5"><span className="w-2 h-2 rotate-45 bg-[var(--zsb-success)]" /> ≥80%</span>
             </div>
           </div>
 

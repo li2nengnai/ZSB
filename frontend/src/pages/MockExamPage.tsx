@@ -94,11 +94,11 @@ const SECTION_STATUS_META: Record<
 > = {
   not_started: {
     label: "未开考",
-    tone: "bg-[#EAE6DC] dark:bg-[#1E2629] text-[#536360] dark:text-[#95A5A0]",
+    tone: "bg-[var(--zsb-surface-soft)] text-[var(--zsb-text-secondary)]",
   },
   in_progress: {
     label: "作答中",
-    tone: "bg-[#E8F5F1] dark:bg-[#18302A] text-[#2A836E] dark:text-[#5CD4B6]",
+    tone: "bg-[var(--zsb-success-soft)] text-[var(--zsb-success)]",
   },
   submitted: {
     label: "已交卷",
@@ -106,7 +106,7 @@ const SECTION_STATUS_META: Record<
   },
   auto_locked: {
     label: "超时锁定",
-    tone: "bg-[#FAEEEC] dark:bg-[#2F1D1B] text-[#C95A4B] dark:text-[#F08A7C]",
+    tone: "bg-[var(--zsb-danger-soft)] text-[var(--zsb-danger)]",
   },
 };
 
@@ -659,10 +659,10 @@ export function MockExamPage() {
             exit={{ opacity: 0, y: -6 }}
             className={`px-4 py-2.5 rounded-[1px] border text-[12.5px] flex items-center justify-between gap-3 ${
               notice.type === "ok"
-                ? "bg-[#E8F5F1] dark:bg-[#172C26] border-[#2A836E]/35 text-[#1D4E42] dark:text-[#7EE3CA]"
+                ? "bg-[var(--zsb-success-soft)] border-[var(--zsb-success)]/35 text-[var(--zsb-success-strong)]"
                 : notice.type === "warn"
-                ? "bg-[#FAF3E8] dark:bg-[#2C2418] border-[#C28238]/35 text-[#784C1C] dark:text-[#E8B56C]"
-                : "bg-[#FAEEEC] dark:bg-[#2E1C1A] border-[#C95A4B]/35 text-[#8A352A] dark:text-[#F08A7C]"
+                ? "bg-[var(--zsb-warning-soft)] border-[var(--zsb-warning)]/35 text-[var(--zsb-warning-strong)]"
+                : "bg-[var(--zsb-danger-soft)] border-[var(--zsb-danger)]/35 text-[var(--zsb-danger-strong)]"
             }`}
           >
             <span className="flex items-center gap-2">
@@ -686,7 +686,7 @@ export function MockExamPage() {
 
       {/* 后端 501 温和提示 */}
       {backendNotReady && view === "lobby" && (
-        <div className="zsb-card p-3.5 border-[#C28238]/40 bg-[#FAF3E8]/70 dark:bg-[#272017]/80 flex items-center gap-3 text-[12.5px] text-[#6D471B] dark:text-[#E8B56C]">
+        <div className="zsb-card p-3.5 border-[var(--zsb-warning)]/40 bg-[var(--zsb-warning-soft)]/70 flex items-center gap-3 text-[12.5px] text-[var(--zsb-warning-strong)]">
           <ShieldAlert className="w-4 h-4 shrink-0" />
           <span>
             M2 模拟考后端接口当前处于契约占位状态（501）。前端全真考场界面、倒计时、盲卷答题卡与成绩单已全部就绪，待后端引擎接入后自动联通。
@@ -734,14 +734,14 @@ export function MockExamPage() {
                         key={sub.code}
                         className="rounded-[1px] px-3 py-2 bg-transparent border border-dashed border-[var(--zsb-border-strong)]"
                       >
-                        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#1D2A28] dark:text-[#EDF2EF]">
+                        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[var(--zsb-ink)]">
                           <span
                             className="w-2 h-2 rounded-full shrink-0"
                             style={{ backgroundColor: p.accent }}
                           />
                           <span className="truncate">{sub.name}</span>
                         </div>
-                        <div className="mt-1 font-mono-index text-[11px] text-[#536360] dark:text-[#95A5A0]">
+                        <div className="mt-1 font-mono-index text-[11px] text-[var(--zsb-text-secondary)]">
                           {sub.score} 分 · {sub.minutes} 分钟
                         </div>
                       </div>
@@ -768,8 +768,8 @@ export function MockExamPage() {
                       onClick={() => setGenMode(m)}
                       className={`py-1.5 rounded-[4px] font-medium transition-all ${
                         genMode === m
-                          ? "bg-[#FCFBF8] dark:bg-[#273236] text-[#1D2A28] dark:text-[#EDF2EF] shadow-xs font-semibold"
-                          : "text-[#536360] dark:text-[#95A5A0] hover:text-[#1D2A28] dark:hover:text-white"
+                          ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] shadow-xs font-semibold"
+                          : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
                       }`}
                     >
                       {label}
@@ -789,8 +789,8 @@ export function MockExamPage() {
                           onClick={() => setGenSubject(sub.code)}
                           className={`px-2.5 py-1.5 rounded-[5px] text-[12px] border transition-all ${
                             active
-                              ? "font-semibold bg-[#FCFBF8] dark:bg-[#232D30]"
-                              : "bg-transparent border-[rgba(29,42,40,0.14)] dark:border-white/12 text-[#536360] dark:text-[#95A5A0]"
+                              ? "font-semibold bg-[var(--zsb-surface)]"
+                              : "bg-transparent border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
                           }`}
                           style={active ? { borderColor: p.accent, color: p.accent } : undefined}
                         >
@@ -803,7 +803,7 @@ export function MockExamPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   <div className="sm:col-span-2">
-                    <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                    <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                       试卷名称（留空自动按日期命名）
                     </label>
                     <input
@@ -819,7 +819,7 @@ export function MockExamPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] text-[#536360] dark:text-[#95A5A0] mb-1">
+                    <label className="block text-[11px] text-[var(--zsb-text-secondary)] mb-1">
                       每科最大题数
                     </label>
                     <input
@@ -834,7 +834,7 @@ export function MockExamPage() {
                 </div>
 
                 <div className="flex items-center justify-between gap-2 pt-0.5">
-                  <span className="text-[11.5px] text-[#7F8E8B]">
+                  <span className="text-[11.5px] text-[var(--zsb-text-muted)]">
                     按当前本地题库自动组卷，100% 离线运行
                   </span>
                   <button
@@ -890,7 +890,7 @@ export function MockExamPage() {
                       type="button"
                       disabled={startPastPaperMutation.isPending}
                       onClick={() => startPastPaperMutation.mutate(paper)}
-                      className="cursor-pointer w-full rounded-[5px] bg-[var(--zsb-accent)] px-3 py-1.5 text-[12px] font-medium text-[#F8F5EE] dark:text-[#0C1411] inline-flex items-center justify-center gap-1.5 transition hover:opacity-90 disabled:opacity-50"
+                      className="cursor-pointer w-full rounded-[5px] bg-[var(--zsb-accent)] px-3 py-1.5 text-[12px] font-medium text-[var(--zsb-on-solid)] inline-flex items-center justify-center gap-1.5 transition hover:opacity-90 disabled:opacity-50"
                     >
                       <Play className="w-3.5 h-3.5" />
                       <span>{startPastPaperMutation.isPending ? "正在组建真题考场…" : "进入真题考场"}</span>
@@ -980,8 +980,8 @@ export function MockExamPage() {
                     <span
                       className={
                         historyTrend.deltaFromPrev >= 0
-                          ? "text-[#2A836E] dark:text-[#5CD4B6]"
-                          : "text-[#C95A4B] dark:text-[#F08A7C]"
+                          ? "text-[var(--zsb-success)]"
+                          : "text-[var(--zsb-danger)]"
                       }
                     >
                       较上场 {historyTrend.deltaFromPrev >= 0 ? "+" : ""}
@@ -992,8 +992,8 @@ export function MockExamPage() {
                     <span
                       className={
                         historyTrend.gapToTarget >= 0
-                          ? "text-[#2A836E] dark:text-[#5CD4B6]"
-                          : "text-[#C28238] dark:text-[#E8B56C]"
+                          ? "text-[var(--zsb-success)]"
+                          : "text-[var(--zsb-warning)]"
                       }
                     >
                       {historyTrend.gapToTarget >= 0
@@ -1018,7 +1018,7 @@ export function MockExamPage() {
                         <div className="w-full h-14 flex items-end justify-center">
                           <div
                             className={`w-full max-w-[28px] rounded-t-[2px] transition-all ${
-                              hitTarget ? "bg-[#2A836E] dark:bg-[#5CD4B6]" : "bg-[var(--zsb-accent)]/75"
+                              hitTarget ? "bg-[var(--zsb-success)]" : "bg-[var(--zsb-accent)]/75"
                             }`}
                             style={{ height: `${pct}%` }}
                             title={`${pt.paperTitle} · 折算 ${pt.projectedScore500} 分`}
@@ -1041,14 +1041,14 @@ export function MockExamPage() {
                         key={sub.sectionCode}
                         className={`p-2 rounded-[2px] border text-[11.5px] ${
                           isWeakest
-                            ? "border-[#C95A4B]/55 bg-[#FAEEEC]/55 dark:bg-[#2F1D1B]/55"
+                            ? "border-[var(--zsb-danger)]/55 bg-[var(--zsb-danger-soft)]/55"
                             : "border-[var(--zsb-border)] bg-[var(--zsb-surface)]/60"
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span className="font-medium truncate">{sub.subjectName}</span>
                           {isWeakest && (
-                            <span className="text-[9.5px] px-1 rounded-[2px] bg-[#C95A4B] text-white shrink-0">
+                            <span className="text-[9.5px] px-1 rounded-[2px] bg-[var(--zsb-danger)] text-[var(--zsb-on-solid)] shrink-0">
                               最弱科
                             </span>
                           )}
@@ -1083,7 +1083,7 @@ export function MockExamPage() {
               </div>
 
               {papers.length === 0 ? (
-                <div className="py-10 text-center space-y-2 text-[12.5px] text-[#7F8E8B]">
+                <div className="py-10 text-center space-y-2 text-[12.5px] text-[var(--zsb-text-muted)]">
                   <Layers className="w-7 h-7 mx-auto opacity-45" />
                   <p>暂无已生成的模拟试卷，点击上方「立即生成试卷」开始组卷。</p>
                 </div>
@@ -1096,10 +1096,10 @@ export function MockExamPage() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="font-semibold text-[13.5px] text-[#1D2A28] dark:text-[#EDF2EF] truncate">
+                          <div className="font-semibold text-[13.5px] text-[var(--zsb-ink)] truncate">
                             {paper.title}
                           </div>
-                          <div className="mt-0.5 flex items-center gap-2 text-[11px] font-mono-index text-[#7F8E8B]">
+                          <div className="mt-0.5 flex items-center gap-2 text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
                             <span>{paper.mode === "full_4_subjects" ? "四科全真" : "单科模拟"}</span>
                             <span>·</span>
                             <span>满分 {paper.total_score}</span>
@@ -1124,7 +1124,7 @@ export function MockExamPage() {
                           return (
                             <span
                               key={sec.section_code}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] bg-[#FCFBF8] dark:bg-[#161C1E] border border-[rgba(29,42,40,0.10)] dark:border-white/10 text-[#354744] dark:text-[#CFD8D3]"
+                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] bg-[var(--zsb-surface)] border border-[var(--zsb-border)] text-[var(--zsb-ink-soft)]"
                             >
                               <span
                                 className="w-1.5 h-1.5 rounded-full"
@@ -1156,7 +1156,7 @@ export function MockExamPage() {
               </div>
 
               {sessions.length === 0 ? (
-                <div className="py-10 text-center space-y-2 text-[12.5px] text-[#7F8E8B]">
+                <div className="py-10 text-center space-y-2 text-[12.5px] text-[var(--zsb-text-muted)]">
                   <Award className="w-7 h-7 mx-auto opacity-45" />
                   <p>尚无模考记录。选择左侧试卷开考后，可随时断点续考与查看成绩单。</p>
                 </div>
@@ -1179,20 +1179,20 @@ export function MockExamPage() {
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
                             <div className="flex items-center gap-2">
-                              <span className="font-semibold text-[13.5px] text-[#1D2A28] dark:text-[#EDF2EF] truncate">
+                              <span className="font-semibold text-[13.5px] text-[var(--zsb-ink)] truncate">
                                 {sess.paper_title}
                               </span>
                               <span
                                 className={`shrink-0 px-1.5 py-0.5 rounded-[4px] text-[10.5px] font-medium ${
                                   done
-                                    ? "bg-[#E8F5F1] dark:bg-[#18302A] text-[#2A836E] dark:text-[#5CD4B6]"
-                                    : "bg-[#FAF3E8] dark:bg-[#2C2418] text-[#C28238] dark:text-[#E8B56C]"
+                                    ? "bg-[var(--zsb-success-soft)] text-[var(--zsb-success)]"
+                                    : "bg-[var(--zsb-warning-soft)] text-[var(--zsb-warning)]"
                                 }`}
                               >
                                 {done ? "已完卷" : "进行中"}
                               </span>
                             </div>
-                            <div className="mt-1 font-mono-index text-[11px] text-[#536360] dark:text-[#95A5A0]">
+                            <div className="mt-1 font-mono-index text-[11px] text-[var(--zsb-text-secondary)]">
                               客观得分 {sess.auto_graded_score} / {sess.total_score}
                               {sess.pending_manual_score > 0
                                 ? ` · 待复核 ${sess.pending_manual_score} 分`
@@ -1221,7 +1221,7 @@ export function MockExamPage() {
                         </div>
 
                         <div className="space-y-1">
-                          <div className="flex justify-between text-[11px] text-[#7F8E8B]">
+                          <div className="flex justify-between text-[11px] text-[var(--zsb-text-muted)]">
                             <span>分科进度</span>
                             <span className="font-mono-index">
                               {finishedSections}/{sess.sections.length} 科
@@ -1258,10 +1258,10 @@ export function MockExamPage() {
                 考场大厅
               </button>
               <div className="min-w-0">
-                <div className="font-semibold text-[14px] text-[#1D2A28] dark:text-[#EDF2EF] truncate">
+                <div className="font-semibold text-[14px] text-[var(--zsb-ink)] truncate">
                   {activeSession?.paper_title ?? `模考会话 #${activeSessionId}`}
                 </div>
-                <div className="text-[11px] text-[#7F8E8B] font-mono-index">
+                <div className="text-[11px] text-[var(--zsb-text-muted)] font-mono-index">
                   {activeSectionCode
                     ? `当前科目：${SUBJECT_PIGMENTS[activeSectionCode]?.label ?? activeSectionCode} · 已答 ${answeredCount}/${questions.length}`
                     : "请选择下方科目开始分科限时作答"}
@@ -1276,8 +1276,8 @@ export function MockExamPage() {
                   <div
                     className={`px-3 py-1.5 rounded-[1px] border font-mono-index text-[13.5px] font-bold inline-flex items-center gap-1.5 ${
                       remainingSec <= 300
-                        ? "bg-[#FAEEEC] dark:bg-[#2F1D1B] border-[#C95A4B]/45 text-[#C95A4B] dark:text-[#F08A7C]"
-                        : "bg-[#FCFBF8] dark:bg-[#192124] border-[rgba(29,42,40,0.18)] dark:border-white/15 text-[#1D2A28] dark:text-[#EDF2EF]"
+                        ? "bg-[var(--zsb-danger-soft)] border-[var(--zsb-danger)]/45 text-[var(--zsb-danger)]"
+                        : "bg-[var(--zsb-surface)] border-[var(--zsb-border)] text-[var(--zsb-ink)]"
                     }`}
                   >
                     <Clock className="w-3.5 h-3.5" />
@@ -1314,7 +1314,7 @@ export function MockExamPage() {
                     onClick={() => setFormulaOpen(true)}
                     className="px-2.5 py-1.5 text-[12px] zsb-btn-soft inline-flex items-center gap-1"
                   >
-                    <Sigma className="w-3.5 h-3.5 text-[#2A836E] dark:text-[#5CD4B6]" />
+                    <Sigma className="w-3.5 h-3.5 text-[var(--zsb-success)]" />
                     公式速查
                   </button>
 
@@ -1355,11 +1355,11 @@ export function MockExamPage() {
                   <div
                     key={sec.section_code}
                     className={`zsb-card p-3.5 transition-all space-y-2 ${
-                      isCurrent ? "ring-1 ring-[#2A836E] dark:ring-[#5CD4B6]" : ""
+                      isCurrent ? "ring-1 ring-[var(--zsb-success)]" : ""
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-1.5 font-semibold text-[13px] text-[#1D2A28] dark:text-[#EDF2EF]">
+                      <span className="flex items-center gap-1.5 font-semibold text-[13px] text-[var(--zsb-ink)]">
                         <span
                           className="w-2 h-2 rounded-full"
                           style={{ backgroundColor: p.accent }}
@@ -1370,7 +1370,7 @@ export function MockExamPage() {
                         {meta.label}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-[11px] font-mono-index text-[#7F8E8B]">
+                    <div className="flex items-center justify-between text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
                       <span>
                         {sec.question_count} 题 · {sec.total_score} 分
                       </span>
@@ -1391,7 +1391,7 @@ export function MockExamPage() {
                       }
                       className={`w-full py-1.5 text-[12px] rounded-[5px] transition-colors ${
                         locked
-                          ? "bg-[#EAE6DC]/70 dark:bg-[#1E2629]/70 text-[#7F8E8B] cursor-not-allowed"
+                          ? "bg-[var(--zsb-surface-soft)]/70 text-[var(--zsb-text-muted)] cursor-not-allowed"
                           : isCurrent
                           ? "zsb-btn-soft font-semibold"
                           : "zsb-btn-ink"
@@ -1454,15 +1454,15 @@ export function MockExamPage() {
                 </div>
 
                 <div className="flex-1 min-w-0 p-5 md:p-6 space-y-5">
-                <div className="flex items-center justify-between gap-2 pb-3 border-b border-[rgba(29,42,40,0.11)] dark:border-white/10">
+                <div className="flex items-center justify-between gap-2 pb-3 border-b border-[var(--zsb-border)]">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-mono-index text-[12px] font-bold px-2 py-0.5 rounded-[4px] bg-[#21423B] dark:bg-[#5CD4B6] text-[#F6FAF8] dark:text-[#0E1917]">
+                    <span className="font-mono-index text-[12px] font-bold px-2 py-0.5 rounded-[4px] bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)]">
                       第 {currentQuestion.order} 题
                     </span>
                     <span className="px-2 py-0.5 rounded-[4px] text-[11.5px] zsb-clay-pill">
                       {QTYPE_LABEL[currentQuestion.q_type] ?? currentQuestion.q_type}
                     </span>
-                    <span className="font-mono-index text-[11.5px] text-[#2A836E] dark:text-[#5CD4B6] font-semibold">
+                    <span className="font-mono-index text-[11.5px] text-[var(--zsb-success)] font-semibold">
                       {fmtScore(currentQuestion.score)} 分
                     </span>
                   </div>
@@ -1476,7 +1476,7 @@ export function MockExamPage() {
                     }
                     className={`px-2.5 py-1 rounded-[5px] text-[11.5px] inline-flex items-center gap-1 border transition-colors ${
                       flagged[currentQuestion.question_id]
-                        ? "bg-[#FAF3E8] dark:bg-[#2C2418] border-[#C28238]/50 text-[#C28238] dark:text-[#E8B56C]"
+                        ? "bg-[var(--zsb-warning-soft)] border-[var(--zsb-warning)]/50 text-[var(--zsb-warning)]"
                         : "zsb-clay-pill"
                     }`}
                   >
@@ -1542,8 +1542,8 @@ export function MockExamPage() {
                     onClick={() => setSideTab("sheet")}
                     className={`py-1.5 rounded-[4px] inline-flex items-center justify-center gap-1.5 font-medium ${
                       sideTab === "sheet"
-                        ? "bg-[#FCFBF8] dark:bg-[#273236] text-[#1D2A28] dark:text-[#EDF2EF] shadow-xs font-semibold"
-                        : "text-[#536360] dark:text-[#95A5A0]"
+                        ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] shadow-xs font-semibold"
+                        : "text-[var(--zsb-text-secondary)]"
                     }`}
                   >
                     <Grid2X2 className="w-3.5 h-3.5" />
@@ -1554,8 +1554,8 @@ export function MockExamPage() {
                     onClick={() => setSideTab("scratchpad")}
                     className={`py-1.5 rounded-[4px] inline-flex items-center justify-center gap-1.5 font-medium ${
                       sideTab === "scratchpad"
-                        ? "bg-[#FCFBF8] dark:bg-[#273236] text-[#1D2A28] dark:text-[#EDF2EF] shadow-xs font-semibold"
-                        : "text-[#536360] dark:text-[#95A5A0]"
+                        ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] shadow-xs font-semibold"
+                        : "text-[var(--zsb-text-secondary)]"
                     }`}
                   >
                     <PenTool className="w-3.5 h-3.5" />
@@ -1577,31 +1577,31 @@ export function MockExamPage() {
                             onClick={() => setCurrentIdx(idx)}
                             className={`relative h-9 rounded-[5px] font-mono-index text-[12px] font-semibold border transition-all ${
                               active
-                                ? "border-[#2A836E] dark:border-[#5CD4B6] ring-1 ring-[#2A836E]/40 bg-[#FCFBF8] dark:bg-[#22302D] text-[#2A836E] dark:text-[#5CD4B6]"
+                                ? "border-[var(--zsb-success)] ring-1 ring-[var(--zsb-success)]/40 bg-[var(--zsb-surface)] text-[var(--zsb-success)]"
                                 : done
-                                ? "bg-[#E8F5F1] dark:bg-[#19302A] border-[#2A836E]/30 text-[#1F6A58] dark:text-[#7EE3CA]"
-                                : "bg-[#F7F5F0] dark:bg-[#1A2124] border-[rgba(29,42,40,0.12)] dark:border-white/10 text-[#536360] dark:text-[#95A5A0]"
+                                ? "bg-[var(--zsb-success-soft)] border-[var(--zsb-success)]/30 text-[var(--zsb-success)]"
+                                : "bg-[var(--zsb-surface)] border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
                             }`}
                           >
                             {q.order}
                             {isFlag && (
-                              <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-[#C28238]" />
+                              <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-[var(--zsb-warning)]" />
                             )}
                           </button>
                         );
                       })}
                     </div>
-                    <div className="flex items-center gap-3 text-[11px] text-[#7F8E8B] pt-1">
+                    <div className="flex items-center gap-3 text-[11px] text-[var(--zsb-text-muted)] pt-1">
                       <span className="inline-flex items-center gap-1">
-                        <span className="w-2.5 h-2.5 rounded-[2px] bg-[#E8F5F1] border border-[#2A836E]/40" />
+                        <span className="w-2.5 h-2.5 rounded-[2px] bg-[var(--zsb-success-soft)] border border-[var(--zsb-success)]/40" />
                         已答
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <span className="w-2.5 h-2.5 rounded-[2px] bg-[#F7F5F0] border border-[rgba(29,42,40,0.16)]" />
+                        <span className="w-2.5 h-2.5 rounded-[2px] bg-[var(--zsb-surface)] border border-[var(--zsb-border)]" />
                         未答
                       </span>
                       <span className="inline-flex items-center gap-1">
-                        <span className="w-2 h-2 rounded-full bg-[#C28238]" />
+                        <span className="w-2 h-2 rounded-full bg-[var(--zsb-warning)]" />
                         疑难标记
                       </span>
                     </div>
@@ -1639,11 +1639,11 @@ export function MockExamPage() {
           </div>
 
           {reportQuery.isLoading ? (
-            <div className="zsb-card p-10 text-center text-[13px] text-[#7F8E8B]">
+            <div className="zsb-card p-10 text-center text-[13px] text-[var(--zsb-text-muted)]">
               正在加载模拟考成绩单与逐题解析...
             </div>
           ) : reportQuery.error ? (
-            <div className="zsb-card p-6 text-[13px] text-[#C95A4B] dark:text-[#F08A7C]">
+            <div className="zsb-card p-6 text-[13px] text-[var(--zsb-danger)]">
               {getErrorMessage(reportQuery.error)}
             </div>
           ) : report ? (
@@ -1743,7 +1743,7 @@ export function MockExamPage() {
                 </div>
 
                 {/* 分科得分横条 */}
-                <div className="relative z-10 mt-4 pt-4 border-t border-[rgba(29,42,40,0.10)] dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="relative z-10 mt-4 pt-4 border-t border-[var(--zsb-border)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
                   {report.sections.map((sec) => {
                     const p = getSubjectPigment(sec.section_code);
                     const pct =
@@ -1756,7 +1756,7 @@ export function MockExamPage() {
                         className="rounded-[1px] p-3 bg-transparent border border-dashed border-[var(--zsb-border)] space-y-1.5"
                       >
                         <div className="flex items-center justify-between text-[12.5px]">
-                          <span className="font-semibold text-[#1D2A28] dark:text-[#EDF2EF]">
+                          <span className="font-semibold text-[var(--zsb-ink)]">
                             {sec.subject_name}
                           </span>
                           <span className="font-mono-index font-semibold" style={{ color: p.accent }}>
@@ -1771,7 +1771,7 @@ export function MockExamPage() {
 
                 {/* Stage C：500 分折算诊断 + 目标线对比 + 题型失分 + 提分处方 */}
                 {reportDiagnosis && reportBenchmark && (
-                  <div className="relative z-10 mt-4 pt-4 border-t border-[rgba(29,42,40,0.10)] dark:border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                  <div className="relative z-10 mt-4 pt-4 border-t border-[var(--zsb-border)] grid grid-cols-1 lg:grid-cols-12 gap-3.5">
                     <div className="lg:col-span-4 rounded-[2px] p-3 border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/75 space-y-1.5">
                       <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
                         500 分制折算预估 · {reportBenchmark.label}
@@ -1784,11 +1784,11 @@ export function MockExamPage() {
                       </div>
                       <div className="text-[11.5px] font-mono-index">
                         {reportDiagnosis.gapToTarget >= 0 ? (
-                          <span className="text-[#2A836E] dark:text-[#5CD4B6]">
+                          <span className="text-[var(--zsb-success)]">
                             超出目标线（{reportDiagnosis.targetScore}分）+{fmtScore(reportDiagnosis.gapToTarget)} 分
                           </span>
                         ) : (
-                          <span className="text-[#C95A4B] dark:text-[#F08A7C]">
+                          <span className="text-[var(--zsb-danger)]">
                             距目标线（{reportDiagnosis.targetScore}分）还差 {fmtScore(Math.abs(reportDiagnosis.gapToTarget))} 分
                           </span>
                         )}
@@ -1806,7 +1806,7 @@ export function MockExamPage() {
                         按题型失分分布
                       </div>
                       {reportDiagnosis.qTypeGaps.length === 0 ? (
-                        <p className="text-[12px] text-[#2A836E] dark:text-[#5CD4B6] pt-1">
+                        <p className="text-[12px] text-[var(--zsb-success)] pt-1">
                           本卷客观题零失分，继续保持！
                         </p>
                       ) : (
@@ -1816,7 +1816,7 @@ export function MockExamPage() {
                               <span>
                                 {QTYPE_LABEL[g.qType] ?? g.qType}（错 {g.wrongCount}/{g.totalCount}）
                               </span>
-                              <span className="font-mono-index font-semibold text-[#C95A4B] dark:text-[#F08A7C]">
+                              <span className="font-mono-index font-semibold text-[var(--zsb-danger)]">
                                 -{fmtScore(g.lostScore)} 分
                               </span>
                             </div>
@@ -1843,7 +1843,7 @@ export function MockExamPage() {
                 {/* v0.17：按专门题型失分热力复盘 + 历史模考分数趋势 */}
                 {((report.pattern_breakdown && report.pattern_breakdown.length > 0) ||
                   sessions.filter((s) => s.status === "submitted").length > 1) && (
-                  <div className="relative z-10 mt-4 pt-4 border-t border-[rgba(29,42,40,0.10)] dark:border-white/10 grid grid-cols-1 lg:grid-cols-12 gap-3.5">
+                  <div className="relative z-10 mt-4 pt-4 border-t border-[var(--zsb-border)] grid grid-cols-1 lg:grid-cols-12 gap-3.5">
                     {report.pattern_breakdown && report.pattern_breakdown.length > 0 && (
                       <div className="lg:col-span-8 rounded-[2px] p-3.5 border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/75 space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
@@ -1884,8 +1884,8 @@ export function MockExamPage() {
                                     <span
                                       className={`font-mono-index text-[11.5px] font-semibold ${
                                         item.loss_score > 0
-                                          ? "text-[#C95A4B] dark:text-[#F08A7C]"
-                                          : "text-[#2A836E] dark:text-[#5CD4B6]"
+                                          ? "text-[var(--zsb-danger)]"
+                                          : "text-[var(--zsb-success)]"
                                       }`}
                                     >
                                       {item.loss_score > 0
@@ -1987,7 +1987,7 @@ export function MockExamPage() {
                       }
                     />
                     {items.length === 0 ? (
-                      <p className="text-[12.5px] text-[#7F8E8B] py-3">
+                      <p className="text-[12.5px] text-[var(--zsb-text-muted)] py-3">
                         该科目尚未交卷，交卷后解锁标准答案与采分点解析。
                       </p>
                     ) : (
@@ -2006,17 +2006,17 @@ export function MockExamPage() {
                                   <span className="zsb-clay-pill px-1.5 py-0.5 text-[11px]">
                                     {QTYPE_LABEL[item.q_type] ?? item.q_type}
                                   </span>
-                                  <span className="font-mono-index text-[#536360] dark:text-[#95A5A0]">
+                                  <span className="font-mono-index text-[var(--zsb-text-secondary)]">
                                     得分 {fmtScore(item.score_obtained)} / {fmtScore(item.max_score)}
                                   </span>
                                 </div>
                                 <span
                                   className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[4px] text-[11px] font-medium ${
                                     isCorrect
-                                      ? "bg-[#E8F5F1] dark:bg-[#18302A] text-[#2A836E] dark:text-[#5CD4B6]"
+                                      ? "bg-[var(--zsb-success-soft)] text-[var(--zsb-success)]"
                                       : isPending
-                                      ? "bg-[#FAF3E8] dark:bg-[#2C2418] text-[#C28238] dark:text-[#E8B56C]"
-                                      : "bg-[#FAEEEC] dark:bg-[#2F1D1B] text-[#C95A4B] dark:text-[#F08A7C]"
+                                      ? "bg-[var(--zsb-warning-soft)] text-[var(--zsb-warning)]"
+                                      : "bg-[var(--zsb-danger-soft)] text-[var(--zsb-danger)]"
                                   }`}
                                 >
                                   {isCorrect ? (
@@ -2035,14 +2035,14 @@ export function MockExamPage() {
                               </div>
 
                               <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[12px]">
-                                <div className="rounded-[5px] p-2.5 bg-[#FCFBF8] dark:bg-[#151B1D] border border-[rgba(29,42,40,0.10)] dark:border-white/10">
-                                  <div className="text-[11px] text-[#7F8E8B] mb-0.5">我的作答</div>
+                                <div className="rounded-[5px] p-2.5 bg-[var(--zsb-surface)] border border-[var(--zsb-border)]">
+                                  <div className="text-[11px] text-[var(--zsb-text-muted)] mb-0.5">我的作答</div>
                                   <div className="font-medium break-words">
                                     {formatReadableAnswer(item.user_answer)}
                                   </div>
                                 </div>
-                                <div className="rounded-[5px] p-2.5 bg-[#E8F5F1]/65 dark:bg-[#172C26]/70 border border-[#2A836E]/25">
-                                  <div className="text-[11px] text-[#2A836E] dark:text-[#5CD4B6] mb-0.5">
+                                <div className="rounded-[5px] p-2.5 bg-[var(--zsb-success-soft)]/65 border border-[var(--zsb-success)]/25">
+                                  <div className="text-[11px] text-[var(--zsb-success)] mb-0.5">
                                     参考答案
                                   </div>
                                   <div className="font-medium break-words">
@@ -2052,8 +2052,8 @@ export function MockExamPage() {
                               </div>
 
                               {item.analysis_md && (
-                                <div className="text-[12.5px] pt-1 text-[#354744] dark:text-[#CFD8D3]">
-                                  <div className="text-[11px] font-semibold text-[#7F8E8B] mb-1">
+                                <div className="text-[12.5px] pt-1 text-[var(--zsb-ink-soft)]">
+                                  <div className="text-[11px] font-semibold text-[var(--zsb-text-muted)] mb-1">
                                     解析
                                   </div>
                                   <SafeMarkdown content={item.analysis_md} />
@@ -2092,9 +2092,9 @@ export function MockExamPage() {
                               )}
 
                               {isPending && item.attempt_id && (
-                                <div className="pt-2 border-t border-[rgba(29,42,40,0.09)] dark:border-white/10 space-y-2.5">
+                                <div className="pt-2 border-t border-[var(--zsb-border)] space-y-2.5">
                                   <div className="flex items-center justify-between gap-2 flex-wrap">
-                                    <span className="text-[11.5px] text-[#C28238] dark:text-[#E8B56C]">
+                                    <span className="text-[11.5px] text-[var(--zsb-warning)]">
                                       对照采分点完成自评：
                                     </span>
                                     <div className="flex items-center gap-1.5">
@@ -2178,10 +2178,10 @@ export function MockExamPage() {
               className="w-full max-w-md zsb-popover p-5 space-y-4"
             >
               <div className="space-y-1">
-                <h3 className="font-editorial text-[18px] font-bold text-[#1D2A28] dark:text-[#EDF2EF]">
+                <h3 className="font-editorial text-[18px] font-bold text-[var(--zsb-ink)]">
                   确认提交本科目试卷？
                 </h3>
-                <p className="text-[13px] text-[#536360] dark:text-[#95A5A0]">
+                <p className="text-[13px] text-[var(--zsb-text-secondary)]">
                   已答 <strong className="font-mono-index">{answeredCount}</strong> / {questions.length} 题
                   {questions.length - answeredCount > 0
                     ? `，尚有 ${questions.length - answeredCount} 题未作答。`
@@ -2244,15 +2244,15 @@ function ExamQuestionInput({ question, value, onChange }: ExamQuestionInputProps
               onClick={() => onChange({ selected: key })}
               className={`w-full text-left px-3.5 py-2.5 rounded-[1px] border flex items-start gap-3 transition-all ${
                 active
-                  ? "bg-[#E8F5F1] dark:bg-[#19302A] border-[#2A836E] dark:border-[#5CD4B6]"
-                  : "bg-[#FCFBF8] dark:bg-[#182022] border-[rgba(29,42,40,0.14)] dark:border-white/12 hover:border-[#2A836E]/50"
+                  ? "bg-[var(--zsb-success-soft)] border-[var(--zsb-success)]"
+                  : "bg-[var(--zsb-surface)] border-[var(--zsb-border)] hover:border-[var(--zsb-success)]/50"
               }`}
             >
               <span
                 className={`mt-0.5 w-6 h-6 rounded-[4px] font-mono-index text-[12px] font-bold flex items-center justify-center shrink-0 ${
                   active
-                    ? "bg-[#21423B] dark:bg-[#5CD4B6] text-[#F6FAF8] dark:text-[#0E1917]"
-                    : "bg-[#EAE6DC] dark:bg-[#232D30] text-[#354744] dark:text-[#CFD8D3]"
+                    ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)]"
+                    : "bg-[var(--zsb-surface-soft)] text-[var(--zsb-ink-soft)]"
                 }`}
               >
                 {key}
@@ -2286,15 +2286,15 @@ function ExamQuestionInput({ question, value, onChange }: ExamQuestionInputProps
               onClick={() => toggle(key)}
               className={`w-full text-left px-3.5 py-2.5 rounded-[1px] border flex items-start gap-3 transition-all ${
                 active
-                  ? "bg-[#E8F5F1] dark:bg-[#19302A] border-[#2A836E] dark:border-[#5CD4B6]"
-                  : "bg-[#FCFBF8] dark:bg-[#182022] border-[rgba(29,42,40,0.14)] dark:border-white/12 hover:border-[#2A836E]/50"
+                  ? "bg-[var(--zsb-success-soft)] border-[var(--zsb-success)]"
+                  : "bg-[var(--zsb-surface)] border-[var(--zsb-border)] hover:border-[var(--zsb-success)]/50"
               }`}
             >
               <span
                 className={`mt-0.5 w-6 h-6 rounded-[4px] font-mono-index text-[12px] font-bold flex items-center justify-center shrink-0 ${
                   active
-                    ? "bg-[#21423B] dark:bg-[#5CD4B6] text-[#F6FAF8] dark:text-[#0E1917]"
-                    : "bg-[#EAE6DC] dark:bg-[#232D30] text-[#354744] dark:text-[#CFD8D3]"
+                    ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)]"
+                    : "bg-[var(--zsb-surface-soft)] text-[var(--zsb-ink-soft)]"
                 }`}
               >
                 {key}
@@ -2325,8 +2325,8 @@ function ExamQuestionInput({ question, value, onChange }: ExamQuestionInputProps
             onClick={() => onChange({ value: val })}
             className={`py-3 rounded-[1px] border font-medium text-[14px] transition-all ${
               cur === val
-                ? "bg-[#E8F5F1] dark:bg-[#19302A] border-[#2A836E] dark:border-[#5CD4B6] text-[#1D4E42] dark:text-[#7EE3CA] font-semibold"
-                : "bg-[#FCFBF8] dark:bg-[#182022] border-[rgba(29,42,40,0.15)] dark:border-white/12"
+                ? "bg-[var(--zsb-success-soft)] border-[var(--zsb-success)] text-[var(--zsb-success-strong)] font-semibold"
+                : "bg-[var(--zsb-surface)] border-[var(--zsb-border)]"
             }`}
           >
             {label}
@@ -2342,7 +2342,7 @@ function ExamQuestionInput({ question, value, onChange }: ExamQuestionInputProps
       <div className="space-y-2">
         {blanks.map((b, idx) => (
           <div key={idx} className="flex items-center gap-2">
-            <span className="font-mono-index text-[12px] text-[#7F8E8B] w-14 shrink-0">
+            <span className="font-mono-index text-[12px] text-[var(--zsb-text-muted)] w-14 shrink-0">
               第 {idx + 1} 空
             </span>
             <input
@@ -2361,7 +2361,7 @@ function ExamQuestionInput({ question, value, onChange }: ExamQuestionInputProps
         <button
           type="button"
           onClick={() => onChange({ blanks: [...blanks, ""] })}
-          className="text-[12px] text-[#2A836E] dark:text-[#5CD4B6] hover:underline"
+          className="text-[12px] text-[var(--zsb-success)] hover:underline"
         >
           + 增加一空
         </button>
@@ -2380,7 +2380,7 @@ function ExamQuestionInput({ question, value, onChange }: ExamQuestionInputProps
         placeholder="在此输入解答步骤、推导过程或主观论述（支持 Markdown / LaTeX）..."
         className="w-full px-3.5 py-2.5 text-[13.5px] leading-6 zsb-input resize-y"
       />
-      <div className="text-[11px] text-[#7F8E8B]">
+      <div className="text-[11px] text-[var(--zsb-text-muted)]">
         主观题与计算题交卷后进入待复核队列，可在成绩单中对照采分点自评。
       </div>
     </div>

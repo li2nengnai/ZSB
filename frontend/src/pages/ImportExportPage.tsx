@@ -485,7 +485,7 @@ export function ImportExportPage() {
                   type="checkbox"
                   checked={aiConfirmRemote}
                   onChange={(e) => setAiConfirmRemote(e.target.checked)}
-                  className="mt-0.5 accent-[#C27A1E]"
+                  className="mt-0.5 accent-[var(--zsb-warning)]"
                 />
                 <span>允许将文档发送至已授权远程 AI 渠道解析（未勾选时仅使用本机 Ollama / 离线正则抽取）</span>
               </label>

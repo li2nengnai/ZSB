@@ -71,8 +71,8 @@ const PRISM_PALETTE: CrystalPalette = {
   coreDark: 0x5ed6b7,
   edgeLight: 0x205246,
   edgeDark: 0x9df0da,
-  accentHexLight: "#226655",
-  accentHexDark: "#5ED6B7",
+  accentHexLight: "#3F6B4E",
+  accentHexDark: "#93C7A0",
 };
 
 const QTYPE_LABEL: Record<string, string> = {
@@ -814,15 +814,15 @@ export function PracticePage() {
               onClick={() => setMode(m)}
               className={`relative px-3.5 py-1.5 rounded-[4px] font-medium transition-colors ${
                 mode === m
-                  ? "text-[#1D2A28] dark:text-[#EDF2EF] font-semibold"
-                  : "text-[#536360] dark:text-[#95A5A0] hover:text-[#1D2A28] dark:hover:text-[#EDF2EF]"
+                  ? "text-[var(--zsb-ink)] font-semibold"
+                  : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
               }`}
             >
               {mode === m && (
                 <motion.div
                   layoutId="practice-mode-pill"
                   transition={{ type: "spring", stiffness: 500, damping: 36 }}
-                  className="absolute inset-0 z-0 rounded-[4px] bg-[#FCFBF8] dark:bg-[#263135] border border-[#2A836E]/35 dark:border-[#5CD4B6]/35 shadow-[0_2px_6px_rgba(24,38,35,0.08)]"
+                  className="absolute inset-0 z-0 rounded-[4px] bg-[var(--zsb-surface)] border border-[var(--zsb-success)]/35 shadow-[0_2px_6px_rgba(24,38,35,0.08)]"
                 />
               )}
               <span className="relative z-10">{label}</span>
@@ -830,12 +830,12 @@ export function PracticePage() {
           ))}
         </div>
 
-        <label className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#536360] dark:text-[#95A5A0] ml-auto">
+        <label className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[var(--zsb-text-secondary)] ml-auto">
           <input
             type="checkbox"
             checked={onlyWrong}
             onChange={(e) => setOnlyWrong(e.target.checked)}
-            className="rounded border-[rgba(29,42,40,0.25)] accent-[#2A836E] dark:accent-[#5CD4B6] dark:[color-scheme:dark]"
+            className="rounded border-[var(--zsb-border)] accent-[var(--zsb-success)] dark:[color-scheme:dark]"
           />
           只看错题
         </label>
@@ -926,13 +926,13 @@ export function PracticePage() {
                           );
                           if (!qYear && qOrigin === "practice") return null;
                           return (
-                            <span className="px-2 py-0.5 rounded-[4px] bg-[#FAF0D7] dark:bg-[#2C2418] border border-[#C28238]/35 text-[#8A4D14] dark:text-[#E8B56C] font-mono-index text-[11px] font-semibold">
+                            <span className="px-2 py-0.5 rounded-[4px] bg-[var(--zsb-warning-soft)] border border-[var(--zsb-warning)]/35 text-[var(--zsb-warning-strong)] font-mono-index text-[11px] font-semibold">
                               {qYear ? `${qYear} ` : ""}
                               {qOrigin === "official_sample" ? "考试说明样题" : "历年真题"}
                             </span>
                           );
                         })()}
-                        <span className="text-[#C28238] dark:text-[#EBB970] text-xs tracking-wider" title="题目难度">
+                        <span className="text-[var(--zsb-warning)] text-xs tracking-wider" title="题目难度">
                           {"★".repeat(currentQuestion.difficulty)}
                           <span className="opacity-20">{"★".repeat(5 - currentQuestion.difficulty)}</span>
                         </span>
@@ -1017,22 +1017,22 @@ export function PracticePage() {
                                   onClick={() => handlePickSingle(key)}
                                   className={`w-full text-left px-4 py-3.5 rounded-[1px] border transition-all flex items-start gap-3.5 ${
                                     isCorrectOpt
-                                      ? "border-[#226655] dark:border-[#63D9BC] bg-[#E8F5F1] dark:bg-[#63D9BC]/15"
+                                      ? "border-[var(--zsb-success)] bg-[var(--zsb-success-soft)]"
                                       : isWrongPick
-                                      ? "border-[#B84234] dark:border-[#F28D7F] bg-[#FAEEEC] dark:bg-[#F28D7F]/15"
+                                      ? "border-[var(--zsb-danger)] bg-[var(--zsb-danger-soft)]"
                                       : selected
-                                      ? "border-[#226655] dark:border-[#63D9BC] bg-[var(--zsb-surface)] shadow-[2px_3px_0_rgba(34,102,85,0.18)]"
+                                      ? "border-[var(--zsb-success)] bg-[var(--zsb-surface)] shadow-[2px_3px_0_rgba(34,102,85,0.18)]"
                                       : "border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 hover:bg-[var(--zsb-surface)] hover:border-[var(--zsb-accent)]/55"
                                   }`}
                                 >
                                   <span
                                     className={`mt-0.5 h-6 w-6 rounded-full font-mono-index text-xs font-bold flex items-center justify-center shrink-0 transition-transform ${
                                       isCorrectOpt
-                                        ? "bg-[#226655] text-white"
+                                        ? "bg-[var(--zsb-success)] text-[var(--zsb-on-solid)]"
                                         : isWrongPick
-                                        ? "bg-[#B84234] text-white"
+                                        ? "bg-[var(--zsb-danger)] text-[var(--zsb-on-solid)]"
                                         : selected
-                                        ? "bg-[#20463D] dark:bg-[#67DDBF] text-[#FBF8F1] dark:text-[#121A17] scale-105 ring-2 ring-[#226655]/25"
+                                        ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)] scale-105 ring-2 ring-[var(--zsb-success)]/25"
                                         : "bg-[var(--zsb-surface)] border border-[var(--zsb-border-strong)] text-[var(--zsb-text-secondary)]"
                                     }`}
                                   >
@@ -1064,22 +1064,22 @@ export function PracticePage() {
                                   }
                                   className={`w-full text-left px-4 py-3.5 rounded-[1px] border transition-all flex items-start gap-3.5 ${
                                     isCorrectOpt
-                                      ? "border-[#226655] dark:border-[#63D9BC] bg-[#E8F5F1] dark:bg-[#63D9BC]/15"
+                                      ? "border-[var(--zsb-success)] bg-[var(--zsb-success-soft)]"
                                       : isWrongPick
-                                      ? "border-[#B84234] dark:border-[#F28D7F] bg-[#FAEEEC] dark:bg-[#F28D7F]/15"
+                                      ? "border-[var(--zsb-danger)] bg-[var(--zsb-danger-soft)]"
                                       : checked
-                                      ? "border-[#226655] dark:border-[#63D9BC] bg-[var(--zsb-surface)] shadow-[2px_3px_0_rgba(34,102,85,0.18)]"
+                                      ? "border-[var(--zsb-success)] bg-[var(--zsb-surface)] shadow-[2px_3px_0_rgba(34,102,85,0.18)]"
                                       : "border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 hover:bg-[var(--zsb-surface)] hover:border-[var(--zsb-accent)]/55"
                                   }`}
                                 >
                                   <span
                                     className={`mt-0.5 h-6 w-6 rounded-[5px] font-mono-index text-xs font-bold flex items-center justify-center shrink-0 ${
                                       isCorrectOpt
-                                        ? "bg-[#226655] text-white"
+                                        ? "bg-[var(--zsb-success)] text-[var(--zsb-on-solid)]"
                                         : isWrongPick
-                                        ? "bg-[#B84234] text-white"
+                                        ? "bg-[var(--zsb-danger)] text-[var(--zsb-on-solid)]"
                                         : checked
-                                        ? "bg-[#20463D] dark:bg-[#67DDBF] text-[#FBF8F1] dark:text-[#121A17]"
+                                        ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)]"
                                         : "bg-[var(--zsb-surface)] border border-[var(--zsb-border-strong)] text-[var(--zsb-text-secondary)]"
                                     }`}
                                   >
@@ -1221,17 +1221,17 @@ export function PracticePage() {
 
                         <div className="flex items-center gap-2 font-bold text-sm pr-24">
                           {result.grading_status === "correct" && (
-                            <span className="flex items-center gap-1.5 text-[#1F6251] dark:text-[#63D9BC]">
+                            <span className="flex items-center gap-1.5 text-[var(--zsb-success)]">
                               <CheckCircle2 className="w-5 h-5" /> 回答正确！
                             </span>
                           )}
                           {result.grading_status === "partial" && (
-                            <span className="flex items-center gap-1.5 text-[#A45B18] dark:text-[#EBB970]">
+                            <span className="flex items-center gap-1.5 text-[var(--zsb-warning)]">
                               <HelpCircle className="w-5 h-5" /> 部分正确（漏选/部分空对）
                             </span>
                           )}
                           {result.grading_status === "wrong" && (
-                            <span className="flex items-center gap-1.5 text-[#B53B2E] dark:text-[#F28D7F]">
+                            <span className="flex items-center gap-1.5 text-[var(--zsb-danger)]">
                               <XCircle className="w-5 h-5" /> 回答错误（已自动收录错题本）
                             </span>
                           )}
@@ -1248,9 +1248,9 @@ export function PracticePage() {
                               <span className="text-xs font-semibold text-[var(--zsb-text-secondary)]">请自评：</span>
                               {(
                                 [
-                                  ["correct", "完全掌握", "bg-[#226655]"],
-                                  ["partial", "部分要点", "bg-[#B56820]"],
-                                  ["wrong", "未掌握（入错题）", "bg-[#B84234]"],
+                                  ["correct", "完全掌握", "bg-[var(--zsb-success)]"],
+                                  ["partial", "部分要点", "bg-[var(--zsb-warning)]"],
+                                  ["wrong", "未掌握（入错题）", "bg-[var(--zsb-danger)]"],
                                 ] as const
                               ).map(([st, lbl, cls]) => (
                                 <button
@@ -1300,7 +1300,7 @@ export function PracticePage() {
                               {result.scoring_points.map((sp, i) => (
                                 <span
                                   key={i}
-                                  className="px-2.5 py-0.5 rounded-[4px] bg-[#FAF0D7] dark:bg-[#EBB970]/18 border border-[#B56820]/30 text-[#8A4D14] dark:text-[#EBB970] text-xs font-semibold"
+                                  className="px-2.5 py-0.5 rounded-[4px] bg-[var(--zsb-warning-soft)] border border-[var(--zsb-warning)]/30 text-[var(--zsb-warning-strong)] text-xs font-semibold"
                                 >
                                   {sp.keyword} (+{sp.score})
                                 </span>
@@ -1522,11 +1522,11 @@ export function PracticePage() {
                       const isCur = idx === currentIndex;
                       const cls =
                         mark === "correct"
-                          ? "bg-[#E8F5F1] text-[#1F6A58] border-[#226655]/40 dark:bg-[#226655]/25 dark:text-[#7EE3CA] dark:border-[#63D9BC]/40"
+                          ? "bg-[var(--zsb-success-soft)] text-[var(--zsb-success)] border-[var(--zsb-success)]/40"
                           : mark === "wrong"
-                          ? "bg-[#FAEEEC] text-[#A64639] border-[#B84234]/40 dark:bg-[#B84234]/25 dark:text-[#F28D7F] dark:border-[#F28D7F]/40"
+                          ? "bg-[var(--zsb-danger-soft)] text-[var(--zsb-danger)] border-[var(--zsb-danger)]/40"
                           : mark === "partial"
-                          ? "bg-[#FAF3E8] text-[#9E6728] border-[#B56820]/40 dark:bg-[#B56820]/25 dark:text-[#EBB970]"
+                          ? "bg-[var(--zsb-warning-soft)] text-[var(--zsb-warning-strong)] border-[var(--zsb-warning)]/40"
                           : mark === "pending_review"
                           ? "bg-[#F2EFF9] text-[#604D8A] border-[#665292]/40 dark:bg-[#665292]/25 dark:text-[#BCA8E8]"
                           : "bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)] border-[var(--zsb-border)]";
@@ -1538,7 +1538,7 @@ export function PracticePage() {
                           onClick={() => setCurrentIndex(idx)}
                           className={`h-9 rounded-[5px] border text-[12px] font-semibold font-mono-index transition ${cls} ${
                             isCur
-                              ? "!bg-[#20463D] !text-[#FBF8F1] !border-[#20463D] dark:!bg-[#67DDBF] dark:!text-[#121A17] scale-105"
+                              ? "!bg-[var(--zsb-ink)] !text-[var(--zsb-on-solid)] !border-[var(--zsb-ink)] scale-105"
                               : "hover:border-[var(--zsb-accent)]"
                           }`}
                         >
@@ -1671,7 +1671,7 @@ export function PracticePage() {
                         }}
                         className={`h-9 rounded-[5px] border text-[12px] font-mono-index font-semibold ${
                           isCur
-                            ? "bg-[var(--zsb-accent)] text-[#FAF6EE] border-transparent"
+                            ? "bg-[var(--zsb-accent)] text-[var(--zsb-on-solid)] border-transparent"
                             : mark === "correct"
                             ? "bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] border-[var(--zsb-accent)]/40"
                             : mark === "wrong"

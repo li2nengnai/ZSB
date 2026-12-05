@@ -70,7 +70,7 @@ export function IrregularCardGeometry({
         aria-hidden="true"
       >
         {/* 左侧文字区 (x < 450) 保持 100% 干净留白；几何构图仅烘托右侧星轨舞台 */}
-        <g className="text-[#1D2A28] dark:text-[#EDF2EF]">
+        <g className="text-[var(--zsb-ink)]">
           <path
             d="M 488 -8 L 616 34 L 744 8 L 832 68"
             fill="none"
@@ -123,7 +123,7 @@ export function IrregularCardGeometry({
         aria-hidden="true"
       >
         {/* 仅在极端右上角与左下角边角点缀细线，绝不触及标题、进度条或按钮 */}
-        <g className="text-[#1D2A28] dark:text-[#EDF2EF]">
+        <g className="text-[var(--zsb-ink)]">
           <path
             d="M 284 -4 L 332 24 L 366 12"
             fill="none"
@@ -163,7 +163,7 @@ export function IrregularCardGeometry({
         aria-hidden="true"
       >
         {/* 极简底部边角折线，导航项与科目列表区域 100% 干净 */}
-        <g className="text-[#1D2A28] dark:text-[#EDF2EF]">
+        <g className="text-[var(--zsb-ink)]">
           <path
             d="M 184 -4 L 244 28"
             fill="none"
@@ -192,7 +192,7 @@ export function IrregularCardGeometry({
         className={`pointer-events-none select-none absolute inset-0 w-full h-full ${className}`}
         aria-hidden="true"
       >
-        <g className="text-[#1D2A28] dark:text-[#EDF2EF]">
+        <g className="text-[var(--zsb-ink)]">
           <path
             d="M 552 -6 L 624 38 L 686 24"
             fill="none"
@@ -231,7 +231,7 @@ export function IrregularCardGeometry({
       aria-hidden="true"
     >
       {/* 仅在右下底角点缀极淡角线，彻底避开右上角数字/徽章与正文 */}
-      <g className="text-[#1D2A28] dark:text-[#EDF2EF]">
+      <g className="text-[var(--zsb-ink)]">
         <path
           d="M 326 264 L 376 232 L 424 242"
           fill="none"

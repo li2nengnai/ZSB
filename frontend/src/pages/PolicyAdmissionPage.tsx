@@ -1248,7 +1248,7 @@ export function PolicyAdmissionPage() {
                           </td>
                           <td className="py-2.5 px-3 whitespace-nowrap">
                             <span
-                              className="px-2 py-0.5 text-[10.5px] font-semibold text-[#faf6ee] rounded-[2px]"
+                              className="px-2 py-0.5 text-[10.5px] font-semibold text-[var(--zsb-on-solid)] rounded-[2px]"
                               style={{ backgroundColor: lt.color }}
                             >
                               {lt.label}

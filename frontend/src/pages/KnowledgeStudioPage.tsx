@@ -58,17 +58,17 @@ const RELATION_STYLE: Record<EdgeRelationType, { label: string; dot: string; chi
   contains: {
     label: "层级",
     dot: "#8C8276",
-    chip: "bg-[#ECECE7] dark:bg-white/[0.08] text-[#5C5D63] dark:text-[#C5C6CC]",
+    chip: "bg-[var(--zsb-surface-soft)] dark:bg-white/[0.08] text-[var(--zsb-text-secondary)]",
   },
   contrasts: {
     label: "易混对比",
     dot: "#E2556E",
-    chip: "bg-[#FCE8EC] dark:bg-[#3A1E24] text-[#B92E49] dark:text-[#FCA5B5]",
+    chip: "bg-[var(--zsb-danger-soft)] text-[var(--zsb-danger)]",
   },
   causes: {
     label: "因果推导",
     dot: "#DC9130",
-    chip: "bg-[#FDF1DF] dark:bg-[#362818] text-[#9A5E14] dark:text-[#F6C884]",
+    chip: "bg-[var(--zsb-warning-soft)] text-[var(--zsb-warning-strong)]",
   },
   mnemonic_group: {
     label: "口诀同组",
@@ -509,7 +509,7 @@ export function KnowledgeStudioPage() {
                 }}
                 className={`relative px-3.5 py-1.5 rounded-[1px] font-medium transition-colors ${
                   active
-                    ? "text-[#1D2A28] dark:text-[#EDF2EF] font-semibold"
+                    ? "text-[var(--zsb-ink)] font-semibold"
                     : "zsb-clay-pill"
                 }`}
               >
@@ -532,7 +532,7 @@ export function KnowledgeStudioPage() {
                 animate={{ opacity: 1, scale: 1, x: 0 }}
                 exit={{ opacity: 0, scale: 0.9, x: -6 }}
                 transition={{ type: "spring", stiffness: 480, damping: 32 }}
-                className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-[5px] bg-[#E8F5F1] dark:bg-[#192C27] border border-[#2A836E]/32 text-[#1F6A58] dark:text-[#5CD4B6] text-[11.5px] font-semibold"
+                className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-[5px] bg-[var(--zsb-success-soft)] border border-[var(--zsb-success)]/32 text-[var(--zsb-success)] text-[11.5px] font-semibold"
               >
                 <span
                   className="w-2 h-2 rounded-full"
@@ -707,7 +707,7 @@ export function KnowledgeStudioPage() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2 text-[11px] text-[#7E766D] dark:text-[#A8A096]">
+                      <div className="flex items-center gap-2 text-[11px] text-[var(--zsb-text-muted)]">
                         <span
                           className="w-2 h-2 rounded-full shrink-0"
                           style={{ backgroundColor: URGENCY_DOT[selectedNode.urgency_level] }}
@@ -720,7 +720,7 @@ export function KnowledgeStudioPage() {
                             : `掌握 ${Math.round((selectedNode.mastery_rate ?? 0) * 100)}%`}
                         </span>
                       </div>
-                      <h2 className="mt-1 text-[16px] font-semibold tracking-[-0.015em] text-[#171615] dark:text-[#F7F4EF] leading-snug">
+                      <h2 className="mt-1 text-[16px] font-semibold tracking-[-0.015em] text-[var(--zsb-ink)] leading-snug">
                         {selectedNode.title}
                       </h2>
                     </div>
@@ -759,7 +759,7 @@ export function KnowledgeStudioPage() {
                   </div>
 
                   {selectedNode.summary_md && (
-                    <p className="text-[12.5px] leading-relaxed text-[#676058] dark:text-[#A8A096]">
+                    <p className="text-[12.5px] leading-relaxed text-[var(--zsb-text-secondary)]">
                       {selectedNode.summary_md}
                     </p>
                   )}
@@ -767,9 +767,9 @@ export function KnowledgeStudioPage() {
                   {/* 双向链接直达（Obsidian Backlinks 灵魂体验：点击直飞 3D 镜头！） */}
                   {linkedConnections.length > 0 && (
                     <div className="pt-2 border-t border-[rgba(48,38,28,0.07)] dark:border-white/[0.07] space-y-1.5">
-                      <div className="flex items-center justify-between text-[11px] text-[#857D74]">
+                      <div className="flex items-center justify-between text-[11px] text-[var(--zsb-text-muted)]">
                         <span className="inline-flex items-center gap-1 font-medium">
-                          <Network className="w-3 h-3 text-[#2D8B74] dark:text-[#5CD6B6]" />
+                          <Network className="w-3 h-3 text-[var(--zsb-success)]" />
                           双向图谱链接 ({linkedConnections.length})
                         </span>
                         <span>点击飞入节点</span>
@@ -916,10 +916,10 @@ export function KnowledgeStudioPage() {
                   >
                     {!activeNote ? (
                       <div className="py-12 px-4 text-center space-y-3">
-                        <div className="mx-auto h-11 w-11 rounded-[6px] bg-[#ECECE7] dark:bg-white/[0.06] flex items-center justify-center text-[#8A8B92]">
+                        <div className="mx-auto h-11 w-11 rounded-[6px] bg-[var(--zsb-surface-soft)] dark:bg-white/[0.06] flex items-center justify-center text-[var(--zsb-text-muted)]">
                           <Highlighter className="w-5 h-5" />
                         </div>
-                        <p className="text-[13px] text-[#676058] dark:text-[#A8A096] leading-relaxed">
+                        <p className="text-[13px] text-[var(--zsb-text-secondary)] leading-relaxed">
                           当前节点暂无勾画整理稿。点击右上角「新建勾画整理稿」，把政治或专业课重点粘贴进来划重点。
                         </p>
                       </div>
@@ -928,7 +928,7 @@ export function KnowledgeStudioPage() {
                         {/* 控制条：遮罩级别 + 语音听背 + 一键转 FSRS */}
                         <div className="space-y-2.5">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="relative isolate inline-flex flex-wrap items-center rounded-[5px] bg-[#ECECE7] dark:bg-[#1E2025] p-0.5 gap-0.5">
+                            <div className="relative isolate inline-flex flex-wrap items-center rounded-[5px] bg-[var(--zsb-surface-soft)] p-0.5 gap-0.5">
                               {(
                                 [
                                   [0, "Lv0 全显"],
@@ -945,15 +945,15 @@ export function KnowledgeStudioPage() {
                                     onClick={() => handleMaskChange(lv)}
                                     className={`relative px-2.5 py-1 rounded-[4px] text-[11px] font-semibold transition-colors ${
                                       active
-                                        ? "text-[#1D2A28] dark:text-[#EDF2EF]"
-                                        : "text-[#536360] dark:text-[#95A5A0]"
+                                        ? "text-[var(--zsb-ink)]"
+                                        : "text-[var(--zsb-text-secondary)]"
                                     }`}
                                   >
                                     {active && (
                                       <motion.div
                                         layoutId="studio-mask-pill"
                                         transition={{ type: "spring", stiffness: 520, damping: 35 }}
-                                        className="absolute inset-0 z-0 rounded-[4px] bg-[#FCFBF8] dark:bg-[#263135] border border-[#2A836E]/40 dark:border-[#5CD4B6]/40 shadow-xs"
+                                        className="absolute inset-0 z-0 rounded-[4px] bg-[var(--zsb-surface)] border border-[var(--zsb-success)]/40 shadow-xs"
                                       />
                                     )}
                                     <span className="relative z-10">{label}</span>
@@ -981,8 +981,8 @@ export function KnowledgeStudioPage() {
                               onClick={speaking ? stopAudioStudy : () => void startAudioStudy()}
                               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold transition-all ${
                                 speaking
-                                  ? "bg-[#D94B64] text-white shadow-[0_6px_16px_rgba(217,75,100,0.34)]"
-                                  : "bg-[#E5F5ED] dark:bg-[#193026] text-[#1D734F] dark:text-[#7CE0B5] border border-[#C6E8D7] dark:border-emerald-500/25 hover:brightness-97"
+                                  ? "bg-[var(--zsb-danger)] text-[var(--zsb-on-solid)] shadow-[0_6px_16px_rgba(217,75,100,0.34)]"
+                                  : "bg-[var(--zsb-success-soft)] text-[var(--zsb-success-strong)] border border-[#C6E8D7] dark:border-emerald-500/25 hover:brightness-97"
                               }`}
                             >
                               {speaking ? (
@@ -1018,10 +1018,10 @@ export function KnowledgeStudioPage() {
 
                         {/* 速记口诀温润琥珀卡 */}
                         {activeNote.mnemonic_text && (
-                          <div className="rounded-[1px] bg-[#FDF4E4]/45 dark:bg-[#2F2418]/55 border border-[#C6904B]/45 dark:border-amber-500/30 px-4 py-3 flex items-start gap-2.5 text-[13px] text-[#7D4D12] dark:text-[#F5CC8B]">
-                            <Sparkles className="w-4 h-4 text-[#D18626] shrink-0 mt-0.5" />
+                          <div className="rounded-[1px] bg-[var(--zsb-warning-soft)]/45 border border-[var(--zsb-warning)]/45 dark:border-amber-500/30 px-4 py-3 flex items-start gap-2.5 text-[13px] text-[var(--zsb-warning-strong)]">
+                            <Sparkles className="w-4 h-4 text-[var(--zsb-warning)] shrink-0 mt-0.5" />
                             <span className="leading-relaxed">
-                              <strong className="font-semibold text-[#9A5E14] dark:text-[#F7D7A2]">
+                              <strong className="font-semibold text-[var(--zsb-warning-strong)]">
                                 速记口诀：
                               </strong>
                               {activeNote.mnemonic_text}
@@ -1032,7 +1032,7 @@ export function KnowledgeStudioPage() {
                         {/* 实体暖白考卷纸感勾画阅读区 */}
                         <div className="rounded-[1px] zsb-paper-grid border border-[var(--zsb-border-strong)] p-5 space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[rgba(48,38,28,0.08)] dark:border-white/[0.08]">
-                            <h3 className="text-[16px] font-semibold text-[#171615] dark:text-[#F7F4EF]">
+                            <h3 className="text-[16px] font-semibold text-[var(--zsb-ink)]">
                               {activeNote.title}
                             </h3>
                             <ProvenanceBadge
@@ -1047,12 +1047,12 @@ export function KnowledgeStudioPage() {
                               whileHover={{ scale: 1.01 }}
                               whileTap={{ scale: 0.985 }}
                               onClick={() => setRevealedIds(new Set(["blind-all"]))}
-                              className="w-full py-12 px-4 rounded-[6px] border border-dashed border-[#2D8B74]/40 dark:border-[#5CD6B6]/35 bg-[#EAF5F1]/60 dark:bg-[#1B2B27]/55 text-[#24705E] dark:text-[#5CD6B6] text-[13px] font-medium hover:bg-[#EAF5F1] transition-colors"
+                              className="w-full py-12 px-4 rounded-[6px] border border-dashed border-[var(--zsb-success)]/40 bg-[var(--zsb-success-soft)]/60 text-[var(--zsb-success)] text-[13px] font-medium hover:bg-[var(--zsb-success-soft)] transition-colors"
                             >
                               盲背模式：先在心里或下方复述全部核心要点，点击翻开核对全文
                             </motion.button>
                           ) : (
-                            <div className="text-[14.5px] leading-9 text-[#2E2A26] dark:text-[#E7E1D9] whitespace-pre-wrap">
+                            <div className="text-[14.5px] leading-9 text-[var(--zsb-ink)] whitespace-pre-wrap">
                               {segments.map((seg, idx) => {
                                 const isBox = seg.kinds.has("box");
                                 const isUnder = seg.kinds.has("underline");
@@ -1073,8 +1073,8 @@ export function KnowledgeStudioPage() {
                                       title="点击翻开核对"
                                       className={`inline-block mx-0.5 px-2.5 py-0.5 rounded-[9px] text-[12px] align-baseline transition-colors select-none ${
                                         isBox
-                                          ? "bg-[#E9C182]/45 dark:bg-amber-500/28 border border-[#D18626]/65 text-transparent hover:bg-[#E9C182]/70"
-                                          : "bg-[#8CD4B5]/35 dark:bg-emerald-500/24 border border-[#2D9A6B]/55 text-transparent hover:bg-[#8CD4B5]/55"
+                                          ? "bg-[#E9C182]/45 dark:bg-amber-500/28 border border-[var(--zsb-warning)]/65 text-transparent hover:bg-[#E9C182]/70"
+                                          : "bg-[#8CD4B5]/35 dark:bg-emerald-500/24 border border-[var(--zsb-success)]/55 text-transparent hover:bg-[#8CD4B5]/55"
                                       }`}
                                     >
                                       {seg.text}
@@ -1087,15 +1087,15 @@ export function KnowledgeStudioPage() {
                                     key={idx}
                                     className={`${
                                       isBox
-                                        ? "px-1.5 py-0.5 mx-0.5 rounded-[7px] border border-[#D18626]/70 bg-[#FDF0D8] dark:bg-amber-500/20 text-[#864E0C] dark:text-[#F6CC8C] font-semibold"
+                                        ? "px-1.5 py-0.5 mx-0.5 rounded-[7px] border border-[var(--zsb-warning)]/70 bg-[var(--zsb-warning-soft)] dark:bg-amber-500/20 text-[var(--zsb-warning-strong)] font-semibold"
                                         : ""
                                     } ${
                                       isUnder
-                                        ? "underline decoration-[#2D9A6B] decoration-2 underline-offset-4 bg-[#E5F5ED]/65 dark:bg-emerald-500/12"
+                                        ? "underline decoration-[var(--zsb-success)] decoration-2 underline-offset-4 bg-[var(--zsb-success-soft)]/65 dark:bg-emerald-500/12"
                                         : ""
                                     } ${
                                       isBracket
-                                        ? "bg-[#EFEBFF]/75 dark:bg-[#292247]/55 border-l-2 border-[#7565E8] pl-1.5"
+                                        ? "bg-[#EFEBFF]/75 border-l-2 border-[#7565E8] pl-1.5"
                                         : ""
                                     }`}
                                   >
@@ -1111,19 +1111,19 @@ export function KnowledgeStudioPage() {
                         {boxKeywords.length > 0 && (
                           <div className="rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border-strong)] p-4 space-y-3">
                             <div className="flex items-center justify-between text-[12px]">
-                              <span className="font-semibold text-[#161618] dark:text-[#F2F2EE] flex items-center gap-1.5">
-                                <Mic className="w-3.5 h-3.5 text-[#2D8B74] dark:text-[#5CD6B6]" />
+                              <span className="font-semibold text-[var(--zsb-surface)] flex items-center gap-1.5">
+                                <Mic className="w-3.5 h-3.5 text-[var(--zsb-success)]" />
                                 主动回忆自测（实时检测漏背关键词）
                               </span>
-                              <span className="text-[#2D9A6B] dark:text-[#7CE0B5] font-semibold tabular-nums">
+                              <span className="text-[var(--zsb-success)] font-semibold tabular-nums">
                                 命中 {recallStats.hit.length} / {boxKeywords.length}
                               </span>
                             </div>
 
                             {/* 命中率弹簧进度条 */}
-                            <div className="h-1.5 w-full rounded-full bg-[#E1DAD0] dark:bg-white/[0.08] overflow-hidden">
+                            <div className="h-1.5 w-full rounded-full bg-[var(--zsb-surface-soft)] dark:bg-white/[0.08] overflow-hidden">
                               <motion.div
-                                className="h-full rounded-full bg-[#2D9A6B] dark:bg-[#49C590]"
+                                className="h-full rounded-full bg-[var(--zsb-success)]"
                                 initial={false}
                                 animate={{
                                   width: `${Math.round((recallStats.hit.length / Math.max(boxKeywords.length, 1)) * 100)}%`,
@@ -1145,7 +1145,7 @@ export function KnowledgeStudioPage() {
                                 {recallStats.hit.map((kw) => (
                                   <span
                                     key={kw}
-                                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#E5F5ED] dark:bg-[#193026] text-[#1D734F] dark:text-[#7CE0B5] font-medium"
+                                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--zsb-success-soft)] text-[var(--zsb-success-strong)] font-medium"
                                   >
                                     <CheckCircle2 className="w-3 h-3" /> {kw}
                                   </span>
@@ -1153,7 +1153,7 @@ export function KnowledgeStudioPage() {
                                 {recallStats.missed.map((kw) => (
                                   <span
                                     key={kw}
-                                    className="px-2.5 py-0.5 rounded-full bg-[#FCE8EC] dark:bg-[#3A1E24] text-[#B92E49] dark:text-[#FCA5B5] font-medium"
+                                    className="px-2.5 py-0.5 rounded-full bg-[var(--zsb-danger-soft)] text-[var(--zsb-danger)] font-medium"
                                   >
                                     漏背：{kw}
                                   </span>
@@ -1177,13 +1177,13 @@ export function KnowledgeStudioPage() {
                     transition={{ type: "spring", stiffness: 460, damping: 36 }}
                   >
                     {!activeNote || activeNote.confusable_pairs_json.length === 0 ? (
-                      <div className="py-12 text-center text-[13px] text-[#7E766D] dark:text-[#A8A096]">
+                      <div className="py-12 text-center text-[13px] text-[var(--zsb-text-muted)]">
                         当前整理稿暂无易混定语配对。可在「荧光笔划重点」添加（例：最鲜明品格 ↔ 人民性）。
                       </div>
                     ) : (
                       <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
-                          <div className="relative isolate inline-flex rounded-[5px] bg-[#ECECE7] dark:bg-[#1E2025] p-0.5 gap-0.5">
+                          <div className="relative isolate inline-flex rounded-[5px] bg-[var(--zsb-surface-soft)] p-0.5 gap-0.5">
                             {(
                               [
                                 ["concept", "看定语猜概念"],
@@ -1202,15 +1202,15 @@ export function KnowledgeStudioPage() {
                                   }}
                                   className={`relative z-10 px-3 py-1 rounded-[5px] font-semibold transition-colors ${
                                     active
-                                      ? "text-[#1D2A28] dark:text-[#EDF2EF]"
-                                      : "text-[#536360] dark:text-[#95A5A0]"
+                                      ? "text-[var(--zsb-ink)]"
+                                      : "text-[var(--zsb-text-secondary)]"
                                   }`}
                                 >
                                   {active && (
                                     <motion.div
                                       layoutId="studio-pair-mode"
                                       transition={{ type: "spring", stiffness: 520, damping: 35 }}
-                                      className="absolute inset-0 -z-10 rounded-[5px] bg-[#FCFBF8] dark:bg-[#263135] border border-[#2A836E]/40 shadow-xs"
+                                      className="absolute inset-0 -z-10 rounded-[5px] bg-[var(--zsb-surface)] border border-[var(--zsb-success)]/40 shadow-xs"
                                     />
                                   )}
                                   {label}
@@ -1257,22 +1257,22 @@ export function KnowledgeStudioPage() {
                                 }`}
                               >
                                 <div className="flex-1 min-w-0">
-                                  <div className="text-[10.5px] text-[#8A8B92] mb-0.5">关键定语</div>
-                                  <div className="text-[13.5px] font-semibold text-[#161618] dark:text-[#F2F2EE]">
+                                  <div className="text-[10.5px] text-[var(--zsb-text-muted)] mb-0.5">关键定语</div>
+                                  <div className="text-[13.5px] font-semibold text-[var(--zsb-surface)]">
                                     {hideAttr ? "点击翻开" : pair.attr}
                                   </div>
                                 </div>
-                                <span className="text-[#C8C9CE] dark:text-white/25 font-medium">↔</span>
+                                <span className="text-[var(--zsb-text-muted)] font-medium">↔</span>
                                 <div className="flex-1 min-w-0 text-right">
-                                  <div className="text-[10.5px] text-[#8A8B92] mb-0.5">对应概念</div>
-                                  <div className="text-[13.5px] font-semibold text-[#2D8B74] dark:text-[#5CD6B6]">
+                                  <div className="text-[10.5px] text-[var(--zsb-text-muted)] mb-0.5">对应概念</div>
+                                  <div className="text-[13.5px] font-semibold text-[var(--zsb-success)]">
                                     {hideConcept ? (
-                                      <span className="inline-flex items-center gap-1 text-[#857D74] font-medium text-[12px]">
+                                      <span className="inline-flex items-center gap-1 text-[var(--zsb-text-muted)] font-medium text-[12px]">
                                         <EyeOff className="w-3.5 h-3.5" /> 翻牌
                                       </span>
                                     ) : (
                                       <span className="inline-flex items-center gap-1">
-                                        <Eye className="w-3.5 h-3.5 text-[#2D9A6B]" /> {pair.concept}
+                                        <Eye className="w-3.5 h-3.5 text-[var(--zsb-success)]" /> {pair.concept}
                                       </span>
                                     )}
                                   </div>
@@ -1297,18 +1297,18 @@ export function KnowledgeStudioPage() {
                     className="space-y-3.5"
                   >
                     {/* M2 拍照勾画识图快捷入口 */}
-                    <div className="rounded-[6px] p-3 bg-[#F7F5F0]/90 dark:bg-[#192124]/90 border border-[rgba(29,42,40,0.12)] dark:border-white/10 flex flex-wrap items-center justify-between gap-2.5 text-[12px]">
+                    <div className="rounded-[6px] p-3 bg-[var(--zsb-surface)]/90 border border-[var(--zsb-border)] flex flex-wrap items-center justify-between gap-2.5 text-[12px]">
                       <div className="flex items-center gap-2 min-w-0">
-                        <Camera className="w-4 h-4 text-[#2A836E] dark:text-[#5CD4B6] shrink-0" />
-                        <span className="font-medium text-[#1D2A28] dark:text-[#EDF2EF]">
+                        <Camera className="w-4 h-4 text-[var(--zsb-success)] shrink-0" />
+                        <span className="font-medium text-[var(--zsb-ink)]">
                           拍照识别书页勾画
                         </span>
-                        <label className="inline-flex items-center gap-1 text-[11px] text-[#536360] dark:text-[#95A5A0]">
+                        <label className="inline-flex items-center gap-1 text-[11px] text-[var(--zsb-text-secondary)]">
                           <input
                             type="checkbox"
                             checked={ocrConfirmRemote}
                             onChange={(e) => setOcrConfirmRemote(e.target.checked)}
-                            className="accent-[#C28238]"
+                            className="accent-[var(--zsb-warning)]"
                           />
                           允许远程识图
                         </label>
@@ -1359,15 +1359,15 @@ export function KnowledgeStudioPage() {
                     />
 
                     <div className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
-                      <span className="flex items-center gap-1 text-[#7E766D] font-medium mr-1">
-                        <Highlighter className="w-3.5 h-3.5 text-[#D18626]" />
+                      <span className="flex items-center gap-1 text-[var(--zsb-text-muted)] font-medium mr-1">
+                        <Highlighter className="w-3.5 h-3.5 text-[var(--zsb-warning)]" />
                         拖选标注：
                       </span>
                       <motion.button
                         type="button"
                         whileTap={{ scale: 0.94 }}
                         onClick={() => applyHighlight("box")}
-                        className="px-3 py-1.5 rounded-full bg-[#FDF1DF] dark:bg-[#362818] text-[#9A5E14] dark:text-[#F6C884] font-semibold hover:brightness-97 transition"
+                        className="px-3 py-1.5 rounded-full bg-[var(--zsb-warning-soft)] text-[var(--zsb-warning-strong)] font-semibold hover:brightness-97 transition"
                       >
                         □ 框选词 (Lv1)
                       </motion.button>
@@ -1375,7 +1375,7 @@ export function KnowledgeStudioPage() {
                         type="button"
                         whileTap={{ scale: 0.94 }}
                         onClick={() => applyHighlight("underline")}
-                        className="px-3 py-1.5 rounded-full bg-[#E5F5ED] dark:bg-[#193026] text-[#1D734F] dark:text-[#7CE0B5] font-semibold hover:brightness-97 transition"
+                        className="px-3 py-1.5 rounded-full bg-[var(--zsb-success-soft)] text-[var(--zsb-success-strong)] font-semibold hover:brightness-97 transition"
                       >
                         ＿ 重点句 (Lv2)
                       </motion.button>
@@ -1407,16 +1407,16 @@ export function KnowledgeStudioPage() {
                               initial={{ opacity: 0, scale: 0.88 }}
                               animate={{ opacity: 1, scale: 1 }}
                               exit={{ opacity: 0, scale: 0.84 }}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#ECECE7] dark:bg-white/[0.08] text-[11.5px] text-[#242529] dark:text-[#EAEBE7]"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[var(--zsb-surface-soft)] dark:bg-white/[0.08] text-[11.5px] text-[var(--zsb-ink)]"
                             >
-                              <span className="text-[10px] uppercase font-semibold text-[#2D8B74] dark:text-[#5CD6B6]">
+                              <span className="text-[10px] uppercase font-semibold text-[var(--zsb-success)]">
                                 {a.kind}
                               </span>
                               <span className="max-w-[150px] truncate">{a.text}</span>
                               <button
                                 type="button"
                                 onClick={() => setEditAnns((prev) => prev.filter((_, idx) => idx !== i))}
-                                className="text-[#D94B64] hover:brightness-110 font-bold"
+                                className="text-[var(--zsb-danger)] hover:brightness-110 font-bold"
                               >
                                 ×
                               </button>
@@ -1436,11 +1436,11 @@ export function KnowledgeStudioPage() {
 
                     <div className="space-y-2">
                       <div className="flex items-center justify-between text-[12px]">
-                        <span className="font-medium text-[#7E766D]">易混定语 / 概念配对表</span>
+                        <span className="font-medium text-[var(--zsb-text-muted)]">易混定语 / 概念配对表</span>
                         <button
                           type="button"
                           onClick={() => setEditPairs((p) => [...p, { attr: "", concept: "", note: "" }])}
-                          className="font-semibold text-[#2D8B74] dark:text-[#5CD6B6] hover:underline"
+                          className="font-semibold text-[var(--zsb-success)] hover:underline"
                         >
                           + 新增配对
                         </button>
@@ -1472,7 +1472,7 @@ export function KnowledgeStudioPage() {
                           <button
                             type="button"
                             onClick={() => setEditPairs((prev) => prev.filter((_, i) => i !== idx))}
-                            className="px-2 text-[#D94B64] hover:brightness-110"
+                            className="px-2 text-[var(--zsb-danger)] hover:brightness-110"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1504,12 +1504,12 @@ export function KnowledgeStudioPage() {
                     transition={{ type: "spring", stiffness: 460, damping: 36 }}
                     className="space-y-4"
                   >
-                    <div className="rounded-[6px] bg-[#F3F3EF] dark:bg-white/[0.04] border border-[rgba(22,22,24,0.09)] dark:border-white/[0.07] p-4 space-y-3">
+                    <div className="rounded-[6px] bg-[var(--zsb-surface)] dark:bg-white/[0.04] border border-[rgba(22,22,24,0.09)] dark:border-white/[0.07] p-4 space-y-3">
                       <div className="flex items-center justify-between text-[12px]">
-                        <span className="font-semibold text-[#171615] dark:text-[#F7F4EF]">
+                        <span className="font-semibold text-[var(--zsb-ink)]">
                           新建图谱语义连线
                         </span>
-                        <span className="text-[11px] text-[#7E766D] truncate max-w-[190px]">
+                        <span className="text-[11px] text-[var(--zsb-text-muted)] truncate max-w-[190px]">
                           起点：{selectedNode ? selectedNode.title : "请先在左侧点选节点"}
                         </span>
                       </div>
@@ -1572,7 +1572,7 @@ export function KnowledgeStudioPage() {
 
                     <div className="space-y-2 max-h-[360px] overflow-y-auto pr-0.5">
                       {edges.length === 0 ? (
-                        <div className="py-8 text-center text-[12.5px] text-[#857D74]">
+                        <div className="py-8 text-center text-[12.5px] text-[var(--zsb-text-muted)]">
                           当前科目尚未添加自定义语义连线。
                         </div>
                       ) : (
@@ -1589,7 +1589,7 @@ export function KnowledgeStudioPage() {
                                 <button
                                   type="button"
                                   onClick={() => srcNode && handleSelectNode(srcNode)}
-                                  className="font-semibold text-[#161618] dark:text-[#F2F2EE] hover:text-[#2D8B74] dark:hover:text-[#5CD6B6] transition-colors truncate max-w-[120px]"
+                                  className="font-semibold text-[var(--zsb-surface)] hover:text-[var(--zsb-success)] transition-colors truncate max-w-[120px]"
                                 >
                                   {srcNode?.title ?? edge.source_node_id}
                                 </button>
@@ -1600,7 +1600,7 @@ export function KnowledgeStudioPage() {
                                 <button
                                   type="button"
                                   onClick={() => tgtNode && handleSelectNode(tgtNode)}
-                                  className="font-semibold text-[#161618] dark:text-[#F2F2EE] hover:text-[#2D8B74] dark:hover:text-[#5CD6B6] transition-colors truncate max-w-[120px]"
+                                  className="font-semibold text-[var(--zsb-surface)] hover:text-[var(--zsb-success)] transition-colors truncate max-w-[120px]"
                                 >
                                   {tgtNode?.title ?? edge.target_node_id}
                                 </button>
@@ -1609,7 +1609,7 @@ export function KnowledgeStudioPage() {
                                 type="button"
                                 onClick={() => deleteEdgeMutation.mutate(edge.id)}
                                 title="删除此连线"
-                                className="h-7 w-7 rounded-full hover:bg-[#FCE8EC] dark:hover:bg-[#3A1E24] text-[#978F86] hover:text-[#D94B64] flex items-center justify-center shrink-0 transition-colors"
+                                className="h-7 w-7 rounded-full hover:bg-[var(--zsb-danger-soft)] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-danger)] flex items-center justify-center shrink-0 transition-colors"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -1635,9 +1635,9 @@ export function KnowledgeStudioPage() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             transition={{ type: "spring", stiffness: 500, damping: 34 }}
-            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-[6px] bg-[#21423B] dark:bg-[#5CD4B6] text-[#F6FAF8] dark:text-[#0E1917] text-[12.5px] font-medium shadow-[0_14px_34px_-8px_rgba(26,53,47,0.45)] flex items-center gap-2.5"
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-[6px] bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)] text-[12.5px] font-medium shadow-[0_14px_34px_-8px_rgba(26,53,47,0.45)] flex items-center gap-2.5"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#7EE3CA] dark:text-[#0E1917] shrink-0" />
+            <Sparkles className="w-3.5 h-3.5 text-[var(--zsb-success-strong)] shrink-0" />
             <span>{toast}</span>
             <button
               type="button"

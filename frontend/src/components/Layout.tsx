@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
@@ -461,7 +461,7 @@ export function Layout() {
               className="zsb-spatial-hud h-[36px] px-2.5 sm:px-3 flex items-center gap-2 hover:border-[var(--zsb-accent)]/50 shrink-0"
               title="点击展开或收起今日简报抽屉"
             >
-              <span className="inline-grid place-items-center w-5 h-5 sm:w-6 sm:h-6 rounded-[2px] bg-[var(--zsb-seal-red)] text-[#F7F4ED] dark:text-[#151310] font-editorial font-black text-[12px] sm:text-[13px] border border-[var(--zsb-ink)]/20 shrink-0">
+              <span className="inline-grid place-items-center w-5 h-5 sm:w-6 sm:h-6 rounded-[2px] bg-[var(--zsb-seal-red)] text-[var(--zsb-on-solid)] font-editorial font-black text-[12px] sm:text-[13px] border border-[var(--zsb-ink)]/20 shrink-0">
                 升
               </span>
               <div className="text-left leading-tight whitespace-nowrap">
@@ -756,7 +756,15 @@ export function Layout() {
             exit={isHome ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 4 }}
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           >
-            <Outlet />
+            <Suspense
+              fallback={
+                <div role="status" className="py-24 text-center text-[13px] text-[var(--zsb-text-muted)] font-editorial">
+                  载入中…
+                </div>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       </main>

@@ -1,17 +1,37 @@
+import { lazy, type ComponentType } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Layout } from "@/components/Layout";
-import { AiToolsPage } from "@/pages/AiToolsPage";
 import { DashboardPage } from "@/pages/DashboardPage";
-import { FlashcardsPage } from "@/pages/FlashcardsPage";
-import { ImportExportPage } from "@/pages/ImportExportPage";
-import { ItLabPage } from "@/pages/ItLabPage";
-import { KnowledgeStudioPage } from "@/pages/KnowledgeStudioPage";
-import { MockExamPage } from "@/pages/MockExamPage";
-import { PlanFocusPage } from "@/pages/PlanFocusPage";
-import { PolicyAdmissionPage } from "@/pages/PolicyAdmissionPage";
-import { PracticePage } from "@/pages/PracticePage";
-import { SettingsPage } from "@/pages/SettingsPage";
-import { WrongBookPage } from "@/pages/WrongBookPage";
+
+// Non-home pages load on demand. A stale chunk after an OTA swap triggers one reload.
+function page<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
+  return lazy(() =>
+    load()
+      .then((m) => {
+        sessionStorage.removeItem("zsb.chunk_reload");
+        return { default: m[name] };
+      })
+      .catch((error) => {
+        if (!sessionStorage.getItem("zsb.chunk_reload")) {
+          sessionStorage.setItem("zsb.chunk_reload", "1");
+          window.location.reload();
+        }
+        throw error;
+      })
+  );
+}
+
+const AiToolsPage = page(() => import("@/pages/AiToolsPage"), "AiToolsPage");
+const FlashcardsPage = page(() => import("@/pages/FlashcardsPage"), "FlashcardsPage");
+const ImportExportPage = page(() => import("@/pages/ImportExportPage"), "ImportExportPage");
+const ItLabPage = page(() => import("@/pages/ItLabPage"), "ItLabPage");
+const KnowledgeStudioPage = page(() => import("@/pages/KnowledgeStudioPage"), "KnowledgeStudioPage");
+const MockExamPage = page(() => import("@/pages/MockExamPage"), "MockExamPage");
+const PlanFocusPage = page(() => import("@/pages/PlanFocusPage"), "PlanFocusPage");
+const PolicyAdmissionPage = page(() => import("@/pages/PolicyAdmissionPage"), "PolicyAdmissionPage");
+const PracticePage = page(() => import("@/pages/PracticePage"), "PracticePage");
+const SettingsPage = page(() => import("@/pages/SettingsPage"), "SettingsPage");
+const WrongBookPage = page(() => import("@/pages/WrongBookPage"), "WrongBookPage");
 
 export default function App() {
   return (

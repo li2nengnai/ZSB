@@ -288,7 +288,7 @@ export function DashboardPage() {
                         onClick={() => void savePartial({ active_profile_id: p.id })}
                         className={`px-2.5 py-1 rounded-[5px] text-[11.5px] border transition ${
                           selected
-                            ? "bg-[var(--zsb-accent)] text-[#F8F5EE] dark:text-[#0C1411] border-transparent font-semibold"
+                            ? "bg-[var(--zsb-accent)] text-[var(--zsb-on-solid)] border-transparent font-semibold"
                             : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
                         }`}
                       >

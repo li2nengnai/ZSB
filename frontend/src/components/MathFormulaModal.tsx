@@ -63,7 +63,7 @@ export function MathFormulaModal({ open, onClose }: MathFormulaModalProps) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.16 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-[#1D2A28]/35 dark:bg-black/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[var(--zsb-ink)]/35 backdrop-blur-[2px] flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-label="高数一高频公式速查"
@@ -77,16 +77,16 @@ export function MathFormulaModal({ open, onClose }: MathFormulaModalProps) {
             className="w-full max-w-3xl max-h-[82vh] flex flex-col zsb-popover overflow-hidden"
           >
             {/* Header */}
-            <div className="px-5 py-3.5 border-b border-[rgba(29,42,40,0.12)] dark:border-white/10 flex items-center justify-between gap-3">
+            <div className="px-5 py-3.5 border-b border-[var(--zsb-border)] flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
-                <span className="w-7 h-7 rounded-[6px] bg-[#E8F5F1] dark:bg-[#2A836E]/20 border border-[#2A836E]/30 flex items-center justify-center text-[#2A836E] dark:text-[#5CD4B6]">
+                <span className="w-7 h-7 rounded-[6px] bg-[var(--zsb-success-soft)] border border-[var(--zsb-success)]/30 flex items-center justify-center text-[var(--zsb-success)]">
                   <Sigma className="w-4 h-4" />
                 </span>
                 <div>
-                  <h2 className="font-editorial text-[16px] font-bold text-[#1D2A28] dark:text-[#EDF2EF]">
+                  <h2 className="font-editorial text-[16px] font-bold text-[var(--zsb-ink)]">
                     高等数学（一）高频公式速查
                   </h2>
-                  <p className="text-[11px] text-[#7F8E8B]">
+                  <p className="text-[11px] text-[var(--zsb-text-muted)]">
                     离线 KaTeX 渲染 · 共 {MATH1_FORMULAS.length} 条 · 按 Esc 关闭
                   </p>
                 </div>
@@ -102,9 +102,9 @@ export function MathFormulaModal({ open, onClose }: MathFormulaModalProps) {
             </div>
 
             {/* Search & Category Tabs */}
-            <div className="px-5 py-3 border-b border-[rgba(29,42,40,0.10)] dark:border-white/10 space-y-2.5 bg-[#F7F5F0]/70 dark:bg-[#141A1C]/70">
+            <div className="px-5 py-3 border-b border-[var(--zsb-border)] space-y-2.5 bg-[var(--zsb-surface)]/70">
               <div className="relative">
-                <Search className="w-3.5 h-3.5 text-[#7F8E8B] absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-3.5 h-3.5 text-[var(--zsb-text-muted)] absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={query}
@@ -119,8 +119,8 @@ export function MathFormulaModal({ open, onClose }: MathFormulaModalProps) {
                   onClick={() => setCategory("all")}
                   className={`px-2.5 py-1 rounded-[5px] text-[11.5px] font-medium border transition ${
                     category === "all"
-                      ? "bg-[#21423B] text-[#F6FAF8] border-[#21423B] dark:bg-[#5CD4B6] dark:text-[#0E1917] dark:border-[#5CD4B6]"
-                      : "bg-[#FCFBF8] dark:bg-[#1B2225] text-[#536360] dark:text-[#95A5A0] border-[rgba(29,42,40,0.12)] dark:border-white/10 hover:border-[#2A836E]/45"
+                      ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)] border-[var(--zsb-ink)]"
+                      : "bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)] border-[var(--zsb-border)] hover:border-[var(--zsb-success)]/45"
                   }`}
                 >
                   全部 ({MATH1_FORMULAS.length})
@@ -132,8 +132,8 @@ export function MathFormulaModal({ open, onClose }: MathFormulaModalProps) {
                     onClick={() => setCategory(c.key)}
                     className={`px-2.5 py-1 rounded-[5px] text-[11.5px] font-medium border transition ${
                       category === c.key
-                        ? "bg-[#21423B] text-[#F6FAF8] border-[#21423B] dark:bg-[#5CD4B6] dark:text-[#0E1917] dark:border-[#5CD4B6]"
-                        : "bg-[#FCFBF8] dark:bg-[#1B2225] text-[#536360] dark:text-[#95A5A0] border-[rgba(29,42,40,0.12)] dark:border-white/10 hover:border-[#2A836E]/45"
+                        ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)] border-[var(--zsb-ink)]"
+                        : "bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)] border-[var(--zsb-border)] hover:border-[var(--zsb-success)]/45"
                     }`}
                   >
                     {c.label}
@@ -145,22 +145,22 @@ export function MathFormulaModal({ open, onClose }: MathFormulaModalProps) {
             {/* Formula List */}
             <div className="flex-1 overflow-y-auto p-5 space-y-3">
               {filtered.length === 0 ? (
-                <div className="py-10 text-center text-[13px] text-[#7F8E8B]">
+                <div className="py-10 text-center text-[13px] text-[var(--zsb-text-muted)]">
                   未找到匹配的公式，可尝试更换关键词。
                 </div>
               ) : (
                 filtered.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-[6px] border border-[rgba(29,42,40,0.12)] dark:border-white/10 bg-[#FCFBF8] dark:bg-[#171E21] p-3.5 space-y-2"
+                    className="rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)] p-3.5 space-y-2"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-semibold text-[13px] text-[#1D2A28] dark:text-[#EDF2EF]">
+                        <span className="font-semibold text-[13px] text-[var(--zsb-ink)]">
                           {item.title}
                         </span>
                         {item.condition && (
-                          <span className="text-[11px] px-2 py-0.5 rounded-[4px] bg-[#E8F5F1] dark:bg-[#2A836E]/18 text-[#206958] dark:text-[#7EE3CA] border border-[#2A836E]/25">
+                          <span className="text-[11px] px-2 py-0.5 rounded-[4px] bg-[var(--zsb-success-soft)] text-[var(--zsb-success-strong)] border border-[var(--zsb-success)]/25">
                             <SafeMarkdown content={item.condition} className="inline [&>p]:inline" />
                           </span>
                         )}
@@ -168,12 +168,12 @@ export function MathFormulaModal({ open, onClose }: MathFormulaModalProps) {
                       <button
                         type="button"
                         onClick={() => void handleCopy(item)}
-                        className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-[4px] text-[11px] text-[#536360] dark:text-[#95A5A0] hover:text-[#2A836E] dark:hover:text-[#5CD4B6] hover:bg-[#2A836E]/10 transition"
+                        className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-[4px] text-[11px] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-success)] hover:bg-[var(--zsb-success)]/10 transition"
                         title="复制 LaTeX"
                       >
                         {copiedId === item.id ? (
                           <>
-                            <Check className="w-3 h-3 text-[#2A836E] dark:text-[#5CD4B6]" />
+                            <Check className="w-3 h-3 text-[var(--zsb-success)]" />
                             已复制
                           </>
                         ) : (
@@ -185,12 +185,12 @@ export function MathFormulaModal({ open, onClose }: MathFormulaModalProps) {
                       </button>
                     </div>
 
-                    <div className="px-3 py-2 rounded-[5px] bg-[#F5F2EB]/80 dark:bg-[#12181A] overflow-x-auto">
+                    <div className="px-3 py-2 rounded-[5px] bg-[var(--zsb-surface)]/80 overflow-x-auto">
                       <SafeMarkdown content={`$$${item.latex}$$`} />
                     </div>
 
                     {item.mnemonic && (
-                      <div className="text-[11.5px] text-[#C28238] dark:text-[#E8B56C]">
+                      <div className="text-[11.5px] text-[var(--zsb-warning)]">
                         口诀：{item.mnemonic}
                       </div>
                     )}
