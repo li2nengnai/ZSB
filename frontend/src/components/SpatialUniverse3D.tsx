@@ -858,10 +858,13 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
     scene.add(stageGroup);
 
-    // 2. 构建 12 座「石膏几何体 × 考古线图」节点
+    // 2. 构建 16 座「石膏几何体 × 考古线图」节点（含实时 3D 弹簧物理状态，支持与知识图谱一致的节点弹性拖拽）
     interface NodeRuntime {
       spec: WorkbenchNodeSpec;
+      homePos: THREE.Vector3;
       basePos: THREE.Vector3;
+      vel: THREE.Vector3;
+      pinned: boolean;
       sculpture: BuiltCrystalSculpture;
       curScale: number;
       curOpacity: number;
@@ -887,7 +890,8 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         liveRef.current.isDark,
         spec.id === "wrong"
       );
-      const basePos = new THREE.Vector3(...spec.position);
+      const homePos = new THREE.Vector3(...spec.position);
+      const basePos = homePos.clone();
       sculpture.root.position.copy(basePos);
       sculpture.root.scale.setScalar(spec.scale);
       sculpture.setDrawProgress(0);
@@ -895,7 +899,10 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
       const rt: NodeRuntime = {
         spec,
+        homePos,
         basePos,
+        vel: new THREE.Vector3(),
+        pinned: false,
         sculpture,
         curScale: spec.scale,
         curOpacity: 1,
@@ -914,11 +921,16 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       runtimeByHit.set(sculpture.hitMesh, rt);
     });
 
-    // 3. 构建 20 条「工程制图细引线 + 线性指向箭头」（表达学习闭环逻辑）
+    // 3. 构建 20 条「工程制图细引线 + 线性指向箭头」（支持节点拖拽时零 GC 实时弯曲跟随）
+    const EDGE_SEGMENTS = 40;
     interface EdgeRuntime {
       spec: WorkbenchEdgeSpec;
+      fromRt: NodeRuntime;
+      toRt: NodeRuntime;
+      restLen: number;
       curve: THREE.QuadraticBezierCurve3;
       midPoint: THREE.Vector3;
+      line: THREE.Line;
       lineGeo: THREE.BufferGeometry;
       lineTotal: number;
       lineMat: THREE.LineBasicMaterial | THREE.LineDashedMaterial;
@@ -931,22 +943,106 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     const edgeGeos: THREE.BufferGeometry[] = [];
     const edgeMats: THREE.Material[] = [];
 
+    const edgeDirTmp = new THREE.Vector3();
+    const edgeStartTmp = new THREE.Vector3();
+    const edgeEndTmp = new THREE.Vector3();
+    const edgeCtrlTmp = new THREE.Vector3();
+    const edgeTipTmp = new THREE.Vector3();
+    const edgeTanTmp = new THREE.Vector3();
+    const edgeUpRefTmp = new THREE.Vector3();
+    const edgeSideTmp = new THREE.Vector3();
+    const edgeTailTmp = new THREE.Vector3();
+    const edgeWingLTmp = new THREE.Vector3();
+    const edgeWingRTmp = new THREE.Vector3();
+
+    const updateEdgeGeometry = (er: EdgeRuntime) => {
+      edgeDirTmp.subVectors(er.toRt.basePos, er.fromRt.basePos);
+      const len = edgeDirTmp.length() || 0.001;
+      edgeDirTmp.multiplyScalar(1 / len);
+      const retreat = Math.min(1.55, len * 0.22);
+      edgeStartTmp.copy(er.fromRt.basePos).addScaledVector(edgeDirTmp, retreat);
+      edgeEndTmp.copy(er.toRt.basePos).addScaledVector(edgeDirTmp, -retreat);
+      edgeCtrlTmp.addVectors(edgeStartTmp, edgeEndTmp).multiplyScalar(0.5);
+      edgeCtrlTmp.y += er.spec.primary ? 0.72 : 0.42;
+
+      er.curve.v0.copy(edgeStartTmp);
+      er.curve.v1.copy(edgeCtrlTmp);
+      er.curve.v2.copy(edgeEndTmp);
+
+      const posAttr = er.lineGeo.getAttribute("position") as THREE.BufferAttribute;
+      const arr = posAttr.array as Float32Array;
+      for (let s = 0; s <= EDGE_SEGMENTS; s++) {
+        const u = s / EDGE_SEGMENTS;
+        const inv = 1 - u;
+        const p0 = inv * inv;
+        const p1 = 2 * inv * u;
+        const p2 = u * u;
+        arr[s * 3] = p0 * edgeStartTmp.x + p1 * edgeCtrlTmp.x + p2 * edgeEndTmp.x;
+        arr[s * 3 + 1] = p0 * edgeStartTmp.y + p1 * edgeCtrlTmp.y + p2 * edgeEndTmp.y;
+        arr[s * 3 + 2] = p0 * edgeStartTmp.z + p1 * edgeCtrlTmp.z + p2 * edgeEndTmp.z;
+      }
+      posAttr.needsUpdate = true;
+      if (!er.spec.primary) er.line.computeLineDistances();
+
+      er.midPoint.set(
+        0.25 * edgeStartTmp.x + 0.5 * edgeCtrlTmp.x + 0.25 * edgeEndTmp.x,
+        0.25 * edgeStartTmp.y + 0.5 * edgeCtrlTmp.y + 0.25 * edgeEndTmp.y,
+        0.25 * edgeStartTmp.z + 0.5 * edgeCtrlTmp.z + 0.25 * edgeEndTmp.z
+      );
+
+      // 末端制图双翼细箭头（在曲线 t = 0.88 处指向目标节点）
+      const tTip = 0.88;
+      const invTip = 1 - tTip;
+      edgeTipTmp.set(
+        invTip * invTip * edgeStartTmp.x + 2 * invTip * tTip * edgeCtrlTmp.x + tTip * tTip * edgeEndTmp.x,
+        invTip * invTip * edgeStartTmp.y + 2 * invTip * tTip * edgeCtrlTmp.y + tTip * tTip * edgeEndTmp.y,
+        invTip * invTip * edgeStartTmp.z + 2 * invTip * tTip * edgeCtrlTmp.z + tTip * tTip * edgeEndTmp.z
+      );
+      edgeTanTmp
+        .set(
+          2 * invTip * (edgeCtrlTmp.x - edgeStartTmp.x) + 2 * tTip * (edgeEndTmp.x - edgeCtrlTmp.x),
+          2 * invTip * (edgeCtrlTmp.y - edgeStartTmp.y) + 2 * tTip * (edgeEndTmp.y - edgeCtrlTmp.y),
+          2 * invTip * (edgeCtrlTmp.z - edgeStartTmp.z) + 2 * tTip * (edgeEndTmp.z - edgeCtrlTmp.z)
+        )
+        .normalize();
+      edgeUpRefTmp.set(Math.abs(edgeTanTmp.y) > 0.9 ? 1 : 0, Math.abs(edgeTanTmp.y) > 0.9 ? 0 : 1, 0);
+      edgeSideTmp.crossVectors(edgeTanTmp, edgeUpRefTmp).normalize();
+      const arrowLen = er.spec.primary ? 0.28 : 0.22;
+      const arrowWidth = er.spec.primary ? 0.11 : 0.085;
+      edgeTailTmp.copy(edgeTipTmp).addScaledVector(edgeTanTmp, -arrowLen);
+      edgeWingLTmp.copy(edgeTailTmp).addScaledVector(edgeSideTmp, arrowWidth);
+      edgeWingRTmp.copy(edgeTailTmp).addScaledVector(edgeSideTmp, -arrowWidth);
+
+      const arrowAttr = er.arrowGeo.getAttribute("position") as THREE.BufferAttribute;
+      const aArr = arrowAttr.array as Float32Array;
+      aArr[0] = edgeWingLTmp.x;
+      aArr[1] = edgeWingLTmp.y;
+      aArr[2] = edgeWingLTmp.z;
+      aArr[3] = edgeTipTmp.x;
+      aArr[4] = edgeTipTmp.y;
+      aArr[5] = edgeTipTmp.z;
+      aArr[6] = edgeWingRTmp.x;
+      aArr[7] = edgeWingRTmp.y;
+      aArr[8] = edgeWingRTmp.z;
+      aArr[9] = edgeTipTmp.x;
+      aArr[10] = edgeTipTmp.y;
+      aArr[11] = edgeTipTmp.z;
+      arrowAttr.needsUpdate = true;
+    };
+
     activeEdges.forEach((spec) => {
       const fromRt = runtimeById.get(spec.from);
       const toRt = runtimeById.get(spec.to);
       if (!fromRt || !toRt) return;
-      const dirFull = toRt.basePos.clone().sub(fromRt.basePos);
-      const len = dirFull.length();
-      const unit = dirFull.clone().normalize();
-      // 起止点略微退离石膏体中心，模拟制图引线从轮廓外起笔
-      const pStart = fromRt.basePos.clone().addScaledVector(unit, Math.min(1.55, len * 0.22));
-      const pEnd = toRt.basePos.clone().addScaledVector(unit, -Math.min(1.55, len * 0.22));
-      const mid = pStart.clone().add(pEnd).multiplyScalar(0.5);
-      mid.y += spec.primary ? 0.72 : 0.42;
-
-      const curve = new THREE.QuadraticBezierCurve3(pStart, mid, pEnd);
-      const pts = curve.getPoints(40);
-      const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+      const restLen = fromRt.homePos.distanceTo(toRt.homePos);
+      const curve = new THREE.QuadraticBezierCurve3(
+        fromRt.basePos.clone(),
+        fromRt.basePos.clone().add(toRt.basePos).multiplyScalar(0.5),
+        toRt.basePos.clone()
+      );
+      const linePositions = new Float32Array((EDGE_SEGMENTS + 1) * 3);
+      const lineGeo = new THREE.BufferGeometry();
+      lineGeo.setAttribute("position", new THREE.BufferAttribute(linePositions, 3));
 
       const lineMat = spec.primary
         ? new THREE.LineBasicMaterial({
@@ -964,21 +1060,12 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
             depthWrite: false,
           });
       const line = new THREE.Line(lineGeo, lineMat);
-      if (!spec.primary) line.computeLineDistances();
       lineGeo.setDrawRange(0, 0);
       scene.add(line);
 
-      // 末端制图双翼细箭头（在曲线 t = 0.88 处指向目标节点）
-      const tipPos = curve.getPoint(0.88);
-      const tangent = curve.getTangent(0.88).normalize();
-      const upRef = Math.abs(tangent.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-      const side = new THREE.Vector3().crossVectors(tangent, upRef).normalize();
-      const arrowLen = spec.primary ? 0.28 : 0.22;
-      const arrowWidth = spec.primary ? 0.11 : 0.085;
-      const tailCenter = tipPos.clone().addScaledVector(tangent, -arrowLen);
-      const wingL = tailCenter.clone().addScaledVector(side, arrowWidth);
-      const wingR = tailCenter.clone().addScaledVector(side, -arrowWidth);
-      const arrowGeo = new THREE.BufferGeometry().setFromPoints([wingL, tipPos, wingR, tipPos]);
+      const arrowPositions = new Float32Array(4 * 3);
+      const arrowGeo = new THREE.BufferGeometry();
+      arrowGeo.setAttribute("position", new THREE.BufferAttribute(arrowPositions, 3));
       const arrowMat = new THREE.LineBasicMaterial({
         color: initColors.inkMuted,
         transparent: true,
@@ -989,19 +1076,26 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       arrowMesh.visible = false;
       scene.add(arrowMesh);
 
-      edgeGeos.push(lineGeo, arrowGeo);
-      edgeMats.push(lineMat, arrowMat);
-      edgeRuntimes.push({
+      const er: EdgeRuntime = {
         spec,
+        fromRt,
+        toRt,
+        restLen,
         curve,
-        midPoint: curve.getPoint(0.5),
+        midPoint: new THREE.Vector3(),
+        line,
         lineGeo,
-        lineTotal: pts.length,
+        lineTotal: EDGE_SEGMENTS + 1,
         lineMat,
         arrowGeo,
         arrowMat,
         arrowMesh,
-      });
+      };
+      updateEdgeGeometry(er);
+
+      edgeGeos.push(lineGeo, arrowGeo);
+      edgeMats.push(lineMat, arrowMat);
+      edgeRuntimes.push(er);
     });
 
     // 3.5 真 3D 径向分支扩散系统（点击学科晶簇或主核，4 颗立体卫星晶簇沿 3D 空间弹簧扩散展开）
@@ -1159,12 +1253,94 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       camState.goalRadius = defaultRadius;
     };
 
-    // 指针交互（360° 自由轨道拖拽 + 右键/中键/Shift+左键/双指平移 + 甩动惯性阻尼 + 双指捏合缩放 + 点击拾取 + 3D 分支点击 + 双击空白复位）
+    // 指针交互（与 3D 知识图谱完全一致：左键拖节点 3D 弹性牵引 + 拖空白 360° 自由旋转 + 右键/中键/Shift+左键/双指平移 + 滚轮/捏合缩放 + 点击拾取 + 双击空白复位）
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
     const activePointers = new Map<number, { x: number; y: number }>();
     let draggingOrbit = false;
     let draggingPan = false;
+    let draggedNode: NodeRuntime | null = null;
+    const dragPlane = new THREE.Plane();
+    const dragIntersect = new THREE.Vector3();
+    const camDirTmp = new THREE.Vector3();
+    let simAlpha = 0;
+    const physDiffTmp = new THREE.Vector3();
+
+    const stepNodePhysics = () => {
+      if (simAlpha < 0.0015 && !draggedNode) return;
+      const activeAlpha = Math.max(simAlpha, draggedNode ? 0.52 : 0);
+      const anchorK = draggedNode ? 0.012 : 0.028;
+
+      // 1. 柔和锚点归位弹簧 + 节点间防穿模轻排斥
+      for (let i = 0; i < nodeRuntimes.length; i++) {
+        const a = nodeRuntimes[i];
+        if (!a.pinned) {
+          a.vel.x += (a.homePos.x - a.basePos.x) * anchorK * activeAlpha;
+          a.vel.y += (a.homePos.y - a.basePos.y) * anchorK * activeAlpha;
+          a.vel.z += (a.homePos.z - a.basePos.z) * anchorK * activeAlpha;
+        }
+        for (let j = i + 1; j < nodeRuntimes.length; j++) {
+          const b = nodeRuntimes[j];
+          physDiffTmp.subVectors(a.basePos, b.basePos);
+          const distSq = physDiffTmp.lengthSq();
+          if (distSq > 0.0001 && distSq < 6.76) {
+            const dist = Math.sqrt(distSq);
+            const push = ((2.6 - dist) * 0.065 * activeAlpha) / dist;
+            physDiffTmp.multiplyScalar(push);
+            if (!a.pinned) a.vel.add(physDiffTmp);
+            if (!b.pinned) b.vel.sub(physDiffTmp);
+          }
+        }
+      }
+
+      // 2. 连线弹簧牵引（拖一个节点时，相邻节点和整片星团弹性跟随）
+      for (const er of edgeRuntimes) {
+        const a = er.fromRt;
+        const b = er.toRt;
+        physDiffTmp.subVectors(b.basePos, a.basePos);
+        const dist = physDiffTmp.length() || 0.001;
+        const stiffness = er.spec.primary ? 0.056 : 0.036;
+        const pull = (dist - er.restLen) * stiffness * activeAlpha;
+        physDiffTmp.multiplyScalar(pull / dist);
+        if (!a.pinned) a.vel.add(physDiffTmp);
+        if (!b.pinned) b.vel.sub(physDiffTmp);
+      }
+
+      // 3. 速度阻尼积分
+      let maxDisplacement = 0;
+      for (const rt of nodeRuntimes) {
+        if (rt.pinned) {
+          rt.vel.set(0, 0, 0);
+          continue;
+        }
+        rt.vel.multiplyScalar(0.84);
+        const speed = rt.vel.length();
+        if (speed > 0.65) rt.vel.multiplyScalar(0.65 / speed);
+        rt.basePos.add(rt.vel);
+        const dHome = rt.basePos.distanceToSquared(rt.homePos);
+        if (dHome > maxDisplacement) maxDisplacement = dHome;
+      }
+
+      // 4. 实时刷新所有连线曲线与双翼箭头
+      for (const er of edgeRuntimes) {
+        updateEdgeGeometry(er);
+      }
+
+      if (!draggedNode) {
+        simAlpha = maxDisplacement > 0.0004 ? Math.max(simAlpha * 0.985, 0.18) : simAlpha * 0.94;
+        if (simAlpha < 0.0015 && maxDisplacement <= 0.0004) {
+          for (const rt of nodeRuntimes) {
+            rt.basePos.copy(rt.homePos);
+            rt.vel.set(0, 0, 0);
+          }
+          for (const er of edgeRuntimes) {
+            updateEdgeGeometry(er);
+          }
+          simAlpha = 0;
+        }
+      }
+    };
+
     let panButton = -1;
     let pinching = false;
     let lastPinchDist = 0;
@@ -1229,6 +1405,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       if (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey)) {
         draggingPan = true;
         draggingOrbit = false;
+        draggedNode = null;
         panButton = e.button;
         movedDist = 0;
         velTheta = 0;
@@ -1243,6 +1420,10 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         pinching = true;
         draggingOrbit = false;
         draggingPan = false;
+        if (draggedNode) {
+          draggedNode.pinned = false;
+          draggedNode = null;
+        }
         lastPinchDist = getPinchDistance();
         lastPinchMid = getPinchMidpoint();
         movedDist = 999;
@@ -1250,8 +1431,31 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         velPhi = 0;
         return;
       }
+
+      // 与 3D 知识图谱一致：左键点中节点即进入 3D 弹性节点拖拽（未拖动则松手按正常点击处理）
+      if (pickBranchSlot(e.clientX, e.clientY) === null) {
+        const picked = pickNode(e.clientX, e.clientY);
+        if (picked && picked.curOpacity > 0.12) {
+          draggedNode = picked;
+          picked.pinned = true;
+          draggingOrbit = false;
+          draggingPan = false;
+          pinching = false;
+          movedDist = 0;
+          velTheta = 0;
+          velPhi = 0;
+          pointerDownPos = { x: e.clientX, y: e.clientY };
+          lastPointer = { x: e.clientX, y: e.clientY };
+          camera.getWorldDirection(camDirTmp);
+          dragPlane.setFromNormalAndCoplanarPoint(camDirTmp.negate(), picked.basePos);
+          renderer.domElement.style.cursor = "grabbing";
+          return;
+        }
+      }
+
       draggingOrbit = true;
       draggingPan = false;
+      draggedNode = null;
       pinching = false;
       movedDist = 0;
       velTheta = 0;
@@ -1276,6 +1480,23 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         applyPanDelta(nextMid.x - lastPinchMid.x, nextMid.y - lastPinchMid.y);
         lastPinchDist = nextDist;
         lastPinchMid = nextMid;
+        return;
+      }
+      if (draggedNode) {
+        const dx = e.clientX - lastPointer.x;
+        const dy = e.clientY - lastPointer.y;
+        lastPointer = { x: e.clientX, y: e.clientY };
+        movedDist += Math.hypot(dx, dy);
+        if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 4) {
+          const rect = renderer.domElement.getBoundingClientRect();
+          pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+          raycaster.setFromCamera(pointerNdc, camera);
+          if (raycaster.ray.intersectPlane(dragPlane, dragIntersect)) {
+            draggedNode.basePos.lerp(dragIntersect, 0.55);
+            simAlpha = Math.max(simAlpha, 0.52);
+          }
+        }
         return;
       }
       if (draggingPan) {
@@ -1321,6 +1542,23 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       if (activePointers.size < 2) {
         pinching = false;
         lastPinchDist = 0;
+      }
+      if (draggedNode) {
+        const released = draggedNode;
+        released.pinned = false;
+        draggedNode = null;
+        renderer.domElement.style.cursor = "grab";
+        const totalMove = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+        if (totalMove < 6 && movedDist < 8) {
+          const now = performance.now();
+          const isDbl = lastClickNode === released.spec.id && now - lastClickTs < 380;
+          lastClickNode = released.spec.id;
+          lastClickTs = now;
+          liveRef.current.handleNodeInteract(released.spec.id, isDbl);
+        } else {
+          simAlpha = Math.max(simAlpha, 0.42);
+        }
+        return;
       }
       if (draggingPan) {
         const wasRightClick = panButton === 2;
@@ -1589,8 +1827,13 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         }
       }
 
+      // 3D 节点实时弹性拖拽弹簧仿真
+      if (live.isHome && !live.divingNodeId) {
+        stepNodePhysics();
+      }
+
       // 自由 360° 甩动惯性阻尼 + 永不回弹的缓慢巡航微旋
-      if (!draggingOrbit && !pinching && !live.divingNodeId) {
+      if (!draggingOrbit && !draggingPan && !draggedNode && !pinching && !live.divingNodeId) {
         if (Math.abs(velTheta) > 0.00025 || Math.abs(velPhi) > 0.00025) {
           camState.goalTheta += velTheta;
           camState.goalPhi = Math.max(0.16, Math.min(Math.PI - 0.16, camState.goalPhi + velPhi));
@@ -1789,9 +2032,15 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         if (!moved) break;
       }
 
-      const isFastOrbit = draggingOrbit || Math.abs(velTheta) > 0.0025 || Math.abs(velPhi) > 0.0025;
+      const isFastOrbit = draggingOrbit || draggingPan || Boolean(draggedNode) || Math.abs(velTheta) > 0.0025 || Math.abs(velPhi) > 0.0025;
       const isMoving =
-        draggingOrbit || Math.abs(velTheta) > 0.00035 || Math.abs(velPhi) > 0.00035 || live.autoRotate;
+        draggingOrbit ||
+        draggingPan ||
+        Boolean(draggedNode) ||
+        simAlpha > 0.002 ||
+        Math.abs(velTheta) > 0.00035 ||
+        Math.abs(velPhi) > 0.00035 ||
+        live.autoRotate;
       const pushLerp = Math.min(1, dt * (isFastOrbit ? 8.5 : 12));
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       const idleDeadbandPx = compact ? 0.4 : 0.3;
@@ -2130,7 +2379,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           </div>
           {/* 右下角手稿注记落款 */}
           <div className="hidden md:block fixed right-6 bottom-16 text-right font-mono-index text-[10px] text-[var(--zsb-text-muted)] opacity-70 leading-relaxed">
-            <div>左键拖拽 360° 自由旋转 · 滚轮缩放 · 右键/双击空白复位</div>
+            <div>左键拖节点弹性牵引 · 拖空白 360° 旋转 · 右键/Shift 平移 · 滚轮缩放</div>
             <div>单击学科或主核触发 3D 分支扩散 · 点击卫星晶簇直达</div>
           </div>
         </div>
