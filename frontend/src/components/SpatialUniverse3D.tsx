@@ -1159,13 +1159,16 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       camState.goalRadius = defaultRadius;
     };
 
-    // 指针交互（360° 自由轨道拖拽 + 甩动惯性阻尼 + 双指捏合缩放 + 点击拾取 + 3D 分支点击 + 双击空白复位）
+    // 指针交互（360° 自由轨道拖拽 + 右键/中键/Shift+左键/双指平移 + 甩动惯性阻尼 + 双指捏合缩放 + 点击拾取 + 3D 分支点击 + 双击空白复位）
     const raycaster = new THREE.Raycaster();
     const pointerNdc = new THREE.Vector2();
     const activePointers = new Map<number, { x: number; y: number }>();
     let draggingOrbit = false;
+    let draggingPan = false;
+    let panButton = -1;
     let pinching = false;
     let lastPinchDist = 0;
+    let lastPinchMid = { x: 0, y: 0 };
     let pointerDownPos = { x: 0, y: 0 };
     let lastPointer = { x: 0, y: 0 };
     let movedDist = 0;
@@ -1174,11 +1177,29 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     let lastClickNode: WorkbenchNodeId | null = null;
     let lastClickTs = 0;
     let lastEmptyTapTs = 0;
+    const panRightTmp = new THREE.Vector3();
+    const panUpTmp = new THREE.Vector3();
+
+    const applyPanDelta = (dx: number, dy: number) => {
+      const scale = camState.goalRadius * 0.0018;
+      camera.matrixWorld.extractBasis(panRightTmp, panUpTmp, new THREE.Vector3());
+      camState.goalTarget.addScaledVector(panRightTmp, -dx * scale);
+      camState.goalTarget.addScaledVector(panUpTmp, dy * scale);
+      camState.goalTarget.x = Math.max(-18, Math.min(18, camState.goalTarget.x));
+      camState.goalTarget.y = Math.max(-12, Math.min(12, camState.goalTarget.y));
+      camState.goalTarget.z = Math.max(-18, Math.min(18, camState.goalTarget.z));
+    };
 
     const getPinchDistance = () => {
       const pts = Array.from(activePointers.values());
       if (pts.length < 2) return 0;
       return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    };
+
+    const getPinchMidpoint = () => {
+      const pts = Array.from(activePointers.values());
+      if (pts.length < 2) return { x: 0, y: 0 };
+      return { x: (pts[0].x + pts[1].x) * 0.5, y: (pts[0].y + pts[1].y) * 0.5 };
     };
 
     const pickBranchSlot = (clientX: number, clientY: number): number | null => {
@@ -1205,23 +1226,32 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
     const onPointerDown = (e: PointerEvent) => {
       if (!liveRef.current.isHome || liveRef.current.divingNodeId) return;
-      if (e.button === 2) {
-        camResetRef.current?.();
+      if (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey)) {
+        draggingPan = true;
+        draggingOrbit = false;
+        panButton = e.button;
+        movedDist = 0;
         velTheta = 0;
         velPhi = 0;
+        pointerDownPos = { x: e.clientX, y: e.clientY };
+        lastPointer = { x: e.clientX, y: e.clientY };
+        renderer.domElement.style.cursor = "move";
         return;
       }
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers.size >= 2) {
         pinching = true;
         draggingOrbit = false;
+        draggingPan = false;
         lastPinchDist = getPinchDistance();
+        lastPinchMid = getPinchMidpoint();
         movedDist = 999;
         velTheta = 0;
         velPhi = 0;
         return;
       }
       draggingOrbit = true;
+      draggingPan = false;
       pinching = false;
       movedDist = 0;
       velTheta = 0;
@@ -1238,11 +1268,22 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       }
       if (pinching && activePointers.size >= 2) {
         const nextDist = getPinchDistance();
+        const nextMid = getPinchMidpoint();
         if (lastPinchDist > 0 && nextDist > 0) {
           const delta = lastPinchDist - nextDist;
           camState.goalRadius = Math.max(7.5, Math.min(46, camState.goalRadius + delta * 0.055));
         }
+        applyPanDelta(nextMid.x - lastPinchMid.x, nextMid.y - lastPinchMid.y);
         lastPinchDist = nextDist;
+        lastPinchMid = nextMid;
+        return;
+      }
+      if (draggingPan) {
+        const dx = e.clientX - lastPointer.x;
+        const dy = e.clientY - lastPointer.y;
+        lastPointer = { x: e.clientX, y: e.clientY };
+        movedDist += Math.hypot(dx, dy);
+        applyPanDelta(dx, dy);
         return;
       }
       if (draggingOrbit) {
@@ -1280,6 +1321,18 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       if (activePointers.size < 2) {
         pinching = false;
         lastPinchDist = 0;
+      }
+      if (draggingPan) {
+        const wasRightClick = panButton === 2;
+        draggingPan = false;
+        panButton = -1;
+        renderer.domElement.style.cursor = "grab";
+        if (wasRightClick && movedDist < 6) {
+          camResetRef.current?.();
+          velTheta = 0;
+          velPhi = 0;
+        }
+        return;
       }
       if (!draggingOrbit) return;
       draggingOrbit = false;

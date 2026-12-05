@@ -10,6 +10,7 @@ import {
   type ExplainQuestionResult,
   type VariantDrillResult,
 } from "@/lib/aiStudyTutor";
+import { AI_QUICK_FOLLOWUPS, type AiQuickFollowup } from "@/lib/practiceShortcuts";
 
 interface AiTutorBoxProps {
   subjectId?: number;
@@ -38,26 +39,37 @@ export function AiTutorBox({
   const [showVariantAns, setShowVariantAns] = useState(false);
   const [savedCard, setSavedCard] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [activeFollowup, setActiveFollowup] = useState<string | null>(null);
 
-  const buildInput = (): ExplainQuestionInput => ({
+  const buildInput = (followupFocus?: string): ExplainQuestionInput => ({
     subjectName,
     stem,
     options,
     userAnswer,
     correctAnswer,
     originalAnalysis,
+    ...(followupFocus ? { followupFocus } : {}),
   });
 
-  const handleExplain = async () => {
+  const handleExplain = async (followupFocus?: string, followupLabel?: string) => {
     setExplaining(true);
+    setActiveFollowup(followupLabel ?? null);
     setErrorMsg(null);
     try {
-      const res = await explainWrongQuestion(buildInput());
+      const res = await explainWrongQuestion(buildInput(followupFocus));
       setExplainData(res);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "AI 精讲调用失败，请先在设置中心配置 BuddyPool 号池。");
     } finally {
       setExplaining(false);
+    }
+  };
+
+  const handleQuickFollowup = (preset: AiQuickFollowup) => {
+    if (preset.id === "variant_drill") {
+      void handleVariant();
+    } else {
+      void handleExplain(preset.focusPrompt, preset.label);
     }
   };
 
@@ -124,6 +136,26 @@ export function AiTutorBox({
           )}
           {drilling ? "生成变式题与闪卡..." : "生成同源变式题 + 闪卡"}
         </button>
+      </div>
+
+      {/* v0.18 随题一键快捷追问胶囊 */}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[10.5px] font-mono-index text-[var(--zsb-text-muted)]">快捷追问：</span>
+        {AI_QUICK_FOLLOWUPS.map((preset) => (
+          <button
+            key={preset.id}
+            type="button"
+            disabled={explaining || drilling}
+            onClick={() => handleQuickFollowup(preset)}
+            className={`px-2.5 py-1 rounded-full border text-[11px] transition disabled:opacity-50 ${
+              activeFollowup === preset.label && explaining
+                ? "border-[var(--zsb-accent)] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-semibold"
+                : "border-[var(--zsb-border)] bg-[var(--zsb-paper)]/75 text-[var(--zsb-text-secondary)] hover:border-[var(--zsb-accent)]/60 hover:text-[var(--zsb-ink)]"
+            }`}
+          >
+            {preset.label}
+          </button>
+        ))}
       </div>
 
       {errorMsg && (

@@ -1690,6 +1690,17 @@ function validScoringPoints(value: unknown) {
       && Number.isFinite(point.score) && point.score >= 0);
 }
 
+export function mergeTagsUnion(existing: string[], incoming: string[]): string[] {
+  const merged = [...existing];
+  const seen = new Set(existing);
+  for (const tag of incoming) {
+    if (seen.has(tag)) continue;
+    merged.push(tag);
+    seen.add(tag);
+  }
+  return merged;
+}
+
 function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
   const counts = Object.fromEntries(PACKAGE_KEYS.map((key) => [key, 0])) as Record<PackageKey, number>;
   const inserted = { ...counts }, skipped = { ...counts };
@@ -1721,15 +1732,17 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
   function insert<T extends { uid: string; subject_id: number; id: number }>(
     key: Exclude<PackageKey, "subjects">, rows: T[],
     convert: (row: Record<string, unknown>, base: { id: number; uid: string; subject_id: number }) => T,
-    sources = input[key],
+    options?: { sources?: PackageInput[typeof key]; mergeExisting?: (existing: T, candidate: T) => void },
   ) {
-    for (const row of sources) {
+    for (const row of options?.sources ?? input[key]) {
       const uid = packageString(row, "uid"), subject = subjectId(row);
       const candidate = convert(row, { id: nextId(rows), uid, subject_id: subject });
       const existing = rows.find((item) => item.uid === uid);
       if (existing && existing.subject_id !== subject) fail(400, "ERR_IMPORT_REFERENCE", "UID 已属于其他科目：" + uid);
-      if (existing) skipped[key]++;
-      else {
+      if (existing) {
+        skipped[key]++;
+        options?.mergeExisting?.(existing, candidate);
+      } else {
         rows.push(candidate);
         inserted[key]++;
         (inserted_ids[key] ??= []).push(candidate.id);
@@ -1753,7 +1766,7 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
       weight: optionalPackageField(row, "weight", 3, integer(1, 5)),
       verification_status: status(row), summary_md: optionalPackageField(row, "summary_md", ""),
       sort_order: optionalPackageField(row, "sort_order", 0, number) };
-  }, input.knowledge_nodes.slice().sort((a, b) => Number(a.level ?? 1) - Number(b.level ?? 1)));
+  }, { sources: input.knowledge_nodes.slice().sort((a, b) => Number(a.level ?? 1) - Number(b.level ?? 1)) });
   insert("questions", db.questions, (row, base) => {
     const q_type = row.q_type as QuestionFull["q_type"];
     const answer_json = row.answer_json;
@@ -1769,6 +1782,15 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
       scoring_points_json: optionalPackageField<QuestionFull["scoring_points_json"]>(row, "scoring_points_json", [], validScoringPoints),
       verification_status: status(row), tags_json: optionalPackageField<string[]>(row, "tags", [], listOfStrings),
       created_at: stamp, updated_at: stamp };
+  }, {
+    mergeExisting(existing, candidate) {
+      const current = existing.tags_json ?? [];
+      const merged = mergeTagsUnion(current, candidate.tags_json);
+      if (merged.length !== current.length) {
+        existing.tags_json = merged;
+        existing.updated_at = stamp;
+      }
+    },
   });
   insert("knowledge_notes", db.knowledge_notes, (row, base) => {
     const note: KnowledgeNote = { ...base, ...sources(row), node_id: link(db.knowledge_nodes, row, "node_uid", base.subject_id),

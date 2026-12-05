@@ -7,6 +7,7 @@ export interface ExplainQuestionInput {
   userAnswer?: string;
   correctAnswer: string;
   originalAnalysis?: string;
+  followupFocus?: string;
 }
 
 export interface ExplainQuestionResult {
@@ -42,9 +43,12 @@ export function parseVariantPayload(raw: string): Omit<VariantDrillResult, "prov
 }
 
 export async function explainWrongQuestion(input: ExplainQuestionInput): Promise<ExplainQuestionResult> {
+  const focusLine = input.followupFocus?.trim()
+    ? `本次追问重点：${input.followupFocus.trim()}。请优先围绕该重点深入讲透。`
+    : "结合题干、作答、正确答案和原解析精讲错题。作答缺失时，说明常见错因。";
   const { data, meta } = await executeAiPoolJson({
     prompt: tutorPrompt(input, [
-      "结合题干、作答、正确答案和原解析精讲错题。作答缺失时，说明常见错因。",
+      focusLine,
       "返回 keyPoint（核心考点）、mistakeReason（错因）、fastTrick（速解方法）、pitfall（易错点）。",
       "用 markdown 字段给出包含推导步骤的完整讲解。所有字段值均为字符串。",
     ]),

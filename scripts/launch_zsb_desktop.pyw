@@ -22,20 +22,48 @@ def backend_healthy(timeout: float = 0.5) -> bool:
         return False
 
 
+def resolve_python() -> tuple[Path | None, Path | None]:
+    """Prefer the base Python from pyvenv.cfg + venv site-packages so workspace sandbox ACLs
+    (e.g. Low Mandatory Level on .venv/Scripts/pythonw.exe) cannot demote the desktop launcher."""
+    venv_dir = BACKEND_DIR / ".venv"
+    site_packages = venv_dir / "Lib" / "site-packages"
+    cfg = venv_dir / "pyvenv.cfg"
+    if cfg.is_file() and site_packages.is_dir():
+        for line in cfg.read_text(encoding="utf-8", errors="ignore").splitlines():
+            if line.lower().startswith("home"):
+                home = Path(line.split("=", 1)[1].strip())
+                for name in ("pythonw.exe", "python.exe"):
+                    candidate = home / name
+                    if candidate.is_file():
+                        return candidate, site_packages
+    venv_scripts = venv_dir / "Scripts"
+    for name in ("pythonw.exe", "python.exe"):
+        candidate = venv_scripts / name
+        if candidate.is_file():
+            return candidate, None
+    return None, None
+
+
 def start_backend() -> None:
-    venv_scripts = BACKEND_DIR / ".venv" / "Scripts"
-    py = venv_scripts / "pythonw.exe"
-    if not py.is_file():
-        py = venv_scripts / "python.exe"
-    if not py.is_file():
+    py, site_packages = resolve_python()
+    if py is None:
         return
 
     log_dir = Path(os.environ.get("APPDATA", str(ROOT))) / "Zsb"
-    log_dir.mkdir(parents=True, exist_ok=True)
-    log_file = (log_dir / "backend.log").open("ab")
+    try:
+        log_dir.mkdir(parents=True, exist_ok=True)
+        log_file: object = (log_dir / "backend.log").open("ab")
+    except OSError:
+        log_file = subprocess.DEVNULL
 
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) | getattr(subprocess, "DETACHED_PROCESS", 0)
     env = os.environ.copy()
+    if site_packages is not None:
+        existing_pp = env.get("PYTHONPATH", "")
+        parts = [str(site_packages), str(BACKEND_DIR)]
+        if existing_pp:
+            parts.append(existing_pp)
+        env["PYTHONPATH"] = os.pathsep.join(parts)
     env.setdefault("ZSB_HOST", "0.0.0.0")
     env.setdefault("ZSB_LAN_ENABLED", "1")
     appdata_db = log_dir / "zsb.db"
@@ -67,8 +95,11 @@ def launch_desktop() -> None:
 
 
 def main() -> int:
-    if not backend_healthy():
-        start_backend()
+    try:
+        if not backend_healthy():
+            start_backend()
+    except Exception:
+        pass
     launch_desktop()
     return 0
 

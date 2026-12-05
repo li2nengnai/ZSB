@@ -83,7 +83,9 @@ def main(argv: list[str] | None = None) -> int:
     print(f"[PUSHED] Local Windows OTA -> v{version} ({target})")
 
     launcher = ROOT / "scripts" / "launch_zsb_desktop.pyw"
-    pythonw = ROOT / "backend" / ".venv" / "Scripts" / "pythonw.exe"
+    pythonw = Path(sys.executable).with_name("pythonw.exe")
+    if not pythonw.is_file():
+        pythonw = ROOT / "backend" / ".venv" / "Scripts" / "pythonw.exe"
     exe = Path(os.environ.get("LOCALAPPDATA", "")) / "ZSB Studio" / "zsb-studio.exe"
     if not args.no_restart and exe.is_file():
         if launcher.is_file() and pythonw.is_file():

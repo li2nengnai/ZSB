@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
@@ -9,6 +9,8 @@ import {
   BookOpen,
   Brain,
   ClipboardCheck,
+  Cloud,
+  CloudOff,
   Cpu,
   FileUp,
   Flame,
@@ -18,6 +20,7 @@ import {
   PanelRight,
   Pause,
   Play,
+  RefreshCw,
   Search,
   Settings,
   Sun,
@@ -35,6 +38,13 @@ import { api } from "@/api/endpoints";
 import { SpatialUniverse3D } from "@/components/SpatialUniverse3D";
 import { checkForAppUpdate } from "@/lib/appUpdater";
 import { APP_TAG, APP_VERSION } from "@/lib/appVersion";
+import {
+  getAutoSyncSnapshot,
+  startAutoCloudSync,
+  subscribeAutoSync,
+  syncCloudNow,
+  type AutoSyncSnapshot,
+} from "@/lib/autoCloudSync";
 import { getOtaStatus } from "@/lib/otaUpdater";
 import {
   hasTauriBridge,
@@ -324,6 +334,52 @@ export function Layout() {
     retry: false,
   });
 
+  const qc = useQueryClient();
+  const [cloudSync, setCloudSync] = useState<AutoSyncSnapshot>(() => getAutoSyncSnapshot());
+
+  useEffect(() => {
+    const stopAuto = startAutoCloudSync();
+    const unsub = subscribeAutoSync(setCloudSync);
+    const onSynced = () => {
+      void Promise.all([
+        qc.invalidateQueries({ queryKey: ["subjects"] }),
+        qc.invalidateQueries({ queryKey: ["plan-today"] }),
+        qc.invalidateQueries({ queryKey: ["due-flashcards"] }),
+        qc.invalidateQueries({ queryKey: ["practice-session"] }),
+        qc.invalidateQueries({ queryKey: ["wrong-book"] }),
+        qc.invalidateQueries({ queryKey: ["dashboard-weak-patterns"] }),
+        qc.invalidateQueries({ queryKey: ["dashboard-due-wrong-reviews"] }),
+      ]);
+    };
+    window.addEventListener("zsb:cloud-sync-completed", onSynced);
+    return () => {
+      window.removeEventListener("zsb:cloud-sync-completed", onSynced);
+      unsub();
+      stopAuto();
+    };
+  }, [qc]);
+
+  const handleHeaderCloudSync = () => {
+    if (cloudSync.status === "unconfigured") {
+      navigate("/settings");
+      return;
+    }
+    void syncCloudNow({ silent: false });
+  };
+
+  const cloudSyncTitle =
+    cloudSync.status === "unconfigured"
+      ? "未配置云同步，点击前往设置中心配置"
+      : cloudSync.status === "syncing"
+      ? "正在双向同步云端快照..."
+      : cloudSync.status === "error"
+      ? `云同步失败：${cloudSync.lastError || "请检查网络或令牌"}（点击重试）`
+      : cloudSync.status === "dirty"
+      ? `有 ${cloudSync.pendingChanges} 项新学习记录待上传，点击立即双向同步`
+      : cloudSync.lastMessage
+      ? `${cloudSync.lastMessage}（点击立即双向同步）`
+      : "点击立即双向云同步";
+
   const { data: subjects = [] } = useQuery({
     queryKey: ["subjects"],
     queryFn: api.getSubjects,
@@ -483,6 +539,39 @@ export function Layout() {
               <kbd className="zsb-keycap hidden sm:inline-flex">Ctrl K</kbd>
             </button>
 
+            {cloudSync.status !== "unconfigured" && (
+              <button
+                type="button"
+                onClick={handleHeaderCloudSync}
+                disabled={cloudSync.status === "syncing"}
+                title={cloudSyncTitle}
+                className={`zsb-spatial-hud h-[36px] px-2.5 flex items-center gap-1.5 text-[11.5px] shrink-0 transition ${
+                  cloudSync.status === "error"
+                    ? "border-[var(--zsb-coral)]/60 text-[var(--zsb-coral)]"
+                    : cloudSync.status === "dirty"
+                    ? "border-[var(--zsb-warm)]/60 text-[var(--zsb-warm)]"
+                    : "text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-accent)]"
+                }`}
+              >
+                {cloudSync.status === "syncing" ? (
+                  <RefreshCw className="w-3.5 h-3.5 animate-spin text-[var(--zsb-accent)]" />
+                ) : cloudSync.status === "error" ? (
+                  <CloudOff className="w-3.5 h-3.5" />
+                ) : (
+                  <Cloud className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                )}
+                <span className="hidden sm:inline">
+                  {cloudSync.status === "syncing"
+                    ? "同步中"
+                    : cloudSync.status === "dirty"
+                    ? `待同步 ${cloudSync.pendingChanges}`
+                    : cloudSync.status === "error"
+                    ? "同步重试"
+                    : "云同步"}
+                </span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => navigate("/settings")}
@@ -591,6 +680,39 @@ export function Layout() {
                 <span className="hidden sm:inline">切换模块</span>
                 <kbd className="zsb-keycap hidden sm:inline-flex">Ctrl K</kbd>
               </button>
+
+              {cloudSync.status !== "unconfigured" && (
+                <button
+                  type="button"
+                  onClick={handleHeaderCloudSync}
+                  disabled={cloudSync.status === "syncing"}
+                  title={cloudSyncTitle}
+                  className={`zsb-spatial-hud h-[34px] sm:h-[36px] px-2 sm:px-2.5 inline-flex items-center gap-1.5 text-[11.5px] shrink-0 transition ${
+                    cloudSync.status === "error"
+                      ? "border-[var(--zsb-coral)]/60 text-[var(--zsb-coral)]"
+                      : cloudSync.status === "dirty"
+                      ? "border-[var(--zsb-warm)]/60 text-[var(--zsb-warm)]"
+                      : "text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-accent)]"
+                  }`}
+                >
+                  {cloudSync.status === "syncing" ? (
+                    <RefreshCw className="w-3.5 h-3.5 animate-spin text-[var(--zsb-accent)]" />
+                  ) : cloudSync.status === "error" ? (
+                    <CloudOff className="w-3.5 h-3.5" />
+                  ) : (
+                    <Cloud className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                  )}
+                  <span className="hidden md:inline">
+                    {cloudSync.status === "syncing"
+                      ? "同步中"
+                      : cloudSync.status === "dirty"
+                      ? `待同步 ${cloudSync.pendingChanges}`
+                      : cloudSync.status === "error"
+                      ? "重试"
+                      : "同步"}
+                  </span>
+                </button>
+              )}
 
               <button
                 type="button"

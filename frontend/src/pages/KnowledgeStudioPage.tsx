@@ -635,10 +635,16 @@ export function KnowledgeStudioPage() {
                   <div className="flex items-center gap-1.5">
                     <button
                       type="button"
-                      onClick={() => navigate(`/practice?subject=${subjectId}`)}
+                      onClick={() =>
+                        navigate(
+                          note.node_id
+                            ? `/practice?subject=${subjectId}&node=${note.node_id}`
+                            : `/practice?subject=${subjectId}`
+                        )
+                      }
                       className="px-2.5 py-1 zsb-btn-soft text-[11.5px]"
                     >
-                      去刷本科题
+                      {note.node_id ? "刷本考点题" : "去刷本科题"}
                     </button>
                     <button
                       type="button"
@@ -722,12 +728,14 @@ export function KnowledgeStudioPage() {
                     <div className="flex items-center gap-1 shrink-0">
                       <button
                         type="button"
-                        onClick={() => navigate(`/practice?subject=${subjectId}`)}
-                        title="前往本科目刷题"
+                        onClick={() =>
+                          navigate(`/practice?subject=${subjectId}&node=${selectedNode.id}`)
+                        }
+                        title="只刷当前考点的专项题"
                         className="h-7 px-2.5 rounded-[5px] zsb-btn-ink text-[11px] inline-flex items-center gap-1"
                       >
                         <BookOpen className="w-3 h-3" />
-                        刷题
+                        刷本考点
                         <ArrowUpRight className="w-3 h-3 opacity-80" />
                       </button>
                       <button

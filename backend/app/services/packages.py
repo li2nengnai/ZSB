@@ -254,6 +254,14 @@ async def apply_package(db: AsyncSession, source: PackageInput, *, persist: bool
             if duplicate is not None:
                 records[key][item.uid] = (code, duplicate)
                 skipped[key] += 1
+                if key == "questions" and persist:
+                    merged = list(duplicate.tags_json or [])
+                    original_count = len(merged)
+                    for tag in item.tags:
+                        if tag not in merged:
+                            merged.append(tag)
+                    if len(merged) != original_count:
+                        duplicate.tags_json = merged
                 continue
 
             if "source_origin" in data:

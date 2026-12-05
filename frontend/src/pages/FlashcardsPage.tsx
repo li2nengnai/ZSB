@@ -15,6 +15,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { api } from "@/api/endpoints";
+import { markCloudSyncDirty } from "@/lib/autoCloudSync";
 import type { Flashcard } from "@/api/types";
 import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import {
@@ -138,6 +139,7 @@ export function FlashcardsPage() {
     onSuccess: (res) => {
       setPulseTick((n) => n + 1);
       triggerPulse("flip");
+      markCloudSyncDirty(1);
       setLastFeedback(
         `已记录 FSRS 评分：下次复习间隔 ${res.fsrs_state.scheduled_days} 天（当前状态：${res.fsrs_state.state}）`
       );
