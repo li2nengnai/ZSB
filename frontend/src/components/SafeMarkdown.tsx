@@ -68,7 +68,7 @@ export function SafeMarkdown({ content, className = "", inline = false }: SafeMa
             const isBlock = Boolean(codeClass && codeClass.includes("language-"));
             if (isBlock) {
               return (
-                <code className="block overflow-x-auto rounded-[6px] bg-[#141519] border border-white/[0.08] p-3.5 text-xs font-mono text-[#7CE4C9] leading-6">
+                <code className="block overflow-x-auto rounded-[6px] bg-[var(--zsb-surface-soft)] border border-[var(--zsb-border)] p-3.5 text-xs font-mono text-[var(--zsb-ink)] leading-6">
                   {children}
                 </code>
               );
@@ -80,17 +80,17 @@ export function SafeMarkdown({ content, className = "", inline = false }: SafeMa
             );
           },
           table: ({ children }) => (
-            <div className="overflow-x-auto my-2 rounded-[5px] border border-[rgba(22,22,24,0.11)] dark:border-white/[0.10]">
+            <div className="overflow-x-auto my-2 rounded-[5px] border border-[var(--zsb-border)]">
               <table className="w-full border-collapse text-sm">{children}</table>
             </div>
           ),
           th: ({ children }) => (
-            <th className="border-b border-[var(--zsb-border)] dark:border-white/[0.10] bg-[var(--zsb-surface)] dark:bg-white/[0.05] px-3 py-2 text-left font-semibold text-[var(--zsb-ink)]">
+            <th className="border-b border-[var(--zsb-border)] bg-[var(--zsb-surface)] px-3 py-2 text-left font-semibold text-[var(--zsb-ink)]">
               {children}
             </th>
           ),
           td: ({ children }) => (
-            <td className="border-b border-[rgba(22,22,24,0.06)] dark:border-white/[0.06] px-3 py-2">{children}</td>
+            <td className="border-b border-[var(--zsb-border)]/50 px-3 py-2">{children}</td>
           ),
           strong: ({ children }) => (
             <strong className="font-semibold text-[var(--zsb-ink)]">{children}</strong>

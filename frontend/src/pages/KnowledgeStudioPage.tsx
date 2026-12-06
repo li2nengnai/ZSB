@@ -57,36 +57,36 @@ interface TextSegment {
 const RELATION_STYLE: Record<EdgeRelationType, { label: string; dot: string; chip: string }> = {
   contains: {
     label: "层级",
-    dot: "#8C8276",
+    dot: "var(--zsb-text-muted)",
     chip: "bg-[var(--zsb-surface-soft)] dark:bg-white/[0.08] text-[var(--zsb-text-secondary)]",
   },
   contrasts: {
     label: "易混对比",
-    dot: "#E2556E",
+    dot: "var(--zsb-danger)",
     chip: "bg-[var(--zsb-danger-soft)] text-[var(--zsb-danger)]",
   },
   causes: {
     label: "因果推导",
-    dot: "#DC9130",
+    dot: "var(--zsb-warning)",
     chip: "bg-[var(--zsb-warning-soft)] text-[var(--zsb-warning-strong)]",
   },
   mnemonic_group: {
     label: "口诀同组",
-    dot: "#856AE8",
-    chip: "bg-[#EFEBFF] dark:bg-[#292247] text-[#5E44C6] dark:text-[#C0B3FF]",
+    dot: "var(--zsb-iris)",
+    chip: "bg-[var(--zsb-iris)]/14 text-[var(--zsb-iris)]",
   },
   relates: {
     label: "交叉关联",
-    dot: "#36A8CA",
-    chip: "bg-[#E4F4F9] dark:bg-[#192F38] text-[#1D738E] dark:text-[#86DAEE]",
+    dot: "var(--zsb-sage)",
+    chip: "bg-[var(--zsb-sage)]/14 text-[var(--zsb-sage)]",
   },
 };
 
 const URGENCY_DOT: Record<GraphNode["urgency_level"], string> = {
-  overdue: "#C95A4B",
-  due_soon: "#C28238",
-  normal: "#2A836E",
-  none: "#367A85",
+  overdue: "var(--zsb-danger)",
+  due_soon: "var(--zsb-warning)",
+  normal: "var(--zsb-success)",
+  none: "var(--zsb-sage)",
 };
 
 /** 将原文按 box/underline/bracket 勾画区间切分为可交互渲染片段 */
@@ -981,8 +981,8 @@ export function KnowledgeStudioPage() {
                               onClick={speaking ? stopAudioStudy : () => void startAudioStudy()}
                               className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold transition-all ${
                                 speaking
-                                  ? "bg-[var(--zsb-danger)] text-[var(--zsb-on-solid)] shadow-[0_6px_16px_rgba(217,75,100,0.34)]"
-                                  : "bg-[var(--zsb-success-soft)] text-[var(--zsb-success-strong)] border border-[#C6E8D7] dark:border-emerald-500/25 hover:brightness-97"
+                                  ? "bg-[var(--zsb-danger)] text-[var(--zsb-on-solid)] shadow-[0_6px_16px_rgba(176,58,45,0.28)]"
+                                  : "bg-[var(--zsb-success-soft)] text-[var(--zsb-success-strong)] border border-[var(--zsb-success)]/30 hover:brightness-97"
                               }`}
                             >
                               {speaking ? (
@@ -1018,7 +1018,7 @@ export function KnowledgeStudioPage() {
 
                         {/* 速记口诀温润琥珀卡 */}
                         {activeNote.mnemonic_text && (
-                          <div className="rounded-[1px] bg-[var(--zsb-warning-soft)]/45 border border-[var(--zsb-warning)]/45 dark:border-amber-500/30 px-4 py-3 flex items-start gap-2.5 text-[13px] text-[var(--zsb-warning-strong)]">
+                          <div className="rounded-[1px] bg-[var(--zsb-warning-soft)]/45 border border-[var(--zsb-warning)]/45 px-4 py-3 flex items-start gap-2.5 text-[13px] text-[var(--zsb-warning-strong)]">
                             <Sparkles className="w-4 h-4 text-[var(--zsb-warning)] shrink-0 mt-0.5" />
                             <span className="leading-relaxed">
                               <strong className="font-semibold text-[var(--zsb-warning-strong)]">
@@ -1071,10 +1071,10 @@ export function KnowledgeStudioPage() {
                                       whileTap={{ scale: 0.94 }}
                                       onClick={() => setRevealedIds((prev) => new Set(prev).add(aid))}
                                       title="点击翻开核对"
-                                      className={`inline-block mx-0.5 px-2.5 py-0.5 rounded-[9px] text-[12px] align-baseline transition-colors select-none ${
+                                      className={`inline-block mx-0.5 px-2.5 py-0.5 rounded-[6px] text-[12px] align-baseline transition-colors select-none ${
                                         isBox
-                                          ? "bg-[#E9C182]/45 dark:bg-amber-500/28 border border-[var(--zsb-warning)]/65 text-transparent hover:bg-[#E9C182]/70"
-                                          : "bg-[#8CD4B5]/35 dark:bg-emerald-500/24 border border-[var(--zsb-success)]/55 text-transparent hover:bg-[#8CD4B5]/55"
+                                          ? "bg-[var(--zsb-warning-soft)] border border-[var(--zsb-warning)]/65 text-transparent hover:bg-[var(--zsb-warning)]/25"
+                                          : "bg-[var(--zsb-success-soft)] border border-[var(--zsb-success)]/55 text-transparent hover:bg-[var(--zsb-success)]/25"
                                       }`}
                                     >
                                       {seg.text}
@@ -1087,15 +1087,15 @@ export function KnowledgeStudioPage() {
                                     key={idx}
                                     className={`${
                                       isBox
-                                        ? "px-1.5 py-0.5 mx-0.5 rounded-[7px] border border-[var(--zsb-warning)]/70 bg-[var(--zsb-warning-soft)] dark:bg-amber-500/20 text-[var(--zsb-warning-strong)] font-semibold"
+                                        ? "px-1.5 py-0.5 mx-0.5 rounded-[6px] border border-[var(--zsb-warning)]/70 bg-[var(--zsb-warning-soft)] text-[var(--zsb-warning-strong)] font-semibold"
                                         : ""
                                     } ${
                                       isUnder
-                                        ? "underline decoration-[var(--zsb-success)] decoration-2 underline-offset-4 bg-[var(--zsb-success-soft)]/65 dark:bg-emerald-500/12"
+                                        ? "underline decoration-[var(--zsb-success)] decoration-2 underline-offset-4 bg-[var(--zsb-success-soft)]/65"
                                         : ""
                                     } ${
                                       isBracket
-                                        ? "bg-[#EFEBFF]/75 border-l-2 border-[#7565E8] pl-1.5"
+                                        ? "bg-[var(--zsb-iris)]/14 border-l-2 border-[var(--zsb-iris)] pl-1.5"
                                         : ""
                                     }`}
                                   >
@@ -1111,7 +1111,7 @@ export function KnowledgeStudioPage() {
                         {boxKeywords.length > 0 && (
                           <div className="rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border-strong)] p-4 space-y-3">
                             <div className="flex items-center justify-between text-[12px]">
-                              <span className="font-semibold text-[var(--zsb-surface)] flex items-center gap-1.5">
+                              <span className="font-semibold text-[var(--zsb-ink)] flex items-center gap-1.5">
                                 <Mic className="w-3.5 h-3.5 text-[var(--zsb-success)]" />
                                 主动回忆自测（实时检测漏背关键词）
                               </span>
@@ -1258,7 +1258,7 @@ export function KnowledgeStudioPage() {
                               >
                                 <div className="flex-1 min-w-0">
                                   <div className="text-[10.5px] text-[var(--zsb-text-muted)] mb-0.5">关键定语</div>
-                                  <div className="text-[13.5px] font-semibold text-[var(--zsb-surface)]">
+                                  <div className="text-[13.5px] font-semibold text-[var(--zsb-ink)]">
                                     {hideAttr ? "点击翻开" : pair.attr}
                                   </div>
                                 </div>
@@ -1383,7 +1383,7 @@ export function KnowledgeStudioPage() {
                         type="button"
                         whileTap={{ scale: 0.94 }}
                         onClick={() => applyHighlight("bracket")}
-                        className="px-3 py-1.5 rounded-full bg-[#EFEBFF] dark:bg-[#292247] text-[#5E44C6] dark:text-[#C0B3FF] font-semibold hover:brightness-97 transition"
+                        className="px-3 py-1.5 rounded-full bg-[var(--zsb-iris)]/14 text-[var(--zsb-iris)] font-semibold hover:brightness-97 transition"
                       >
                         ( ) 核心段
                       </motion.button>
@@ -1589,7 +1589,7 @@ export function KnowledgeStudioPage() {
                                 <button
                                   type="button"
                                   onClick={() => srcNode && handleSelectNode(srcNode)}
-                                  className="font-semibold text-[var(--zsb-surface)] hover:text-[var(--zsb-success)] transition-colors truncate max-w-[120px]"
+                                  className="font-semibold text-[var(--zsb-ink)] hover:text-[var(--zsb-success)] transition-colors truncate max-w-[120px]"
                                 >
                                   {srcNode?.title ?? edge.source_node_id}
                                 </button>
@@ -1600,7 +1600,7 @@ export function KnowledgeStudioPage() {
                                 <button
                                   type="button"
                                   onClick={() => tgtNode && handleSelectNode(tgtNode)}
-                                  className="font-semibold text-[var(--zsb-surface)] hover:text-[var(--zsb-success)] transition-colors truncate max-w-[120px]"
+                                  className="font-semibold text-[var(--zsb-ink)] hover:text-[var(--zsb-success)] transition-colors truncate max-w-[120px]"
                                 >
                                   {tgtNode?.title ?? edge.target_node_id}
                                 </button>

@@ -102,7 +102,7 @@ const SECTION_STATUS_META: Record<
   },
   submitted: {
     label: "已交卷",
-    tone: "bg-[#E9F3F5] dark:bg-[#192B2F] text-[#367A85] dark:text-[#6DC6D4]",
+    tone: "bg-[var(--zsb-sage)]/14 text-[var(--zsb-sage)]",
   },
   auto_locked: {
     label: "超时锁定",
@@ -1227,7 +1227,7 @@ export function MockExamPage() {
                               {finishedSections}/{sess.sections.length} 科
                             </span>
                           </div>
-                          <VectorProgressLine percent={pct} color="#2A836E" />
+                          <VectorProgressLine percent={pct} color="var(--zsb-success)" />
                         </div>
                       </div>
                     );
@@ -1863,9 +1863,9 @@ export function MockExamPage() {
                             const barColor =
                               item.loss_score > 0
                                 ? pct < 50
-                                  ? "#C95A4B"
-                                  : "#C27A1E"
-                                : "#2A836E";
+                                  ? "var(--zsb-danger)"
+                                  : "var(--zsb-warning)"
+                                : "var(--zsb-success)";
                             return (
                               <div
                                 key={`${item.subject_code}-${item.pattern}`}
@@ -1960,7 +1960,7 @@ export function MockExamPage() {
                                   </div>
                                   <VectorProgressLine
                                     percent={rate}
-                                    color={isCurrent ? "#2A836E" : "#8FA39E"}
+                                    color={isCurrent ? "var(--zsb-success)" : "var(--zsb-text-muted)"}
                                   />
                                 </div>
                               );
@@ -2168,7 +2168,7 @@ export function MockExamPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setConfirmSubmitOpen(false)}
-            className="fixed inset-0 z-50 bg-[#101415]/45 dark:bg-black/70 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/45 dark:bg-black/70 flex items-center justify-center p-4"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 8 }}

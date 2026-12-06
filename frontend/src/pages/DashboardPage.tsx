@@ -796,29 +796,31 @@ export function DashboardPage() {
       </AnimatePresence>
 
       {/* 底部单行超薄透明状态遥测条（今日闭环一键直达 + 列表快跳 + 3D 控制） */}
-      {/* v0.18 左侧默认展开「今日提分主卡」（保留 3D 星图主屏，同时打开即见今日学习主线，可一键折叠为胶囊） */}
+      {/* v0.18 左侧默认展开「今日提分主卡」（贴底紧凑排布并支持拖拽，避让左下「政治/错题」3D 晶核） */}
       <div
-        className="pointer-events-auto fixed left-3 md:left-6 z-20 max-w-[calc(100vw-1.5rem)]"
-        style={{ bottom: "calc(max(0.75rem, env(safe-area-inset-bottom)) + 56px)" }}
+        className="pointer-events-auto fixed left-3 md:left-4 z-20 max-w-[calc(100vw-1.5rem)] bottom-[calc(max(0.625rem,env(safe-area-inset-bottom))+52px)] xl:bottom-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
         <AnimatePresence mode="wait" initial={false}>
           {todayDockOpen ? (
             <motion.section
               key="today-dock-card"
+              drag
+              dragMomentum={false}
               initial={{ opacity: 0, y: 12, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-              className="zsb-spatial-hud w-[300px] sm:w-[320px] max-w-[calc(100vw-1.5rem)] p-3 space-y-2.5"
+              title="按住空白处可自由拖动位置"
+              className="zsb-spatial-hud w-[272px] sm:w-[288px] max-w-[calc(100vw-1.5rem)] p-2.5 space-y-2 cursor-grab active:cursor-grabbing"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <Sparkles className="w-3.5 h-3.5 text-[var(--zsb-accent)] shrink-0" />
-                  <span className="text-[12.5px] font-semibold text-[var(--zsb-ink)] truncate">
+                  <span className="text-[12px] font-semibold text-[var(--zsb-ink)] truncate">
                     今日提分主线
                   </span>
                   {countdownDays !== null && (
-                    <span className="font-mono-index text-[10px] px-1.5 py-0.5 rounded-[2px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] shrink-0">
+                    <span className="font-mono-index text-[9.5px] px-1.5 py-0.5 rounded-[2px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] shrink-0">
                       距考 {Math.max(0, countdownDays)} 天
                     </span>
                   )}
@@ -864,10 +866,10 @@ export function DashboardPage() {
                     return (
                       <div
                         key={item.label}
-                        className="px-2 py-1.5 rounded-[4px] border border-[var(--zsb-border)] bg-[var(--zsb-paper)]/70 space-y-1"
+                        className="px-1.5 py-1 rounded-[4px] border border-[var(--zsb-border)] bg-[var(--zsb-paper)]/70 space-y-0.5"
                       >
-                        <div className="text-[10px] text-[var(--zsb-text-muted)]">{item.label}</div>
-                        <div className="font-mono-index text-[11.5px] font-bold text-[var(--zsb-ink)]">
+                        <div className="text-[9.5px] text-[var(--zsb-text-muted)]">{item.label}</div>
+                        <div className="font-mono-index text-[11px] font-bold text-[var(--zsb-ink)]">
                           {item.display ?? `${item.done}/${item.target}`}
                         </div>
                         <div className="h-1 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
@@ -882,11 +884,11 @@ export function DashboardPage() {
                 </div>
               )}
 
-              <div className="space-y-1.5">
+              <div className="space-y-1">
                 <button
                   type="button"
                   onClick={() => diveTo("practice", resumeRoute)}
-                  className="w-full px-3 py-2 zsb-btn-ink text-[12px] flex items-center justify-between gap-2"
+                  className="w-full px-2.5 py-1.5 zsb-btn-ink text-[11.5px] flex items-center justify-between gap-2"
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <BookOpen className="w-3.5 h-3.5" />

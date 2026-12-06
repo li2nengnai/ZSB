@@ -27,6 +27,7 @@ import {
   XCircle,
   Zap,
 } from "lucide-react";
+import { ApiClientError, isStandaloneOfflineMode, setForceOfflineMode } from "@/api/client";
 import { api } from "@/api/endpoints";
 import { AiSubjectiveGradeBox } from "@/components/AiSubjectiveGradeBox";
 import { AiTutorBox } from "@/components/AiTutorBox";
@@ -127,7 +128,12 @@ export function PracticePage() {
   const [prismPulse, setPrismPulse] = useState(0);
   const { state, setPracticeCursor } = useWorkspaceStore();
 
-  const { data: subjects = [] } = useQuery({
+  const {
+    data: subjects = [],
+    isLoading: subjectsLoading,
+    error: subjectsError,
+    refetch: refetchSubjects,
+  } = useQuery({
     queryKey: ["subjects"],
     queryFn: api.getSubjects,
     retry: false,
@@ -214,7 +220,12 @@ export function PracticePage() {
 
   const flatNodes = useMemo(() => flattenTree(tree), [tree]);
 
-  const { data: session, isLoading, refetch } = useQuery({
+  const {
+    data: session,
+    isLoading: sessionLoading,
+    error: sessionError,
+    refetch,
+  } = useQuery({
     queryKey: [
       "practice-session",
       subjectId,
@@ -237,13 +248,19 @@ export function PracticePage() {
         source_tag: sourceTagFilter || null,
       }),
     enabled: subjectId > 0,
+    retry: false,
   });
 
   const needsGlobalQuestionPool = Boolean(
     targetQuestionIds || provenanceFilter === "needs_review" || yearFilter !== null || originFilter !== "all"
   );
 
-  const { data: globalQuestionPage } = useQuery({
+  const {
+    data: globalQuestionPage,
+    isLoading: globalPoolLoading,
+    error: globalPoolError,
+    refetch: refetchGlobalPool,
+  } = useQuery({
     queryKey: [
       "practice-global-pool",
       subjectId,
@@ -270,7 +287,37 @@ export function PracticePage() {
       return { ...first, items };
     },
     enabled: needsGlobalQuestionPool,
+    retry: false,
   });
+
+  const isLoading = subjectsLoading || sessionLoading || (needsGlobalQuestionPool && globalPoolLoading);
+  const activeQueryError = subjectsError ?? sessionError ?? (needsGlobalQuestionPool ? globalPoolError : null);
+  const hasActiveFilters = Boolean(
+    onlyWrong ||
+      nodeId !== null ||
+      qTypeFilter ||
+      provenanceFilter !== "all" ||
+      yearFilter !== null ||
+      originFilter !== "all" ||
+      patternFilter ||
+      sourceTagFilter ||
+      targetQuestionIds
+  );
+
+  const clearAllFilters = () => {
+    setNodeId(null);
+    setOnlyWrong(false);
+    setQTypeFilter("");
+    setProvenanceFilter("all");
+    setYearFilter(null);
+    setOriginFilter("all");
+    setPatternFilter("");
+    setSourceTagFilter("");
+    setPreferUnanswered(false);
+    if (searchParams.toString()) {
+      navigate(subjectId ? `/practice?subject=${subjectId}` : "/practice", { replace: true });
+    }
+  };
 
   const rawQuestions = needsGlobalQuestionPool
     ? globalQuestionPage?.items ?? session?.questions ?? []
@@ -591,7 +638,7 @@ export function PracticePage() {
           </span>
           <VectorProgressLine
             percent={((currentIndex + 1) / questions.length) * 100}
-            color="#2A836E"
+            color="var(--zsb-success)"
             className="flex-1"
           />
           {mode !== "memorize" && (
@@ -857,8 +904,98 @@ export function PracticePage() {
           {isLoading ? (
             <div className="h-[460px] zsb-exam-sheet animate-pulse" />
           ) : !currentQuestion ? (
-            <div className="zsb-exam-sheet p-14 text-center text-sm text-[var(--zsb-text-secondary)]">
-              当前筛选条件下暂无题目。
+            <div className="zsb-exam-sheet p-10 sm:p-14 text-center space-y-4">
+              {activeQueryError && !isStandaloneOfflineMode() ? (
+                <>
+                  <div className="font-editorial text-[16px] font-bold text-[var(--zsb-ink)]">
+                    本地题库服务暂未就绪
+                  </div>
+                  <p className="text-[13px] text-[var(--zsb-text-secondary)] max-w-md mx-auto leading-relaxed">
+                    当前无后端预览或服务响应异常（
+                    <span className="font-mono-index text-[var(--zsb-danger)]">
+                      {activeQueryError instanceof ApiClientError
+                        ? `HTTP ${activeQueryError.status}`
+                        : "连接受阻"}
+                    </span>
+                    ），可直接切换内置纯本地离线题库继续刷题。
+                  </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setForceOfflineMode(true)}
+                      className="px-4 py-2 text-[12.5px] zsb-btn-ink inline-flex items-center gap-1.5"
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5" />
+                      切换纯本地离线题库
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void refetchSubjects();
+                        void refetch();
+                        if (needsGlobalQuestionPool) void refetchGlobalPool();
+                      }}
+                      className="px-3.5 py-2 text-[12.5px] zsb-btn-soft inline-flex items-center gap-1.5"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      重试连接
+                    </button>
+                  </div>
+                </>
+              ) : hasActiveFilters ? (
+                <>
+                  <div className="font-editorial text-[15.5px] font-bold text-[var(--zsb-ink)]">
+                    {onlyWrong &&
+                    nodeId === null &&
+                    !qTypeFilter &&
+                    provenanceFilter === "all" &&
+                    yearFilter === null &&
+                    originFilter === "all" &&
+                    !patternFilter
+                      ? "当前科目暂无待攻克错题"
+                      : "当前筛选条件下暂无匹配题目"}
+                  </div>
+                  <p className="text-[13px] text-[var(--zsb-text-secondary)] max-w-sm mx-auto">
+                    放宽章节、年份、题型或来源筛选即可恢复全部题库。
+                  </p>
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={clearAllFilters}
+                      className="px-4 py-2 text-[12.5px] zsb-btn-soft inline-flex items-center gap-1.5"
+                    >
+                      <RotateCcw className="w-3.5 h-3.5" />
+                      一键清空筛选
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="text-sm text-[var(--zsb-text-secondary)]">
+                    当前科目暂无题目，可导入题包或刷新重试。
+                  </div>
+                  <div className="flex items-center justify-center gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => navigate("/import-export")}
+                      className="px-3.5 py-1.5 text-[12px] zsb-btn-soft"
+                    >
+                      前往万能导入
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        void refetchSubjects();
+                        void refetch();
+                      }}
+                      className="px-3.5 py-1.5 text-[12px] zsb-btn-soft inline-flex items-center gap-1"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      刷新
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           ) : (
             <AnimatePresence mode="wait">
@@ -1528,7 +1665,7 @@ export function PracticePage() {
                           : mark === "partial"
                           ? "bg-[var(--zsb-warning-soft)] text-[var(--zsb-warning-strong)] border-[var(--zsb-warning)]/40"
                           : mark === "pending_review"
-                          ? "bg-[#F2EFF9] text-[#604D8A] border-[#665292]/40 dark:bg-[#665292]/25 dark:text-[#BCA8E8]"
+                          ? "bg-[var(--zsb-iris)]/14 text-[var(--zsb-iris)] border-[var(--zsb-iris)]/40"
                           : "bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)] border-[var(--zsb-border)]";
 
                       return (

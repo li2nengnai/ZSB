@@ -20,7 +20,7 @@ export function VectorProgressLine({
         className="w-1.5 h-1.5 rotate-45 shrink-0"
         style={{ backgroundColor: color, opacity: 0.9 }}
       />
-      <div className="relative flex-1 h-px mx-1.5 bg-[#1D2A28]/18 dark:bg-[#EDF2EF]/18">
+      <div className="relative flex-1 h-px mx-1.5 bg-[var(--zsb-border)]">
         <div
           className="absolute left-0 top-1/2 -translate-y-1/2 h-[1.8px] transition-all duration-500 ease-out"
           style={{ width: `${clamped}%`, backgroundColor: color }}
@@ -35,7 +35,7 @@ export function VectorProgressLine({
           </svg>
         </div>
       </div>
-      <span className="w-1.5 h-1.5 rotate-45 border border-[#1D2A28]/32 dark:border-[#EDF2EF]/32 shrink-0" />
+      <span className="w-1.5 h-1.5 rotate-45 border border-[var(--zsb-border-strong)] shrink-0" />
     </div>
   );
 }

@@ -213,10 +213,15 @@ export function Layout() {
   const [dragOverlayActive, setDragOverlayActive] = useState(false);
   const [, setRuntimeTick] = useState(0);
 
-  // 订阅桌面智能双模切换事件，实时更新顶栏状态灯与提示
+  const qc = useQueryClient();
+
+  // 订阅桌面智能双模切换事件，实时更新顶栏状态灯并刷新因竞态失败的数据查询
   useEffect(() => {
-    return subscribeRuntimeMode(() => setRuntimeTick((n) => n + 1));
-  }, []);
+    return subscribeRuntimeMode(() => {
+      setRuntimeTick((n) => n + 1);
+      void qc.invalidateQueries();
+    });
+  }, [qc]);
 
   // 桌面全局文件拖放：在任意页面从微信/资源管理器拖入文件即自动送入微信导入台
   useEffect(() => {
@@ -334,7 +339,6 @@ export function Layout() {
     retry: false,
   });
 
-  const qc = useQueryClient();
   const [cloudSync, setCloudSync] = useState<AutoSyncSnapshot>(() => getAutoSyncSnapshot());
 
   useEffect(() => {
