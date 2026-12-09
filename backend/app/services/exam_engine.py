@@ -6,16 +6,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.config import settings
-from app.models import AttemptLog, ExamPaper, ExamProfile, ExamSession, Question, QuestionVersion, Subject
+from app.models import (
+    AttemptLog, ExamPaper, ExamProfile, ExamSession, Question, QuestionVersion, Subject, UserWorkspaceState,
+)
 from app.models.base import utc_now
 from app.schemas.exam import (
     ExamPaperGenerateIn, ExamPaperOut, ExamPatternBreakdownOut, ExamQuestionBlindOut, ExamReportItemOut,
     ExamReportOut, ExamReportSectionOut, ExamSectionDraftIn, ExamSectionDraftOut, ExamSectionStartOut,
-    ExamSectionStateOut, ExamSectionSubmitIn, ExamSectionSubmitOut, ExamSessionOut, PastPaperSummaryOut,
+    ExamSectionStateOut, ExamSectionSubmitIn, ExamSectionSubmitOut, ExamSessionOut, PastPaperOrigin,
+    PastPaperSummaryOut,
 )
 from app.security import AppError
 from app.services.core import begin_write, commit, has_tag, new_uid, require
-from app.services.grading import PATTERN_PREFIX, grade, mark_wrong
+from app.services.grading import PATTERN_PREFIX, WRONG_BOOK_GRADES, grade, mark_wrong
 
 LOCKED = {"submitted", "auto_locked"}
 FULL_SUBJECTS = ("politics", "english", "math1", "it_intro")
@@ -23,11 +26,15 @@ PAST_PAPER_PREFIX = "真题:"
 
 
 async def past_papers(db: AsyncSession, subject_code: str | None) -> list[PastPaperSummaryOut]:
-    query = select(Subject, Question.q_type, Question.tags_json).join(Question, Question.subject_id == Subject.id)
+    query = select(Subject, Question.q_type, Question.tags_json, Question.source_ref, Question.verification_status).join(
+        Question, Question.subject_id == Subject.id,
+    ).where(~Question.is_archived)
     if subject_code is not None:
         query = query.where(Subject.code == subject_code)
     papers = {}
-    for subject, q_type, tags in await db.execute(query):
+    origins: dict[tuple[int, str], set[PastPaperOrigin]] = {}
+    for subject, q_type, tags, source, verification in await db.execute(query):
+        origin = _question_paper_origin(source, verification)
         for tag in dict.fromkeys(tags):
             if not tag.startswith(PAST_PAPER_PREFIX) or tag == PAST_PAPER_PREFIX:
                 continue
@@ -41,10 +48,27 @@ async def past_papers(db: AsyncSession, subject_code: str | None) -> list[PastPa
                     subject_id=subject.id, subject_code=subject.code, subject_name=subject.name,
                     question_count=0, q_type_counts={},
                 )
+                origins[group] = set()
             paper = papers[group]
             paper.question_count += 1
             paper.q_type_counts[q_type] = paper.q_type_counts.get(q_type, 0) + 1
+            origins[group].add(origin)
+    for group, paper in papers.items():
+        if "authored_mock" in origins[group]:
+            paper.paper_origin = "authored_mock"
+        elif origins[group] == {"verified_past_paper"}:
+            paper.paper_origin = "verified_past_paper"
+            paper.verification_status = "verified"
     return sorted(papers.values(), key=lambda paper: (-(paper.year or 0), paper.paper_key, paper.subject_code))
+
+
+def _question_paper_origin(source: str, verification: str) -> PastPaperOrigin:
+    source = source.casefold()
+    if any(marker in source for marker in ("自编", "模拟", "仿真", "mock")):
+        return "authored_mock"
+    if verification == "verified" and any(marker in source for marker in ("真题", "原卷", "past paper")):
+        return "verified_past_paper"
+    return "unknown"
 
 
 def paper_out(paper: ExamPaper) -> ExamPaperOut:
@@ -58,7 +82,11 @@ def paper_out(paper: ExamPaper) -> ExamPaperOut:
 async def generate_paper(db: AsyncSession, payload: ExamPaperGenerateIn) -> ExamPaperOut:
     await begin_write(db)
     if payload.exam_profile_id is None:
-        profile = await db.scalar(select(ExamProfile).where(ExamProfile.is_default).limit(1))
+        profile = await db.scalar(select(ExamProfile).join(
+            UserWorkspaceState, UserWorkspaceState.active_profile_id == ExamProfile.id,
+        ).where(UserWorkspaceState.user_id == settings.default_user_id))
+        if profile is None:
+            profile = await db.scalar(select(ExamProfile).where(ExamProfile.is_default).limit(1))
         if profile is None:
             raise AppError(404, "ERR_NOT_FOUND", "默认考试配置不存在")
     else:
@@ -70,7 +98,7 @@ async def generate_paper(db: AsyncSession, payload: ExamPaperGenerateIn) -> Exam
         mode = "single_subject"
         if subject_code is None:
             matching = (await db.scalars(select(Subject.code).join(Question).where(
-                has_tag(Question.tags_json, payload.source_tag),
+                ~Question.is_archived, has_tag(Question.tags_json, payload.source_tag),
             ).distinct())).all()
             if len(matching) != 1:
                 raise AppError(400, "ERR_EXAM_SUBJECT", "真题套卷须匹配唯一科目")
@@ -85,7 +113,7 @@ async def generate_paper(db: AsyncSession, payload: ExamPaperGenerateIn) -> Exam
         subject = subjects.get(code)
         if subject is None:
             raise AppError(400, "ERR_EXAM_SUBJECT", "题库缺少指定科目")
-        query = select(Question.id, Question.current_version).where(Question.subject_id == subject.id)
+        query = select(Question.id, Question.current_version).where(Question.subject_id == subject.id, ~Question.is_archived)
         if payload.source_tag is not None:
             query = query.where(has_tag(Question.tags_json, payload.source_tag)).order_by(Question.uid)
         else:
@@ -206,7 +234,7 @@ async def _lock_section(db: AsyncSession, session: ExamSession, section: dict, s
         )
         db.add(attempt)
         attempts.append(attempt)
-        if status == "wrong":
+        if status in WRONG_BOOK_GRADES:
             await mark_wrong(db, qid, now)
     await db.flush()
 
@@ -218,11 +246,10 @@ async def _lock_section(db: AsyncSession, session: ExamSession, section: dict, s
         "attempt_ids": [attempt.id for attempt in attempts],
     }
     _save_state(session, code, state)
+    _update_session_totals(session)
     if all(row["status"] in LOCKED for row in session.section_states_json.values()):
         session.status = "submitted"
         session.submitted_at = now
-        session.auto_graded_score = sum(row["auto_graded_score"] for row in session.section_states_json.values())
-        session.pending_manual_score = sum(row["pending_manual_score"] for row in session.section_states_json.values())
     return state
 
 
@@ -302,38 +329,78 @@ def _scores(attempts) -> tuple[float, float]:
             sum(attempt.max_score for attempt in attempts if attempt.grading_status == "pending_review"))
 
 
+def _update_session_totals(session: ExamSession) -> None:
+    states = session.section_states_json.values()
+    session.auto_graded_score = sum(state.get("auto_graded_score", 0) for state in states)
+    session.pending_manual_score = sum(state.get("pending_manual_score", 0) for state in states)
+
+
+async def _session_attempts(db: AsyncSession, session: ExamSession) -> dict[int, AttemptLog]:
+    attempts = await db.scalars(select(AttemptLog).where(
+        AttemptLog.exam_session_id == session.id, AttemptLog.user_id == session.user_id,
+    ))
+    return {attempt.id: attempt for attempt in attempts}
+
+
+async def recompute_session_scores(db: AsyncSession, session: ExamSession) -> None:
+    attempts = await _session_attempts(db, session)
+    for code, state in session.section_states_json.items():
+        if state["status"] not in LOCKED:
+            continue
+        attempt_ids = state["attempt_ids"]
+        # Hard deletes in older builds could cascade to attempts in a frozen section.
+        if any(attempt_id not in attempts for attempt_id in attempt_ids):
+            continue
+        auto_score, pending_score = _scores([attempts[attempt_id] for attempt_id in attempt_ids])
+        _save_state(session, code, state | {
+            "auto_graded_score": auto_score, "pending_manual_score": pending_score,
+        })
+    _update_session_totals(session)
+
+
+async def repair_legacy_session_scores(db: AsyncSession) -> None:
+    # Older builds left scores stale after self-grading and while sections were still open.
+    await begin_write(db)
+    sessions = await db.scalars(select(ExamSession).where(
+        (ExamSession.status == "in_progress") | (ExamSession.pending_manual_score > 0),
+        select(AttemptLog.id).where(AttemptLog.exam_session_id == ExamSession.id).exists(),
+    ))
+    for session in sessions:
+        await recompute_session_scores(db, session)
+    await commit(db)
+
+
 def _submitted_at(session: ExamSession) -> datetime | None:
     return session.submitted_at.replace(tzinfo=timezone.utc) if session.submitted_at else None
 
 
 async def report(db: AsyncSession, session_id: int) -> ExamReportOut:
     session, _ = await _load_session(db, session_id)
-    await commit(db)
-    attempts = {attempt.id: attempt for attempt in (await db.scalars(select(AttemptLog).where(
-        AttemptLog.exam_session_id == session.id, AttemptLog.user_id == session.user_id,
-    ))).all()}
+    await db.flush()
+    attempts = await _session_attempts(db, session)
     sections = []
     for section in session.paper.sections_json:
         code = section["section_code"]
         state = session.section_states_json[code]
-        items, section_attempts = [], []
+        items = []
         if state["status"] in LOCKED:
             snapshots = await _snapshots(db, section)
             section_attempts = [attempts[attempt_id] for attempt_id in state["attempt_ids"]]
             items = _report_items(section, snapshots, section_attempts)
-        auto_score, pending_score = _scores(section_attempts)
         sections.append(ExamReportSectionOut(
             section_code=code, subject_name=section["subject_name"], status=state["status"],
-            auto_graded_score=auto_score, pending_manual_score=pending_score,
+            auto_graded_score=state.get("auto_graded_score", 0),
+            pending_manual_score=state.get("pending_manual_score", 0),
             max_score=section["total_score"], submitted_at=state.get("submitted_at"), items=items,
         ))
-    return ExamReportOut(
+    result = ExamReportOut(
         session_id=session.id, paper_id=session.paper_id, paper_title=session.paper.title,
         status=session.status, total_max_score=session.paper.total_score, submitted_at=_submitted_at(session),
-        auto_graded_score=sum(section.auto_graded_score for section in sections),
-        pending_manual_score=sum(section.pending_manual_score for section in sections), sections=sections,
+        auto_graded_score=session.auto_graded_score, pending_manual_score=session.pending_manual_score, sections=sections,
         pattern_breakdown=await _pattern_breakdown(db, sections),
     )
+    await commit(db)
+    return result
 
 
 async def _pattern_breakdown(

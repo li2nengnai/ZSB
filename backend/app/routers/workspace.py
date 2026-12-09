@@ -39,6 +39,9 @@ async def update_workspace(payload: WorkspaceStateUpdateIn, db: DB):
     if fields.get("active_profile_id") is not None:
         await require(db, ExamProfile, fields["active_profile_id"])
     workspace = await workspace_row(db)
+    if "practice_cursors_json" in fields:
+        cursors = (workspace.practice_cursors_json or {}) | fields["practice_cursors_json"]
+        fields["practice_cursors_json"] = {code: cursor for code, cursor in cursors.items() if cursor is not None}
     for field, value in fields.items():
         setattr(workspace, field, value)
     await commit(db)

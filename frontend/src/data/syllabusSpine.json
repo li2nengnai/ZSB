@@ -1,0 +1,1116 @@
+{
+  "schema_version": "1.0",
+  "syllabus_edition": "河北省普通高等学校专升本考试说明（2026/2027 统考闭卷笔试版）",
+  "subjects": {
+    "english": {
+      "subject_code": "english",
+      "subject_name": "英语",
+      "exam_blueprint": {
+        "full_score": 100,
+        "duration_min": 60,
+        "exam_mode": "闭卷笔试（全卷 41 题，无听力口语）",
+        "question_types_summary": "语音知识 5分(5×1) · 情景对话7选5 10分(5×2) · 阅读理解 50分[常规阅读 10×3=30分 + 15选10选词填空 10×2=20分] · 完形填空 20分(10×2) · 应用文/短文写作 15分(1篇, 100-120词)",
+        "core_strategy": "先抓3000词与核心句法打底，再猛攻占分70分的阅读/15选10/完形语篇三大件，最后用语音规则、情景7选5与写作三段骨架锁死保底30分。"
+      },
+      "chapters": [
+        {
+          "uid": "node-english-ch1",
+          "title": "核心词汇与词法构词",
+          "stage": "foundation",
+          "stage_label": "阶段一 · 先修基石",
+          "chapter_order": 1,
+          "weight": 20,
+          "score_label": "全卷基石 · 直通15选10与完形",
+          "summary_md": "掌握专科英语课标 3000 核心词、派生转化构词法、动词短语搭配及形近近义词词性辨析。",
+          "sections": [
+            {
+              "uid": "node-english-ch1-s1",
+              "parent_uid": "node-english-ch1",
+              "title": "高频动词与短语搭配",
+              "step_order": 1,
+              "weight": 12,
+              "score_label": "完形/选词高频",
+              "prereq_uids": [],
+              "pedagogy_mode": "english_vocab",
+              "exam_focus": "同一动词+不同介副词（take/turn/put/look/make/give）在完形4选1与15选10中的语义辨析。",
+              "keywords": ["动词短语", "固定搭配", "短语辨析", "collocation", "take", "turn", "put", "look", "make", "give up", "depend on", "result in", "词组"]
+            },
+            {
+              "uid": "node-english-ch1-s2",
+              "parent_uid": "node-english-ch1",
+              "title": "词性构词法与近义词辨析",
+              "step_order": 2,
+              "weight": 10,
+              "score_label": "15选10词性预判必考",
+              "prereq_uids": ["node-english-ch1-s1"],
+              "pedagogy_mode": "english_vocab",
+              "exam_focus": "前缀改义、后缀定词性（-tion/-ment/-able/-ly/-ive），秒判15选10空格所需词性与词形。",
+              "keywords": ["构词法", "派生", "前缀", "后缀", "名词辨析", "形容词", "副词", "形近词", "近义词", "词性转换", "词形变化"]
+            }
+          ]
+        },
+        {
+          "uid": "node-english-ch2",
+          "title": "核心语法与长难句法",
+          "stage": "foundation",
+          "stage_label": "阶段一 · 先修基石",
+          "chapter_order": 2,
+          "weight": 22,
+          "score_label": "贯穿选词/完形/阅读/写作",
+          "summary_md": "聚焦时态语态、非谓语动词、三大从句与虚拟倒装，建立笔试一秒判形与长难句拆主干能力。",
+          "sections": [
+            {
+              "uid": "node-english-ch2-s1",
+              "parent_uid": "node-english-ch2",
+              "title": "时态语态、主谓一致与虚拟倒装",
+              "step_order": 3,
+              "weight": 11,
+              "score_label": "动词变形核心",
+              "prereq_uids": ["node-english-ch1-s2"],
+              "pedagogy_mode": "english_grammar",
+              "exam_focus": "时间轴锁定时态、及物性锁定主被动、if虚拟三态错位表及否定词置首半倒装。",
+              "keywords": ["时态", "被动语态", "虚拟语气", "倒装", "主谓一致", "强调句", "现在完成时", "过去完成时", "should", "had done"]
+            },
+            {
+              "uid": "node-english-ch2-s2",
+              "parent_uid": "node-english-ch2",
+              "title": "三大从句与非谓语动词",
+              "step_order": 4,
+              "weight": 13,
+              "score_label": "长难句与选形王牌",
+              "prereq_uids": ["node-english-ch2-s1"],
+              "pedagogy_mode": "english_grammar",
+              "exam_focus": "定语从句缺成分选that/which vs 完整选where/when；非谓语逻辑主语判 doing/done/to do。",
+              "keywords": ["非谓语", "分词", "动名词", "不定式", "doing", "done", "定语从句", "名词性从句", "状语从句", "关系代词", "关系副词", "独立主格"]
+            }
+          ]
+        },
+        {
+          "uid": "node-english-ch3",
+          "title": "阅读理解与15选10选词填空",
+          "stage": "core",
+          "stage_label": "阶段二 · 高分核心",
+          "chapter_order": 3,
+          "weight": 50,
+          "score_label": "50分半壁江山 (30+20分)",
+          "summary_md": "两篇四选一阅读（30分）+ 一篇15选10选词填空（20分），靠定位、同义替换与词性归类拿稳高分。",
+          "sections": [
+            {
+              "uid": "node-english-ch3-s1",
+              "parent_uid": "node-english-ch3",
+              "title": "主旨大意与篇章结构题",
+              "step_order": 5,
+              "weight": 14,
+              "score_label": "每题3分 · 首尾转折定位",
+              "prereq_uids": ["node-english-ch2-s2"],
+              "pedagogy_mode": "english_reading",
+              "exam_focus": "首尾段主题句串联、高频主题词复现、排除以偏概全与过度引申干扰项。",
+              "keywords": ["主旨", "main idea", "best title", "标题", "篇章结构", "中心思想", "主题句", "体裁", "议论文", "说明文"]
+            },
+            {
+              "uid": "node-english-ch3-s2",
+              "parent_uid": "node-english-ch3",
+              "title": "细节同义替换、猜词与推理判断",
+              "step_order": 6,
+              "weight": 16,
+              "score_label": "每题3分 · 阅读主力题型",
+              "prereq_uids": ["node-english-ch3-s1"],
+              "pedagogy_mode": "english_reading",
+              "exam_focus": "题干关键词回文定位，正确答案90%为原文同义改写；照抄原文但偷换因果/程度必错。",
+              "keywords": ["阅读理解", "细节题", "同义替换", "推理判断", "infer", "作者态度", "上下文猜词", "指代", "定位"]
+            },
+            {
+              "uid": "node-english-ch3-s3",
+              "parent_uid": "node-english-ch3",
+              "title": "15选10选词填空词性九宫格法",
+              "step_order": 7,
+              "weight": 20,
+              "score_label": "20分专项 (10×2分)",
+              "prereq_uids": ["node-english-ch1-s2", "node-english-ch2-s2"],
+              "pedagogy_mode": "english_grammar",
+              "exam_focus": "先把15个备选词按 n./v./adj./adv. 标词性归框，再按空格前后语法槽位缩小到2选1结合句意秒填。",
+              "keywords": ["选词填空", "15选10", "阅读填空", "词性标注", "词库分类", "语法槽位"]
+            }
+          ]
+        },
+        {
+          "uid": "node-english-ch5",
+          "title": "完形填空语篇逻辑",
+          "stage": "core",
+          "stage_label": "阶段二 · 高分核心",
+          "chapter_order": 4,
+          "weight": 20,
+          "score_label": "20分必拿 (10×2分)",
+          "summary_md": "首句不设空定基调，紧抓原词/同义复现、感情色彩一致与逻辑连词（but/however/therefore）破题。",
+          "sections": [
+            {
+              "uid": "node-english-ch5-s1",
+              "parent_uid": "node-english-ch5",
+              "title": "词汇复现、逻辑衔接与语境完形",
+              "step_order": 8,
+              "weight": 20,
+              "score_label": "20分 (10×2分)",
+              "prereq_uids": ["node-english-ch1-s1", "node-english-ch3-s2"],
+              "pedagogy_mode": "english_grammar",
+              "exam_focus": "瞻前顾后找线索词：转折对比反义选、因果递进同向选、动词宾语搭配成对选。",
+              "keywords": ["完形填空", "语义复现", "逻辑衔接", "上下文", "转折关系", "因果关系", "完形"]
+            }
+          ]
+        },
+        {
+          "uid": "node-english-ch0",
+          "title": "语音辨析与情景对话",
+          "stage": "sprint",
+          "stage_label": "阶段三 · 技巧抢分",
+          "chapter_order": 5,
+          "weight": 15,
+          "score_label": "15分快抢 (语音5+对话10)",
+          "summary_md": "纯笔试客观送分板块：掌握元音/辅音字母组合读音特例与7选5英美交际应答逻辑，5分钟稳拿15分。",
+          "sections": [
+            {
+              "uid": "node-english-ch0-s1",
+              "parent_uid": "node-english-ch0",
+              "title": "划线字母组合发音辨析（5分）",
+              "step_order": 9,
+              "weight": 5,
+              "score_label": "5分 (5×1分)",
+              "prereq_uids": ["node-english-ch1-s1"],
+              "pedagogy_mode": "english_phonetics",
+              "exam_focus": "熟记 ea/oo/ou/ow/th/ch/gh/-ed/-s 及不发音字母（b/k/w/h）的高频特殊词。",
+              "keywords": ["语音", "音标", "读音", "划线部分", "元音", "清辅音", "浊辅音", "重音", "发音"]
+            },
+            {
+              "uid": "node-english-ch0-s2",
+              "parent_uid": "node-english-ch0",
+              "title": "情景对话7选5交际应答（10分）",
+              "step_order": 10,
+              "weight": 10,
+              "score_label": "10分 (5×2分)",
+              "prereq_uids": ["node-english-ch2-s1"],
+              "pedagogy_mode": "english_grammar",
+              "exam_focus": "先看空格下一句答语反推问句类型（一般疑问/特殊疑问/建议请求），警惕中式客套陷阱（Would you mind -> Not at all）。",
+              "keywords": ["情景对话", "7选5", "交际用语", "would you mind", "could you", "道歉", "建议", "邀请", "电话用语", "问路"]
+            }
+          ]
+        },
+        {
+          "uid": "node-english-ch4",
+          "title": "书面表达与翻译造句",
+          "stage": "sprint",
+          "stage_label": "阶段三 · 技巧抢分",
+          "chapter_order": 6,
+          "weight": 15,
+          "score_label": "15分主观写作 (100-120词)",
+          "summary_md": "15分钟写出结构工整、零低级语法错误的120词书信/通知/观点短文，用高分连接词与升级句式拉满档次。",
+          "sections": [
+            {
+              "uid": "node-english-ch4-s1",
+              "parent_uid": "node-english-ch4",
+              "title": "汉译英核心句式与高分升级表达",
+              "step_order": 11,
+              "weight": 7,
+              "score_label": "造句零错底盘",
+              "prereq_uids": ["node-english-ch2-s2"],
+              "pedagogy_mode": "english_writing",
+              "exam_focus": "形式主语 It is essential that...、非谓语伴随状语、定语从句与过渡衔接词替换平庸简单句。",
+              "keywords": ["英汉互译", "翻译", "汉译英", "长难句", "造句", "衔接词", "高级句式"]
+            },
+            {
+              "uid": "node-english-ch4-s2",
+              "parent_uid": "node-english-ch4",
+              "title": "120词应用文与议论文三段骨架",
+              "step_order": 12,
+              "weight": 15,
+              "score_label": "15分必背模板",
+              "prereq_uids": ["node-english-ch4-s1"],
+              "pedagogy_mode": "english_writing",
+              "exam_focus": "建议信/感谢信/道歉信/通知/利弊议论文：首段点明写信目的→中段两点一例分层→尾段期待回复，严守格式与字数。",
+              "keywords": ["写作", "应用文", "建议信", "邀请信", "感谢信", "通知", "作文", "书面表达", "120词", "Dear", "Yours sincerely"]
+            }
+          ]
+        }
+      ]
+    },
+    "math1": {
+      "subject_code": "math1",
+      "subject_name": "高等数学（一）",
+      "exam_blueprint": {
+        "full_score": 150,
+        "duration_min": 90,
+        "exam_mode": "闭卷笔试（高数约84% + 线性代数约16%）",
+        "question_types_summary": "单项选择题 约50分(10×5) · 填空题 约30分(6×5) · 计算题 约60分(6×10, 按步给分) · 应用/证明题 约10分(1×10)",
+        "core_strategy": "极限求导是一切微积分的先修地基；一元积分、微分方程、二重积分与线代矩阵方程组是计算大题绝对粮仓；严格规范演算步骤拿满步骤分。"
+      },
+      "chapters": [
+        {
+          "uid": "node-math1-ch1",
+          "title": "函数、极限与连续",
+          "stage": "foundation",
+          "stage_label": "阶段一 · 先修基石",
+          "chapter_order": 1,
+          "weight": 26,
+          "score_label": "全科地基 · 约25-30分",
+          "summary_md": "微积分入口：掌握定义域性质、七种未定式极限判型、等价无穷小替换边界与连续间断点分类。",
+          "sections": [
+            {
+              "uid": "node-math1-ch1-s1",
+              "parent_uid": "node-math1-ch1",
+              "title": "函数定义域、复合反函数与性质",
+              "step_order": 1,
+              "weight": 8,
+              "score_label": "选填必考",
+              "prereq_uids": [],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "具体与抽象函数定义域求解、奇偶性单调性有界性快速判定（奇函数在对称区间定积分为0铺垫）。",
+              "keywords": ["定义域", "复合函数", "反函数", "奇偶性", "奇函数", "偶函数", "单调性", "周期性", "有界"]
+            },
+            {
+              "uid": "node-math1-ch1-s2",
+              "parent_uid": "node-math1-ch1",
+              "title": "数列与函数极限、两个重要极限",
+              "step_order": 2,
+              "weight": 12,
+              "score_label": "选择+计算大题第1题",
+              "prereq_uids": ["node-math1-ch1-s1"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "先代入定型（0/0、∞/∞、1^∞、∞-∞），熟练套用 sin□/□→1 与 (1+□)^(1/□)→e 标准幂指化简。",
+              "keywords": ["极限", "重要极限", "夹逼准则", "单调有界", "幂指函数", "未定式", "左极限", "右极限"]
+            },
+            {
+              "uid": "node-math1-ch1-s3",
+              "parent_uid": "node-math1-ch1",
+              "title": "无穷小阶比较、连续性与间断点",
+              "step_order": 3,
+              "weight": 10,
+              "score_label": "选填高频易错",
+              "prereq_uids": ["node-math1-ch1-s2"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "乘除因子大胆等价替换、加减慎用；分段函数分段点左右极限判可去/跳跃/无穷/振荡间断点与零点定理。",
+              "keywords": ["无穷小", "等价无穷小", "高阶无穷小", "同阶无穷小", "连续", "间断点", "可去间断点", "跳跃间断点", "零点定理", "介值定理"]
+            }
+          ]
+        },
+        {
+          "uid": "node-math1-ch2",
+          "title": "一元函数微分学及其应用",
+          "stage": "foundation",
+          "stage_label": "阶段一 · 先修基石",
+          "chapter_order": 2,
+          "weight": 28,
+          "score_label": "核心枢纽 · 约25-30分",
+          "summary_md": "贯通导数定义、复合隐参求导、洛必达法则与函数单调极值凹凸最值应用题。",
+          "sections": [
+            {
+              "uid": "node-math1-ch2-s1",
+              "parent_uid": "node-math1-ch2",
+              "title": "导数定义、隐函数与参数方程求导",
+              "step_order": 4,
+              "weight": 10,
+              "score_label": "选填+计算常考",
+              "prereq_uids": ["node-math1-ch1-s3"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "导数定义凑增量系数、可导必连续反之不成立、切线法线方程、隐函数两边对x求导及对数求导法。",
+              "keywords": ["导数", "可导", "切线", "法线", "隐函数", "参数方程求导", "对数求导法", "链式法则"]
+            },
+            {
+              "uid": "node-math1-ch2-s2",
+              "parent_uid": "node-math1-ch2",
+              "title": "微分、高阶导数与中值定理洛必达",
+              "step_order": 5,
+              "weight": 10,
+              "score_label": "极限与证明利器",
+              "prereq_uids": ["node-math1-ch2-s1"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "dy=f'(x)dx、莱布尼茨高阶导、罗尔/拉格朗日中值定理构造辅助函数证明及洛必达前先化简定型。",
+              "keywords": ["微分", "高阶导数", "罗尔定理", "拉格朗日中值定理", "中值定理", "洛必达"]
+            },
+            {
+              "uid": "node-math1-ch2-s3",
+              "parent_uid": "node-math1-ch2",
+              "title": "单调极值、凹凸拐点、渐近线与最值应用",
+              "step_order": 6,
+              "weight": 12,
+              "score_label": "选择+10分应用大题",
+              "prereq_uids": ["node-math1-ch2-s2"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "驻点与不可导点列表判极值拐点；水平/铅直/斜渐近线三查法；几何与经济最值建模应用题。",
+              "keywords": ["单调区间", "极值", "最值", "驻点", "凹凸", "拐点", "渐近线", "水平渐近线", "铅直渐近线"]
+            }
+          ]
+        },
+        {
+          "uid": "node-math1-ch3",
+          "title": "一元函数积分学及其应用",
+          "stage": "core",
+          "stage_label": "阶段二 · 高分核心",
+          "chapter_order": 3,
+          "weight": 28,
+          "score_label": "大题重镇 · 约25-30分",
+          "summary_md": "不定积分三大手法（凑微分/第二换元/分部反对幂指三）与定积分变上限导数、面积旋转体体积。",
+          "sections": [
+            {
+              "uid": "node-math1-ch3-s1",
+              "parent_uid": "node-math1-ch3",
+              "title": "不定积分：凑微分、换元与分部积分",
+              "step_order": 7,
+              "weight": 14,
+              "score_label": "10分计算大题必考",
+              "prereq_uids": ["node-math1-ch2-s1"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "基本积分表倒背如流，凑微分与根式三角换元回代，分部积分按“反对幂指三”选 u 且结果绝不漏 +C。",
+              "keywords": ["原函数", "不定积分", "凑微分", "换元积分", "第一类换元", "第二类换元", "分部积分", "反对幂指三"]
+            },
+            {
+              "uid": "node-math1-ch3-s2",
+              "parent_uid": "node-math1-ch3",
+              "title": "定积分、变限求导、反常积分与面积体积",
+              "step_order": 8,
+              "weight": 14,
+              "score_label": "计算+几何应用10分压轴",
+              "prereq_uids": ["node-math1-ch3-s1"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "定积分换元必换限、对称区间偶倍奇零、变限积分求导公式、平面图形面积与绕x/y轴旋转体体积公式。",
+              "keywords": ["定积分", "牛顿-莱布尼茨", "变上限积分", "变限积分", "反常积分", "广义积分", "平面图形面积", "旋转体体积", "旋转体"]
+            }
+          ]
+        },
+        {
+          "uid": "node-math1-ch4",
+          "title": "常微分方程",
+          "stage": "core",
+          "stage_label": "阶段二 · 高分核心",
+          "chapter_order": 4,
+          "weight": 16,
+          "score_label": "套路最稳 · 约15分",
+          "summary_md": "题型高度固定，判清阶数与类型后直接套通解公式拿满10分大题。",
+          "sections": [
+            {
+              "uid": "node-math1-ch4-s1",
+              "parent_uid": "node-math1-ch4",
+              "title": "一阶可分离变量、齐次与线性微分方程",
+              "step_order": 9,
+              "weight": 8,
+              "score_label": "填空/10分计算题",
+              "prereq_uids": ["node-math1-ch3-s1"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "识别 y'+P(x)y=Q(x) 直接代通解公式 y=e^(-∫Pdx)(∫Qe^(∫Pdx)dx+C)，初值问题代入求特解。",
+              "keywords": ["可分离变量", "齐次微分方程", "一阶线性微分方程", "通解", "特解", "初值问题", "积分因子"]
+            },
+            {
+              "uid": "node-math1-ch4-s2",
+              "parent_uid": "node-math1-ch4",
+              "title": "二阶常系数齐次与非齐次线性微分方程",
+              "step_order": 10,
+              "weight": 8,
+              "score_label": "特征根与待定系数必考",
+              "prereq_uids": ["node-math1-ch4-s1"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "特征方程 r²+pr+q=0 三种根对应齐次通解；非齐次按 λ 是否为特征单根/重根设 x^k·P_m(x)e^(λx) 特解。",
+              "keywords": ["二阶常系数", "特征方程", "特征根", "非齐次", "待定系数法", "微分方程"]
+            }
+          ]
+        },
+        {
+          "uid": "node-math1-ch6",
+          "title": "多元函数微积分与曲线积分",
+          "stage": "core",
+          "stage_label": "阶段二 · 高分核心",
+          "chapter_order": 5,
+          "weight": 22,
+          "score_label": "数一重头 · 约20-25分",
+          "summary_md": "涵盖偏导全微分、多元极值、二重积分（直角/极坐标交换次序）及数一专属格林公式曲线积分。",
+          "sections": [
+            {
+              "uid": "node-math1-ch6-s1",
+              "parent_uid": "node-math1-ch6",
+              "title": "偏导数、全微分、复合隐函数与二元极值",
+              "step_order": 11,
+              "weight": 8,
+              "score_label": "选填+10分计算",
+              "prereq_uids": ["node-math1-ch2-s1"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "链式树状图求二阶混合偏导、隐函数公式 F_x/-F_z、无条件极值 AC-B² 判别与拉格朗日乘数法。",
+              "keywords": ["多元函数", "偏导数", "全微分", "二元极值", "条件极值", "拉格朗日乘数", "混合偏导"]
+            },
+            {
+              "uid": "node-math1-ch6-s2",
+              "parent_uid": "node-math1-ch6",
+              "title": "二重积分：直角坐标交换次序与极坐标",
+              "step_order": 12,
+              "weight": 10,
+              "score_label": "10分计算大题高频",
+              "prereq_uids": ["node-math1-ch3-s2", "node-math1-ch6-s1"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "画积分区域草图定上下限（后积先定限）、遇 e^(x²) 必须交换积分次序、圆域用极坐标切记乘雅可比 r！",
+              "keywords": ["二重积分", "交换积分次序", "极坐标", "直角坐标", "累次积分", "积分区域"]
+            },
+            {
+              "uid": "node-math1-ch6-s3",
+              "parent_uid": "node-math1-ch6",
+              "title": "平面上对坐标的曲线积分与格林公式",
+              "step_order": 13,
+              "weight": 6,
+              "score_label": "数一考纲专属考点",
+              "prereq_uids": ["node-math1-ch6-s2"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "参数化法直接计算第二类曲线积分；闭区域正向边界套格林公式 ∮Pdx+Qdy=∬(∂Q/∂x-∂P/∂y)dxdy 及路径无关条件 ∂Q/∂x=∂P/∂y。",
+              "keywords": ["曲线积分", "对坐标的曲线积分", "第二类曲线积分", "格林公式", "路径无关"]
+            }
+          ]
+        },
+        {
+          "uid": "node-math1-ch8",
+          "title": "线性代数（约占16%）",
+          "stage": "sprint",
+          "stage_label": "阶段三 · 技巧抢分",
+          "chapter_order": 6,
+          "weight": 24,
+          "score_label": "约24分独立提分仓",
+          "summary_md": "与微积分低耦合、投资回报率最高！吃透初等行变换即可通杀行列式、求逆、求秩与线性方程组大题。",
+          "sections": [
+            {
+              "uid": "node-math1-ch8-s1",
+              "parent_uid": "node-math1-ch8",
+              "title": "行列式的性质与按行展开计算",
+              "step_order": 14,
+              "weight": 6,
+              "score_label": "选填稳拿5分",
+              "prereq_uids": [],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "倍加变换造零按某行（列）代数余子式展开、上三角与范德蒙行列式、|kA|=k^n|A| 与 |AB|=|A||B|。",
+              "keywords": ["行列式", "余子式", "代数余子式", "上三角", "克莱姆法则", "克拉默法则"]
+            },
+            {
+              "uid": "node-math1-ch8-s2",
+              "parent_uid": "node-math1-ch8",
+              "title": "矩阵运算、伴随逆矩阵、初等变换与秩",
+              "step_order": 15,
+              "weight": 9,
+              "score_label": "选填+计算高频",
+              "prereq_uids": ["node-math1-ch8-s1"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "矩阵乘法不满足交换律、AA*=|A|E、(A|E)→(E|A⁻¹) 初等行变换求逆及化行阶梯形数非零行定秩 r(A)。",
+              "keywords": ["矩阵", "逆矩阵", "伴随矩阵", "转置", "初等变换", "初等行变换", "矩阵的秩", "行阶梯形"]
+            },
+            {
+              "uid": "node-math1-ch8-s3",
+              "parent_uid": "node-math1-ch8",
+              "title": "向量组线性相关性与线性方程组通解",
+              "step_order": 16,
+              "weight": 10,
+              "score_label": "10分线代大题必考",
+              "prereq_uids": ["node-math1-ch8-s2"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "增广矩阵 (A|b) 化行最简形：r(A)=r(A|b)=n 唯一解，<n 无穷多解（n-r 个基础解系向量 + 1个特解）。",
+              "keywords": ["线性方程组", "齐次方程组", "非齐次", "基础解系", "增广矩阵", "线性相关", "线性无关", "向量组", "极大线性无关组"]
+            }
+          ]
+        },
+        {
+          "uid": "node-math1-ch5",
+          "title": "向量代数与空间解析几何",
+          "stage": "sprint",
+          "stage_label": "阶段三 · 技巧抢分",
+          "chapter_order": 7,
+          "weight": 10,
+          "score_label": "数一几何套公式拿分",
+          "summary_md": "用法向量 n 与方向向量 s 的点积（垂直=0）和叉积（公垂向量）秒写空间平面与直线方程。",
+          "sections": [
+            {
+              "uid": "node-math1-ch5-s1",
+              "parent_uid": "node-math1-ch5",
+              "title": "空间向量数量积、向量积与夹角垂直",
+              "step_order": 17,
+              "weight": 5,
+              "score_label": "选填5分",
+              "prereq_uids": ["node-math1-ch8-s1"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "a·b=0 判垂直，a×b 行列式求垂直于两向量的新向量，对应坐标成比例判平行。",
+              "keywords": ["向量代数", "数量积", "点积", "向量积", "叉积", "方向余弦", "投影"]
+            },
+            {
+              "uid": "node-math1-ch5-s2",
+              "parent_uid": "node-math1-ch5",
+              "title": "空间平面、空间直线与常见旋转曲面",
+              "step_order": 18,
+              "weight": 5,
+              "score_label": "填空/选择高频",
+              "prereq_uids": ["node-math1-ch5-s1"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "平面点法式 A(x-x₀)+B(y-y₀)+C(z-z₀)=0、直线对称式与点到平面距离公式、球面柱面旋转面识别。",
+              "keywords": ["平面方程", "点法式", "空间直线", "对称式", "球面", "柱面", "旋转曲面", "空间解析几何"]
+            }
+          ]
+        },
+        {
+          "uid": "node-math1-ch7",
+          "title": "无穷级数",
+          "stage": "sprint",
+          "stage_label": "阶段三 · 技巧抢分",
+          "chapter_order": 8,
+          "weight": 10,
+          "score_label": "审敛与收敛域必考",
+          "summary_md": "掌握正项/交错级数审敛判据与幂级数收敛半径 R（切记单独检验左右端点开闭！）。",
+          "sections": [
+            {
+              "uid": "node-math1-ch7-s1",
+              "parent_uid": "node-math1-ch7",
+              "title": "常数项级数性质与正项/交错审敛法",
+              "step_order": 19,
+              "weight": 5,
+              "score_label": "选填5分",
+              "prereq_uids": ["node-math1-ch1-s2"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "收敛必要条件 lim u_n=0、p-级数与几何级数基准、比值/根值审敛法及莱布尼茨交错级数条件收敛判定。",
+              "keywords": ["无穷级数", "常数项级数", "正项级数", "比值审敛法", "比较审敛法", "交错级数", "绝对收敛", "条件收敛", "p级数"]
+            },
+            {
+              "uid": "node-math1-ch7-s2",
+              "parent_uid": "node-math1-ch7",
+              "title": "幂级数收敛半径、收敛域与函数展开",
+              "step_order": 20,
+              "weight": 5,
+              "score_label": "填空/计算常考",
+              "prereq_uids": ["node-math1-ch7-s1"],
+              "pedagogy_mode": "math_formula_sop",
+              "exam_focus": "阿贝尔定理、ρ=lim|a_(n+1)/a_n| 求 R=1/ρ，必须把 x=±R 代回原级数判端点收敛性定开闭区间！",
+              "keywords": ["幂级数", "收敛半径", "收敛域", "收敛区间", "泰勒级数", "麦克劳林"]
+            }
+          ]
+        }
+      ]
+    },
+    "it_intro": {
+      "subject_code": "it_intro",
+      "subject_name": "信息技术概论",
+      "exam_blueprint": {
+        "full_score": 150,
+        "duration_min": 90,
+        "exam_mode": "闭卷笔试（无上机，Office/SQL/算法全为纸面读题笔试）",
+        "question_types_summary": "单项选择题 · 多项选择题（漏选错选严防） · 判断题 · 填空题 · 简答/综合应用题",
+        "core_strategy": "概念协议靠结构化矩阵排雷防多选/判断丢分；进制补码、子网划分、Excel函数引用、SQL分组与流程图靠纸面分步推演拿满客观与大题分。"
+      },
+      "chapters": [
+        {
+          "uid": "node-it-ch2",
+          "title": "计算机系统组成与操作系统",
+          "stage": "foundation",
+          "stage_label": "阶段一 · 先修基石",
+          "chapter_order": 1,
+          "weight": 24,
+          "score_label": "约25分 · 单选/多选/判断大户",
+          "summary_md": "厘清冯·诺依曼五大部件、CPU与三级存储体系性能指标，以及 Windows 进程文件目录与快捷键。",
+          "sections": [
+            {
+              "uid": "node-it-ch2-s1",
+              "parent_uid": "node-it-ch2",
+              "title": "冯·诺依曼体系、CPU与存储层次指标",
+              "step_order": 1,
+              "weight": 12,
+              "score_label": "概念必考",
+              "prereq_uids": [],
+              "pedagogy_mode": "it_matrix",
+              "exam_focus": "控制器+运算器=CPU；寄存器>Cache(SRAM)>内存(DRAM/ROM)>外存速度容量断电特性对比；字长/主频/总线宽度。",
+              "keywords": ["冯·诺依曼", "CPU", "运算器", "控制器", "存储器", "RAM", "ROM", "Cache", "SRAM", "DRAM", "总线", "字长", "主频", "BIOS", "输入设备", "输出设备", "硬件"]
+            },
+            {
+              "uid": "node-it-ch2-s2",
+              "parent_uid": "node-it-ch2",
+              "title": "操作系统原理、进程状态与 Windows 文件管理",
+              "step_order": 2,
+              "weight": 12,
+              "score_label": "判断/单选高频",
+              "prereq_uids": ["node-it-ch2-s1"],
+              "pedagogy_mode": "it_matrix",
+              "exam_focus": "进程三态转换（就绪→运行，运行↔阻塞，就绪绝不直接到阻塞！）、死锁、路径斜杠、通配符 * 与 ? 及回收站/剪贴板规则。",
+              "keywords": ["操作系统", "Windows", "进程", "线程", "就绪", "阻塞", "死锁", "文件系统", "目录", "扩展名", "通配符", "快捷键", "回收站"]
+            }
+          ]
+        },
+        {
+          "uid": "node-it-ch1",
+          "title": "数制转换、定长补码与多媒体编码",
+          "stage": "foundation",
+          "stage_label": "阶段一 · 先修基石",
+          "chapter_order": 2,
+          "weight": 24,
+          "score_label": "约25分 · 笔算必拿满分",
+          "summary_md": "纸面手算稳拿分模块：权位展开/除R取余、8位补码范围 -128~127、ASCII大小写差32与音视频图像存储字节换算。",
+          "sections": [
+            {
+              "uid": "node-it-ch1-s1",
+              "parent_uid": "node-it-ch1",
+              "title": "二/八/十/十六进制互转与小数转换",
+              "step_order": 3,
+              "weight": 8,
+              "score_label": "单选/填空必考",
+              "prereq_uids": [],
+              "pedagogy_mode": "it_trace",
+              "exam_focus": "整数除基倒取余、小数乘基顺取整；二进制与十六进制“四位一分组”（8421码）秒算比大小。",
+              "keywords": ["二进制", "八进制", "十进制", "十六进制", "进制转换", "数制", "8421", "位权"]
+            },
+            {
+              "uid": "node-it-ch1-s2",
+              "parent_uid": "node-it-ch1",
+              "title": "原码、反码、补码与定长表示范围",
+              "step_order": 4,
+              "weight": 8,
+              "score_label": "高频陷阱点",
+              "prereq_uids": ["node-it-ch1-s1"],
+              "pedagogy_mode": "it_trace",
+              "exam_focus": "正数三码合一；负数符号位1不变、数值位取反加1；8位补码范围 -128(10000000)~+127，0的补码唯一。",
+              "keywords": ["原码", "反码", "补码", "机器数", "真值", "溢出", "-128"]
+            },
+            {
+              "uid": "node-it-ch1-s3",
+              "parent_uid": "node-it-ch1",
+              "title": "ASCII/汉字编码与图像音频容量笔算",
+              "step_order": 5,
+              "weight": 8,
+              "score_label": "填空计算常考",
+              "prereq_uids": ["node-it-ch1-s1"],
+              "pedagogy_mode": "it_trace",
+              "exam_focus": "ASCII 7位有效（'0'=48<'A'=65<'a'=97 差32）；国标码+8080H=机内码；位图字节=分辨率×色深/8，音频=采样率×量化位×声道×秒/8（注意 KB=1024B vs kbps=1000b/s）。",
+              "keywords": ["ASCII", "Unicode", "UTF-8", "国标码", "机内码", "区位码", "字形码", "汉字编码", "采样率", "量化位数", "分辨率", "位图", "存储容量", "多媒体"]
+            }
+          ]
+        },
+        {
+          "uid": "node-it-ch6",
+          "title": "办公自动化（Office 2016 笔试专攻）",
+          "stage": "core",
+          "stage_label": "阶段二 · 高分核心",
+          "chapter_order": 3,
+          "weight": 26,
+          "score_label": "约25-30分 · 细节拉分王",
+          "summary_md": "针对无上机纸面考法，重点突破 Word 分节样式邮件合并、Excel 相对/绝对引用与核心函数读表、PPT 母版放映。",
+          "sections": [
+            {
+              "uid": "node-it-ch6-s1",
+              "parent_uid": "node-it-ch6",
+              "title": "Word 2016：分节符、样式目录与邮件合并",
+              "step_order": 6,
+              "weight": 9,
+              "score_label": "单选/多选/简答",
+              "prereq_uids": ["node-it-ch2-s2"],
+              "pedagogy_mode": "it_matrix",
+              "exam_focus": "奇偶页/各章独立页眉必须插入“分节符”并取消“链接到前一节”；自动生成目录前提是套用标题样式；邮件合并主文档+数据源。",
+              "keywords": ["Word", "分节符", "分页符", "页眉", "页脚", "样式", "自动目录", "邮件合并", "修订", "图文混排", ".docx"]
+            },
+            {
+              "uid": "node-it-ch6-s2",
+              "parent_uid": "node-it-ch6",
+              "title": "Excel 2016：单元格引用与核心函数纸面读题",
+              "step_order": 7,
+              "weight": 11,
+              "score_label": "必考公式填结果",
+              "prereq_uids": ["node-it-ch6-s1"],
+              "pedagogy_mode": "it_trace",
+              "exam_focus": "拖拽复制公式时 $锁列锁行（如 $A1、A$1、$A$1）；吃透 SUM/AVERAGE/COUNTIF/SUMIF/IF/RANK/VLOOKUP 与 #VALUE!/#REF!/#NAME? 报错原因及分类汇总前必先排序！",
+              "keywords": ["Excel", "绝对引用", "相对引用", "混合引用", "VLOOKUP", "SUMIF", "COUNTIF", "RANK", "分类汇总", "数据透视表", "工作簿", ".xlsx"]
+            },
+            {
+              "uid": "node-it-ch6-s3",
+              "parent_uid": "node-it-ch6",
+              "title": "PowerPoint 2016：幻灯片母版、动画与放映控制",
+              "step_order": 8,
+              "weight": 6,
+              "score_label": "单选/判断稳拿",
+              "prereq_uids": ["node-it-ch6-s1"],
+              "pedagogy_mode": "it_matrix",
+              "exam_focus": "统一全篇 Logo 字体改“幻灯片母版”；切换效果（页间）vs 动画效果（页内进入/强调/退出/路径）；F5从头放映 vs Shift+F5从当前页放映。",
+              "keywords": ["PowerPoint", "PPT", "幻灯片母版", "版式", "切换", "自定义动画", "超链接", "动作按钮", ".pptx"]
+            }
+          ]
+        },
+        {
+          "uid": "node-it-ch3",
+          "title": "计算机网络与信息安全基础",
+          "stage": "core",
+          "stage_label": "阶段二 · 高分核心",
+          "chapter_order": 4,
+          "weight": 26,
+          "score_label": "约25分 · 协议+子网必考",
+          "summary_md": "打通网络体系结构、各层设备协议端口号、IPv4 子网划分计算与加密防火墙安全机制。",
+          "sections": [
+            {
+              "uid": "node-it-ch3-s1",
+              "parent_uid": "node-it-ch3",
+              "title": "OSI七层/TCP-IP模型、协议端口与网络设备",
+              "step_order": 9,
+              "weight": 10,
+              "score_label": "单选/多选必考",
+              "prereq_uids": ["node-it-ch2-s1"],
+              "pedagogy_mode": "it_matrix",
+              "exam_focus": "物理层(中继器/集线器-比特)→数据链路层(交换机/网桥-帧-MAC)→网络层(路由器-IP包)→传输层(TCP可靠/UDP快)；HTTP(80)/HTTPS(443)/DNS(53)/FTP(21/20)/SMTP(25)/POP3(110)。",
+              "keywords": ["OSI", "TCP/IP", "TCP", "UDP", "HTTP", "HTTPS", "DNS", "DHCP", "FTP", "SMTP", "路由器", "交换机", "MAC地址", "拓扑"]
+            },
+            {
+              "uid": "node-it-ch3-s2",
+              "parent_uid": "node-it-ch3",
+              "title": "IPv4 地址分类、子网掩码划分与可用主机数",
+              "step_order": 10,
+              "weight": 10,
+              "score_label": "填空/计算高频",
+              "prereq_uids": ["node-it-ch1-s1", "node-it-ch3-s1"],
+              "pedagogy_mode": "it_trace",
+              "exam_focus": "A/B/C类与私有地址段（10./172.16-31./192.168.）；IP与掩码按位与得网络地址；主机位 h 位则可用主机数 = 2^h - 2（扣全0网络号与全1广播号）。",
+              "keywords": ["IPv4", "IPv6", "IP地址", "子网掩码", "广播地址", "网络地址", "网关", "CIDR", "子网划分"]
+            },
+            {
+              "uid": "node-it-ch3-s3",
+              "parent_uid": "node-it-ch3",
+              "title": "信息安全三要素、对称/非对称加密与防火墙病毒",
+              "step_order": 11,
+              "weight": 6,
+              "score_label": "判断/单选常考",
+              "prereq_uids": ["node-it-ch3-s1"],
+              "pedagogy_mode": "it_matrix",
+              "exam_focus": "CIA三性（保密性/完整性/可用性）、对称加密(AES/DES) vs 非对称公钥(RSA)+数字签名防抵赖、计算机病毒四大特征（传染/潜伏/破坏/寄生，非生物！）。",
+              "keywords": ["信息安全", "对称加密", "非对称加密", "RSA", "数字签名", "防火墙", "计算机病毒", "木马", "钓鱼"]
+            }
+          ]
+        },
+        {
+          "uid": "node-it-ch4",
+          "title": "数据库技术与 SQL 语言",
+          "stage": "core",
+          "stage_label": "阶段二 · 高分核心",
+          "chapter_order": 5,
+          "weight": 20,
+          "score_label": "约20分 · SQL必考大题/填空",
+          "summary_md": "掌握关系模型码与完整性约束、选择投影连接运算，以及 SQL 查询书写与分组过滤顺序。",
+          "sections": [
+            {
+              "uid": "node-it-ch4-s1",
+              "parent_uid": "node-it-ch4",
+              "title": "关系模型概念、三类完整性与关系代数",
+              "step_order": 12,
+              "weight": 9,
+              "score_label": "单选/填空核心",
+              "prereq_uids": ["node-it-ch2-s2"],
+              "pedagogy_mode": "it_matrix",
+              "exam_focus": "元组(行)/属性(列)/候选码/主码/外码；实体完整性(主码非空唯一) vs 参照完整性(外码为空或等于主码)；选择(行)/投影(列)/自然连接；E-R图1:1/1:n/m:n转换。",
+              "keywords": ["数据库", "DBMS", "关系模型", "元组", "属性", "主键", "主码", "外键", "外码", "实体完整性", "参照完整性", "选择运算", "投影运算", "自然连接", "范式", "E-R图"]
+            },
+            {
+              "uid": "node-it-ch4-s2",
+              "parent_uid": "node-it-ch4",
+              "title": "SQL 语言：SELECT分组聚合、多表连接与增删改",
+              "step_order": 13,
+              "weight": 11,
+              "score_label": "综合题与填空重头",
+              "prereq_uids": ["node-it-ch4-s1"],
+              "pedagogy_mode": "it_trace",
+              "exam_focus": "WHERE 筛选分组前行（绝不能放聚合函数） vs GROUP BY ... HAVING 筛选分组后聚合结果；LIKE '%_' 通配符；ORDER BY DESC；INSERT/UPDATE/DELETE。",
+              "keywords": ["SQL", "SELECT", "WHERE", "GROUP BY", "HAVING", "ORDER BY", "JOIN", "INSERT", "UPDATE", "DELETE", "LIKE", "COUNT", "AVG"]
+            }
+          ]
+        },
+        {
+          "uid": "node-it-ch5",
+          "title": "数据结构与算法程序设计",
+          "stage": "sprint",
+          "stage_label": "阶段三 · 技巧抢分",
+          "chapter_order": 6,
+          "weight": 18,
+          "score_label": "约18分 · 读流程图与栈树计算",
+          "summary_md": "吃透栈(LIFO)/队列(FIFO)/二叉树性质公式，熟练用纸面变量追踪表写出循环分支流程图输出结果。",
+          "sections": [
+            {
+              "uid": "node-it-ch5-s1",
+              "parent_uid": "node-it-ch5",
+              "title": "线性表、栈出栈序列、队列与二叉树性质",
+              "step_order": 14,
+              "weight": 7,
+              "score_label": "选填计算稳拿",
+              "prereq_uids": ["node-it-ch2-s1"],
+              "pedagogy_mode": "it_trace",
+              "exam_focus": "顺序表随机存取 vs 链表插入删除不移动元素；栈后进先出合法出栈序列判断；二叉树 n₀=n₂+1 与先/中/后序遍历还原树！",
+              "keywords": ["数据结构", "逻辑结构", "存储结构", "线性表", "链表", "栈", "队列", "二叉树", "先序", "中序", "后序", "叶子节点"]
+            },
+            {
+              "uid": "node-it-ch5-s2",
+              "parent_uid": "node-it-ch5",
+              "title": "算法五大特征、流程图符号与循环程序追踪",
+              "step_order": 15,
+              "weight": 7,
+              "score_label": "读程序写结果必考",
+              "prereq_uids": ["node-it-ch5-s1"],
+              "pedagogy_mode": "it_trace",
+              "exam_focus": "有穷性/确定性/可行性/0或多个输入/1或多个输出；流程图菱形判别框；列 i, s 变量每轮变化表追踪累加、阶乘、最大公约数。",
+              "keywords": ["算法", "有穷性", "确定性", "流程图", "伪代码", "顺序结构", "选择结构", "循环结构", "程序设计"]
+            },
+            {
+              "uid": "node-it-ch5-s3",
+              "parent_uid": "node-it-ch5",
+              "title": "查找排序基本思想与时间复杂度",
+              "step_order": 16,
+              "weight": 4,
+              "score_label": "单选高频",
+              "prereq_uids": ["node-it-ch5-s2"],
+              "pedagogy_mode": "it_matrix",
+              "exam_focus": "二分查找前提“有序顺序表”且最多比较 ⌊log₂n⌋+1 次 O(log n)；冒泡/选择/插入 O(n²) vs 快排归并 O(n log n)。",
+              "keywords": ["时间复杂度", "空间复杂度", "二分查找", "折半查找", "冒泡排序", "快速排序", "选择排序"]
+            }
+          ]
+        },
+        {
+          "uid": "node-it-ch7",
+          "title": "信息素养与新一代信息技术",
+          "stage": "sprint",
+          "stage_label": "阶段三 · 技巧抢分",
+          "chapter_order": 7,
+          "weight": 12,
+          "score_label": "约12分 · 概念辨析送分题",
+          "summary_md": "掌握布尔检索算符、知识产权信息伦理，以及云计算(IaaS/PaaS/SaaS)、大数据4V、物联网三层、AI与区块链核心定位。",
+          "sections": [
+            {
+              "uid": "node-it-ch7-s1",
+              "parent_uid": "node-it-ch7",
+              "title": "信息检索逻辑、知识产权与数字社会责任",
+              "step_order": 17,
+              "weight": 5,
+              "score_label": "单选/判断稳拿",
+              "prereq_uids": [],
+              "pedagogy_mode": "it_matrix",
+              "exam_focus": "AND(缩小)/OR(扩大)/NOT(排除) 与 filetype:/site: 检索；软件著作权、个人隐私保护与信息真伪交叉核验。",
+              "keywords": ["信息检索", "信息素养", "知识产权", "著作权", "隐私保护", "信息伦理", "数字公民"]
+            },
+            {
+              "uid": "node-it-ch7-s2",
+              "parent_uid": "node-it-ch7",
+              "title": "云计算、大数据、物联网、人工智能与区块链",
+              "step_order": 18,
+              "weight": 7,
+              "score_label": "单选/多选/简答必考",
+              "prereq_uids": ["node-it-ch3-s1"],
+              "pedagogy_mode": "it_matrix",
+              "exam_focus": "云计算 IaaS(基础设施)/PaaS(平台)/SaaS(软件)；大数据 4V(大量/高速/多样/低价值密度)；物联网感知层/网络层/应用层；区块链去中心化不可篡改；生成式AI。",
+              "keywords": ["云计算", "IaaS", "PaaS", "SaaS", "大数据", "物联网", "感知层", "人工智能", "机器学习", "区块链", "虚拟现实", "VR", "AR", "5G", "新一代信息技术"]
+            }
+          ]
+        }
+      ]
+    },
+    "politics": {
+      "subject_code": "politics",
+      "subject_name": "政治",
+      "exam_blueprint": {
+        "full_score": 100,
+        "duration_min": 60,
+        "exam_mode": "闭卷笔试（仅考马哲+毛中特+习思想+年度时政，不考史纲与思修！）",
+        "question_types_summary": "单项选择题 约30分 · 多项选择题 约10分 · 论述题 约18分 · 材料分析题 约42分（主观大题合计高达60分！）",
+        "core_strategy": "客观40分死磕“唯一帽词一对一”防张冠李戴；主观60分死磕“材料信号词→锁马哲/中特原理→原理+方法论+扣材料三段式”手写提速。"
+      },
+      "chapters": [
+        {
+          "uid": "node-politics-ch1",
+          "title": "马克思主义哲学原理",
+          "stage": "foundation",
+          "stage_label": "阶段一 · 先修基石",
+          "chapter_order": 1,
+          "weight": 28,
+          "score_label": "约28分 · 42分材料分析题头号粮仓",
+          "summary_md": "辩证唯物论、唯物辩证法、认识论、唯物史观四大板块，既是单选辨析难点，更是材料分析题必考原理库。",
+          "sections": [
+            {
+              "uid": "node-politics-ch1-s1",
+              "parent_uid": "node-politics-ch1",
+              "title": "辩证唯物论：物质、意识与客观规律主观能动性",
+              "step_order": 1,
+              "weight": 7,
+              "score_label": "单选+材料原理",
+              "prereq_uids": [],
+              "pedagogy_mode": "politics_rubric",
+              "exam_focus": "哲学基本问题（思维和存在）、物质唯一特性（客观实在性）vs 根本属性（运动）、意识能动作用及尊重客观规律与发挥主观能动性辩证统一。",
+              "keywords": ["唯物论", "哲学基本问题", "物质", "客观实在性", "运动", "静止", "意识", "主观能动性", "客观规律", "一切从实际出发"]
+            },
+            {
+              "uid": "node-politics-ch1-s2",
+              "parent_uid": "node-politics-ch1",
+              "title": "唯物辩证法：联系发展与对立统一矛盾分析法",
+              "step_order": 2,
+              "weight": 9,
+              "score_label": "材料分析题第一高频",
+              "prereq_uids": ["node-politics-ch1-s1"],
+              "pedagogy_mode": "politics_rubric",
+              "exam_focus": "两大总特征（普遍联系、永恒发展）；对立统一规律是实质和核心；矛盾普遍性与特殊性（共性个性/试点推广/因地制宜）、主次矛盾与矛盾主次方面（两点论与重点论）、量变质变、辩证否定。",
+              "keywords": ["辩证法", "联系", "发展", "对立统一", "矛盾", "普遍性", "特殊性", "主要矛盾", "矛盾的主要方面", "两点论", "重点论", "量变", "质变", "否定之否定", "内因", "外因"]
+            },
+            {
+              "uid": "node-politics-ch1-s3",
+              "parent_uid": "node-politics-ch1",
+              "title": "认识论：实践与认识辩证运动、真理与价值",
+              "step_order": 3,
+              "weight": 6,
+              "score_label": "材料分析双核之一",
+              "prereq_uids": ["node-politics-ch1-s2"],
+              "pedagogy_mode": "politics_rubric",
+              "exam_focus": "实践决定认识四表现（来源/动力/目的/唯一检验标准）与认识反作用；感性认识到理性认识两次飞跃；真理绝对性与相对性、真理尺度与价值尺度统一。",
+              "keywords": ["认识论", "实践", "感性认识", "理性认识", "真理", "检验标准", "绝对性", "相对性", "价值"]
+            },
+            {
+              "uid": "node-politics-ch1-s4",
+              "parent_uid": "node-politics-ch1",
+              "title": "唯物史观：社会基本矛盾、改革与人民群众史观",
+              "step_order": 4,
+              "weight": 6,
+              "score_label": "单选+论述高频",
+              "prereq_uids": ["node-politics-ch1-s3"],
+              "pedagogy_mode": "politics_rubric",
+              "exam_focus": "社会存在决定社会意识；生产力与生产关系、经济基础与上层建筑两对基本矛盾；改革是社会主义社会发展直接动力；人民群众是历史创造者（群众观点与群众路线）。",
+              "keywords": ["唯物史观", "历史唯物主义", "社会存在", "社会意识", "生产力", "生产关系", "经济基础", "上层建筑", "社会基本矛盾", "人民群众", "群众史观"]
+            }
+          ]
+        },
+        {
+          "uid": "node-politics-ch2",
+          "title": "毛泽东思想和中国特色社会主义理论体系概论",
+          "stage": "core",
+          "stage_label": "阶段二 · 高分核心",
+          "chapter_order": 2,
+          "weight": 25,
+          "score_label": "约25分 · 帽词单选多选密集区",
+          "summary_md": "纵向串清马克思主义中国化时代化历次飞跃的核心主题、精髓、总依据与基本路线。",
+          "sections": [
+            {
+              "uid": "node-politics-ch2-s1",
+              "parent_uid": "node-politics-ch2",
+              "title": "毛泽东思想活的灵魂、新民主主义革命与三大改造",
+              "step_order": 5,
+              "weight": 12,
+              "score_label": "单选/多选必考",
+              "prereq_uids": ["node-politics-ch1-s4"],
+              "pedagogy_mode": "politics_rubric",
+              "exam_focus": "活的灵魂（实事求是[精髓]、群众路线、独立自主）；新民主主义总路线（无产阶级领导权是中心问题）与三大法宝（统一战线、武装斗争、党的建设）；一化三改与初步探索《论十大关系》。",
+              "keywords": ["毛泽东思想", "活的灵魂", "实事求是", "群众路线", "独立自主", "新民主主义", "三大法宝", "统一战线", "武装斗争", "社会主义改造", "论十大关系"]
+            },
+            {
+              "uid": "node-politics-ch2-s2",
+              "parent_uid": "node-politics-ch2",
+              "title": "邓小平理论、“三个代表”与科学发展观核心对比",
+              "step_order": 6,
+              "weight": 13,
+              "score_label": "易混帽词重灾区",
+              "prereq_uids": ["node-politics-ch2-s1"],
+              "pedagogy_mode": "politics_rubric",
+              "exam_focus": "横向锁死首要基本理论问题（什么是社会主义、怎样建设社会主义 vs 建设什么样的党 vs 实现什么样的发展）；社会主义本质五句话、初级阶段基本路线“一个中心两个基本点”、改革开放。",
+              "keywords": ["邓小平理论", "社会主义本质", "初级阶段", "基本路线", "改革开放", "三个代表", "科学发展观", "以人为本", "一国两制"]
+            }
+          ]
+        },
+        {
+          "uid": "node-politics-ch3",
+          "title": "习近平新时代中国特色社会主义思想",
+          "stage": "core",
+          "stage_label": "阶段二 · 高分核心",
+          "chapter_order": 3,
+          "weight": 35,
+          "score_label": "约35分 · 论述18分与选择绝对重心",
+          "summary_md": "分值最高板块：掌握核心内容“十个明确/十四个坚持/十三个方面成就/六个必须坚持”、中国式现代化与五位一体部署。",
+          "sections": [
+            {
+              "uid": "node-politics-ch3-s1",
+              "parent_uid": "node-politics-ch3",
+              "title": "新时代社会主要矛盾、核心要义与中国式现代化",
+              "step_order": 7,
+              "weight": 13,
+              "score_label": "选择+18分论述核心",
+              "prereq_uids": ["node-politics-ch2-s2"],
+              "pedagogy_mode": "politics_rubric",
+              "exam_focus": "“两个结合”、社会主要矛盾转化、党的领导是最本质特征和最大优势、以人民为中心、中国式现代化五大特征（人口规模巨大/共同富裕/物质精神协调/人与自然和谐/和平发展）与五个重大原则。",
+              "keywords": ["新时代", "主要矛盾", "两个结合", "十个明确", "十四个坚持", "六个必须坚持", "党的领导", "以人民为中心", "中国式现代化", "民族复兴"]
+            },
+            {
+              "uid": "node-politics-ch3-s2",
+              "parent_uid": "node-politics-ch3",
+              "title": "高质量发展、新质生产力、全过程人民民主与文化自信",
+              "step_order": 8,
+              "weight": 12,
+              "score_label": "论述与材料热点",
+              "prereq_uids": ["node-politics-ch3-s1"],
+              "pedagogy_mode": "politics_rubric",
+              "exam_focus": "首要任务是高质量发展、新发展理念（创新第一动力/协调内生特点/绿色普遍形态/开放必由之路/共享根本目的）、新质生产力、科教兴国教育科技人才一体推进、全过程人民民主、社会主义法治与文化自信。",
+              "keywords": ["高质量发展", "新发展理念", "新质生产力", "共同富裕", "基本经济制度", "科教兴国", "全过程人民民主", "全面依法治国", "法治", "文化自信", "核心价值观"]
+            },
+            {
+              "uid": "node-politics-ch3-s3",
+              "parent_uid": "node-politics-ch3",
+              "title": "生态文明、总体国家安全观、人类命运共同体与自我革命",
+              "step_order": 9,
+              "weight": 10,
+              "score_label": "单选/多选/材料全覆盖",
+              "prereq_uids": ["node-politics-ch3-s2"],
+              "pedagogy_mode": "politics_rubric",
+              "exam_focus": "绿水青山就是金山银山；总体国家安全观（人民安全为宗旨、政治安全为根本、经济安全为基础）；三大全球倡议与人类命运共同体；勇于自我革命与全面从严治党。",
+              "keywords": ["生态文明", "绿水青山", "总体国家安全观", "强军", "人类命运共同体", "一带一路", "全面从严治党", "自我革命"]
+            }
+          ]
+        },
+        {
+          "uid": "node-politics-ch4",
+          "title": "年度重大时政与60分主观大题实战模板",
+          "stage": "sprint",
+          "stage_label": "阶段三 · 技巧抢分",
+          "chapter_order": 4,
+          "weight": 18,
+          "score_label": "时政约10分 + 60分大题踩分术",
+          "summary_md": "汇总考前一年国内外重大方针会议时政，并训练60分钟内快速定位材料原理、按点分段书写的抢分模板。",
+          "sections": [
+            {
+              "uid": "node-politics-ch4-s1",
+              "parent_uid": "node-politics-ch4",
+              "title": "年度重大会议精神、十五五规划与科技社会时政",
+              "step_order": 10,
+              "weight": 8,
+              "score_label": "单选时政必考",
+              "prereq_uids": ["node-politics-ch3-s1"],
+              "pedagogy_mode": "politics_rubric",
+              "exam_focus": "二十届三中/四中全会进一步全面深化改革、十五五规划导向、中央经济工作会议、年度政府工作报告关键指标与重大科技外交事件。",
+              "keywords": ["时事政治", "时政", "二十届", "十五五", "政府工作报告", "全面深化改革", "全球治理倡议", "抗日战争", "重大成果"]
+            },
+            {
+              "uid": "node-politics-ch4-s2",
+              "parent_uid": "node-politics-ch4",
+              "title": "18分论述+42分材料分析：信号词锁原理与三段采分法",
+              "step_order": 11,
+              "weight": 10,
+              "score_label": "60分主观大题提分器",
+              "prereq_uids": ["node-politics-ch1-s2", "node-politics-ch3-s2"],
+              "pedagogy_mode": "politics_rubric",
+              "exam_focus": "看到“因地制宜/试点”锁矛盾普特、看到“既要又要/核心突破”锁两点重点论、看到“调查研究/改革试错”锁实践与认识；严格按“①原理主干句 ②方法论要求 ③结合材料展开”分点编号书写。",
+              "keywords": ["材料分析", "论述题", "答题模板", "采分点", "审题", "信号词"]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "legacy_node_aliases": {
+    "node-m2-english-root": "node-english-ch1-s1",
+    "node-m2-english-ch1": "node-english-ch2-s2",
+    "node-m2-english-ch2": "node-english-ch3-s2",
+    "node-m2-english-ch3": "node-english-ch5-s1",
+    "node-m2-english-ch4": "node-english-ch4-s2",
+    "node-m2-it_intro-root": "node-it-ch2-s1",
+    "node-m2-it_intro-ch1": "node-it-ch1-s1",
+    "node-m2-it_intro-ch2": "node-it-ch2-s1",
+    "node-m2-it_intro-ch3": "node-it-ch3-s1",
+    "node-m2-it_intro-ch4": "node-it-ch4-s2",
+    "node-m2-it_intro-ch5": "node-it-ch5-s1",
+    "node-m2-politics-root": "node-politics-ch1-s1",
+    "node-m2-politics-ch1": "node-politics-ch1-s2",
+    "node-m2-politics-ch2": "node-politics-ch2-s2",
+    "node-m2-politics-ch3": "node-politics-ch3-s1",
+    "node-m2-politics-ch4": "node-politics-ch4-s1",
+    "node-m2-math1-root": "node-math1-ch1-s2",
+    "node-m2-math1-ch1": "node-math1-ch1-s2",
+    "node-m2-math1-ch2": "node-math1-ch2-s1",
+    "node-m2-math1-ch3": "node-math1-ch3-s1",
+    "node-m2-math1-ch4": "node-math1-ch4-s1",
+    "node-m2-math1-ch5": "node-math1-ch5-s2",
+    "node-m2-math1-ch6": "node-math1-ch6-s2",
+    "node-m2-math1-ch7": "node-math1-ch7-s1"
+  }
+}

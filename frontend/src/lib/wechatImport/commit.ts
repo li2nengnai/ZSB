@@ -2,6 +2,7 @@ import { isStandaloneOfflineMode } from "../../api/client";
 import { api } from "../../api/endpoints";
 import { offlineApi } from "../offlineEngine";
 import { enrichQuestionTags } from "../patternTagging";
+import { classifyNodeUid } from "../syllabusClassifier";
 import type { ImportStats, QuestionUpdate } from "../../api/types";
 import { requestWechatAiJson } from "./aiEnhance";
 import { cleanWechatDraft, completeImportQuestions, importSimilarity, NEAR_DUPLICATE_THRESHOLD,
@@ -150,18 +151,48 @@ export async function commitWechatDraft(
   }
 
   const knowledge_notes = notes.filter((row) => row.id === undefined).map(({ id, temp_id, selected, ...row }) => ({
-    ...row, title: row.title.slice(0, 256), uid: uidFor("note", row.subject_code, row.title, row.raw_text_md), license: "",
+    ...row,
+    title: row.title.slice(0, 256),
+    uid: uidFor("note", row.subject_code, row.title, row.raw_text_md),
+    node_uid:
+      classifyNodeUid(row.subject_code, {
+        title: row.title,
+        body: row.raw_text_md,
+        nodeUid: (row as { node_uid?: string | null }).node_uid ?? null,
+      }) ?? undefined,
+    license: "",
   }));
   const flashcards = cards.filter((row) => row.id === undefined).map(({ id, temp_id, selected, ...row }) => ({
-    ...row, uid: uidFor("flashcard", row.subject_code, row.card_type, row.front_md, row.back_md), license: "",
+    ...row,
+    uid: uidFor("flashcard", row.subject_code, row.card_type, row.front_md, row.back_md),
+    node_uid:
+      classifyNodeUid(row.subject_code, {
+        title: row.front_md,
+        body: row.back_md,
+        tags: row.tags,
+        nodeUid: (row as { node_uid?: string | null }).node_uid ?? null,
+      }) ?? undefined,
+    license: "",
   }));
   const packagedQuestions = questions.filter((row) => row.id === undefined)
-    .map(({ id, temp_id, selected, ...row }) => ({
-      ...row, uid: uidFor("question", row.subject_code, ...questionKey({ ...row, temp_id, selected })), license: "",
-      tags: enrichQuestionTags(row.tags ?? [], {
+    .map(({ id, temp_id, selected, ...row }) => {
+      const enrichedTags = enrichQuestionTags(row.tags ?? [], {
         subjectCode: row.subject_code, stemMd: row.stem_md, analysisMd: row.analysis_md,
-      }),
-    }));
+      });
+      return {
+        ...row,
+        uid: uidFor("question", row.subject_code, ...questionKey({ ...row, temp_id, selected })),
+        license: "",
+        tags: enrichedTags,
+        node_uid:
+          classifyNodeUid(row.subject_code, {
+            title: row.stem_md,
+            body: row.analysis_md,
+            tags: enrichedTags,
+            nodeUid: (row as { node_uid?: string | null }).node_uid ?? null,
+          }) ?? undefined,
+      };
+    });
   const ids = { inserted_note_ids: [] as number[], inserted_question_ids: [] as number[], inserted_flashcard_ids: [] as number[] };
   if (knowledge_notes.length || flashcards.length || packagedQuestions.length) {
     const payload = {

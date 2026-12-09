@@ -3,14 +3,15 @@ from sqlalchemy import case, func, select
 from fastapi import APIRouter
 
 from app.config import settings
-from app.models import AttemptLog, KnowledgeNode, Question, WrongBook
+from app.models import AttemptLog, ExamSession, KnowledgeNode, Question, WrongBook
 from app.schemas.question import (
     PracticeSessionIn, PracticeSessionOut, PracticeSubmitIn, PracticeSubmitOut,
     QuestionBlindOut, QuestionFullOut, SelfGradeIn,
 )
 from app.security import AppError
 from app.services.core import DB, ERROR_RESPONSES, begin_write, check_subject, commit, has_tag, node_scope
-from app.services.grading import PATTERN_PREFIX, grade, load_snapshot, mark_wrong
+from app.services.exam_engine import recompute_session_scores
+from app.services.grading import PATTERN_PREFIX, WRONG_BOOK_GRADES, grade, load_snapshot, mark_wrong
 
 router = APIRouter(prefix="/practice", tags=["practice"], responses=ERROR_RESPONSES)
 
@@ -18,7 +19,7 @@ router = APIRouter(prefix="/practice", tags=["practice"], responses=ERROR_RESPON
 @router.post("/session", response_model=PracticeSessionOut)
 async def practice_session(payload: PracticeSessionIn, db: DB):
     await check_subject(db, payload.subject_id)
-    query = select(Question).where(Question.subject_id == payload.subject_id)
+    query = select(Question).where(Question.subject_id == payload.subject_id, ~Question.is_archived)
     if payload.node_id is not None:
         scope = await node_scope(db, payload.subject_id, payload.node_id)
         query = query.where(Question.node_id.in_(select(scope.c.id)))
@@ -51,7 +52,9 @@ async def practice_session(payload: PracticeSessionIn, db: DB):
     )
 
 
-def submission_result(attempt: AttemptLog, snapshot: dict, duplicate: bool = False) -> PracticeSubmitOut:
+def submission_result(
+    attempt: AttemptLog, snapshot: dict, *, duplicate: bool = False, wrong_book_updated: bool | None = None,
+) -> PracticeSubmitOut:
     status = attempt.grading_status
     score = attempt.score_obtained
     if duplicate and snapshot["q_type"] in ("essay", "calc"):
@@ -64,7 +67,7 @@ def submission_result(attempt: AttemptLog, snapshot: dict, duplicate: bool = Fal
         score_obtained=score, max_score=attempt.max_score, correct_answer=answer,
         analysis_md=snapshot["analysis_md"],
         scoring_points=snapshot["scoring_points_json"] or answer.get("scoring_points", []),
-        wrong_book_updated=status == "wrong",
+        wrong_book_updated=status in WRONG_BOOK_GRADES if wrong_book_updated is None else wrong_book_updated,
     )
 
 
@@ -89,7 +92,7 @@ async def submit_practice(payload: PracticeSubmitIn, db: DB):
         grading_status=status, score_obtained=score, max_score=max_score,
     )
     db.add(attempt)
-    if status == "wrong":
+    if status in WRONG_BOOK_GRADES:
         await mark_wrong(db, payload.question_id)
     await commit(db)
     return submission_result(attempt, version)
@@ -121,5 +124,10 @@ async def self_grade(attempt_id: int, payload: SelfGradeIn, db: DB):
     attempt.score_obtained = score
     if status == "wrong":
         await mark_wrong(db, attempt.question_id)
+    if attempt.exam_session_id is not None:
+        session = await db.get(ExamSession, attempt.exam_session_id)
+        if session is not None:
+            await db.flush()
+            await recompute_session_scores(db, session)
     await commit(db)
-    return submission_result(attempt, version)
+    return submission_result(attempt, version, wrong_book_updated=status == "wrong")

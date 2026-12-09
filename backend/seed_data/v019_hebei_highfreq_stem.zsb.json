@@ -1,0 +1,2358 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-12-07T15:00:00Z",
+  "meta": {
+    "title": "河北专升本理工3/4联考·高数与信息技术高频补全包 (v0.19)",
+    "exam_year_ref": 2026,
+    "joint_group": "ligong3",
+    "license": "CC-BY-4.0",
+    "source_ref": "河北专升本考纲高频补全(v0.19)"
+  },
+  "subjects": [
+    {
+      "code": "math1",
+      "name": "高等数学（一）",
+      "category": "professional",
+      "sort_order": 3
+    },
+    {
+      "code": "it_intro",
+      "name": "信息技术概论",
+      "category": "professional",
+      "sort_order": 4
+    }
+  ],
+  "knowledge_nodes": [
+    {
+      "uid": "node-math1-ch1",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "函数、极限与连续",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【全科地基 · 约25-30分】微积分入口：掌握定义域性质、七种未定式极限判型、等价无穷小替换边界与连续间断点分类。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch2",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "一元函数微分学及其应用",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【核心枢纽 · 约25-30分】贯通导数定义、复合隐参求导、洛必达法则与函数单调极值凹凸最值应用题。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-math1-ch3",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "一元函数积分学及其应用",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【大题重镇 · 约25-30分】不定积分三大手法（凑微分/第二换元/分部反对幂指三）与定积分变上限导数、面积旋转体体积。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-math1-ch4",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "常微分方程",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【套路最稳 · 约15分】题型高度固定，判清阶数与类型后直接套通解公式拿满10分大题。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-math1-ch6",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "多元函数微积分与曲线积分",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【数一重头 · 约20-25分】涵盖偏导全微分、多元极值、二重积分（直角/极坐标交换次序）及数一专属格林公式曲线积分。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-math1-ch8",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "线性代数（约占16%）",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约24分独立提分仓】与微积分低耦合、投资回报率最高！吃透初等行变换即可通杀行列式、求逆、求秩与线性方程组大题。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-math1-ch5",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "向量代数与空间解析几何",
+      "level": 1,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【数一几何套公式拿分】用法向量 n 与方向向量 s 的点积（垂直=0）和叉积（公垂向量）秒写空间平面与直线方程。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-math1-ch7",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "无穷级数",
+      "level": 1,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【审敛与收敛域必考】掌握正项/交错级数审敛判据与幂级数收敛半径 R（切记单独检验左右端点开闭！）。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-it-ch2",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "计算机系统组成与操作系统",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约25分 · 单选/多选/判断大户】厘清冯·诺依曼五大部件、CPU与三级存储体系性能指标，以及 Windows 进程文件目录与快捷键。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-it-ch1",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "数制转换、定长补码与多媒体编码",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约25分 · 笔算必拿满分】纸面手算稳拿分模块：权位展开/除R取余、8位补码范围 -128~127、ASCII大小写差32与音视频图像存储字节换算。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-it-ch6",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "办公自动化（Office 2016 笔试专攻）",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约25-30分 · 细节拉分王】针对无上机纸面考法，重点突破 Word 分节样式邮件合并、Excel 相对/绝对引用与核心函数读表、PPT 母版放映。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-it-ch3",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "计算机网络与信息安全基础",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约25分 · 协议+子网必考】打通网络体系结构、各层设备协议端口号、IPv4 子网划分计算与加密防火墙安全机制。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-it-ch4",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "数据库技术与 SQL 语言",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约20分 · SQL必考大题/填空】掌握关系模型码与完整性约束、选择投影连接运算，以及 SQL 查询书写与分组过滤顺序。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-it-ch5",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "数据结构与算法程序设计",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【约18分 · 读流程图与栈树计算】吃透栈(LIFO)/队列(FIFO)/二叉树性质公式，熟练用纸面变量追踪表写出循环分支流程图输出结果。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-it-ch7",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "信息素养与新一代信息技术",
+      "level": 1,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【约12分 · 概念辨析送分题】掌握布尔检索算符、知识产权信息伦理，以及云计算(IaaS/PaaS/SaaS)、大数据4V、物联网三层、AI与区块链核心定位。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-math1-ch1-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch1",
+      "title": "函数定义域、复合反函数与性质",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【选填必考】具体与抽象函数定义域求解、奇偶性单调性有界性快速判定（奇函数在对称区间定积分为0铺垫）。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch1-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch1",
+      "title": "数列与函数极限、两个重要极限",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【选择+计算大题第1题】先代入定型（0/0、∞/∞、1^∞、∞-∞），熟练套用 sin□/□→1 与 (1+□)^(1/□)→e 标准幂指化简。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-math1-ch1-s3",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch1",
+      "title": "无穷小阶比较、连续性与间断点",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【选填高频易错】乘除因子大胆等价替换、加减慎用；分段函数分段点左右极限判可去/跳跃/无穷/振荡间断点与零点定理。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-math1-ch2-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch2",
+      "title": "导数定义、隐函数与参数方程求导",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【选填+计算常考】导数定义凑增量系数、可导必连续反之不成立、切线法线方程、隐函数两边对x求导及对数求导法。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-math1-ch2-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch2",
+      "title": "微分、高阶导数与中值定理洛必达",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【极限与证明利器】dy=f'(x)dx、莱布尼茨高阶导、罗尔/拉格朗日中值定理构造辅助函数证明及洛必达前先化简定型。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-math1-ch2-s3",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch2",
+      "title": "单调极值、凹凸拐点、渐近线与最值应用",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【选择+10分应用大题】驻点与不可导点列表判极值拐点；水平/铅直/斜渐近线三查法；几何与经济最值建模应用题。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-math1-ch3-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch3",
+      "title": "不定积分：凑微分、换元与分部积分",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【10分计算大题必考】基本积分表倒背如流，凑微分与根式三角换元回代，分部积分按“反对幂指三”选 u 且结果绝不漏 +C。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-math1-ch3-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch3",
+      "title": "定积分、变限求导、反常积分与面积体积",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【计算+几何应用10分压轴】定积分换元必换限、对称区间偶倍奇零、变限积分求导公式、平面图形面积与绕x/y轴旋转体体积公式。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-math1-ch4-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch4",
+      "title": "一阶可分离变量、齐次与线性微分方程",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【填空/10分计算题】识别 y'+P(x)y=Q(x) 直接代通解公式 y=e^(-∫Pdx)(∫Qe^(∫Pdx)dx+C)，初值问题代入求特解。",
+      "sort_order": 9
+    },
+    {
+      "uid": "node-math1-ch4-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch4",
+      "title": "二阶常系数齐次与非齐次线性微分方程",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【特征根与待定系数必考】特征方程 r²+pr+q=0 三种根对应齐次通解；非齐次按 λ 是否为特征单根/重根设 x^k·P_m(x)e^(λx) 特解。",
+      "sort_order": 10
+    },
+    {
+      "uid": "node-math1-ch6-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch6",
+      "title": "偏导数、全微分、复合隐函数与二元极值",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【选填+10分计算】链式树状图求二阶混合偏导、隐函数公式 F_x/-F_z、无条件极值 AC-B² 判别与拉格朗日乘数法。",
+      "sort_order": 11
+    },
+    {
+      "uid": "node-math1-ch6-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch6",
+      "title": "二重积分：直角坐标交换次序与极坐标",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【10分计算大题高频】画积分区域草图定上下限（后积先定限）、遇 e^(x²) 必须交换积分次序、圆域用极坐标切记乘雅可比 r！",
+      "sort_order": 12
+    },
+    {
+      "uid": "node-math1-ch6-s3",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch6",
+      "title": "平面上对坐标的曲线积分与格林公式",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【数一考纲专属考点】参数化法直接计算第二类曲线积分；闭区域正向边界套格林公式 ∮Pdx+Qdy=∬(∂Q/∂x-∂P/∂y)dxdy 及路径无关条件 ∂Q/∂x=∂P/∂y。",
+      "sort_order": 13
+    },
+    {
+      "uid": "node-math1-ch8-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch8",
+      "title": "行列式的性质与按行展开计算",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【选填稳拿5分】倍加变换造零按某行（列）代数余子式展开、上三角与范德蒙行列式、|kA|=k^n|A| 与 |AB|=|A||B|。",
+      "sort_order": 14
+    },
+    {
+      "uid": "node-math1-ch8-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch8",
+      "title": "矩阵运算、伴随逆矩阵、初等变换与秩",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【选填+计算高频】矩阵乘法不满足交换律、AA*=|A|E、初等行变换求逆及化行阶梯形数非零行定秩 r(A)。",
+      "sort_order": 15
+    },
+    {
+      "uid": "node-math1-ch8-s3",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch8",
+      "title": "向量组线性相关性与线性方程组通解",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【10分线代大题必考】增广矩阵 (A|b) 化行最简形：r(A)=r(A|b)=n 唯一解，<n 无穷多解（n-r 个基础解系向量 + 1个特解）。",
+      "sort_order": 16
+    },
+    {
+      "uid": "node-math1-ch5-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch5",
+      "title": "空间向量数量积、向量积与夹角垂直",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【选填5分】a·b=0 判垂直，a×b 行列式求垂直于两向量的新向量，对应坐标成比例判平行。",
+      "sort_order": 17
+    },
+    {
+      "uid": "node-math1-ch5-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch5",
+      "title": "空间平面、空间直线与常见旋转曲面",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【填空/选择高频】平面点法式 A(x-x₀)+B(y-y₀)+C(z-z₀)=0、直线对称式与点到平面距离公式、球面柱面旋转面识别。",
+      "sort_order": 18
+    },
+    {
+      "uid": "node-math1-ch7-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch7",
+      "title": "常数项级数性质与正项/交错审敛法",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【选填5分】收敛必要条件 lim u_n=0、p-级数与几何级数基准、比值/根值审敛法及莱布尼茨交错级数条件收敛判定。",
+      "sort_order": 19
+    },
+    {
+      "uid": "node-math1-ch7-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch7",
+      "title": "幂级数收敛半径、收敛域与函数展开",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【填空/计算常考】阿贝尔定理、ρ=lim|a_(n+1)/a_n| 求 R=1/ρ，必须把 x=±R 代回原级数判端点收敛性定开闭区间！",
+      "sort_order": 20
+    },
+    {
+      "uid": "node-it-ch2-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch2",
+      "title": "冯·诺依曼体系、CPU与存储层次指标",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【概念必考】控制器+运算器=CPU；寄存器>Cache(SRAM)>内存(DRAM/ROM)>外存速度容量断电特性对比；字长/主频/总线宽度。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-it-ch2-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch2",
+      "title": "操作系统原理、进程状态与 Windows 文件管理",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【判断/单选高频】进程三态转换（就绪→运行，运行↔阻塞，就绪绝不直接到阻塞！）、死锁、路径斜杠、通配符 * 与 ? 及回收站/剪贴板规则。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-it-ch1-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch1",
+      "title": "二/八/十/十六进制互转与小数转换",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选/填空必考】整数除基倒取余、小数乘基顺取整；二进制与十六进制“四位一分组”（8421码）秒算比大小。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-it-ch1-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch1",
+      "title": "原码、反码、补码与定长表示范围",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【高频陷阱点】正数三码合一；负数符号位1不变、数值位取反加1；8位补码范围 -128(10000000)~+127，0的补码唯一。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-it-ch1-s3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch1",
+      "title": "ASCII/汉字编码与图像音频容量笔算",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【填空计算常考】ASCII 7位有效（'0'=48<'A'=65<'a'=97 差32）；国标码+8080H=机内码；位图字节=分辨率×色深/8，音频=采样率×量化位×声道×秒/8（注意 KB=1024B vs kbps=1000b/s）。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-it-ch6-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch6",
+      "title": "Word 2016：分节符、样式目录与邮件合并",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选/多选/简答】奇偶页/各章独立页眉必须插入“分节符”并取消“链接到前一节”；自动生成目录前提是套用标题样式；邮件合并主文档+数据源。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-it-ch6-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch6",
+      "title": "Excel 2016：单元格引用与核心函数纸面读题",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【必考公式填结果】拖拽复制公式时 ＄ 锁列锁行（如 ＄A1、A＄1、＄A＄1）；吃透 SUM/AVERAGE/COUNTIF/SUMIF/IF/RANK/VLOOKUP 与 #VALUE!/#REF!/#NAME? 报错原因及分类汇总前必先排序！",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-it-ch6-s3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch6",
+      "title": "PowerPoint 2016：幻灯片母版、动画与放映控制",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选/判断稳拿】统一全篇 Logo 字体改“幻灯片母版”；切换效果（页间）vs 动画效果（页内进入/强调/退出/路径）；F5从头放映 vs Shift+F5从当前页放映。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-it-ch3-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch3",
+      "title": "OSI七层/TCP-IP模型、协议端口与网络设备",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【单选/多选必考】物理层(中继器/集线器-比特)→数据链路层(交换机/网桥-帧-MAC)→网络层(路由器-IP包)→传输层(TCP可靠/UDP快)；HTTP(80)/HTTPS(443)/DNS(53)/FTP(21/20)/SMTP(25)/POP3(110)。",
+      "sort_order": 9
+    },
+    {
+      "uid": "node-it-ch3-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch3",
+      "title": "IPv4 地址分类、子网掩码划分与可用主机数",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【填空/计算高频】A/B/C类与私有地址段（10./172.16-31./192.168.）；IP与掩码按位与得网络地址；主机位 h 位则可用主机数 = 2^h - 2（扣全0网络号与全1广播号）。",
+      "sort_order": 10
+    },
+    {
+      "uid": "node-it-ch3-s3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch3",
+      "title": "信息安全三要素、对称/非对称加密与防火墙病毒",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【判断/单选常考】CIA三性（保密性/完整性/可用性）、对称加密(AES/DES) vs 非对称公钥(RSA)+数字签名防抵赖、计算机病毒四大特征（传染/潜伏/破坏/寄生，非生物！）。",
+      "sort_order": 11
+    },
+    {
+      "uid": "node-it-ch4-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch4",
+      "title": "关系模型概念、三类完整性与关系代数",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选/填空核心】元组(行)/属性(列)/候选码/主码/外码；实体完整性(主码非空唯一) vs 参照完整性(外码为空或等于主码)；选择(行)/投影(列)/自然连接；E-R图1:1/1:n/m:n转换。",
+      "sort_order": 12
+    },
+    {
+      "uid": "node-it-ch4-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch4",
+      "title": "SQL 语言：SELECT分组聚合、多表连接与增删改",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【综合题与填空重头】WHERE 筛选分组前行（绝不能放聚合函数） vs GROUP BY ... HAVING 筛选分组后聚合结果；LIKE '%_' 通配符；ORDER BY DESC；INSERT/UPDATE/DELETE。",
+      "sort_order": 13
+    },
+    {
+      "uid": "node-it-ch5-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch5",
+      "title": "线性表、栈出栈序列、队列与二叉树性质",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【选填计算稳拿】顺序表随机存取 vs 链表插入删除不移动元素；栈后进先出合法出栈序列判断；二叉树 n₀=n₂+1 与先/中/后序遍历还原树！",
+      "sort_order": 14
+    },
+    {
+      "uid": "node-it-ch5-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch5",
+      "title": "算法五大特征、流程图符号与循环程序追踪",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【读程序写结果必考】有穷性/确定性/可行性/0或多个输入/1或多个输出；流程图菱形判别框；列 i, s 变量每轮变化表追踪累加、阶乘、最大公约数。",
+      "sort_order": 15
+    },
+    {
+      "uid": "node-it-ch5-s3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch5",
+      "title": "查找排序基本思想与时间复杂度",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【单选高频】二分查找前提“有序顺序表”且最多比较 ⌊log₂n⌋+1 次 O(log n)；冒泡/选择/插入 O(n²) vs 快排归并 O(n log n)。",
+      "sort_order": 16
+    },
+    {
+      "uid": "node-it-ch7-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch7",
+      "title": "信息检索逻辑、知识产权与数字社会责任",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【单选/判断稳拿】AND(缩小)/OR(扩大)/NOT(排除) 与 filetype:/site: 检索；软件著作权、个人隐私保护与信息真伪交叉核验。",
+      "sort_order": 17
+    },
+    {
+      "uid": "node-it-ch7-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch7",
+      "title": "云计算、大数据、物联网、人工智能与区块链",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选/多选/简答必考】云计算 IaaS(基础设施)/PaaS(平台)/SaaS(软件)；大数据 4V(大量/高速/多样/低价值密度)；物联网感知层/网络层/应用层；区块链去中心化不可篡改；生成式AI。",
+      "sort_order": 18
+    }
+  ],
+  "knowledge_edges": [
+    {
+      "uid": "edge-v019logic-math1-01",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch1-s2",
+      "target_node_uid": "node-math1-ch2-s1",
+      "relation_type": "causes",
+      "label": "由差商极限建立导数"
+    },
+    {
+      "uid": "edge-v019logic-math1-02",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch2-s2",
+      "target_node_uid": "node-math1-ch3-s1",
+      "relation_type": "causes",
+      "label": "中值定理说明原函数仅差常数"
+    },
+    {
+      "uid": "edge-v019logic-math1-03",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch3-s1",
+      "target_node_uid": "node-math1-ch4-s1",
+      "relation_type": "causes",
+      "label": "分离变量后两边求原函数"
+    },
+    {
+      "uid": "edge-v019logic-math1-04",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch2-s2",
+      "target_node_uid": "node-math1-ch4-s2",
+      "relation_type": "causes",
+      "label": "高阶求导建立特征方程"
+    },
+    {
+      "uid": "edge-v019logic-math1-05",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch3-s2",
+      "target_node_uid": "node-math1-ch6-s2",
+      "relation_type": "causes",
+      "label": "定积分计算推广到累次积分"
+    },
+    {
+      "uid": "edge-v019logic-math1-06",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch2-s2",
+      "target_node_uid": "node-math1-ch7-s2",
+      "relation_type": "causes",
+      "label": "各阶导数确定泰勒系数"
+    },
+    {
+      "uid": "edge-v019logic-math1-07",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch8-s1",
+      "target_node_uid": "node-math1-ch8-s3",
+      "relation_type": "causes",
+      "label": "非零系数行列式判唯一解"
+    },
+    {
+      "uid": "edge-v019logic-math1-08",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch1-s3",
+      "target_node_uid": "node-math1-ch2-s1",
+      "relation_type": "contrasts",
+      "label": "连续与可导的条件强弱"
+    },
+    {
+      "uid": "edge-v019logic-math1-09",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch2-s3",
+      "target_node_uid": "node-math1-ch6-s1",
+      "relation_type": "contrasts",
+      "label": "一元二阶判别与二元偏导判别"
+    },
+    {
+      "uid": "edge-v019logic-math1-10",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch3-s1",
+      "target_node_uid": "node-math1-ch3-s2",
+      "relation_type": "contrasts",
+      "label": "原函数族与定积分数值"
+    },
+    {
+      "uid": "edge-v019logic-math1-11",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch4-s1",
+      "target_node_uid": "node-math1-ch4-s2",
+      "relation_type": "contrasts",
+      "label": "一阶积分因子与二阶特征根"
+    },
+    {
+      "uid": "edge-v019logic-math1-12",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch7-s1",
+      "target_node_uid": "node-math1-ch7-s2",
+      "relation_type": "contrasts",
+      "label": "常数项敛散与幂级数收敛域"
+    },
+    {
+      "uid": "edge-v019logic-math1-13",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch8-s1",
+      "target_node_uid": "node-math1-ch8-s2",
+      "relation_type": "contrasts",
+      "label": "行列式数值与矩阵本身"
+    },
+    {
+      "uid": "edge-v019logic-math1-14",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch1-s1",
+      "target_node_uid": "node-math1-ch3-s1",
+      "relation_type": "relates",
+      "label": "换元回代核对原定义域"
+    },
+    {
+      "uid": "edge-v019logic-math1-15",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch3-s2",
+      "target_node_uid": "node-math1-ch7-s1",
+      "relation_type": "relates",
+      "label": "反常积分检验正项级数"
+    },
+    {
+      "uid": "edge-v019logic-math1-16",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch5-s1",
+      "target_node_uid": "node-math1-ch6-s3",
+      "relation_type": "relates",
+      "label": "切向分量决定曲线积分符号"
+    },
+    {
+      "uid": "edge-v019logic-math1-17",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch5-s2",
+      "target_node_uid": "node-math1-ch6-s2",
+      "relation_type": "relates",
+      "label": "旋转曲面截面确定积分区域"
+    },
+    {
+      "uid": "edge-v019logic-math1-18",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch1-s2",
+      "target_node_uid": "node-math1-ch7-s1",
+      "relation_type": "mnemonic_group",
+      "label": "先提主阶再做比较判敛"
+    },
+    {
+      "uid": "edge-v019logic-math1-19",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch2-s3",
+      "target_node_uid": "node-math1-ch6-s1",
+      "relation_type": "mnemonic_group",
+      "label": "先找驻点再判性质后算值"
+    },
+    {
+      "uid": "edge-v019logic-math1-20",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch3-s2",
+      "target_node_uid": "node-math1-ch6-s2",
+      "relation_type": "mnemonic_group",
+      "label": "先画积分域再定上下限"
+    },
+    {
+      "uid": "edge-v019logic-it-01",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch1-s2",
+      "target_node_uid": "node-it-ch2-s1",
+      "relation_type": "causes",
+      "label": "补码表示使运算器统一加减"
+    },
+    {
+      "uid": "edge-v019logic-it-02",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch1-s1",
+      "target_node_uid": "node-it-ch3-s2",
+      "relation_type": "causes",
+      "label": "二进制位运算推出子网边界"
+    },
+    {
+      "uid": "edge-v019logic-it-03",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch1-s1",
+      "target_node_uid": "node-it-ch1-s3",
+      "relation_type": "causes",
+      "label": "十六进制读写字符码值"
+    },
+    {
+      "uid": "edge-v019logic-it-04",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch5-s1",
+      "target_node_uid": "node-it-ch5-s3",
+      "relation_type": "causes",
+      "label": "存储结构限定查找方法"
+    },
+    {
+      "uid": "edge-v019logic-it-05",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch3-s1",
+      "target_node_uid": "node-it-ch3-s3",
+      "relation_type": "causes",
+      "label": "协议层次决定防火墙过滤依据"
+    },
+    {
+      "uid": "edge-v019logic-it-06",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch3-s1",
+      "target_node_uid": "node-it-ch7-s2",
+      "relation_type": "causes",
+      "label": "分层通信支撑物联网连接"
+    },
+    {
+      "uid": "edge-v019logic-it-07",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch1-s2",
+      "target_node_uid": "node-it-ch1-s3",
+      "relation_type": "contrasts",
+      "label": "补码符号位与字符码位含义"
+    },
+    {
+      "uid": "edge-v019logic-it-08",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch2-s1",
+      "target_node_uid": "node-it-ch2-s2",
+      "relation_type": "contrasts",
+      "label": "硬件中断与进程状态转换"
+    },
+    {
+      "uid": "edge-v019logic-it-09",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch3-s1",
+      "target_node_uid": "node-it-ch3-s2",
+      "relation_type": "contrasts",
+      "label": "链路层地址与网络层地址"
+    },
+    {
+      "uid": "edge-v019logic-it-10",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch4-s1",
+      "target_node_uid": "node-it-ch4-s2",
+      "relation_type": "contrasts",
+      "label": "关系投影去重与查询显式去重"
+    },
+    {
+      "uid": "edge-v019logic-it-11",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch6-s1",
+      "target_node_uid": "node-it-ch6-s3",
+      "relation_type": "contrasts",
+      "label": "文档分节布局与幻灯片母版"
+    },
+    {
+      "uid": "edge-v019logic-it-12",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch7-s1",
+      "target_node_uid": "node-it-ch7-s2",
+      "relation_type": "contrasts",
+      "label": "关键词检索与生成式回答"
+    },
+    {
+      "uid": "edge-v019logic-it-13",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch1-s3",
+      "target_node_uid": "node-it-ch2-s1",
+      "relation_type": "relates",
+      "label": "文件容量与存储单位换算"
+    },
+    {
+      "uid": "edge-v019logic-it-14",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch2-s2",
+      "target_node_uid": "node-it-ch3-s1",
+      "relation_type": "relates",
+      "label": "操作系统网络服务与端口"
+    },
+    {
+      "uid": "edge-v019logic-it-15",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch4-s2",
+      "target_node_uid": "node-it-ch6-s2",
+      "relation_type": "relates",
+      "label": "分组聚合对应条件统计"
+    },
+    {
+      "uid": "edge-v019logic-it-16",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch3-s3",
+      "target_node_uid": "node-it-ch7-s1",
+      "relation_type": "relates",
+      "label": "隐私保护技术与数字责任"
+    },
+    {
+      "uid": "edge-v019logic-it-17",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch5-s2",
+      "target_node_uid": "node-it-ch6-s2",
+      "relation_type": "mnemonic_group",
+      "label": "逐轮代入并记录中间值"
+    },
+    {
+      "uid": "edge-v019logic-it-18",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch1-s1",
+      "target_node_uid": "node-it-ch3-s2",
+      "relation_type": "mnemonic_group",
+      "label": "写出位串核对各位权值"
+    }
+  ],
+  "knowledge_notes": [
+    {
+      "uid": "note-v019hf-math1-01",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s1",
+      "title": "函数定义域、复合函数与反函数核心套路",
+      "raw_text_md": "## 定义域优先原则\n求 $y=f(x)$ 的定义域须同时满足：分母 $\\neq 0$；偶次根号内 $\\geq 0$；对数真数 $>0$ 且底数 $>0$、$\\neq 1$；$\\arcsin u$ 与 $\\arccos u$ 要求 $-1 \\leq u \\leq 1$；$u^0$ 要求 $u \\neq 0$。\n\n## 复合函数定义域\n已知 $f(x)$ 的定义域为 $[a,b]$，求 $f(g(x))$ 的定义域时，解不等式 $a \\leq g(x) \\leq b$。此处极易与『已知 $f(g(x))$ 定义域求 $f(x)$ 定义域』混淆：后者应令 $t=g(x)$，取 $t$ 的值域作为 $f$ 的定义域。\n\n## 反函数\n$y=f(x)$ 存在反函数 $\\iff$ $f$ 在定义域上严格单调（一一映射）。求法：由 $y=f(x)$ 解出 $x=\\varphi(y)$，再互换 $x$ 与 $y$。原函数与反函数图像关于 $y=x$ 对称，定义域与值域互换。\n\n## 解题 SOP\n1. 列出全部约束条件；2. 求交集；3. 写成区间或集合形式。\n\n## 易错坑点\n- 定义域必须写成集合或区间，不能只写不等式。\n- $y=x^2$ 在 $\\mathbb{R}$ 上无反函数，但限制 $x \\geq 0$ 后存在反函数 $y=\\sqrt{x}$。",
+      "annotations_json": [],
+      "mnemonic_text": "定义域四查：分母、根号、对数、反三角；复合看内层值域，反函数看单调。",
+      "confusable_pairs_json": [
+        {
+          "attr": "已知 f(x) 定义域求 f(g(x)) 定义域 / 已知 f(g(x)) 定义域求 f(x) 定义域",
+          "concept": "前者解不等式 a≤g(x)≤b 求 x 的范围；后者直接取 g(x) 在该区间上的值域作为 f 的自变量范围。",
+          "note": ""
+        },
+        {
+          "attr": "有反函数 / 单调函数",
+          "concept": "严格单调必有反函数；有反函数（一一映射）不一定单调，但连续函数情形下二者等价。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-math1-02",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "title": "数列与函数极限、两个重要极限",
+      "raw_text_md": "## 存在准则\n夹逼准则：若 $g(x) \\leq f(x) \\leq h(x)$ 且 $\\lim g=\\lim h=A$，则 $\\lim f=A$。单调有界准则常用于递推数列。\n\n## 两个重要极限\n$$\\lim_{x\\to 0}\\frac{\\sin x}{x}=1,\\qquad \\lim_{x\\to \\infty}\\left(1+\\frac{1}{x}\\right)^{x}=e$$\n推广：$\\lim_{x\\to 0}(1+x)^{\\frac{1}{x}}=e$，且 $1^{\\infty}$ 型必须凑成 $(1+u)^{\\frac{1}{u}}$ 的结构。\n\n## 1 的无穷次幂快速公式\n若 $\\lim u=0$、$\\lim v=\\infty$，则 $\\lim(1+u)^{v}=e^{\\lim uv}$。\n\n## 常用等价无穷小（x 趋于 0）\n$\\sin x\\sim x$，$\\tan x\\sim x$，$1-\\cos x\\sim \\frac{x^2}{2}$，$\\ln(1+x)\\sim x$，$e^x-1\\sim x$，$(1+x)^{\\alpha}-1\\sim \\alpha x$。\n\n## 解题 SOP\n1. 先判类型（零比零、无穷比无穷、1 的无穷次、无穷减无穷）；2. 乘除因子用等价无穷小替换；3. 其余用洛必达或泰勒展开。\n\n## 易错坑点\n- 加减法中不能随意用等价无穷小替换，如 $\\sin x-x$ 需展开到 $x^3$ 项。\n- $\\lim_{x\\to\\infty}\\frac{\\sin x}{x}=0$，但 $\\lim_{x\\to\\infty}\\sin x$ 不存在。",
+      "annotations_json": [],
+      "mnemonic_text": "零比零看等价，无穷比无穷看洛必达，1 的无穷次幂取对数化为 e 的指数。",
+      "confusable_pairs_json": [
+        {
+          "attr": "lim sin x / x = 1 / lim sin x / x = 0",
+          "concept": "前者是 x 趋于 0 时的极限（值为 1）；后者是 x 趋于无穷时的极限（有界量除以无穷大为 0）。",
+          "note": ""
+        },
+        {
+          "attr": "等价无穷小替换 / 恒等变形",
+          "concept": "等价替换只能用于乘除因子；加减项替换会丢失高阶项导致错误，需用泰勒展开。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-math1-03",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "title": "导数定义、隐函数与参数方程求导",
+      "raw_text_md": "## 导数定义\n$$f'(x_0)=\\lim_{\\Delta x\\to 0}\\frac{f(x_0+\\Delta x)-f(x_0)}{\\Delta x}$$\n可导必连续，连续不一定可导（如 $y=|x|$ 在 $x=0$ 处）。\n\n## 隐函数求导\n方程 $F(x,y)=0$ 两边同时对 $x$ 求导，把 $y$ 视为 $x$ 的函数，得到一个含 $y'$ 的方程，解出 $y'$。求二阶导时再对 $x$ 求导一次并把已求得的 $y'$ 回代。\n\n## 参数方程求导\n$$\\frac{dy}{dx}=\\frac{dy/dt}{dx/dt}=\\frac{\\varphi'(t)}{\\psi'(t)},\\qquad \\frac{d^2y}{dx^2}=\\frac{d}{dt}\\left(\\frac{dy}{dx}\\right)\\cdot\\frac{1}{\\psi'(t)}$$\n\n## 解题 SOP\n1. 判断是显式、隐式还是参数式；2. 参数式先分别求 $dx/dt$ 与 $dy/dt$；3. 求二阶导时务必再除以 $dx/dt$。\n\n## 易错坑点\n- 参数方程的二阶导不是 $\\frac{y''(t)}{x''(t)}$，而是对 $t$ 求导后再乘 $\\frac{1}{x'(t)}$。\n- 分段函数在分界点求导，需用定义或比较左右导数判断可导性。",
+      "annotations_json": [],
+      "mnemonic_text": "参数求导：上下分别对 t 求导再相除；二阶导记得再乘一次 1/x'(t)。",
+      "confusable_pairs_json": [
+        {
+          "attr": "dy/dx = (dy/dt)/(dx/dt) / d²y/dx² = (d²y/dt²)/(d²x/dt²)",
+          "concept": "前者是参数方程一阶导的正确公式；后者是常见错误，二阶导必须对一阶导结果再对 t 求导并乘 1/x'(t)。",
+          "note": ""
+        },
+        {
+          "attr": "可导 / 连续",
+          "concept": "可导一定连续；连续不一定可导，如 y=|x| 在原点连续但左右导数不等。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-math1-04",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s2",
+      "title": "微分、高阶导数、中值定理与洛必达法则",
+      "raw_text_md": "## 微分\n$dy=f'(x)\\,dx$，一元函数可微与可导等价。近似计算：$f(x_0+\\Delta x)\\approx f(x_0)+f'(x_0)\\Delta x$。\n\n## 高阶导数常用公式\n$(e^{ax})^{(n)}=a^n e^{ax}$；$(\\sin x)^{(n)}=\\sin\\left(x+\\frac{n\\pi}{2}\\right)$；$(x^n)^{(n)}=n!$；莱布尼茨公式 $(uv)^{(n)}=\\sum_{k=0}^{n}C_n^k u^{(k)}v^{(n-k)}$。\n\n## 三大中值定理\n- 罗尔定理：闭区间连续、开区间可导、端点函数值相等，则存在 $\\xi$ 使 $f'(\\xi)=0$。\n- 拉格朗日定理：$f(b)-f(a)=f'(\\xi)(b-a)$。\n- 柯西定理：$\\frac{f(b)-f(a)}{g(b)-g(a)}=\\frac{f'(\\xi)}{g'(\\xi)}$。\n\n## 洛必达法则\n仅适用于零比零或无穷比无穷型，且要求求导后的极限存在（或为无穷大）。\n\n## 解题 SOP\n1. 验证未定式类型与使用条件；2. 先用等价无穷小化简；3. 再洛必达或泰勒展开；4. 结果回代验算。\n\n## 易错坑点\n- 无穷比无穷型若求导后出现振荡（如 $\\frac{x+\\sin x}{x}$），洛必达失效，应直接化简或用夹逼。\n- 洛必达是充分条件而非必要条件，求导后极限不存在不代表原极限不存在。",
+      "annotations_json": [],
+      "mnemonic_text": "中值定理三兄弟：罗尔看端点相等，拉格朗日看割线斜率，柯西看两函数之比。",
+      "confusable_pairs_json": [
+        {
+          "attr": "罗尔定理 / 拉格朗日定理",
+          "concept": "罗尔是拉格朗日在端点函数值相等时的特例，结论为存在导数为零的点；拉格朗日结论是割线斜率等于某点导数。",
+          "note": ""
+        },
+        {
+          "attr": "洛必达法则失效 / 极限不存在",
+          "concept": "失效只说明该方法不能判定（如求导后振荡），原极限可能仍然存在；需换夹逼或泰勒等方法。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-math1-05",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "title": "定积分、变限求导、反常积分与面积体积",
+      "raw_text_md": "## 牛顿-莱布尼茨公式\n$$\\int_a^b f(x)\\,dx=F(b)-F(a)$$\n\n## 变限积分求导\n$$\\frac{d}{dx}\\int_{a}^{\\varphi(x)}f(t)\\,dt=f(\\varphi(x))\\varphi'(x)$$\n若上下限都含 $x$，则上限项减下限项，下限项求导时带负号。\n\n## 定积分性质\n奇函数在对称区间上积分为 $0$；偶函数在对称区间上等于 $2\\int_0^a f(x)dx$；区间可加性 $\\int_a^b=\\int_a^c+\\int_c^b$。\n\n## 反常积分判敛\n$\\int_1^{\\infty}\\frac{1}{x^p}dx$ 当 $p>1$ 时收敛；$\\int_0^1\\frac{1}{x^p}dx$ 当 $p<1$ 时收敛。\n\n## 面积与旋转体体积\n面积 $S=\\int_a^b|f(x)-g(x)|dx$；绕 $x$ 轴旋转体积 $V=\\pi\\int_a^b f^2(x)dx$。\n\n## 解题 SOP\n1. 换元时同步更换上下限（不必回代）；2. 分部积分 $\\int u\\,dv=uv-\\int v\\,du$，选 $u$ 的顺序为反三角、对数、幂、指数、三角。\n\n## 易错坑点\n- 下限为 $x$ 的变限积分求导要加负号。\n- 被积函数含绝对值或分段时必须按分界点拆开积分。",
+      "annotations_json": [],
+      "mnemonic_text": "变限求导：上限代入乘上限导数；下限代入乘下限导数并取负。",
+      "confusable_pairs_json": [
+        {
+          "attr": "定积分 / 不定积分",
+          "concept": "定积分结果是数值（或关于参量的表达式），与积分变量无关；不定积分结果是函数族，必须带任意常数 C。",
+          "note": ""
+        },
+        {
+          "attr": "∫₁^∞ 1/x^p 收敛条件 p>1 / ∫₀¹ 1/x^p 收敛条件 p<1",
+          "concept": "无穷区间的 p 积分要求 p 大于 1；瑕点处的 p 积分要求 p 小于 1，二者结论方向相反。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-math1-06",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s1",
+      "title": "一阶可分离变量、齐次与线性微分方程",
+      "raw_text_md": "## 可分离变量方程\n$\\frac{dy}{dx}=f(x)g(y)$，当 $g(y)\\neq 0$ 时化为 $\\int\\frac{dy}{g(y)}=\\int f(x)dx$。\n\n## 齐次方程\n形如 $y'=\\varphi\\left(\\frac{y}{x}\\right)$，令 $u=\\frac{y}{x}$，则 $y=ux$，$y'=u+xu'$，代入后化为可分离变量方程。\n\n## 一阶线性方程\n$$y'+P(x)y=Q(x)\\ \\Longrightarrow\\ y=e^{-\\int P dx}\\left(\\int Q e^{\\int P dx}dx+C\\right)$$\n\n## 解题 SOP\n1. 判断能否分离变量；2. 判断是否齐次（看能否写成 y/x 的函数）；3. 化为一阶线性标准形；4. 有初始条件则先定常数 $C$。\n\n## 易错坑点\n- 必须先化为标准形 $y'+P(x)y=Q(x)$（$y'$ 系数为 1）才能套公式。\n- 分离变量时除以 $g(y)$ 可能丢掉 $g(y)=0$ 的常数解，需单独检验。\n- 通解中的任意常数 $C$ 与积分过程中产生的常数要合并成一个。",
+      "annotations_json": [],
+      "mnemonic_text": "一阶三招：能分离就分离，见 y/x 就换元，都不行套线性公式。",
+      "confusable_pairs_json": [
+        {
+          "attr": "齐次微分方程 / 齐次线性方程",
+          "concept": "齐次微分方程指右端可写成 y/x 的函数（可用 u=y/x 换元）；齐次线性方程指右端为 0 的线性方程（如 y'+P(x)y=0）。",
+          "note": ""
+        },
+        {
+          "attr": "通解 / 特解",
+          "concept": "通解含任意常数，代表一族曲线；特解由初始条件确定常数后得到，是唯一的一条积分曲线。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-math1-07",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s2",
+      "title": "二阶常系数齐次与非齐次线性微分方程",
+      "raw_text_md": "## 齐次方程通解\n$y''+py'+qy=0$ 对应特征方程 $r^2+pr+q=0$，判别式 $\\Delta=p^2-4q$：\n- $\\Delta>0$：$y=C_1e^{r_1x}+C_2e^{r_2x}$。\n- $\\Delta=0$：$y=(C_1+C_2x)e^{rx}$。\n- $\\Delta<0$：$y=e^{\\alpha x}(C_1\\cos\\beta x+C_2\\sin\\beta x)$，其中 $r=\\alpha\\pm\\beta i$。\n\n## 非齐次方程特解（待定系数法）\n右端为 $P_m(x)e^{\\lambda x}$ 时设 $y^*=x^kQ_m(x)e^{\\lambda x}$，$k$ 为 $\\lambda$ 作为特征根的重数（取 0、1、2）。\n右端为 $e^{\\alpha x}(P\\cos\\beta x+Q\\sin\\beta x)$ 时，若 $\\alpha+\\beta i$ 是特征根，则特解需乘 $x$。\n\n## 解题 SOP\n1. 求特征根；2. 写出齐次通解；3. 按右端形式设特解并比较系数；4. 通解等于齐次通解加特解。\n\n## 易错坑点\n- 设特解时漏乘 $x^k$ 是最常见失分点，务必先检查右端指数是否为特征根。\n- 任意常数只能出现在齐次部分，特解中不含任意常数。",
+      "annotations_json": [],
+      "mnemonic_text": "特征根三情形：两异实根指数叠加，重根乘 x，共轭复根配正余弦。",
+      "confusable_pairs_json": [
+        {
+          "attr": "齐次通解 / 非齐次通解",
+          "concept": "齐次通解只含对应齐次方程的解并带两个任意常数；非齐次通解 = 齐次通解 + 一个非齐次特解。",
+          "note": ""
+        },
+        {
+          "attr": "特解乘 x / 特解乘 x²",
+          "concept": "右端指数 λ 是单特征根时乘 x；是重特征根（二重）时才乘 x²，重数决定幂次。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-math1-08",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s1",
+      "title": "空间向量数量积、向量积与夹角垂直判定",
+      "raw_text_md": "## 数量积\n$\\vec a\\cdot\\vec b=|\\vec a||\\vec b|\\cos\\theta=a_1b_1+a_2b_2+a_3b_3$。\n$\\vec a\\perp\\vec b\\iff\\vec a\\cdot\\vec b=0$。\n\n## 向量积\n$$\\vec a\\times\\vec b=\\begin{vmatrix}\\vec i&\\vec j&\\vec k\\\\ a_1&a_2&a_3\\\\ b_1&b_2&b_3\\end{vmatrix}$$\n模长 $|\\vec a\\times\\vec b|=|\\vec a||\\vec b|\\sin\\theta$，等于两向量张成的平行四边形面积。\n$\\vec a\\parallel\\vec b\\iff\\vec a\\times\\vec b=\\vec 0$。\n\n## 夹角与方向余弦\n$\\cos\\theta=\\frac{\\vec a\\cdot\\vec b}{|\\vec a||\\vec b|}$；方向余弦 $\\cos\\alpha=\\frac{a_x}{|\\vec a|}$，且 $\\cos^2\\alpha+\\cos^2\\beta+\\cos^2\\gamma=1$。\n\n## 混合积\n$(\\vec a\\times\\vec b)\\cdot\\vec c=0$ 是三向量共面的充要条件。\n\n## 解题 SOP\n1. 求角度、投影、垂直判定用数量积；2. 求平行判定、面积、法向量用向量积；3. 求单位向量时除以模长。\n\n## 易错坑点\n- 向量积不满足交换律：$\\vec a\\times\\vec b=-\\vec b\\times\\vec a$。\n- 数量积结果是数，向量积结果是向量，切勿混淆。",
+      "annotations_json": [],
+      "mnemonic_text": "点乘得数看夹角，叉乘得向量看面积；垂直点乘零，平行叉乘零。",
+      "confusable_pairs_json": [
+        {
+          "attr": "数量积为零 / 向量积为零",
+          "concept": "数量积为零说明两向量垂直；向量积为零说明两向量平行（共线），结论正好相反。",
+          "note": ""
+        },
+        {
+          "attr": "向量积 / 混合积",
+          "concept": "向量积得到向量，模长等于平行四边形面积；混合积得到数量，绝对值等于平行六面体体积，可判共面。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-math1-09",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s2",
+      "title": "空间平面、空间直线与常见旋转曲面",
+      "raw_text_md": "## 平面方程\n点法式：$A(x-x_0)+B(y-y_0)+C(z-z_0)=0$，法向量 $\\vec n=(A,B,C)$；一般式 $Ax+By+Cz+D=0$。\n\n## 直线方程\n对称式（点向式）：$\\frac{x-x_0}{m}=\\frac{y-y_0}{n}=\\frac{z-z_0}{p}$，方向向量 $\\vec s=(m,n,p)$；参数式 $x=x_0+mt$，$y=y_0+nt$，$z=z_0+pt$。\n\n## 位置关系\n- 两平面平行 $\\iff\\vec n_1\\parallel\\vec n_2$；垂直 $\\iff\\vec n_1\\cdot\\vec n_2=0$。\n- 直线与平面平行 $\\iff\\vec s\\cdot\\vec n=0$ 且直线上点不在平面内；垂直 $\\iff\\vec s\\parallel\\vec n$。\n- 两直线平行 $\\iff\\vec s_1\\parallel\\vec s_2$；垂直 $\\iff\\vec s_1\\cdot\\vec s_2=0$。\n\n## 常见旋转曲面\n坐标面内曲线绕某轴旋转时，该轴对应坐标不变，另一个坐标被替换为其余两坐标平方和的平方根。\n例：$yOz$ 面内 $y^2=2z$ 绕 $z$ 轴旋转，得 $x^2+y^2=2z$（旋转抛物面）。\n\n## 解题 SOP\n1. 找点与法向量（或方向向量）；2. 写点法式或对称式；3. 化简为一般式；4. 用代入法检验已知点是否满足。\n\n## 易错坑点\n- 过三点的平面方程，先求两个向量再用叉乘得法向量。\n- 求两平面交线的方向向量时，应取两法向量的叉乘。",
+      "annotations_json": [],
+      "mnemonic_text": "平面看质点法式，直线看点向式；绕谁旋转谁不变，另两坐标平方和开方替换。",
+      "confusable_pairs_json": [
+        {
+          "attr": "平面的法向量 / 直线的方向向量",
+          "concept": "法向量垂直于平面，用于写点法式方程；方向向量平行于直线，用于写对称式方程。二者在判定垂直/平行时结论相反。",
+          "note": ""
+        },
+        {
+          "attr": "旋转抛物面 x²+y²=2z / 圆柱面 x²+y²=1",
+          "concept": "旋转抛物面中含一次项 z，母线为抛物线；圆柱面中 z 不出现，母线为平行于 z 轴的直线。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-math1-10",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s1",
+      "title": "偏导数、全微分、复合隐函数与二元极值",
+      "raw_text_md": "## 全微分\n$dz=\\frac{\\partial z}{\\partial x}dx+\\frac{\\partial z}{\\partial y}dy$。可微必偏导存在且连续，反之不成立。\n\n## 复合函数链式法则\n设 $z=f(u,v)$，$u=u(x,y)$，$v=v(x,y)$，则\n$$\\frac{\\partial z}{\\partial x}=f_u u_x+f_v v_x$$\n\n## 隐函数求导\n$F(x,y,z)=0$ 且 $F_z\\neq 0$ 时，$\\frac{\\partial z}{\\partial x}=-\\frac{F_x}{F_z}$，$\\frac{\\partial z}{\\partial y}=-\\frac{F_y}{F_z}$。\n\n## 二元极值判定\n在驻点处记 $A=f_{xx}$，$B=f_{xy}$，$C=f_{yy}$：\n- $AC-B^2>0$ 且 $A>0$ 时为极小值；$A<0$ 时为极大值。\n- $AC-B^2<0$ 时非极值点（鞍点）。\n- $AC-B^2=0$ 时判别法失效，需另法判定。\n\n## 解题 SOP\n1. 求一阶偏导并令其为 0 得驻点；2. 求三组二阶偏导；3. 用 $AC-B^2$ 定性质；4. 代回求极值。\n\n## 易错坑点\n- 驻点不一定是极值点，必须用判别式验证。\n- 隐函数求导公式中的负号极易漏写。",
+      "annotations_json": [],
+      "mnemonic_text": "二元极值四步：求驻点、算二阶、看 AC-B²、代回求值。",
+      "confusable_pairs_json": [
+        {
+          "attr": "偏导数存在 / 可微",
+          "concept": "偏导存在只是可微的必要条件；要可微还需偏导连续或差商极限存在，二元函数中偏导存在未必可微。",
+          "note": ""
+        },
+        {
+          "attr": "驻点 / 极值点",
+          "concept": "驻点是偏导同时为零的点，未必是极值点；极值点也可能出现在偏导不存在的点，用 AC-B² 判别式区分。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-math1-11",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s2",
+      "title": "二重积分：直角坐标交换次序与极坐标",
+      "raw_text_md": "## 直角坐标\n$$\\iint_D f(x,y)\\,d\\sigma=\\int_a^b dx\\int_{y_1(x)}^{y_2(x)}f(x,y)\\,dy$$\nX 型区域先对 $y$ 积分，Y 型区域先对 $x$ 积分。\n\n## 交换积分次序\n三步走：画积分区域 → 重新确定内外层上下限 → 写出新的累次积分。关键是看清原题的『先积谁』，并把区域边界改写为另一组不等式。\n\n## 极坐标\n$x=r\\cos\\theta$，$y=r\\sin\\theta$，$d\\sigma=r\\,dr\\,d\\theta$。圆域、圆环域、含 $x^2+y^2$ 的被积函数优先用极坐标。\n\n## 对称性化简\n$D$ 关于 $x$ 轴对称时，被积函数关于 $y$ 为奇函数则积分为 $0$；为偶函数则等于上半部分积分的 $2$ 倍。\n\n## 解题 SOP\n1. 画出积分区域；2. 选择坐标系；3. 确定限（内层上下限可含另一变量，外层必须是常数）；4. 计算并检验符号。\n\n## 易错坑点\n- 极坐标代换时不要漏乘雅可比因子 $r$。\n- 交换次序后外层上下限必须是常数。\n- 若积分区域是不规则并集，必须拆成若干简单区域分别积分。",
+      "annotations_json": [],
+      "mnemonic_text": "二重积分三看：看区域选坐标，看被积函数选次序，看对称性省计算。",
+      "confusable_pairs_json": [
+        {
+          "attr": "X 型区域 / Y 型区域",
+          "concept": "X 型区域用竖直线切割，先对 y 积分；Y 型区域用水平线切割，先对 x 积分。交换次序本质是在两种描述间转换。",
+          "note": ""
+        },
+        {
+          "attr": "直角坐标面积元 dσ=dxdy / 极坐标面积元 dσ=r dr dθ",
+          "concept": "极坐标必须乘以雅可比因子 r，漏乘 r 是二重积分最常见的计算错误。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-it-01",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s1",
+      "title": "二进制、八进制、十进制、十六进制互转与小数转换",
+      "raw_text_md": "## 常用权值\n二进制权值 $1,2,4,8,16,32,64,128$；十六进制每位对应 $4$ 位二进制，八进制每位对应 $3$ 位二进制。\n\n## 转换规则\n- 二/八/十六进制转十进制：按权展开求和。\n- 十进制转二/八/十六进制：整数部分『除基取余，逆序排列』；小数部分『乘基取整，顺序排列』。\n- 二进制转十六进制：从右向左每 $4$ 位一组，不足左补 $0$；转八进制每 $3$ 位一组。\n\n## 小数转换示例\n$0.625$ 转二进制：乘 $2$ 得 $1.25$ 取整 $1$，余 $0.25$ 乘 $2$ 得 $0.5$ 取整 $0$，$0.5$ 乘 $2$ 得 $1.0$ 取整 $1$，结果为 $0.101$。\n\n## 解题 SOP\n1. 明确源基与目标基；2. 经十进制或二进制中转；3. 用权值展开反向校验。\n\n## 易错坑点\n- 整数部分逆序、小数部分正序，切勿写反。\n- 十六进制中 $A$ 到 $F$ 分别表示 $10$ 到 $15$。\n- 十进制小数转二进制可能出现无限循环，需按精度截断。",
+      "annotations_json": [],
+      "mnemonic_text": "整数除基取余逆着排，小数乘基取整顺着写。",
+      "confusable_pairs_json": [
+        {
+          "attr": "除基取余 / 乘基取整",
+          "concept": "除基取余用于整数部分，结果需逆序排列；乘基取整用于小数部分，结果按顺序排列。",
+          "note": ""
+        },
+        {
+          "attr": "1 KB = 1024 B / 1 KB = 1000 B",
+          "concept": "计算机存储容量换算用 1024 进制；硬盘厂商标称容量常用 1000 进制，二者计算出的数值不同。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-it-02",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s2",
+      "title": "原码、反码、补码与定长表示范围",
+      "raw_text_md": "## 表示规则（以 8 位含 1 位符号位为例）\n- 原码：最高位为符号位（$0$ 表示正，$1$ 表示负），其余位为绝对值。\n- 反码：正数与原码相同；负数符号位不变，其余数值位按位取反。\n- 补码：正数与原码相同；负数等于其反码末位加 $1$。\n\n## 定长表示范围（n 位含符号位）\n原码与反码：$-2^{n-1}+1$ 到 $2^{n-1}-1$；补码：$-2^{n-1}$ 到 $2^{n-1}-1$。\n$8$ 位补码范围为 $-128$ 到 $+127$。\n\n## 补码运算\n减法转加法：$A-B=A+(-B)_{\\text{补}}$，符号位参与运算，舍去最高位进位即得正确结果。\n\n## 解题 SOP\n1. 先确定字长；2. 判断正负；3. 负数按『原码→反码→补码』三步转换；4. 用范围校验结果。\n\n## 易错坑点\n- 补码 $10000000$ 表示 $-128$，它没有对应的原码和反码。\n- 反码末位加 $1$ 时连续进位易错，如 $11111111$ 加 $1$ 得 $00000000$。\n- 补码比原码多表示一个负数，这是补码范围不对称的原因。",
+      "annotations_json": [],
+      "mnemonic_text": "正数三码同形，负数原反补三步走，补码多一个 -2^(n-1)。",
+      "confusable_pairs_json": [
+        {
+          "attr": "反码 / 补码",
+          "concept": "反码是数值位按位取反、符号位不变；补码是反码末位加 1，能统一加减法运算并消除负零。",
+          "note": ""
+        },
+        {
+          "attr": "原码范围 / 补码范围",
+          "concept": "n 位原码范围为 -2^(n-1)+1 到 2^(n-1)-1；补码范围为 -2^(n-1) 到 2^(n-1)-1，补码多表示一个最小负数。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-it-03",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s1",
+      "title": "冯·诺依曼体系、CPU 与存储层次指标",
+      "raw_text_md": "## 冯·诺依曼体系五大部件\n运算器、控制器、存储器、输入设备、输出设备。核心思想是存储程序与程序控制，指令和数据以二进制形式存放在同一存储器中。\n\n## CPU 组成与指标\n运算器（ALU）、控制器、寄存器组、高速缓存。主要指标：主频、字长、核心数、Cache 容量、指令集。\n\n## 存储层次\n寄存器、Cache、主存、外存，自上而下速度递减、容量递增、单位成本递减。\n\n## 容量换算\n$1$ 字节 $=8$ 位；$1$ KB $=1024$ B；$1$ MB $=1024$ KB；$1$ GB $=1024$ MB；$1$ TB $=1024$ GB。\n\n## 总线与寻址\n总线分为数据总线、地址总线、控制总线。地址总线有 $n$ 根时可寻址 $2^n$ 个存储单元；按字节编址时，地址线位数决定最大内存容量。\n\n## 解题 SOP\n1. 判断题目问的是组成、层次还是指标；2. 单位换算统一用 $1024$ 进制；3. 寻址空间用 $2^n$ 计算。\n\n## 易错坑点\n- 存储器按字节编址时，$n$ 根地址线对应 $2^n$ 字节而非 $2^n$ 位。\n- 硬盘标称容量多用十进制，与内存换算规则不同。",
+      "annotations_json": [],
+      "mnemonic_text": "冯氏五部件：运算、控制、存储、输入、输出；层次四层：寄存器、缓存、主存、外存。",
+      "confusable_pairs_json": [
+        {
+          "attr": "主存 / 外存",
+          "concept": "主存（内存）可直接被 CPU 访问、速度快但断电丢失；外存容量大、断电不丢失，需先调入主存才能执行。",
+          "note": ""
+        },
+        {
+          "attr": "地址总线位数 / 数据总线位数",
+          "concept": "地址总线位数决定可寻址单元数量（2^n）；数据总线位数决定一次传输的二进制位数（字长）。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-it-04",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s2",
+      "title": "操作系统原理、进程状态与 Windows 文件管理",
+      "raw_text_md": "## 操作系统功能\n处理器管理、存储管理、设备管理、文件管理、作业管理，并提供用户接口，实现资源分配与并发控制。\n\n## 进程三态转换\n- 就绪 → 运行：被进程调度程序选中。\n- 运行 → 就绪：时间片用完或被更高优先级进程抢占。\n- 运行 → 阻塞：等待 I/O 完成或等待某事件。\n- 阻塞 → 就绪：等待的事件已经发生。\n阻塞不能直接转为运行，就绪也不能直接转为阻塞。\n\n## 死锁四个必要条件\n互斥条件、请求并保持、不可剥夺、循环等待。\n\n## Windows 文件管理\n- 文件名不区分大小写，最长 $255$ 个字符。\n- 非法字符包括反斜杠、正斜杠、冒号、星号、问号、双引号、尖括号、竖线。\n- 同一文件夹内文件名必须唯一；扩展名决定默认打开方式。\n- 常用快捷键：Ctrl+C 复制，Ctrl+X 剪切，Ctrl+V 粘贴，Ctrl+Z 撤销，Ctrl+A 全选，Alt+F4 关闭当前窗口。\n\n## 解题 SOP\n1. 定位考点是进程状态还是文件规则；2. 状态转换看触发事件；3. 文件名题逐字符排查非法符号。\n\n## 易错坑点\n- 删除到回收站仍占用磁盘空间，清空回收站后才真正释放。\n- 快捷方式只是指向源文件的链接，删除快捷方式不会删除源文件。",
+      "annotations_json": [],
+      "mnemonic_text": "进程三态记四步：就绪被选中变运行，时间片到回就绪，等事件变阻塞，事完回就绪。",
+      "confusable_pairs_json": [
+        {
+          "attr": "阻塞态 / 就绪态",
+          "concept": "阻塞态在等待 I/O 或事件，即使 CPU 空闲也不能运行；就绪态已具备运行条件，只差 CPU 分配。",
+          "note": ""
+        },
+        {
+          "attr": "进程 / 程序",
+          "concept": "程序是静态的指令集合；进程是程序在数据集合上的一次动态执行过程，具有动态性、并发性和独立性。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-it-05",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s1",
+      "title": "OSI 七层与 TCP/IP 模型、协议端口与网络设备",
+      "raw_text_md": "## OSI 七层（自下而上）\n物理层、数据链路层、网络层、传输层、会话层、表示层、应用层。\n\n## TCP/IP 四层\n网络接口层、网际层（以 IP 为核心）、传输层（TCP 与 UDP）、应用层。\n\n## 常见协议与默认端口\n- 应用层：HTTP 端口 $80$、HTTPS 端口 $443$、FTP 端口 $20$ 与 $21$、SMTP 端口 $25$、POP3 端口 $110$、DNS 端口 $53$、Telnet 端口 $23$、SSH 端口 $22$。\n- 传输层：TCP 面向连接、可靠传输、具备流量控制与拥塞控制；UDP 无连接、不可靠、开销小，适合音视频与 DNS 查询。\n- 网际层：IP、ICMP、ARP、RARP。\n\n## 网络设备与所在层次\n中继器与集线器工作在物理层；交换机工作在数据链路层；路由器工作在网络层；网关可工作到应用层以上。\n\n## 解题 SOP\n1. 先定位协议所属层次；2. 再回忆默认端口；3. 区分面向连接与无连接。\n\n## 易错坑点\n- DNS 常规查询使用 UDP 的 $53$ 端口，区域传送使用 TCP 的 $53$ 端口。\n- 交换机隔离冲突域但不隔离广播域，路由器才隔离广播域。",
+      "annotations_json": [],
+      "mnemonic_text": "七层记口诀：物数网传会表应；设备对应：中继集线物理层，交换机链路层，路由器网络层。",
+      "confusable_pairs_json": [
+        {
+          "attr": "TCP / UDP",
+          "concept": "TCP 面向连接、可靠、有流量控制，首部开销大；UDP 无连接、不可靠、开销小，传输实时性高。",
+          "note": ""
+        },
+        {
+          "attr": "交换机 / 路由器",
+          "concept": "交换机工作在数据链路层，按 MAC 地址转发，隔离冲突域；路由器工作在网络层，按 IP 地址选路，隔离广播域。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-it-06",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s2",
+      "title": "IPv4 地址分类、子网掩码划分与可用主机数",
+      "raw_text_md": "## 地址分类与默认掩码\nA 类首字节 $1$ 到 $126$，默认掩码 $255.0.0.0$；B 类 $128$ 到 $191$，掩码 $255.255.0.0$；C 类 $192$ 到 $223$，掩码 $255.255.255.0$；D 类 $224$ 到 $239$ 为组播地址；E 类 $240$ 到 $255$ 保留。首字节 $127$ 为回环地址。\n\n## 私有地址段\n$10.0.0.0/8$、$172.16.0.0/12$、$192.168.0.0/16$。\n\n## 子网划分公式\n借主机位 $n$ 位作为子网号：子网数量为 $2^n$；每个子网地址数为 $2^m$，其中 $m$ 为剩余主机位数；可用主机数为 $2^m-2$（去掉网络地址与广播地址）。\n\n## 计算 SOP\n1. 写出掩码二进制，确定借位数；2. 求子网块大小（等于 $256$ 减去掩码变化段的数值）；3. 由块大小确定各子网范围、网络地址与广播地址。\n\n## 实例\n$192.168.1.0/26$：掩码 $255.255.255.192$，每子网 $64$ 个地址，可用主机 $62$ 台，子网分别为 $.0$、$.64$、$.128$、$.192$。\n\n## 易错坑点\n- 可用主机数必须减去网络地址与广播地址，但 /31 与 /32 属于特例。\n- 主机位全 $0$ 是网络地址，全 $1$ 是广播地址，都不能分配给主机。",
+      "annotations_json": [],
+      "mnemonic_text": "子网算术：借 n 位得 2^n 个子网，剩 m 位得 2^m-2 台主机。",
+      "confusable_pairs_json": [
+        {
+          "attr": "子网数量 / 可用主机数量",
+          "concept": "子网数量等于 2 的借位数次方；每子网可用主机数等于 2 的剩余主机位次方再减 2，二者指数互补。",
+          "note": ""
+        },
+        {
+          "attr": "网络地址 / 广播地址",
+          "concept": "网络地址是主机位全 0 的地址，标识子网本身；广播地址是主机位全 1 的地址，用于向本子网全体主机发送数据。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-it-07",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s1",
+      "title": "关系模型概念、三类完整性与关系代数",
+      "raw_text_md": "## 基本概念\n关系即二维表；元组是行；属性是列；域是属性的取值范围；关系模式描述表结构。\n\n## 三类完整性\n- 实体完整性：主码唯一且不能为空。\n- 参照完整性：外码取值必须等于被参照关系中某个主码值，或为空值。\n- 用户定义完整性：满足具体业务的取值约束，如年龄在 $0$ 到 $150$ 之间。\n\n## 关系代数运算\n- 选择运算 $\\sigma$ 按条件筛选行；投影运算 $\\pi$ 筛选列并自动消除重复元组。\n- 并、差、交需要关系模式相容；笛卡尔积将两关系拼接。\n- 连接分等值连接与自然连接，自然连接会去掉重复属性列。\n\n## 解题 SOP\n1. 判断题目要行还是要列；2. 行筛选用选择，列筛选用投影；3. 多表关联用自然连接；4. 聚合与分组对应数据库中的聚集函数。\n\n## 易错坑点\n- 投影会自动去重，这是关系代数与 SQL 中 SELECT 不去重的本质区别。\n- 主码可由多个属性组合而成，属于候选码中被选定的一个。\n- 外码可以为空，但主码不允许为空。",
+      "annotations_json": [],
+      "mnemonic_text": "完整性三口诀：主码不空（实体）、外码有靠（参照）、业务合规（用户定义）。",
+      "confusable_pairs_json": [
+        {
+          "attr": "选择运算 σ / 投影运算 π",
+          "concept": "选择按条件筛选行（纵向不变、横向减少）；投影选取指定属性列（横向不变、纵向去重）。",
+          "note": ""
+        },
+        {
+          "attr": "实体完整性 / 参照完整性",
+          "concept": "实体完整性约束主码唯一非空；参照完整性约束外码必须参照存在的主码值或取空值。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-it-08",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s1",
+      "title": "线性表、栈出栈序列、队列与二叉树性质",
+      "raw_text_md": "## 线性表\n顺序存储支持随机访问，按下标存取为 $O(1)$，插入删除平均 $O(n)$；链式存储已知前驱时插入删除为 $O(1)$，查找为 $O(n)$。\n\n## 栈（后进先出）\n出栈序列合法性判定：逐步模拟入栈，若当前栈顶正是待出元素则弹出，否则继续入栈；中途无法匹配即为非法序列。\n$n$ 个元素依次入栈，可能的出栈序列总数为卡特兰数 $\\frac{1}{n+1}C_{2n}^{n}$。\n\n## 队列（先进先出）\n循环队列为区分队空与队满，通常牺牲一个存储单元，队满条件为 $(\\text{rear}+1)\\%\\text{maxsize}=\\text{front}$。\n\n## 二叉树性质\n- 第 $i$ 层最多 $2^{i-1}$ 个结点；深度为 $k$ 的二叉树最多 $2^k-1$ 个结点。\n- 叶子结点数等于度为 $2$ 的结点数加 $1$，即 $n_0=n_2+1$。\n- $n$ 个结点的完全二叉树深度为 $\\lfloor\\log_2 n\\rfloor+1$。\n- 完全二叉树按层编号后，结点 $i$ 的左孩子为 $2i$，右孩子为 $2i+1$，双亲为 $\\lfloor i/2\\rfloor$。\n\n## 易错坑点\n- $n_0=n_2+1$ 只对二叉树成立，不能套用到三叉树。\n- 已知先序与中序可唯一确定二叉树；仅知先序与后序不能唯一确定。",
+      "annotations_json": [],
+      "mnemonic_text": "栈是后进先出，队列先进先出；二叉树叶子总比双分支结点多一个。",
+      "confusable_pairs_json": [
+        {
+          "attr": "栈 / 队列",
+          "concept": "栈仅在栈顶插入删除，后进先出；队列在队尾入队、队头出队，先进先出。",
+          "note": ""
+        },
+        {
+          "attr": "满二叉树 / 完全二叉树",
+          "concept": "满二叉树每层结点数都达到最大；完全二叉树只要求除最后一层外每层满，且最后一层结点集中在左侧。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-it-09",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s2",
+      "title": "算法五大特征、流程图符号与循环程序追踪",
+      "raw_text_md": "## 算法五大特征\n有穷性、确定性、可行性（有效性）、输入、输出。算法必须在有穷步内结束，每一步含义唯一确定。\n\n## 流程图符号\n起止框为圆角矩形；处理框为矩形；判断框为菱形；输入输出框为平行四边形；流程线为带箭头实线；连接点为小圆圈。\n\n## 三种基本结构\n顺序结构、选择结构、循环结构。当型循环先判断后执行，可能一次都不执行；直到型循环先执行后判断，至少执行一次。\n\n## 循环追踪 SOP\n1. 列出变量初值表；2. 逐轮记录循环变量与累加值；3. 核对退出条件（注意是小于还是小于等于）；4. 用求和公式验算。\n\n## 常用求和公式\n$1+2+\\cdots+n=\\frac{n(n+1)}{2}$；$1+3+\\cdots+(2n-1)=n^2$；$2^0+2^1+\\cdots+2^{n-1}=2^n-1$。\n\n## 易错坑点\n- 循环体执行次数与条件比较次数不同，最后一次比较失败时不进入循环体。\n- 累加初值应为 $0$，累乘初值应为 $1$。",
+      "annotations_json": [],
+      "mnemonic_text": "算法五性：有穷、确定、可行、输入、输出；判断用菱形，处理用矩形。",
+      "confusable_pairs_json": [
+        {
+          "attr": "当型循环 / 直到型循环",
+          "concept": "当型循环先判断条件再执行循环体，可能零次执行；直到型循环先执行一次再判断，至少执行一次。",
+          "note": ""
+        },
+        {
+          "attr": "判断框 / 处理框",
+          "concept": "判断框画成菱形，有一个入口两个出口；处理框画成矩形，表示赋值或计算，只有一个出口。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-it-10",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s3",
+      "title": "查找与排序基本思想及时间复杂度",
+      "raw_text_md": "## 查找算法\n- 顺序查找：无有序性要求，平均时间复杂度 $O(n)$。\n- 折半查找：要求顺序存储且按关键字有序，时间复杂度 $O(\\log_2 n)$，判定树高度为 $\\lfloor\\log_2 n\\rfloor+1$。\n- 分块查找（索引顺序查找）：块间有序、块内无序，性能介于顺序与折半之间。\n\n## 排序算法复杂度\n- 冒泡、插入、选择：平均与最坏均为 $O(n^2)$。\n- 快速排序：平均 $O(n\\log n)$，最坏 $O(n^2)$。\n- 归并排序：$O(n\\log n)$，需要 $O(n)$ 辅助空间。\n- 堆排序：$O(n\\log n)$，原地排序。\n\n## 稳定性\n冒泡、插入、归并排序稳定；选择、快速、堆、希尔排序不稳定。\n\n## 复杂度大小排序\n$O(1)$ 小于 $O(\\log n)$ 小于 $O(n)$ 小于 $O(n\\log n)$ 小于 $O(n^2)$ 小于 $O(2^n)$ 小于 $O(n!)$。\n\n## 解题 SOP\n1. 先看数据是否有序；2. 有序优先折半，无序只能用顺序；3. 排序题先判稳定性再看复杂度。\n\n## 易错坑点\n- 快速排序最坏情形出现在数据已基本有序且固定取端点作基准时，此时退化为 $O(n^2)$。\n- 折半查找不能用于链表，因为无法在 $O(1)$ 时间内定位中间元素。",
+      "annotations_json": [],
+      "mnemonic_text": "有序才折半，无序只能顺序；稳定三兄弟：冒泡、插入、归并。",
+      "confusable_pairs_json": [
+        {
+          "attr": "快速排序平均复杂度 / 快速排序最坏复杂度",
+          "concept": "平均为 O(n log n)；当基准选择极不均衡（如已有序且取端点为基准）时退化为 O(n²)。",
+          "note": ""
+        },
+        {
+          "attr": "折半查找 / 分块查找",
+          "concept": "折半查找要求全表有序且顺序存储，O(log n)；分块查找只要求块间有序、块内无序，复杂度介于两者之间。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    }
+  ],
+  "questions": [
+    {
+      "uid": "q-v019hf-math1-01",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s1",
+      "q_type": "single",
+      "stem_md": "函数 $f(x)=\\dfrac{\\sqrt{x+2}}{\\ln(3-x)}$ 的定义域是（ ）",
+      "options_json": {
+        "A": "$[-2,2)\\cup(2,3)$",
+        "B": "$[-2,3)$",
+        "C": "$(-2,3)$",
+        "D": "$[-2,2]$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "根号要求 $x+2\\geq0$，得 $x\\geq-2$；对数真数要求 $3-x>0$，得 $x<3$；分母不能为零，要求 $\\ln(3-x)\\neq0$，即 $3-x\\neq1$，得 $x\\neq2$。三者取交集为 $[-2,2)\\cup(2,3)$，故选 A。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "定义域"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-02",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s1",
+      "q_type": "fill",
+      "stem_md": "设 $f(x)=\\dfrac{1}{1-x}$，则复合函数 $f(f(x))=$ ______（其中 $x\\neq0$ 且 $x\\neq1$）。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "(x-1)/x",
+              "1-1/x",
+              "$\\dfrac{x-1}{x}$"
+            ]
+          }
+        ]
+      },
+      "analysis_md": "先把内层代入：$f(f(x))=\\dfrac{1}{1-\\frac{1}{1-x}}$。通分整理分母得 $\\dfrac{(1-x)-1}{1-x}=\\dfrac{-x}{1-x}$，再取倒数得 $\\dfrac{1-x}{-x}=\\dfrac{x-1}{x}$。注意本题定义域要求 $x\\neq1$ 且 $x\\neq0$。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "复合函数"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-03",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "q_type": "single",
+      "stem_md": "$\\lim_{x\\to 0}\\dfrac{\\sin 3x}{\\tan 5x}=$（ ）",
+      "options_json": {
+        "A": "$\\dfrac{3}{5}$",
+        "B": "$\\dfrac{5}{3}$",
+        "C": "$1$",
+        "D": "$0$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "当 $x$ 趋于 $0$ 时，$\\sin 3x\\sim 3x$，$\\tan 5x\\sim 5x$，二者为乘除关系可直接等价替换，故原式 $=\\dfrac{3x}{5x}=\\dfrac{3}{5}$，选 A。若误把分子分母的系数颠倒，会错选 B。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "重要极限"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-04",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s1",
+      "q_type": "single",
+      "stem_md": "曲线 $\\begin{cases}x=t-\\sin t\\\\ y=1-\\cos t\\end{cases}$ 在 $t=\\dfrac{\\pi}{2}$ 处的切线斜率为（ ）",
+      "options_json": {
+        "A": "$1$",
+        "B": "$0$",
+        "C": "$2$",
+        "D": "$-1$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "参数方程求导得 $\\frac{dx}{dt}=1-\\cos t$，$\\frac{dy}{dt}=\\sin t$，故 $\\frac{dy}{dx}=\\frac{\\sin t}{1-\\cos t}$。代入 $t=\\frac{\\pi}{2}$ 得分子为 $1$、分母为 $1$，斜率为 $1$，选 A。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "参数方程求导"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-05",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s2",
+      "q_type": "single",
+      "stem_md": "设 $y=x^2e^{2x}$，则 $y''(0)=$（ ）",
+      "options_json": {
+        "A": "$2$",
+        "B": "$0$",
+        "C": "$4$",
+        "D": "$1$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "由乘积求导得 $y'=2xe^{2x}+2x^2e^{2x}$，再求导得 $y''=2e^{2x}+4xe^{2x}+4xe^{2x}+4x^2e^{2x}$。令 $x=0$，含 $x$ 的项全部为零，只剩 $2e^0=2$，故选 A。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "高阶导数"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-06",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s2",
+      "q_type": "calc",
+      "stem_md": "计算极限 $\\lim_{x\\to 0}\\dfrac{e^x-1-x}{x^2}$。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "$\\lim_{x\\to 0}\\dfrac{e^x-1-x}{x^2}=\\dfrac{1}{2}$。"
+      },
+      "analysis_md": "当 $x$ 趋于 $0$ 时分子分母均趋于 $0$，属零比零型。第一次用洛必达得 $\\lim\\frac{e^x-1}{2x}$，仍是零比零型；第二次洛必达得 $\\lim\\frac{e^x}{2}=\\frac{1}{2}$。也可用泰勒展开 $e^x=1+x+\\frac{x^2}{2}+o(x^2)$ 直接看出结果为 $\\frac{1}{2}$。",
+      "scoring_points_json": [
+        {
+          "score": 2,
+          "keyword": "正确判断为零比零型未定式"
+        },
+        {
+          "score": 4,
+          "keyword": "两次求导过程正确（e^x-1 与 2x 分别求导）"
+        },
+        {
+          "score": 4,
+          "keyword": "得出极限值 1/2"
+        }
+      ],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "洛必达"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-07",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "q_type": "single",
+      "stem_md": "设 $F(x)=\\int_0^{x^2}\\sin t\\,dt$，则 $F'(x)=$（ ）",
+      "options_json": {
+        "A": "$2x\\sin x^2$",
+        "B": "$\\sin x^2$",
+        "C": "$2x\\cos x^2$",
+        "D": "$x^2\\sin x^2$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "由变上限积分求导公式，上限为 $x^2$ 时需乘以 $\\varphi'(x)$，故 $F'(x)=\\sin(x^2)\\cdot 2x$，选 A。选项 B 漏乘上限导数，选项 C 把正弦误写成余弦，均属常见错误。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "变限积分"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-08",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s1",
+      "q_type": "single",
+      "stem_md": "微分方程 $y'=2xy$ 满足 $y(0)=1$ 的特解是（ ）",
+      "options_json": {
+        "A": "$y=e^{x^2}$",
+        "B": "$y=e^{2x}$",
+        "C": "$y=1+x^2$",
+        "D": "$y=e^{-x^2}$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "分离变量得 $\\frac{dy}{y}=2x\\,dx$，积分得 $\\ln|y|=x^2+C$，即 $y=Ce^{x^2}$。代入 $y(0)=1$ 得 $C=1$，故 $y=e^{x^2}$，选 A。注意 $2x$ 积分得 $x^2$ 而非 $2x$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "可分离变量"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-09",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s2",
+      "q_type": "single",
+      "stem_md": "微分方程 $y''-3y'+2y=0$ 的通解是（ ）",
+      "options_json": {
+        "A": "$y=C_1e^{x}+C_2e^{2x}$",
+        "B": "$y=C_1e^{-x}+C_2e^{-2x}$",
+        "C": "$y=(C_1+C_2x)e^{x}$",
+        "D": "$y=e^{x}(C_1\\cos 2x+C_2\\sin 2x)$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "特征方程为 $r^2-3r+2=0$，因式分解得 $(r-1)(r-2)=0$，特征根为 $r_1=1$、$r_2=2$，两相异实根，通解为 $y=C_1e^{x}+C_2e^{2x}$，选 A。选项 C 对应重根情形，选项 D 对应共轭复根情形。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "二阶常系数"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-10",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s1",
+      "q_type": "single",
+      "stem_md": "与向量 $\\vec a=(1,1,0)$ 和 $\\vec b=(0,1,1)$ 都垂直的单位向量是（ ）",
+      "options_json": {
+        "A": "$\\pm\\dfrac{1}{\\sqrt{3}}(1,-1,1)$",
+        "B": "$\\pm\\dfrac{1}{\\sqrt{3}}(1,1,1)$",
+        "C": "$\\pm\\dfrac{1}{\\sqrt{2}}(1,-1,0)$",
+        "D": "$\\pm\\dfrac{1}{\\sqrt{5}}(1,-1,2)$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "同时垂直于两向量的向量为其向量积 $\\vec a\\times\\vec b=(1\\times1-0\\times1,\\ 0\\times0-1\\times1,\\ 1\\times1-1\\times0)=(1,-1,1)$。其模长为 $\\sqrt{3}$，故单位向量为 $\\pm\\dfrac{1}{\\sqrt{3}}(1,-1,1)$，选 A。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "向量积"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-11",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s2",
+      "q_type": "single",
+      "stem_md": "过点 $(1,0,-1)$ 且与平面 $2x-y+3z=5$ 平行的平面方程是（ ）",
+      "options_json": {
+        "A": "$2x-y+3z+1=0$",
+        "B": "$2x-y+3z-5=0$",
+        "C": "$2x-y+3z+5=0$",
+        "D": "$x+2y-3z+1=0$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "所求平面与已知平面平行，故法向量相同，取 $\\vec n=(2,-1,3)$，由点法式得 $2(x-1)-(y-0)+3(z+1)=0$，整理得 $2x-y+3z+1=0$，选 A。选项 D 的法向量与已知平面不平行。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "平面方程"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-12",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch5-s2",
+      "q_type": "fill",
+      "stem_md": "曲线 $\\begin{cases}y^2=2z\\\\ x=0\\end{cases}$ 绕 $z$ 轴旋转一周所成的旋转曲面方程为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "x^2+y^2=2z",
+              "x²+y²=2z",
+              "$x^2+y^2=2z$"
+            ]
+          }
+        ]
+      },
+      "analysis_md": "曲线位于 $yOz$ 平面内，绕 $z$ 轴旋转时 $z$ 坐标保持不变，$y$ 被替换为 $\\sqrt{x^2+y^2}$（平方后再代换即把 $y^2$ 换成 $x^2+y^2$），故得 $x^2+y^2=2z$，这是以 $z$ 轴为对称轴的旋转抛物面。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "旋转曲面"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-13",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s1",
+      "q_type": "single",
+      "stem_md": "函数 $z=x^2+y^2-2x+4y$ 的极小值是（ ）",
+      "options_json": {
+        "A": "$-5$",
+        "B": "$5$",
+        "C": "$0$",
+        "D": "$-1$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "令 $z_x=2x-2=0$、$z_y=2y+4=0$，得唯一驻点 $(1,-2)$。又 $A=z_{xx}=2>0$，$B=z_{xy}=0$，$C=z_{yy}=2$，$AC-B^2=4>0$ 且 $A>0$，故该点为极小值点，极小值为 $1+4-2-8=-5$，选 A。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "二元极值"
+      ]
+    },
+    {
+      "uid": "q-v019hf-math1-14",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s1",
+      "q_type": "calc",
+      "stem_md": "求函数 $f(x,y)=x^3+y^3-3xy$ 的极值。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "极小值为 $f(1,1)=-1$，点 $(1,1)$ 为极小值点；点 $(0,0)$ 不是极值点，函数无极大值。"
+      },
+      "analysis_md": "令 $f_x=3x^2-3y=0$ 与 $f_y=3y^2-3x=0$，解得驻点 $(0,0)$ 与 $(1,1)$。二阶偏导为 $A=f_{xx}=6x$、$B=f_{xy}=-3$、$C=f_{yy}=6y$。在 $(1,1)$ 处 $AC-B^2=36-9=27>0$ 且 $A=6>0$，为极小值点，极小值 $f(1,1)=1+1-3=-1$；在 $(0,0)$ 处 $AC-B^2=-9<0$，为鞍点不是极值点。",
+      "scoring_points_json": [
+        {
+          "score": 3,
+          "keyword": "正确列出一阶偏导方程并求出两个驻点 (0,0) 与 (1,1)"
+        },
+        {
+          "score": 4,
+          "keyword": "正确计算二阶偏导 A=6x、B=-3、C=6y 并代入判别式"
+        },
+        {
+          "score": 3,
+          "keyword": "判定 (1,1) 为极小值点并给出极小值 -1，说明 (0,0) 非极值点"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "math1",
+        "二元极值"
+      ]
+    },
+    {
+      "uid": "q-v019hf-it-01",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s2",
+      "q_type": "single",
+      "stem_md": "在操作系统中，进程由就绪态转为运行态的直接原因是（ ）",
+      "options_json": {
+        "A": "被进程调度程序选中并获得 CPU",
+        "B": "等待的 I/O 操作已经完成",
+        "C": "分配给它的时间片用完",
+        "D": "申请内存空间失败"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "就绪态表示进程已具备运行条件、只差 CPU，因此只有被调度程序选中分配 CPU 后才进入运行态。选项 B 是阻塞态转就绪态的原因；选项 C 是运行态转就绪态的原因；选项 D 可能导致进程阻塞或终止。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "it_intro",
+        "进程状态"
+      ]
+    },
+    {
+      "uid": "q-v019hf-it-02",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch2-s2",
+      "q_type": "judge",
+      "stem_md": "判断：在 Windows 中，文件名允许包含反斜杠、冒号等符号，并且同一文件夹内允许存在两个完全同名的文件。（ ）",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "该说法错误。Windows 文件名的非法字符包括反斜杠、正斜杠、冒号、星号、问号、双引号、尖括号和竖线，且同一文件夹内文件名必须唯一，不允许出现两个完全同名的文件。文件名最长不超过 $255$ 个字符。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "it_intro",
+        "文件管理"
+      ]
+    },
+    {
+      "uid": "q-v019hf-it-03",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s1",
+      "q_type": "single",
+      "stem_md": "下列协议中，默认使用 $53$ 号端口的是（ ）",
+      "options_json": {
+        "A": "DNS",
+        "B": "HTTP",
+        "C": "FTP",
+        "D": "SMTP"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "DNS 域名解析服务默认使用 $53$ 号端口，常规查询使用 UDP，区域传送使用 TCP。HTTP 默认端口为 $80$，FTP 控制连接为 $21$、数据连接为 $20$，SMTP 默认端口为 $25$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "it_intro",
+        "协议端口"
+      ]
+    },
+    {
+      "uid": "q-v019hf-it-04",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s1",
+      "q_type": "single",
+      "stem_md": "在关系数据库中，要求外码的取值必须等于被参照关系中某个主码值，或者取空值，这一约束称为（ ）",
+      "options_json": {
+        "A": "参照完整性",
+        "B": "实体完整性",
+        "C": "用户定义完整性",
+        "D": "域完整性"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "参照完整性约束的是外码与主码之间的引用关系，保证外码要么为空，要么指向被参照关系中真实存在的主码值。实体完整性要求主码唯一且非空；用户定义完整性针对具体业务规则，如取值范围限制。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "it_intro",
+        "完整性约束"
+      ]
+    },
+    {
+      "uid": "q-v019hf-it-05",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s1",
+      "q_type": "single",
+      "stem_md": "关系代数中，从关系中选出若干属性列组成新关系并自动消除重复元组的运算称为（ ）",
+      "options_json": {
+        "A": "投影",
+        "B": "选择",
+        "C": "连接",
+        "D": "并"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "投影运算对应纵向取列，结果会自动消除重复元组；选择运算按条件横向筛选行；连接把两个关系按条件拼接；并要求两个关系模式相容。注意关系代数投影必去重，而 SQL 的 SELECT 默认保留重复行。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "it_intro",
+        "关系代数"
+      ]
+    },
+    {
+      "uid": "q-v019hf-it-06",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch4-s1",
+      "q_type": "judge",
+      "stem_md": "判断：在关系模型中，主码可以由一个或多个属性组合而成，但主码的取值不允许为空值。（ ）",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "该说法正确。主码可以是由单个属性构成的单属性码，也可以是由多个属性组合而成的复合码；无论哪种形式，依据实体完整性规则，主码的取值必须唯一且不能为空值，否则无法唯一标识元组。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "it_intro",
+        "主码"
+      ]
+    },
+    {
+      "uid": "q-v019hf-it-07",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s1",
+      "q_type": "single",
+      "stem_md": "若元素 $1,2,3,4$ 依次入栈，入栈过程中允许出栈，则下列出栈序列中不可能出现的是（ ）",
+      "options_json": {
+        "A": "$4,3,2,1$",
+        "B": "$1,2,3,4$",
+        "C": "$3,1,2,4$",
+        "D": "$2,3,4,1$"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "逐个模拟可知：A 为全部入栈后依次出栈；B 为每入一个立即出栈；D 先入 $1,2$ 出 $2$，再入 $3$ 出 $3$，入 $4$ 出 $4$，最后出 $1$。而 C 中先出 $3$ 说明 $1,2,3$ 均已入栈，栈顶为 $2$，此后必须先出 $2$ 才能出 $1$，故 $3,1,2,4$ 不可能出现。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "it_intro",
+        "栈"
+      ]
+    },
+    {
+      "uid": "q-v019hf-it-08",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s1",
+      "q_type": "single",
+      "stem_md": "一棵二叉树中有 $10$ 个度为 $2$ 的结点，则该二叉树的叶子结点数为（ ）",
+      "options_json": {
+        "A": "$11$",
+        "B": "$10$",
+        "C": "$9$",
+        "D": "$12$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "由二叉树性质 $n_0=n_2+1$，其中 $n_0$ 为叶子结点数、$n_2$ 为度为 $2$ 的结点数。已知 $n_2=10$，故叶子结点数为 $11$，选 A。该公式对任意二叉树成立，与度为 $1$ 的结点数无关。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "it_intro",
+        "二叉树性质"
+      ]
+    },
+    {
+      "uid": "q-v019hf-it-09",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s2",
+      "q_type": "single",
+      "stem_md": "下列各项中，不属于算法基本特征的是（ ）",
+      "options_json": {
+        "A": "可读性",
+        "B": "有穷性",
+        "C": "确定性",
+        "D": "可行性"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "算法的五大基本特征是有穷性、确定性、可行性、输入和输出。可读性是评价程序或算法优劣的指标之一，但不属于算法必须具备的基本特征，故不属于的是 A。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "it_intro",
+        "算法特征"
+      ]
+    },
+    {
+      "uid": "q-v019hf-it-10",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s2",
+      "q_type": "fill",
+      "stem_md": "执行如下程序段后，变量 $s$ 的值为 ______。\n```\ns = 0\nfor i = 1 to 5:\n    s = s + i\n```",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "15"
+            ]
+          }
+        ]
+      },
+      "analysis_md": "该循环从 $i=1$ 执行到 $i=5$，共执行 $5$ 次，每次把 $i$ 累加到 $s$ 上，即计算 $1+2+3+4+5$。由等差数列求和得 $\\frac{5\\times6}{2}=15$，故 $s$ 的值为 $15$。若误判循环次数为 $4$ 次，会错答 $10$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "it_intro",
+        "循环追踪"
+      ]
+    },
+    {
+      "uid": "q-v019hf-it-11",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s3",
+      "q_type": "single",
+      "stem_md": "对 $n$ 个元素进行冒泡排序，其最坏情况下的时间复杂度为（ ）",
+      "options_json": {
+        "A": "$O(n^2)$",
+        "B": "$O(n\\log n)$",
+        "C": "$O(n)$",
+        "D": "$O(\\log n)$"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "冒泡排序最多需要进行 $n-1$ 趟，第 $k$ 趟比较 $n-k$ 次，总比较次数约为 $\\frac{n(n-1)}{2}$，故最坏与平均时间复杂度均为 $O(n^2)$，选 A。选项 B 是快速排序与归并排序的平均复杂度。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "it_intro",
+        "排序复杂度"
+      ]
+    },
+    {
+      "uid": "q-v019hf-it-12",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s3",
+      "q_type": "judge",
+      "stem_md": "判断：折半查找要求线性表必须采用顺序存储结构，并且表中元素按关键字有序排列。（ ）",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "该说法正确。折半查找每次需要直接定位中间元素，因此必须采用顺序存储（数组）而不能用链表；同时只有元素有序才能通过比较中间元素排除一半区间。其时间复杂度为 $O(\\log_2 n)$。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "it_intro",
+        "折半查找"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "uid": "card-v019hf-math1-01",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch1-s2",
+      "card_type": "basic",
+      "front_md": "两个重要极限的结论分别是什么？",
+      "back_md": "$\\lim_{x\\to 0}\\dfrac{\\sin x}{x}=1$；$\\lim_{x\\to\\infty}\\left(1+\\dfrac{1}{x}\\right)^{x}=e$，等价形式为 $\\lim_{x\\to 0}(1+x)^{\\frac{1}{x}}=e$。",
+      "mnemonic_hint": "正弦除以自变量趋于 1；1 加无穷小的无穷次幂趋于 e。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-math1-02",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s2",
+      "card_type": "cloze",
+      "front_md": "洛必达法则只能用于 ______ 或 ______ 型未定式，且要求求导后的极限 ______。",
+      "back_md": "$\\frac{0}{0}$ 型或 $\\frac{\\infty}{\\infty}$ 型；且要求求导后的极限存在或为无穷大，否则法则失效。",
+      "mnemonic_hint": "只有零比零和无穷比无穷才能洛必达，求导后极限要存在。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-math1-03",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch3-s2",
+      "card_type": "mnemonic",
+      "front_md": "变上限积分求导的口诀与公式",
+      "back_md": "$\\dfrac{d}{dx}\\int_a^{\\varphi(x)}f(t)\\,dt=f(\\varphi(x))\\varphi'(x)$。上限代入后必须乘以积分上限的导数；下限若含 $x$，代入后还要取负号。",
+      "mnemonic_hint": "上限代入乘导数，下限代入加负号。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-math1-04",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s2",
+      "card_type": "pair",
+      "front_md": "二阶常系数齐次方程通解 $\\leftrightarrow$ 非齐次方程通解",
+      "back_md": "齐次方程 $y''+py'+qy=0$ 的通解含两个任意常数；非齐次方程的通解等于对应齐次方程通解加上一个非齐次特解，特解按右端形式用待定系数法设出，$\\lambda$ 为 $k$ 重特征根时需乘 $x^k$。",
+      "mnemonic_hint": "非齐次通解 = 齐次通解 + 特解；特征根重数决定乘几个 x。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-it-01",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s1",
+      "card_type": "basic",
+      "front_md": "十进制整数与小数转换为二进制的基本口诀是什么？",
+      "back_md": "整数部分：除基取余，余数逆序排列；小数部分：乘基取整，整数部分顺序排列。十六进制与二进制之间可按每 $4$ 位一组互相转换。",
+      "mnemonic_hint": "整数逆着排，小数顺着写。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-it-02",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s2",
+      "card_type": "cloze",
+      "front_md": "$8$ 位补码能表示的整数范围是 ______ 到 ______。",
+      "back_md": "$-128$ 到 $+127$，即 $-2^{7}$ 到 $2^{7}-1$。补码 $10000000$ 表示 $-128$，它没有对应的原码与反码。",
+      "mnemonic_hint": "补码比原码多一个最小的负数 -2^(n-1)。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-it-03",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s2",
+      "card_type": "mnemonic",
+      "front_md": "子网划分中可用主机数与子网数的计算口诀",
+      "back_md": "借主机位 $n$ 位划分子网，子网数为 $2^n$；剩余主机位 $m$ 位，每个子网可用主机数为 $2^m-2$（减去网络地址与广播地址）。",
+      "mnemonic_hint": "借位算子网数，剩位算主机数再减二。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-it-04",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch5-s1",
+      "card_type": "pair",
+      "front_md": "栈 $\\leftrightarrow$ 队列",
+      "back_md": "栈仅在栈顶插入和删除，遵循后进先出，常用于函数调用、表达式求值和括号匹配；队列在队尾入队、队头出队，遵循先进先出，常用于作业调度和缓冲区。",
+      "mnemonic_hint": "栈后进先出像叠盘子，队列先进先出像排队。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    }
+  ]
+}

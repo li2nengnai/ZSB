@@ -1,0 +1,1726 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-12-07T15:00:00Z",
+  "meta": {
+    "title": "河北专升本·政治与英语高频补全包 (v0.19)",
+    "exam_year_ref": 2026,
+    "joint_group": "ligong3",
+    "license": "CC-BY-4.0",
+    "source_ref": "河北专升本考纲高频补全(v0.19)"
+  },
+  "subjects": [
+    {
+      "code": "english",
+      "name": "英语",
+      "category": "common",
+      "sort_order": 2
+    },
+    {
+      "code": "politics",
+      "name": "政治",
+      "category": "common",
+      "sort_order": 1
+    }
+  ],
+  "knowledge_nodes": [
+    {
+      "uid": "node-english-ch1",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "核心词汇与词法构词",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【全卷基石 · 直通15选10与完形】掌握专科英语课标 3000 核心词、派生转化构词法、动词短语搭配及形近近义词词性辨析。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-english-ch2",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "核心语法与长难句法",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【贯穿选词/完形/阅读/写作】聚焦时态语态、非谓语动词、三大从句与虚拟倒装，建立笔试一秒判形与长难句拆主干能力。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-english-ch3",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "阅读理解与15选10选词填空",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【50分半壁江山 (30+20分)】两篇四选一阅读（30分）+ 一篇15选10选词填空（20分），靠定位、同义替换与词性归类拿稳高分。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-english-ch5",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "完形填空语篇逻辑",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【20分必拿 (10×2分)】首句不设空定基调，紧抓原词/同义复现、感情色彩一致与逻辑连词（but/however/therefore）破题。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-english-ch0",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "语音辨析与情景对话",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【15分快抢 (语音5+对话10)】纯笔试客观送分板块：掌握元音/辅音字母组合读音特例与7选5英美交际应答逻辑，5分钟稳拿15分。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-english-ch4",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "书面表达与翻译造句",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【15分主观写作 (100-120词)】15分钟写出结构工整、零低级语法错误的120词书信/通知/观点短文，用高分连接词与升级句式拉满档次。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-politics-ch1",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "马克思主义哲学原理",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约28分 · 42分材料分析题头号粮仓】辩证唯物论、唯物辩证法、认识论、唯物史观四大板块，既是单选辨析难点，更是材料分析题必考原理库。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-politics-ch2",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "毛泽东思想和中国特色社会主义理论体系概论",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约25分 · 帽词单选多选密集区】纵向串清马克思主义中国化时代化历次飞跃的核心主题、精髓、总依据与基本路线。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-politics-ch3",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "习近平新时代中国特色社会主义思想",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约35分 · 论述18分与选择绝对重心】分值最高板块：掌握核心内容“十个明确/十四个坚持/十三个方面成就/六个必须坚持”、中国式现代化与五位一体部署。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-politics-ch4",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "年度重大时政与60分主观大题实战模板",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【时政约10分 + 60分大题踩分术】汇总考前一年国内外重大方针会议时政，并训练60分钟内快速定位材料原理、按点分段书写的抢分模板。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-english-ch1-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch1",
+      "title": "高频动词与短语搭配",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【完形/选词高频】同一动词+不同介副词（take/turn/put/look/make/give）在完形4选1与15选10中的语义辨析。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-english-ch1-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch1",
+      "title": "词性构词法与近义词辨析",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【15选10词性预判必考】前缀改义、后缀定词性（-tion/-ment/-able/-ly/-ive），秒判15选10空格所需词性与词形。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-english-ch2-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch2",
+      "title": "时态语态、主谓一致与虚拟倒装",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【动词变形核心】时间轴锁定时态、及物性锁定主被动、if虚拟三态错位表及否定词置首半倒装。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-english-ch2-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch2",
+      "title": "三大从句与非谓语动词",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【长难句与选形王牌】定语从句缺成分选that/which vs 完整选where/when；非谓语逻辑主语判 doing/done/to do。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-english-ch3-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch3",
+      "title": "主旨大意与篇章结构题",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【每题3分 · 首尾转折定位】首尾段主题句串联、高频主题词复现、排除以偏概全与过度引申干扰项。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-english-ch3-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch3",
+      "title": "细节同义替换、猜词与推理判断",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【每题3分 · 阅读主力题型】题干关键词回文定位，正确答案90%为原文同义改写；照抄原文但偷换因果/程度必错。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-english-ch3-s3",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch3",
+      "title": "15选10选词填空词性九宫格法",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【20分专项 (10×2分)】先把15个备选词按 n./v./adj./adv. 标词性归框，再按空格前后语法槽位缩小到2选1结合句意秒填。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-english-ch5-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch5",
+      "title": "词汇复现、逻辑衔接与语境完形",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【20分 (10×2分)】瞻前顾后找线索词：转折对比反义选、因果递进同向选、动词宾语搭配成对选。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-english-ch0-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch0",
+      "title": "划线字母组合发音辨析（5分）",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【5分 (5×1分)】熟记 ea/oo/ou/ow/th/ch/gh/-ed/-s 及不发音字母（b/k/w/h）的高频特殊词。",
+      "sort_order": 9
+    },
+    {
+      "uid": "node-english-ch0-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch0",
+      "title": "情景对话7选5交际应答（10分）",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【10分 (5×2分)】先看空格下一句答语反推问句类型（一般疑问/特殊疑问/建议请求），警惕中式客套陷阱（Would you mind -> Not at all）。",
+      "sort_order": 10
+    },
+    {
+      "uid": "node-english-ch4-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch4",
+      "title": "汉译英核心句式与高分升级表达",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【造句零错底盘】形式主语 It is essential that...、非谓语伴随状语、定语从句与过渡衔接词替换平庸简单句。",
+      "sort_order": 11
+    },
+    {
+      "uid": "node-english-ch4-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch4",
+      "title": "120词应用文与议论文三段骨架",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【15分必背模板】建议信/感谢信/道歉信/通知/利弊议论文：首段点明写信目的→中段两点一例分层→尾段期待回复，严守格式与字数。",
+      "sort_order": 12
+    },
+    {
+      "uid": "node-politics-ch1-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "辩证唯物论：物质、意识与客观规律主观能动性",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选+材料原理】哲学基本问题（思维和存在）、物质唯一特性（客观实在性）vs 根本属性（运动）、意识能动作用及尊重客观规律与发挥主观能动性辩证统一。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-politics-ch1-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "唯物辩证法：联系发展与对立统一矛盾分析法",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【材料分析题第一高频】两大总特征（普遍联系、永恒发展）；对立统一规律是实质和核心；矛盾普遍性与特殊性（共性个性/试点推广/因地制宜）、主次矛盾与矛盾主次方面（两点论与重点论）、量变质变、辩证否定。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-politics-ch1-s3",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "认识论：实践与认识辩证运动、真理与价值",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【材料分析双核之一】实践决定认识四表现（来源/动力/目的/唯一检验标准）与认识反作用；感性认识到理性认识两次飞跃；真理绝对性与相对性、真理尺度与价值尺度统一。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-politics-ch1-s4",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "唯物史观：社会基本矛盾、改革与人民群众史观",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选+论述高频】社会存在决定社会意识；生产力与生产关系、经济基础与上层建筑两对基本矛盾；改革是社会主义社会发展直接动力；人民群众是历史创造者（群众观点与群众路线）。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-politics-ch2-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch2",
+      "title": "毛泽东思想活的灵魂、新民主主义革命与三大改造",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【单选/多选必考】活的灵魂（实事求是[精髓]、群众路线、独立自主）；新民主主义总路线（无产阶级领导权是中心问题）与三大法宝（统一战线、武装斗争、党的建设）；一化三改与初步探索《论十大关系》。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-politics-ch2-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch2",
+      "title": "邓小平理论、“三个代表”与科学发展观核心对比",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【易混帽词重灾区】横向锁死首要基本理论问题（什么是社会主义、怎样建设社会主义 vs 建设什么样的党 vs 实现什么样的发展）；社会主义本质五句话、初级阶段基本路线“一个中心两个基本点”、改革开放。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-politics-ch3-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch3",
+      "title": "新时代社会主要矛盾、核心要义与中国式现代化",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【选择+18分论述核心】“两个结合”、社会主要矛盾转化、党的领导是最本质特征和最大优势、以人民为中心、中国式现代化五大特征（人口规模巨大/共同富裕/物质精神协调/人与自然和谐/和平发展）与五个重大原则。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-politics-ch3-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch3",
+      "title": "高质量发展、新质生产力、全过程人民民主与文化自信",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【论述与材料热点】首要任务是高质量发展、新发展理念（创新第一动力/协调内生特点/绿色普遍形态/开放必由之路/共享根本目的）、新质生产力、科教兴国教育科技人才一体推进、全过程人民民主、社会主义法治与文化自信。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-politics-ch3-s3",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch3",
+      "title": "生态文明、总体国家安全观、人类命运共同体与自我革命",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【单选/多选/材料全覆盖】绿水青山就是金山银山；总体国家安全观（人民安全为宗旨、政治安全为根本、经济安全为基础）；三大全球倡议与人类命运共同体；勇于自我革命与全面从严治党。",
+      "sort_order": 9
+    },
+    {
+      "uid": "node-politics-ch4-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch4",
+      "title": "年度重大会议精神、十五五规划与科技社会时政",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选时政必考】二十届三中/四中全会进一步全面深化改革、十五五规划导向、中央经济工作会议、年度政府工作报告关键指标与重大科技外交事件。",
+      "sort_order": 10
+    },
+    {
+      "uid": "node-politics-ch4-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch4",
+      "title": "18分论述+42分材料分析：信号词锁原理与三段采分法",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【60分主观大题提分器】看到“因地制宜/试点”锁矛盾普特、看到“既要又要/核心突破”锁两点重点论、看到“调查研究/改革试错”锁实践与认识；严格按“①原理主干句 ②方法论要求 ③结合材料展开”分点编号书写。",
+      "sort_order": 11
+    }
+  ],
+  "knowledge_edges": [
+    {
+      "uid": "edge-v019logic-politics-01",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s1",
+      "target_node_uid": "node-politics-ch1-s4",
+      "relation_type": "causes",
+      "label": "物质第一性通向社会存在观点"
+    },
+    {
+      "uid": "edge-v019logic-politics-02",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s2",
+      "target_node_uid": "node-politics-ch1-s4",
+      "relation_type": "causes",
+      "label": "用矛盾分析社会基本矛盾"
+    },
+    {
+      "uid": "edge-v019logic-politics-03",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch2-s1",
+      "target_node_uid": "node-politics-ch3-s1",
+      "relation_type": "causes",
+      "label": "社会主义制度奠定现代化基础"
+    },
+    {
+      "uid": "edge-v019logic-politics-04",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch3-s1",
+      "target_node_uid": "node-politics-ch4-s1",
+      "relation_type": "causes",
+      "label": "现代化目标统领规划部署"
+    },
+    {
+      "uid": "edge-v019logic-politics-05",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch3-s2",
+      "target_node_uid": "node-politics-ch4-s1",
+      "relation_type": "causes",
+      "label": "发展理念统领时政措施"
+    },
+    {
+      "uid": "edge-v019logic-politics-06",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s3",
+      "target_node_uid": "node-politics-ch4-s2",
+      "relation_type": "causes",
+      "label": "从实践材料提炼认识论原理"
+    },
+    {
+      "uid": "edge-v019logic-politics-07",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s1",
+      "target_node_uid": "node-politics-ch1-s3",
+      "relation_type": "contrasts",
+      "label": "意识能动作用与实践检验标准"
+    },
+    {
+      "uid": "edge-v019logic-politics-08",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s2",
+      "target_node_uid": "node-politics-ch1-s4",
+      "relation_type": "contrasts",
+      "label": "主要矛盾与社会基本矛盾"
+    },
+    {
+      "uid": "edge-v019logic-politics-09",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch2-s1",
+      "target_node_uid": "node-politics-ch3-s1",
+      "relation_type": "contrasts",
+      "label": "革命历史任务与新时代主题"
+    },
+    {
+      "uid": "edge-v019logic-politics-10",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch2-s2",
+      "target_node_uid": "node-politics-ch3-s1",
+      "relation_type": "contrasts",
+      "label": "小康目标与现代化强国目标"
+    },
+    {
+      "uid": "edge-v019logic-politics-11",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch3-s2",
+      "target_node_uid": "node-politics-ch3-s3",
+      "relation_type": "contrasts",
+      "label": "全过程人民民主与党的自我革命"
+    },
+    {
+      "uid": "edge-v019logic-politics-12",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s4",
+      "target_node_uid": "node-politics-ch3-s2",
+      "relation_type": "relates",
+      "label": "生产力跃升与生产关系调整"
+    },
+    {
+      "uid": "edge-v019logic-politics-13",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s2",
+      "target_node_uid": "node-politics-ch3-s1",
+      "relation_type": "relates",
+      "label": "主要矛盾方法研判时代转变"
+    },
+    {
+      "uid": "edge-v019logic-politics-14",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s3",
+      "target_node_uid": "node-politics-ch2-s1",
+      "relation_type": "relates",
+      "label": "实践观点贯通实事求是"
+    },
+    {
+      "uid": "edge-v019logic-politics-15",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch3-s3",
+      "target_node_uid": "node-politics-ch4-s2",
+      "relation_type": "relates",
+      "label": "生态材料提炼文明建设采分点"
+    },
+    {
+      "uid": "edge-v019logic-politics-16",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s2",
+      "target_node_uid": "node-politics-ch4-s2",
+      "relation_type": "mnemonic_group",
+      "label": "先锁材料信号再指认原理"
+    },
+    {
+      "uid": "edge-v019logic-politics-17",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch2-s2",
+      "target_node_uid": "node-politics-ch4-s1",
+      "relation_type": "mnemonic_group",
+      "label": "按背景内容意义梳理材料"
+    },
+    {
+      "uid": "edge-v019logic-politics-18",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch3-s1",
+      "target_node_uid": "node-politics-ch4-s2",
+      "relation_type": "mnemonic_group",
+      "label": "按特征要求行动三层展开"
+    },
+    {
+      "uid": "edge-v019logic-english-01",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch1-s1",
+      "target_node_uid": "node-english-ch2-s1",
+      "relation_type": "causes",
+      "label": "先定动词搭配结构再判语态"
+    },
+    {
+      "uid": "edge-v019logic-english-02",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch2-s1",
+      "target_node_uid": "node-english-ch4-s1",
+      "relation_type": "causes",
+      "label": "汉译英落实时态语态倒装"
+    },
+    {
+      "uid": "edge-v019logic-english-03",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch1-s2",
+      "target_node_uid": "node-english-ch3-s3",
+      "relation_type": "causes",
+      "label": "依据词性和构词线索筛选"
+    },
+    {
+      "uid": "edge-v019logic-english-04",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch3-s2",
+      "target_node_uid": "node-english-ch5-s1",
+      "relation_type": "causes",
+      "label": "用上下文证据判断完形词义"
+    },
+    {
+      "uid": "edge-v019logic-english-05",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch2-s2",
+      "target_node_uid": "node-english-ch3-s3",
+      "relation_type": "causes",
+      "label": "从句缺项约束填空词形"
+    },
+    {
+      "uid": "edge-v019logic-english-06",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch0-s2",
+      "target_node_uid": "node-english-ch4-s2",
+      "relation_type": "causes",
+      "label": "由交际意图确定应用文语气"
+    },
+    {
+      "uid": "edge-v019logic-english-07",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch1-s1",
+      "target_node_uid": "node-english-ch1-s2",
+      "relation_type": "contrasts",
+      "label": "固定搭配与近义词选用"
+    },
+    {
+      "uid": "edge-v019logic-english-08",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch2-s1",
+      "target_node_uid": "node-english-ch2-s2",
+      "relation_type": "contrasts",
+      "label": "谓语时态与非谓语形式"
+    },
+    {
+      "uid": "edge-v019logic-english-09",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch3-s1",
+      "target_node_uid": "node-english-ch3-s2",
+      "relation_type": "contrasts",
+      "label": "全文中心与段内证据"
+    },
+    {
+      "uid": "edge-v019logic-english-10",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch3-s3",
+      "target_node_uid": "node-english-ch5-s1",
+      "relation_type": "contrasts",
+      "label": "选词先辨词性完形重衔接"
+    },
+    {
+      "uid": "edge-v019logic-english-11",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch0-s1",
+      "target_node_uid": "node-english-ch2-s1",
+      "relation_type": "relates",
+      "label": "时态词尾兼考变形和读音"
+    },
+    {
+      "uid": "edge-v019logic-english-12",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch1-s1",
+      "target_node_uid": "node-english-ch3-s2",
+      "relation_type": "relates",
+      "label": "高频搭配辅助定位同义替换"
+    },
+    {
+      "uid": "edge-v019logic-english-13",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch2-s1",
+      "target_node_uid": "node-english-ch4-s2",
+      "relation_type": "relates",
+      "label": "作文按情境统一时态语态"
+    },
+    {
+      "uid": "edge-v019logic-english-14",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch2-s2",
+      "target_node_uid": "node-english-ch4-s2",
+      "relation_type": "relates",
+      "label": "从句非谓语扩写作文句式"
+    },
+    {
+      "uid": "edge-v019logic-english-15",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch3-s1",
+      "target_node_uid": "node-english-ch4-s2",
+      "relation_type": "mnemonic_group",
+      "label": "主题句支配段落展开"
+    },
+    {
+      "uid": "edge-v019logic-english-16",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch1-s1",
+      "target_node_uid": "node-english-ch4-s1",
+      "relation_type": "mnemonic_group",
+      "label": "先定核心动词再补搭配"
+    }
+  ],
+  "knowledge_notes": [
+    {
+      "uid": "note-v019hf-politics-01",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "title": "辩证唯物论：物质、意识与客观规律、主观能动性",
+      "raw_text_md": "## 原理定位\n辩证唯物论回答世界的本原问题：物质是第一性的，意识是第二性的；物质决定意识，意识对物质具有能动的反作用。\n\n## 核心链条\n1. 物质是不依赖于人的意识并能为人的意识所反映的客观实在，唯一特性是客观实在性。\n2. 意识是物质世界长期发展的产物，是人脑的机能和属性，是客观世界的主观映象——内容客观、形式主观。\n3. 规律是事物运动过程中固有的、本质的、必然的、稳定的联系；规律具有客观性、普遍性，不能被创造、消灭或违背。\n4. 主观能动性表现为认识世界和改造世界的能力与活动，受客观规律和客观条件制约。\n\n## 踩分点\n- 一切从实际出发、实事求是，把尊重客观规律与发挥主观能动性结合起来。\n- 答题模板：先写“物质决定意识，要求……”，再写“意识具有能动作用，要求……”，最后落到“把二者有机统一”。\n\n## 易错陷阱\n- 把“意识的反作用”夸大为“意识决定物质”或“意识创造物质”。\n- 把“规律可以被认识利用”偷换为“规律可以被改造、创造”。\n- 把主观能动性等同于“想怎么干就怎么干”，忽视客观条件。",
+      "annotations_json": [],
+      "mnemonic_text": "先物后意、先规律后能动；物质是本原，意识是映象，能动有边界。",
+      "confusable_pairs_json": [
+        {
+          "attr": "物质 / 意识",
+          "concept": "物质客观实在、第一性；意识是客观世界的主观映象、第二性，内容客观而形式主观。",
+          "note": ""
+        },
+        {
+          "attr": "客观规律性 / 主观能动性",
+          "concept": "规律客观、不以人的意志为转移，只能被认识和利用；能动性受规律与条件制约，不能创造或消灭规律。",
+          "note": ""
+        },
+        {
+          "attr": "运动 / 静止",
+          "concept": "运动是物质的根本属性和存在方式，无条件、绝对；静止是运动的特殊状态，有条件、相对，二者相互包含。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-politics-02",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "title": "认识论：实践与认识的辩证运动、真理与价值",
+      "raw_text_md": "## 原理定位\n认识论围绕“实践—认识—再实践—再认识”的辩证运动展开：实践是认识的基础，认识对实践具有反作用。\n\n## 核心链条\n1. 实践决定认识：实践是认识的来源、发展动力、检验真理的唯一标准和认识的目的。\n2. 认识运动两次飞跃：由感性认识上升到理性认识（第一次），再由理性认识回到实践（第二次、更重要）。\n3. 真理是主观与客观相符合，具有客观性、具体性、条件性；真理的绝对性与相对性统一于同一真理之中。\n4. 价值是客体对主体需要的满足；价值评价要遵循真理尺度与价值尺度的统一。\n\n## 踩分点\n- 看到“试点—推广”“调研—决策”即答实践与认识的辩证运动。\n- 引用名言（如“纸上得来终觉浅”）时，先点明体现的哲理，再展开材料。\n\n## 易错陷阱\n- 把“实践是检验真理的唯一标准”改成“多数人的意见是标准”。\n- 认为真理是主观的、因人而异的，或认为真理没有条件。\n- 把感性认识与理性认识割裂，否认第二次飞跃的意义。",
+      "annotations_json": [],
+      "mnemonic_text": "实践四决定（源、力、标、的），认识两飞跃；真理有条件，价值两尺度。",
+      "confusable_pairs_json": [
+        {
+          "attr": "真理的绝对性 / 真理的相对性",
+          "concept": "绝对性指真理包含不依赖于人的客观内容、每一真理都同谬误有原则界限；相对性指真理在广度深度上有待扩展、都受条件制约。二者是同一真理的两重属性，不是两个真理。",
+          "note": ""
+        },
+        {
+          "attr": "实践标准 / 逻辑证明",
+          "concept": "实践是检验真理的唯一标准；逻辑证明是重要辅助手段，但不能替代实践。",
+          "note": ""
+        },
+        {
+          "attr": "感性认识 / 理性认识",
+          "concept": "感性认识是感觉、知觉、表象，具体生动但表面；理性认识是概念、判断、推理，抽象深刻但可能脱离实际，需回到实践检验。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-politics-03",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "title": "唯物史观：社会基本矛盾、改革与人民群众史观",
+      "raw_text_md": "## 原理定位\n唯物史观揭示社会历史发展的一般规律，核心是社会存在决定社会意识、生产力与生产关系及经济基础与上层建筑的矛盾运动、人民群众是历史创造者。\n\n## 核心链条\n1. 社会存在与社会意识：社会存在决定社会意识，社会意识具有相对独立性并反作用于社会存在。\n2. 社会基本矛盾：生产力与生产关系、经济基础与上层建筑的矛盾是社会发展的根本动力；生产力是最终决定力量。\n3. 改革：社会主义制度的自我完善和发展，是调整生产关系与上层建筑中不适应生产力发展环节的自觉行动，根本目的是解放和发展生产力、增进人民福祉。\n4. 人民群众：社会物质财富和精神财富的创造者、社会变革的决定力量；坚持群众观点和群众路线。\n\n## 踩分点\n- 材料出现“重视民生”“问计于民”“依靠群众”即答人民群众史观。\n- 出现“体制机制改革”“优化营商环境”即答社会基本矛盾与改革动力。\n\n## 易错陷阱\n- 把社会意识相对独立性说成“社会意识决定社会存在”。\n- 把改革的性质说成“推翻社会主义制度”。\n- 混淆“根本动力”（社会基本矛盾）与“直接动力”（阶级斗争、改革）。",
+      "annotations_json": [],
+      "mnemonic_text": "存在定意识，意识可反作；两对矛盾是根本动力，改革是自我完善，群众是历史主角。",
+      "confusable_pairs_json": [
+        {
+          "attr": "社会存在 / 社会意识",
+          "concept": "社会存在决定社会意识；社会意识具有相对独立性，可能超前或滞后于社会存在并反作用于它。",
+          "note": ""
+        },
+        {
+          "attr": "生产力 / 生产关系",
+          "concept": "生产力是客观的物质力量，是最终决定力量；生产关系是人们在生产中形成的社会关系，由生产力决定并反作用于生产力。",
+          "note": ""
+        },
+        {
+          "attr": "经济基础 / 上层建筑",
+          "concept": "经济基础是由占统治地位的生产关系构成；上层建筑是建立在经济基础之上的制度、组织与意识形态，经济基础决定上层建筑，上层建筑反作用于经济基础。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-politics-04",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "title": "邓小平理论、“三个代表”与科学发展观核心对比",
+      "raw_text_md": "## 理论定位\n邓小平理论、“三个代表”重要思想、科学发展观都属于中国特色社会主义理论体系，一脉相承又与时俱进。\n\n## 对比速记\n| 理论 | 回答的核心问题 | 核心内容 |\n| --- | --- | --- |\n| 邓小平理论 | 什么是社会主义、怎样建设社会主义 | 社会主义本质论；社会主义初级阶段；改革开放；社会主义市场经济 |\n| “三个代表”重要思想 | 建设什么样的党、怎样建设党 | 始终代表先进生产力的发展要求、先进文化的前进方向、最广大人民的根本利益 |\n| 科学发展观 | 实现什么样的发展、怎样发展 | 第一要义是发展，核心是以人为本，基本要求是全面协调可持续，根本方法是统筹兼顾 |\n\n## 踩分点\n- 题目给“首要的基本理论问题”答邓小平理论；给“以人为本”答科学发展观；给“立党之本、执政之基、力量之源”答“三个代表”。\n- 比较题按“回答的问题—核心范畴—历史地位”三步作答，避免张冠李戴。\n\n## 易错陷阱\n- 把“社会主义本质”与“社会主义初级阶段基本经济制度”混为一谈。\n- 把“三个代表”的三句话顺序写反或加入“代表先进阶级”等错误表述。\n- 把科学发展观的“核心”误写成“发展”，其实第一要义才是发展。",
+      "annotations_json": [],
+      "mnemonic_text": "邓本（本质）初（初级阶段）市（市场经济），三代表（生产力、文化、人民），科发展（发展、以人为本、全面协调、统筹）。",
+      "confusable_pairs_json": [
+        {
+          "attr": "邓小平理论 / “三个代表”重要思想",
+          "concept": "前者回答“什么是社会主义、怎样建设社会主义”，以社会主义本质论、初级阶段论、市场经济论为标志；后者回答“建设什么样的党、怎样建设党”，以三句话为核心。",
+          "note": ""
+        },
+        {
+          "attr": "社会主义本质 / 社会主义初级阶段",
+          "concept": "本质回答“社会主义是什么”：解放生产力、发展生产力，消灭剥削、消除两极分化，最终达到共同富裕；初级阶段回答“我国处在什么历史阶段”，强调长期性与基本路线。",
+          "note": ""
+        },
+        {
+          "attr": "科学发展观的第一要义 / 科学发展观的核心",
+          "concept": "第一要义是发展，核心是以人为本；基本要求是全面协调可持续，根本方法是统筹兼顾。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-politics-05",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "title": "新时代社会主要矛盾、核心要义与中国式现代化",
+      "raw_text_md": "## 原理定位\n中国特色社会主义进入新时代，我国社会主要矛盾已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。\n\n## 核心链条\n1. 主要矛盾“变”：需要从“物质文化需要”升级为“美好生活需要”，发展从“落后的社会生产”转为“不平衡不充分的发展”。\n2. 两个“没有变”：我国仍处于并将长期处于社会主义初级阶段的基本国情没有变，我国是世界最大发展中国家的国际地位没有变。\n3. 习近平新时代中国特色社会主义思想的核心要义：坚持和发展中国特色社会主义；“十个明确”“十四个坚持”“十三个方面成就”构成主要内容。\n4. 中国式现代化：人口规模巨大、全体人民共同富裕、物质文明和精神文明相协调、人与自然和谐共生、走和平发展道路五大特征；本质要求是坚持中国共产党领导、坚持中国特色社会主义、实现高质量发展、发展全过程人民民主、丰富人民精神世界、实现全体人民共同富裕、促进人与自然和谐共生、推动构建人类命运共同体、创造人类文明新形态。\n\n## 踩分点\n- 论述题先摆主要矛盾，再写“变与不变”的辩证关系，最后落到中国式现代化的特征与本质要求。\n- 引用“全体人民共同富裕”时强调它不是同步富裕、平均主义。\n\n## 易错陷阱\n- 把主要矛盾的表述写回“人民日益增长的物质文化需要同落后的社会生产之间的矛盾”。\n- 只讲“变”不讲“没有变”，或把主要矛盾变化等同于基本国情变化。\n- 把中国式现代化等同于西方现代化，忽略“走和平发展道路”和“全体人民共同富裕”。",
+      "annotations_json": [],
+      "mnemonic_text": "矛盾变（美好生活与不平衡不充分），国情没变；五特征、九本质，共富不等同步富。",
+      "confusable_pairs_json": [
+        {
+          "attr": "社会主要矛盾 / 社会主义初级阶段基本国情",
+          "concept": "主要矛盾是新时代需要与发展之间的矛盾，已经转化；基本国情仍是社会主义初级阶段，没有变，二者不能互相替换。",
+          "note": ""
+        },
+        {
+          "attr": "中国式现代化 / 西方现代化",
+          "concept": "中国式现代化是人口规模巨大的现代化、全体人民共同富裕的现代化、物质文明和精神文明相协调、人与自然和谐共生、走和平发展道路；西方现代化常伴两极分化、物质主义膨胀、对外扩张掠夺。",
+          "note": ""
+        },
+        {
+          "attr": "共同富裕 / 同步富裕",
+          "concept": "共同富裕是全体人民共享发展成果，允许先富带后富、分阶段实现；同步富裕是平均主义、同等同步，不符合实际。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-english-01",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "title": "高频动词与短语搭配：介词决定成败",
+      "raw_text_md": "## 考向定位\n河北专升本英语对动词的考查集中在“搭配是否成立”和“介词是否匹配”，单选常以四个近义动词或同一动词不同介词设题。\n\n## 高频动词短语\n| 短语 | 释义 | 例句 |\n| --- | --- | --- |\n| account for | 解释；占（比例） | Rising fuel costs account for most of the price increase. |\n| attribute A to B | 把A归因于B | She attributes her success to constant practice. |\n| contribute to | 有助于；导致 | Regular exercise contributes to better sleep. |\n| result in / result from | 导致 / 由……引起 | Careless driving results in accidents. Accidents often result from careless driving. |\n| look forward to doing | 期待做某事 | We look forward to hearing from you soon. |\n| be committed to doing | 致力于做某事 | The team is committed to improving service quality. |\n| put up with | 忍受 | I can't put up with the noise any longer. |\n| make up for | 弥补 | Hard work can make up for a lack of experience. |\n\n## 判别要点\n1. 介词后接名词或动名词：look forward to doing、be used to doing、object to doing、devote oneself to doing。\n2. 区分 to 是不定式符号还是介词：want to do（不定式）与 be committed to doing（介词）。\n3. result in 后接结果，result from 后接原因；contribute to 后接名词或动名词。\n\n## 易错陷阱\n- 把 look forward to hear 当正确表达，忽略 to 为介词。\n- 混淆 attribute A to B 与 contribute to 的主语和宾语关系。\n- 在 afford、suggest、enjoy 后误接不定式（应接 doing）。",
+      "annotations_json": [],
+      "mnemonic_text": "to 后动名词：期待、习惯、反对、致力、奉献（look forward to / be used to / object to / be committed to / devote to）。",
+      "confusable_pairs_json": [
+        {
+          "attr": "attribute A to B / contribute to",
+          "concept": "attribute 是及物动词，必须带宾语 A，意为“把A归因于B”；contribute to 后直接接名词/动名词，意为“有助于、导致”，不能带 A。",
+          "note": ""
+        },
+        {
+          "attr": "result in / result from",
+          "concept": "result in 后接结果，主语是原因；result from 后接原因，主语是结果。不要混淆因果方向。",
+          "note": ""
+        },
+        {
+          "attr": "used to do / be used to doing",
+          "concept": "used to do 意为“过去常常做”；be used to doing 意为“习惯于做”，to 为介词，后接动名词。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-english-02",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "title": "词性构词法与近义词辨析",
+      "raw_text_md": "## 考向定位\n词形转换题看后缀定词性，近义词辨析题看搭配对象与语义侧重。\n\n## 构词法速查\n| 后缀/前缀 | 词性 | 例词 |\n| --- | --- | --- |\n| -tion/-sion | 名词 | education, decision |\n| -ment | 名词 | achievement, development |\n| -ity/-ness | 名词 | ability, happiness |\n| -ive/-ous | 形容词 | active, curious |\n| -able/-ible | 形容词 | reliable, visible |\n| -ly | 副词 | carefully, obviously |\n| un-/in-/im- | 否定 | unfair, invisible, impossible |\n\n## 近义词辨析\n1. affect（动词，影响）与 effect（名词，影响；动词，实现）：The policy will affect prices. / It has a great effect on prices.\n2. adapt（适应）与 adopt（采纳、收养）：Children adapt to new environments quickly. / The company adopted a new strategy.\n3. principal（主要的；校长）与 principle（原则、原理）：The principal reason is cost. / He sticks to his principles.\n4. sensible（明智的）与 sensitive（敏感的）：It is sensible to save money. / She is sensitive to criticism.\n5. economic（经济的）与 economical（节约的）：economic growth / an economical car.\n\n## 踩分点\n- 词形转换先判断空格所需词性，再选后缀，最后检查拼写与单复数。\n- 辨析题优先看搭配：have an effect on、adapt to、adopt a policy、be sensitive to。\n\n## 易错陷阱\n- 把 effect 当动词直接替换 affect。\n- 混淆 economic 与 economical 以及 historic 与 historical 的语义差别。\n- 忽略名词化后的拼写变化：happy 变 happiness，rely 变 reliable。",
+      "annotations_json": [],
+      "mnemonic_text": "-tion/-ment 多名词，-ive/-able 多形容词，-ly 多副词；affect 动词 effect 名词，adapt 适应 adopt 采纳。",
+      "confusable_pairs_json": [
+        {
+          "attr": "affect / effect",
+          "concept": "affect 主要作动词“影响”；effect 主要作名词“影响”，固定搭配 have an effect on，也可作动词“实现”。",
+          "note": ""
+        },
+        {
+          "attr": "adapt / adopt",
+          "concept": "adapt 意为“适应、改编”，常接 to；adopt 意为“采纳、收养”，后直接接宾语。",
+          "note": ""
+        },
+        {
+          "attr": "economic / economical",
+          "concept": "economic 表示“经济（方面）的”，如 economic growth；economical 表示“节约的、经济实惠的”，如 an economical car。",
+          "note": ""
+        },
+        {
+          "attr": "sensible / sensitive",
+          "concept": "sensible 意为“明智的、合理的”；sensitive 意为“敏感的”，常接 to，如 be sensitive to criticism。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-english-03",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "title": "时态语态、主谓一致与虚拟倒装",
+      "raw_text_md": "## 考向定位\n时态题抓时间标志与动作关系，主谓一致题抓真正主语，虚拟倒装题抓句型触发词。\n\n## 时态判别\n1. 一般过去与现在完成：有明确的过去时间点（yesterday、in 2020）用一般过去；强调对现在的影响或经历（already、so far、in the past few years）用现在完成。\n2. 过去完成：以过去某时为参照，表示“过去的过去”；by the time 加一般过去时主句常用 had done。\n3. 现在完成进行：动作从过去持续到现在且仍在继续，常与 for、since 连用。\n\n## 主谓一致\n- The number of students is increasing.（主语是 number，用单数）\n- A number of students are interested.（主语是 students，用复数）\n- Either you or he is responsible.（就近原则）\n- Each of the students has a dictionary.（each 作主语用单数）\n\n## 虚拟与倒装\n- 与过去事实相反：If he had studied harder, he would have passed the exam.\n- 省略 if 的倒装：Had he studied harder, he would have passed the exam.\n- 建议要求类从句：suggest、advise、demand 加 that 加 (should) do。\n- 部分倒装触发词：Not until、Hardly...when、Only 加状语置于句首，主句用助动词倒装。\n\n## 踩分点\n- 时态题先找时间状语，再判断动作先后，最后核对主被动。\n- 倒装题先确认触发词是否位于句首，再只倒装主句、不倒装从句。\n\n## 易错陷阱\n- 看到 for 加一段时间就一律用现在完成，忽略参照时间是过去。\n- Hardly...when 中把 when 换成 than（那是 no sooner...than）。\n- Only 加主语置于句首时不倒装：Only he knows the answer.",
+      "annotations_json": [],
+      "mnemonic_text": "过去完成找参照，by the time 前 had done；Hardly 与 No sooner 半倒装，Only 加状语才倒装。",
+      "confusable_pairs_json": [
+        {
+          "attr": "一般过去时 / 现在完成时",
+          "concept": "一般过去时强调过去某时的动作，不与 now 关联；现在完成时强调对现在的影响或经历，不能与明确过去时间点连用。",
+          "note": ""
+        },
+        {
+          "attr": "the number of / a number of",
+          "concept": "the number of 加复数名词作主语时，中心词是 number，谓语用单数；a number of 加复数名词意为“许多”，谓语用复数。",
+          "note": ""
+        },
+        {
+          "attr": "Had he studied / If he had studied",
+          "concept": "二者都表示与过去事实相反的虚拟，Had he studied 是省略 if 的倒装形式，主句仍用 would have done。",
+          "note": ""
+        },
+        {
+          "attr": "Hardly...when / No sooner...than",
+          "concept": "两个句型都表示“一……就……”，Hardly 与 when 搭配，No sooner 与 than 搭配，不能交叉使用。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-english-04",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s1",
+      "title": "主旨大意与篇章结构题",
+      "raw_text_md": "## 考向定位\n主旨大意题考查对全文中心的概括，篇章结构题考查段落功能与行文逻辑。\n\n## 解题步骤\n1. 读首尾段与各段首句，圈出反复出现的名词（主题词）。\n2. 区分论点与论据：论点常在段首或转折词后，例子、数据、引用都是论据。\n3. 用“主题词加作者态度或结论”概括主旨，避免以偏概全或过度延伸。\n\n## 逻辑信号词\n- 转折：but、however、yet、in fact、actually，转折后常是作者真正观点。\n- 因果：because、therefore、as a result、lead to，用于推断结论。\n- 递进：moreover、furthermore、in addition，并列论据。\n- 总结：in conclusion、to sum up、in short，主旨常在此。\n\n## 选项排除\n- 原文某一段的细节（以偏概全）不能作主旨。\n- 原文未提及的比较或绝对化表述（best、only、never）通常错误。\n- 范围过大或过小的选项都要排除，选与全文主题词匹配的概括项。\n\n## 踩分点\n- 主旨题答案通常覆盖全文，不出现只在某段出现的专有名词作为唯一落点。\n- 篇章结构题注意“提出观点—举例论证—总结”与“现象—原因—对策”两种常见结构。\n\n## 易错陷阱\n- 把第一段引出的具体事例当成全文主旨。\n- 被含有原文原词的干扰项吸引，忽略其偷换范围。",
+      "annotations_json": [],
+      "mnemonic_text": "主旨看首尾、转折后；主题词加态度；细节、绝对、越界全排除。",
+      "confusable_pairs_json": [
+        {
+          "attr": "主旨大意 / 细节事实",
+          "concept": "主旨概括全文中心，覆盖各段；细节只对应原文某一处信息，范围过窄，不能作为 main idea。",
+          "note": ""
+        },
+        {
+          "attr": "however / therefore",
+          "concept": "however 表转折，后文常是作者真正观点；therefore 表因果，后文是推论或结果。",
+          "note": ""
+        },
+        {
+          "attr": "论点 / 论据",
+          "concept": "论点是作者要证明的观点，常在段首或转折后；论据是支持论点的事例、数据、引用，不能反向当作主旨。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-english-05",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s2",
+      "title": "细节同义替换、猜词与推理判断",
+      "raw_text_md": "## 考向定位\n细节题考定位与同义替换，猜词题考上下文线索，推理题考基于原文的合理判断。\n\n## 细节同义替换\n| 原文表达 | 常见替换 |\n| --- | --- |\n| because of | due to / as a result of |\n| increase | rise / grow / go up |\n| important | crucial / significant / vital |\n| reduce | decrease / cut down / lower |\n| allow | enable / permit |\n| in spite of | despite / regardless of |\n\n## 猜词三步\n1. 找同义或反义线索：that is、in other words、or、unlike、but。\n2. 看构词：un-、in- 表否定，-less 表无，-ful 表充满，-ology 表学科。\n3. 代入验证：把猜测义放回原句，检查逻辑与搭配是否通顺。\n\n## 推理判断\n- 答案必须能从原文推出，不能凭常识或个人观点。\n- 排除“原文照抄但答非所问”、偷换主体、因果倒置的选项。\n\n## 踩分点\n- 细节题先定位题干关键词（人名、数字、大写词），再在定位句前后各一句找替换。\n- 猜词题答案通常是一个词或短语，注意词性一致。\n\n## 易错陷阱\n- 用常识代替原文，选“看起来合理”但文中无据的选项。\n- 把转折前的观点当作作者最终态度。",
+      "annotations_json": [],
+      "mnemonic_text": "定位词前后找替换；猜词看同反、构词、代入；推理不选原文照抄和常识越界。",
+      "confusable_pairs_json": [
+        {
+          "attr": "because of / due to",
+          "concept": "二者都可表原因，because of 更口语，due to 更正式，常作表语或状语；阅读中常互为同义替换。",
+          "note": ""
+        },
+        {
+          "attr": "reduce / decrease",
+          "concept": "reduce 是及物动词，强调人为“减少、降低”；decrease 可及物也可不及物，强调数量自然下降。",
+          "note": ""
+        },
+        {
+          "attr": "in spite of / despite",
+          "concept": "二者都表让步“尽管”，in spite of 后接名词或动名词，despite 同义且更正式，均不能直接接句子。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    },
+    {
+      "uid": "note-v019hf-english-06",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s1",
+      "title": "汉译英核心句式与高分升级表达",
+      "raw_text_md": "## 考向定位\n汉译英按“主干优先、逻辑显性、表达升级”三步评分，河北专升本常考观点句、原因句、建议句。\n\n## 核心句式\n1. 主干先行：先写主语加谓语加宾语，再补定语、状语。例：越来越多的人认识到保护环境的重要性。译为 More and more people realize the importance of protecting the environment.\n2. 定语从句：Those who... / a city where... / the reason why...\n3. 非谓语：Faced with difficulties, we should... / To improve English, he reads aloud every day.\n4. 强调句：It is...that...。例：正是这次经历改变了我。译为 It was this experience that changed me.\n5. 倒装：Only in this way can we... / Never before have I seen...\n6. 名词化升级：We should protect the environment. 可升级为 Environmental protection is of great importance.\n\n## 高分升级表达\n- play a vital role in / be beneficial to / contribute to\n- There is no denying that... / It is universally acknowledged that...\n- not only...but also... / Only by doing...can we...\n\n## 踩分点\n- 先保证主谓一致、时态一致、单复数正确，再追求高级句式。\n- 一句一主干，避免中文式长句堆砌；逻辑关系用 because、so that、which 明确连接。\n\n## 易错陷阱\n- 逐字直译导致主谓残缺或双谓语：There are many students like reading.（应为 Many students like reading.）\n- 非谓语与主语逻辑关系不一致：Walking in the street, a car hit him.（应为 When he was walking in the street, a car hit him.）\n- 升级句式时漏掉倒装所需的助动词：Only in this way we can...（应为 can we）。",
+      "annotations_json": [],
+      "mnemonic_text": "主干先行、逻辑显性、句式升级；先保对再求美，一句一主干。",
+      "confusable_pairs_json": [
+        {
+          "attr": "It is...that 强调句 / that 引导的定语从句",
+          "concept": "强调句去掉 It is/was 与 that 后句子仍完整；定语从句去掉后句子残缺，that 在从句中充当成分。",
+          "note": ""
+        },
+        {
+          "attr": "Only 加状语置于句首 / Only 加主语置于句首",
+          "concept": "Only 加状语置于句首时主句部分倒装，如 Only in this way can we...；Only 加主语置于句首时不倒装，如 Only he knows the answer.",
+          "note": ""
+        },
+        {
+          "attr": "非谓语状语 / 状语从句",
+          "concept": "非谓语状语的逻辑主语必须与主句主语一致，否则要改为状语从句；否则会出现悬垂修饰错误。",
+          "note": ""
+        }
+      ],
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false
+    }
+  ],
+  "questions": [
+    {
+      "uid": "q-v019hf-politics-01",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "q_type": "single",
+      "stem_md": "库布其沙漠治理中，人们根据当地风向、水源和沙丘移动规律，采取“宜林则林、宜草则草、宜荒则荒”的措施，使植被覆盖率大幅提高。这一做法最能说明（　）",
+      "options_json": {
+        "A": "意识活动可以创造物质",
+        "B": "人能够认识和利用规律，为人类造福",
+        "C": "规律会随着人的意志而改变",
+        "D": "发挥主观能动性可以不受客观条件制约"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "材料中人们先认识风向、水源、沙丘移动等规律，再据此安排林、草、荒的治理方式，体现的是在尊重客观规律基础上发挥主观能动性、利用规律为人类服务，故选B。A夸大了意识的作用，物质不能被意识创造；C否认规律的客观性；D否认主观能动性受客观条件制约。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "politics",
+        "ch1-s1",
+        "single"
+      ]
+    },
+    {
+      "uid": "q-v019hf-politics-02",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "q_type": "single",
+      "stem_md": "“纸上得来终觉浅，绝知此事要躬行。”这句诗蕴含的认识论道理是（　）",
+      "options_json": {
+        "A": "认识来源于书本知识",
+        "B": "实践是认识的来源和检验标准",
+        "C": "感性认识比理性认识更可靠",
+        "D": "认识可以脱离实践独立发展"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "诗句强调从书本得到的认识终究浅薄，要真正掌握必须亲自实践，说明实践是认识的来源，也是检验认识真理性的标准，故选B。A与诗意相反；C片面，感性认识有待上升为理性认识；D否认认识对实践的依赖。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "politics",
+        "ch1-s3",
+        "single"
+      ]
+    },
+    {
+      "uid": "q-v019hf-politics-03",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "q_type": "multiple",
+      "stem_md": "关于真理，下列说法正确的有（　）",
+      "options_json": {
+        "A": "真理是具体的、有条件的",
+        "B": "真理与谬误在一定条件下可以相互转化",
+        "C": "真理的绝对性与相对性统一于同一真理之中",
+        "D": "“有用”就是真理"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "真理具有客观性、具体性和条件性，A正确；真理与谬误有原则界限，但超出适用条件或范围就可能相互转化，B正确；任何真理都既是绝对的又是相对的，二者统一于同一真理，C正确。D是实用主义真理观，以主观有用性取代客观性，错误。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "politics",
+        "ch1-s3",
+        "multiple"
+      ]
+    },
+    {
+      "uid": "q-v019hf-politics-04",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "q_type": "single",
+      "stem_md": "党的二十届三中全会提出进一步全面深化改革、推进中国式现代化。从唯物史观看，改革的根本目的是（　）",
+      "options_json": {
+        "A": "改变社会基本矛盾的性质",
+        "B": "调整生产关系和上层建筑中不适应生产力发展的环节，解放和发展生产力",
+        "C": "消灭旧的社会形态",
+        "D": "重新确立经济基础"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "唯物史观认为，生产力与生产关系、经济基础与上层建筑的矛盾是社会发展的根本动力。改革是社会主义制度的自我完善和发展，其实质是调整生产关系和上层建筑中不适应生产力发展的环节，根本目的是解放和发展生产力、增进人民福祉，故选B。A、C、D均把改革误解为根本性制度变革。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "politics",
+        "ch1-s4",
+        "single"
+      ]
+    },
+    {
+      "uid": "q-v019hf-politics-05",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "q_type": "single",
+      "stem_md": "邓小平理论首要的基本理论问题是（　）",
+      "options_json": {
+        "A": "什么是社会主义、怎样建设社会主义",
+        "B": "建设什么样的党、怎样建设党",
+        "C": "实现什么样的发展、怎样发展",
+        "D": "什么是现代化、怎样实现现代化"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "邓小平理论围绕“什么是社会主义、怎样建设社会主义”这一首要的基本理论问题展开，提出社会主义本质论、社会主义初级阶段论、改革开放理论和社会主义市场经济理论，故选A。B是“三个代表”重要思想回答的问题，C是科学发展观回答的问题，D不是该理论的核心命题。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "politics",
+        "ch2-s2",
+        "single"
+      ]
+    },
+    {
+      "uid": "q-v019hf-politics-06",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "q_type": "multiple",
+      "stem_md": "“三个代表”重要思想的核心内容有（　）",
+      "options_json": {
+        "A": "代表中国先进生产力的发展要求",
+        "B": "代表中国先进文化的前进方向",
+        "C": "代表中国最广大人民的根本利益",
+        "D": "代表中国最先进阶级的政治诉求"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "“三个代表”重要思想的核心是三句话：始终代表中国先进生产力的发展要求、代表中国先进文化的前进方向、代表中国最广大人民的根本利益，A、B、C正确。D是杜撰表述，把党的先进性狭隘化为某一阶级的政治诉求，背离了“最广大人民根本利益”的立场，故排除。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "politics",
+        "ch2-s2",
+        "multiple"
+      ]
+    },
+    {
+      "uid": "q-v019hf-politics-07",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "q_type": "single",
+      "stem_md": "党的十九大指出，我国社会主要矛盾已经转化为（　）",
+      "options_json": {
+        "A": "人民日益增长的物质文化需要同落后的社会生产之间的矛盾",
+        "B": "人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾",
+        "C": "先进的社会制度同落后的生产力之间的矛盾",
+        "D": "人民内部矛盾"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "党的十九大明确，中国特色社会主义进入新时代，我国社会主要矛盾已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾，故选B。A是1981年党的十一届六中全会至十九大之前的表述；C、D均不是对我国社会主要矛盾的科学概括。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "politics",
+        "ch3-s1",
+        "single"
+      ]
+    },
+    {
+      "uid": "q-v019hf-politics-08",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "q_type": "essay",
+      "stem_md": "论述中国式现代化的基本特征与本质要求，并说明新时代青年大学生应如何在推进中国式现代化中担当作为。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "中国式现代化是中国共产党领导的社会主义现代化，既有各国现代化的共同特征，更有基于自己国情的中国特色。其基本特征有五个方面：第一，人口规模巨大的现代化，这是中国式现代化的显著特征，意味着任务艰巨复杂；第二，全体人民共同富裕的现代化，这是本质特征，体现社会主义本质要求；第三，物质文明和精神文明相协调的现代化，既要物质富足也要精神富有；第四，人与自然和谐共生的现代化，坚持绿色发展；第五，走和平发展道路的现代化，反对扩张掠夺。其本质要求包括坚持中国共产党领导、坚持中国特色社会主义、实现高质量发展、发展全过程人民民主、丰富人民精神世界、实现全体人民共同富裕、促进人与自然和谐共生、推动构建人类命运共同体、创造人类文明新形态。新时代青年大学生担当作为：一是坚定理想信念，拥护党的领导，把个人理想融入国家发展；二是练就过硬本领，学好专业知识和技能，提高创新与实践能力；三是投身基层和一线，在社会实践、志愿服务和乡村振兴中增长才干；四是弘扬奋斗精神，艰苦奋斗、久久为功，在推进中国式现代化中实现人生价值。"
+      },
+      "analysis_md": "本题为论述题，评分应抓住三个层次：第一层准确写出中国式现代化五大特征并简要阐释；第二层点明本质要求中的关键内容，体现政治术语的准确性；第三层结合青年大学生实际提出可操作的行动。答题时先总述中国式现代化的性质，再分述特征，最后落到青年担当，做到观点正确、层次清晰、术语规范。",
+      "scoring_points_json": [
+        {
+          "score": 2,
+          "keyword": "准确写出中国式现代化五大特征（人口规模巨大、全体人民共同富裕、物质文明和精神文明相协调、人与自然和谐共生、走和平发展道路）"
+        },
+        {
+          "score": 2,
+          "keyword": "点明中国式现代化的本质要求（党的领导、中国特色社会主义、高质量发展、全过程人民民主、共同富裕、人与自然和谐共生、人类命运共同体、人类文明新形态等）"
+        },
+        {
+          "score": 2,
+          "keyword": "结合青年实际，从坚定理想信念、练就过硬本领、投身基层实践、弘扬奋斗精神等角度提出具体行动"
+        },
+        {
+          "score": 2,
+          "keyword": "论证逻辑清晰，采用“特征—要求—行动”结构，语言规范、术语准确"
+        }
+      ],
+      "difficulty": 4,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "politics",
+        "ch3-s1",
+        "essay"
+      ]
+    },
+    {
+      "uid": "q-v019hf-english-01",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "q_type": "single",
+      "stem_md": "The manager ______ the drop in sales to the poor economic climate rather than to the staff's performance.",
+      "options_json": {
+        "A": "contributed",
+        "B": "attributed",
+        "C": "resulted",
+        "D": "devoted"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "attribute A to B 意为“把A归因于B”，本句结构为 attribute the drop to the climate，故选B。contribute to 表示“有助于、导致”，不能带双宾语；result 需与 in 或 from 搭配；devote...to 表示“把……奉献给”，语义与搭配均不符。句意：经理把销售下滑归因于糟糕的经济环境，而不是员工表现。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "english",
+        "ch1-s1",
+        "single",
+        "collocation"
+      ]
+    },
+    {
+      "uid": "q-v019hf-english-02",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "q_type": "single",
+      "stem_md": "We are looking forward to ______ from you at your earliest convenience.",
+      "options_json": {
+        "A": "hear",
+        "B": "hearing",
+        "C": "heard",
+        "D": "be heard"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "look forward to 中的 to 是介词，后接名词或动名词，故用 hearing，选B。类似结构还有 be used to doing、object to doing、be committed to doing。A 为动词原形，C 为过去分词，D 为被动不定式，均不能作介词宾语。句意：我们期待尽快收到您的回复。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "english",
+        "ch1-s1",
+        "single",
+        "gerund"
+      ]
+    },
+    {
+      "uid": "q-v019hf-english-03",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "q_type": "single",
+      "stem_md": "The new tax policy is expected to have a positive ______ on small businesses.",
+      "options_json": {
+        "A": "affect",
+        "B": "effect",
+        "C": "effective",
+        "D": "effectively"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "have an effect on 是固定搭配，意为“对……有影响”，空格前有 a positive，需要名词 effect，故选B。affect 是动词，不能用于 a positive ___ on 结构；effective 是形容词，effectively 是副词，均不能作名词。注意区分 affect（动词）与 effect（名词）。句意：新税收政策预计会对小企业产生积极影响。",
+      "scoring_points_json": [],
+      "difficulty": 2,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "english",
+        "ch1-s2",
+        "single",
+        "word-formation"
+      ]
+    },
+    {
+      "uid": "q-v019hf-english-04",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "q_type": "single",
+      "stem_md": "By the time the manager arrived, the meeting ______ for half an hour.",
+      "options_json": {
+        "A": "had begun",
+        "B": "had been on",
+        "C": "has been on",
+        "D": "began"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "by the time 加一般过去时从句，主句表示“过去的过去”，应用过去完成时；for half an hour 要求谓语动词具有延续性，begin 是短暂动词，不能与时间段连用，故用 had been on，选B。A 时态正确但动词不可延续；C 现在完成时与过去参照点不符；D 一般过去时无法体现动作先后。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "english",
+        "ch2-s1",
+        "single",
+        "tense"
+      ]
+    },
+    {
+      "uid": "q-v019hf-english-05",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "q_type": "single",
+      "stem_md": "Hardly ______ the classroom when it began to rain.",
+      "options_json": {
+        "A": "he had entered",
+        "B": "had he entered",
+        "C": "he entered",
+        "D": "did he enter"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "hardly...when 句型中 hardly 置于句首，主句用部分倒装，将助动词 had 提前；enter 发生在 began to rain 之前，用过去完成时，故为 had he entered，选B。A 未倒装；C 时态与语序均错；D 用一般过去时且助动词错误。注意 no sooner...than 与 hardly...when 不能交叉搭配。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "english",
+        "ch2-s1",
+        "single",
+        "inversion"
+      ]
+    },
+    {
+      "uid": "q-v019hf-english-06",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s1",
+      "q_type": "single",
+      "stem_md": "阅读下面短文，选出最佳主旨大意：\n\n> Many students believe that memorizing long word lists is the best way to enlarge their vocabulary. However, research suggests that words learned in context are remembered far longer. When learners meet a new word in a sentence, they also absorb its collocations and usage. Textbooks and graded readers therefore offer richer input than isolated lists, and teachers increasingly design tasks that require students to use new words in meaningful situations.\n\nWhat is the main idea of the passage?",
+      "options_json": {
+        "A": "Word lists are completely useless for vocabulary learning.",
+        "B": "Learning words in context is more effective than memorizing isolated lists.",
+        "C": "Teachers should stop using textbooks and graded readers.",
+        "D": "Students can enlarge their vocabulary only by reading graded readers."
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "首句引出“背单词表”的常见看法，However 转折后提出研究结论：在语境中学习的单词记忆更持久。后文用搭配、教材与任务设计作论据，故主旨为B。A 中 completely 绝对化；C 过度推断，原文只说教材和分级读物提供更丰富的输入；D 中 only 把范围缩小为唯一途径，均不能概括全文。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "english",
+        "ch3-s1",
+        "single",
+        "main-idea"
+      ]
+    },
+    {
+      "uid": "q-v019hf-english-07",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s2",
+      "q_type": "single",
+      "stem_md": "阅读下面短文并回答问题：\n\n> The city's new bus system has cut average commuting time by nearly 20 percent. According to the transport department, the number of passengers rose sharply after the introduction of real-time arrival screens, which allow riders to plan their trips more precisely. Officials also credit the lower fares for attracting former car users.\n\nAccording to the passage, why did more people choose the bus?",
+      "options_json": {
+        "A": "Because the buses became much faster than cars.",
+        "B": "Because real-time arrival screens helped them plan trips better.",
+        "C": "Because the city banned private cars.",
+        "D": "Because bus drivers were better trained."
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "定位 real-time arrival screens 后的定语从句 which allow riders to plan their trips more precisely，B 中 helped them plan trips better 是其同义替换，故选B。A 原文只说平均通勤时间下降约20%，未与汽车比较；C 原文未提禁车；D 原文未提司机培训，均属无据推断。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "english",
+        "ch3-s2",
+        "single",
+        "detail"
+      ]
+    },
+    {
+      "uid": "q-v019hf-english-08",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s2",
+      "q_type": "single",
+      "stem_md": "阅读下面短文并回答问题：\n\n> For years, the small town relied on a single factory. When the factory closed, the local economy became fragile: shops lost customers, young people moved away, and the council had to cut public services. It took a decade for the town to diversify its industries and recover.\n\nThe word “fragile” in the passage is closest in meaning to ______.",
+      "options_json": {
+        "A": "easily damaged",
+        "B": "highly profitable",
+        "C": "well organized",
+        "D": "quickly growing"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "冒号后列举商店失去顾客、年轻人外流、公共服务被削减，说明单一工厂关闭后当地经济“脆弱、易受打击”，故 fragile 最接近 easily damaged，选A。B、D 与语境相反，C 无依据。做猜词题要抓住冒号后的解释性同义线索，并把选项代回原句验证逻辑。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "english",
+        "ch3-s2",
+        "single",
+        "vocabulary-in-context"
+      ]
+    },
+    {
+      "uid": "q-v019hf-english-09",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s1",
+      "q_type": "single",
+      "stem_md": "选择最佳汉译英：正是坚持不懈的努力使他最终实现了梦想。",
+      "options_json": {
+        "A": "It was persistent efforts what made him finally realize his dream.",
+        "B": "It was persistent efforts that made him finally realize his dream.",
+        "C": "Persistent efforts is what made him finally realize his dream.",
+        "D": "It were persistent efforts that made him finally realize his dream."
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "原句描述的是过去已经实现的梦想，强调句用 It was...that...，故选B。A 用 what 连接强调成分后的句子，正确连接词为 that；C 主语 Persistent efforts 为复数，谓语 is 主谓不一致；D 强调句不用 were。可还原验证：Persistent efforts made him finally realize his dream，句子完整，说明是强调句。",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "english",
+        "ch4-s1",
+        "single",
+        "translation"
+      ]
+    },
+    {
+      "uid": "q-v019hf-english-10",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s1",
+      "q_type": "fill",
+      "stem_md": "汉译英填空（每空限填一词）：只有每天坚持练习，你才能在英语口语方面取得真正的进步。\n\nOnly by ______ every day ______ you make real progress in spoken English.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "practicing",
+              "practising"
+            ]
+          },
+          {
+            "acceptable": [
+              "can"
+            ]
+          }
+        ]
+      },
+      "analysis_md": "by 是介词，后接动名词，故第一空填 practicing；Only 加介词短语置于句首时，主句用部分倒装，把情态动词 can 提前，故第二空填 can。易错点：写成 practice 忽略介词后接 doing；或漏掉倒装写成 you can。完整句：Only by practicing every day can you make real progress in spoken English.",
+      "scoring_points_json": [],
+      "difficulty": 3,
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "verification_status": "verified",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf",
+        "english",
+        "ch4-s1",
+        "fill",
+        "translation"
+      ]
+    }
+  ],
+  "flashcards": [
+    {
+      "uid": "card-v019hf-politics-01",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s1",
+      "card_type": "basic",
+      "front_md": "为什么说物质决定意识，意识对物质具有能动的反作用？",
+      "back_md": "物质决定意识：意识是物质世界长期发展的产物，是人脑的机能，是客观世界的主观映象。意识具有能动作用：能动地认识世界、能动地改造世界，并能调节和控制人体生理活动。方法论要求一切从实际出发、实事求是，同时重视意识的能动作用，把尊重客观规律与发挥主观能动性统一起来。",
+      "mnemonic_hint": "先物后意：物质是本原，意识是映象；能动有边界。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-politics-02",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s3",
+      "card_type": "cloze",
+      "front_md": "实践是认识的______，是认识发展的______，是检验认识真理性的______，是认识的______。",
+      "back_md": "来源；动力；唯一标准；目的。四句话可记作“源、力、标、的”。实践决定认识，认识对实践具有反作用。",
+      "mnemonic_hint": "实践四决定：源、力、标、的。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-politics-03",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s2",
+      "card_type": "mnemonic",
+      "front_md": "速记邓小平理论、“三个代表”重要思想、科学发展观各自回答的核心问题。",
+      "back_md": "邓小平理论：什么是社会主义、怎样建设社会主义；“三个代表”重要思想：建设什么样的党、怎样建设党；科学发展观：实现什么样的发展、怎样发展。",
+      "mnemonic_hint": "邓—社会主义，三—党建，科—发展。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-politics-04",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s1",
+      "card_type": "pair",
+      "front_md": "辨析：新时代社会主要矛盾“变”与“两个没有变”。",
+      "back_md": "变：主要矛盾转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾。没有变：我国仍处于并将长期处于社会主义初级阶段的基本国情没有变；我国是世界最大发展中国家的国际地位没有变。主要矛盾变化不等于基本国情变化。",
+      "mnemonic_hint": "矛盾变、国情没变、国际地位没变。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-english-01",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "card_type": "vocab",
+      "front_md": "用 attribute 与 contribute 各写一句，并说明搭配差别。",
+      "back_md": "attribute A to B 意为“把A归因于B”：She attributes her success to constant practice. contribute to 意为“有助于、导致”：Regular exercise contributes to better sleep. 差别：attribute 必须带宾语 A 再接 to B；contribute to 后直接接结果或对象，不能带双宾语。",
+      "mnemonic_hint": "attribute A to B（归因），contribute to（有助或导致）。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-english-02",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "card_type": "pair",
+      "front_md": "辨析 affect 与 effect，并各造一句。",
+      "back_md": "affect 是动词“影响”：The policy will affect prices. effect 常作名词“影响”，固定搭配 have an effect on：The policy will have a great effect on prices. effect 也可作动词“实现”，较正式：They effected a change. 口诀：a 开头多动词，e 开头多名词。",
+      "mnemonic_hint": "affect 动词，effect 名词；have an effect on。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-english-03",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "card_type": "cloze",
+      "front_md": "By the time he arrived, the film ______ (be) on for ten minutes.",
+      "back_md": "had been。依据：by the time 加一般过去时从句，主句表示“过去的过去”用过去完成时；for ten minutes 要求延续性动词，be on 可延续，故用 had been on。",
+      "mnemonic_hint": "by the time 过去参照，用 had done；短暂动词不能接时间段。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    },
+    {
+      "uid": "card-v019hf-english-04",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s2",
+      "card_type": "mnemonic",
+      "front_md": "阅读细节题同义替换速记：because of、increase、important、reduce 常换成什么？",
+      "back_md": "because of 换成 due to 或 as a result of；increase 换成 rise、grow、go up；important 换成 crucial、significant、vital；reduce 换成 decrease、cut down、lower。做题时先定位关键词，再在定位句前后找替换，警惕含有原文原词的干扰项。例：原文 Prices rose sharply. 题干问法 Prices increased significantly. 两句构成同义替换。",
+      "mnemonic_hint": "定位—替换—排除原词陷阱。",
+      "source_ref": "河北专升本考纲高频补全(v0.19)",
+      "license": "CC-BY-4.0",
+      "source_origin": "official_research",
+      "needs_review": false,
+      "tags": [
+        "v019hf"
+      ]
+    }
+  ]
+}

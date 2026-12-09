@@ -25,9 +25,10 @@ def test_grading(client, kind, expected, answer, grading, points):
     attempt = submit(client, question, "grading-test", answer)
     assert attempt["grading_status"] == grading
     assert attempt["score_obtained"] == points
-    assert attempt["wrong_book_updated"] == (grading == "wrong")
+    should_collect = grading in ("wrong", "partial")
+    assert attempt["wrong_book_updated"] == should_collect
     wrong = result(client.get(f"{API}/wrong-book", params={"subject_id": sid}))
-    assert [item["question_id"] for item in wrong] == ([question["id"]] if grading == "wrong" else [])
+    assert [item["question_id"] for item in wrong] == ([question["id"]] if should_collect else [])
 
 
 @pytest.mark.parametrize(("kind", "grade", "score"), [

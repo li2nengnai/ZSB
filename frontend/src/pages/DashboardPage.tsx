@@ -10,6 +10,8 @@ import {
   Brain,
   CalendarClock,
   Check,
+  ChevronDown,
+  ChevronRight,
   ClipboardCheck,
   Cpu,
   Eye,
@@ -18,6 +20,7 @@ import {
   Flame,
   GraduationCap,
   LayoutGrid,
+  ListOrdered,
   Network,
   Orbit,
   Plus,
@@ -35,6 +38,7 @@ import { APP_TAG } from "@/lib/appVersion";
 import type { CrystalMorphology } from "@/lib/crystalThree";
 import type { SpatialPaletteKey } from "@/lib/spatialModels";
 import { getSubjectPigment } from "@/lib/subjectPalette";
+import { getSpineSubject } from "@/lib/subjectPedagogy";
 import { TodayBoostLoopPanel } from "@/components/TodayBoostLoopPanel";
 import { useSpatialStore, type WorkbenchNodeId } from "@/stores/spatial";
 import { useThemeStore } from "@/stores/theme";
@@ -51,7 +55,7 @@ const QUICK_DIRECTORY: Array<{
   { label: "FSRS 背卡", desc: "间隔记忆复习", to: "/flashcards", nodeId: "flashcards", icon: Brain },
   { label: "错题攻克", desc: "错因分析与重练", to: "/wrong-book", nodeId: "wrong", icon: Flame },
   { label: "万能导入", desc: "文档·PPT·截图·文字", to: "/import-export", nodeId: "share", icon: FileUp },
-  { label: "3D 图谱笔记", desc: "考纲与正文通读", to: "/knowledge", nodeId: "knowledge", icon: Network },
+  { label: "考纲 · 专属笔试台", desc: "分科笔试研习与 3D 图谱", to: "/knowledge", nodeId: "knowledge", icon: Network },
   { label: "500分模考", desc: "全真与单科限时", to: "/mock-exam", nodeId: "mock", icon: ClipboardCheck },
   { label: "计划与番茄", desc: "今日目标与冲刺", to: "/plan", nodeId: "plan", icon: Target },
   { label: "信息演练器", desc: "进制/补码/子网", to: "/it-lab", nodeId: "it_lab", icon: Cpu },
@@ -102,6 +106,7 @@ export function DashboardPage() {
     autoRotate,
     toggleAutoRotate,
     requestResetCamera,
+    focusedNodeId,
     setFocusedNodeId,
     setDivingNodeId,
     universeConfig,
@@ -114,6 +119,8 @@ export function DashboardPage() {
   const [customDate, setCustomDate] = useState("");
   const [directoryOpen, setDirectoryOpen] = useState(false);
   const [modelManagerOpen, setModelManagerOpen] = useState(false);
+  const [mobileTodayOpen, setMobileTodayOpen] = useState(false);
+  const [expandedChapterUid, setExpandedChapterUid] = useState<string | null>(null);
   const [todayDockOpen, setTodayDockOpen] = useState<boolean>(() => {
     try {
       const saved = window.localStorage.getItem("zsb.dashboard.today_dock.v1");
@@ -223,6 +230,30 @@ export function DashboardPage() {
 
   const resumeRoute = state?.last_route && state.last_route !== "/" ? state.last_route : "/practice";
 
+  const focusedSubject = useMemo(() => {
+    if (!focusedNodeId) return null;
+    if (!["math1", "it_intro", "politics", "english"].includes(focusedNodeId)) return null;
+    return subjects.find((s) => s.code === focusedNodeId) ?? null;
+  }, [focusedNodeId, subjects]);
+
+  const focusedSpine = useMemo(
+    () => (focusedSubject ? getSpineSubject(focusedSubject.code) : null),
+    [focusedSubject]
+  );
+
+  // 切换聚焦学科节点时，默认展开该学科第一章，方便直接点选下级考点
+  useEffect(() => {
+    if (focusedSpine?.chapters[0]?.uid) {
+      setExpandedChapterUid(focusedSpine.chapters[0].uid);
+    } else {
+      setExpandedChapterUid(null);
+    }
+  }, [focusedSpine?.subject_code]);
+
+  const showNodeInspector = Boolean(
+    !briefingOpen && (focusedSubject || focusedNodeId === "core")
+  );
+
   const diveTo = (nodeId: WorkbenchNodeId, route: string) => {
     setBriefingOpen(false);
     setDirectoryOpen(false);
@@ -236,6 +267,261 @@ export function DashboardPage() {
 
   return (
     <div className="relative min-h-screen w-full pointer-events-none select-none">
+      {/* 点击首页 3D 学科/主核节点后，右侧滑出「节点下级导览面板」（清晰展示直达入口与考纲下级章节/考点） */}
+      <AnimatePresence>
+        {showNodeInspector && (
+          <motion.aside
+            key={`node-inspector-${focusedNodeId}`}
+            initial={{ opacity: 0, x: 36 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: 36 }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="pointer-events-auto fixed right-3 md:right-6 w-[352px] max-w-[calc(100vw-1.5rem)] z-30 zsb-facet-panel flex flex-col overflow-hidden"
+            style={{
+              top: "calc(max(0.625rem, env(safe-area-inset-top)) + 44px)",
+              bottom: "calc(max(0.875rem, env(safe-area-inset-bottom)) + 52px)",
+            }}
+          >
+            {focusedSubject && focusedSpine ? (
+              <>
+                <div className="px-4 py-3 border-b border-[var(--zsb-border)] flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span
+                        className="w-2.5 h-2.5 rounded-full shrink-0"
+                        style={{
+                          backgroundColor: isDark
+                            ? getSubjectPigment(focusedSubject.code).accentDark
+                            : getSubjectPigment(focusedSubject.code).accent,
+                        }}
+                      />
+                      <span className="font-editorial text-[15px] font-bold text-[var(--zsb-ink)] truncate">
+                        {focusedSubject.name}
+                      </span>
+                    </div>
+                    <div className="mt-1 text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                      满分 {focusedSpine.exam_blueprint.full_score} 分 · {focusedSpine.exam_blueprint.duration_min} 分钟 · {focusedSpine.exam_blueprint.exam_mode}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFocusedNodeId(null)}
+                    className="p-1 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+                    title="收起节点下级导览"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+                  {/* 四大直达入口：专属笔试工作台 / 3D图谱 / 刷题 / 翻牌背卡 */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        diveTo("knowledge", `/knowledge?subject=${focusedSubject.id}&mode=roadmap`)
+                      }
+                      className="cursor-pointer col-span-2 px-3 py-2 zsb-btn-ink text-[12px] flex items-center justify-between gap-2"
+                    >
+                      <span className="inline-flex items-center gap-1.5 font-semibold">
+                        <ListOrdered className="w-3.5 h-3.5" />
+                        打开{focusedSubject.name}专属笔试工作台
+                      </span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        diveTo("knowledge", `/knowledge?subject=${focusedSubject.id}&mode=graph`)
+                      }
+                      className="cursor-pointer px-2.5 py-2 zsb-btn-soft text-[11.5px] inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Network className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                      3D 知识图谱
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => diveTo("practice", `/practice?subject=${focusedSubject.id}`)}
+                      className="cursor-pointer px-2.5 py-2 zsb-btn-soft text-[11.5px] inline-flex items-center justify-center gap-1.5"
+                    >
+                      <BookOpen className="w-3.5 h-3.5 text-[var(--zsb-success)]" />
+                      刷题 ({focusedSubject.question_count})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => diveTo("flashcards", `/flashcards?subject=${focusedSubject.id}`)}
+                      className="cursor-pointer px-2.5 py-2 zsb-btn-soft text-[11.5px] inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Brain className="w-3.5 h-3.5 text-[var(--zsb-iris)]" />
+                      翻牌背卡 ({focusedSubject.due_card_count})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => diveTo("wrong", `/wrong-book?subject=${focusedSubject.id}`)}
+                      className="cursor-pointer px-2.5 py-2 zsb-btn-soft text-[11.5px] inline-flex items-center justify-center gap-1.5"
+                    >
+                      <Flame className="w-3.5 h-3.5 text-[var(--zsb-coral)]" />
+                      错题本 ({focusedSubject.wrong_count})
+                    </button>
+                  </div>
+
+                  {/* 下级连接：官方考纲章节与二级考点列表 */}
+                  <div className="space-y-2 pt-2 border-t border-[var(--zsb-border)]">
+                    <div className="flex items-center justify-between text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                      <span>下级考纲章节（点击直达对应研习台）</span>
+                      <span>{focusedSpine.chapters.length} 章</span>
+                    </div>
+                    <div className="space-y-1.5">
+                      {focusedSpine.chapters.map((ch) => {
+                        const isOpen = expandedChapterUid === ch.uid;
+                        return (
+                          <div
+                            key={ch.uid}
+                            className="rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/75 overflow-hidden"
+                          >
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedChapterUid((cur) => (cur === ch.uid ? null : ch.uid))
+                              }
+                              className="cursor-pointer w-full px-3 py-2 flex items-center justify-between gap-2 text-left hover:bg-[var(--zsb-surface-soft)]/70 transition"
+                            >
+                              <div className="min-w-0 flex items-center gap-1.5">
+                                {isOpen ? (
+                                  <ChevronDown className="w-3.5 h-3.5 text-[var(--zsb-accent)] shrink-0" />
+                                ) : (
+                                  <ChevronRight className="w-3.5 h-3.5 text-[var(--zsb-text-muted)] shrink-0" />
+                                )}
+                                <span className="text-[12.5px] font-semibold text-[var(--zsb-ink)] truncate">
+                                  {ch.title}
+                                </span>
+                              </div>
+                              <span className="text-[10px] font-mono-index text-[var(--zsb-text-muted)] shrink-0">
+                                {ch.sections.length} 节
+                              </span>
+                            </button>
+                            {isOpen && (
+                              <div className="px-2.5 pb-2.5 pt-1 border-t border-[var(--zsb-border)]/70 space-y-1">
+                                {ch.sections.map((sec) => (
+                                  <button
+                                    key={sec.uid}
+                                    type="button"
+                                    onClick={() =>
+                                      diveTo(
+                                        "knowledge",
+                                        `/knowledge?subject=${focusedSubject.id}&mode=roadmap&nodeUid=${encodeURIComponent(
+                                          sec.uid
+                                        )}`
+                                      )
+                                    }
+                                    className="cursor-pointer w-full px-2.5 py-1.5 rounded-[4px] text-left hover:bg-[var(--zsb-accent-soft)]/60 transition flex items-center justify-between gap-2 group"
+                                  >
+                                    <div className="min-w-0 flex items-center gap-1.5">
+                                      <span className="font-mono-index text-[10px] px-1.5 py-0.5 rounded-[3px] bg-[var(--zsb-surface-soft)] text-[var(--zsb-text-secondary)] shrink-0">
+                                        {String(sec.step_order).padStart(2, "0")}
+                                      </span>
+                                      <span className="text-[12px] text-[var(--zsb-ink)] truncate group-hover:text-[var(--zsb-accent)]">
+                                        {sec.title}
+                                      </span>
+                                    </div>
+                                    <ArrowRight className="w-3 h-3 text-[var(--zsb-text-muted)] group-hover:text-[var(--zsb-accent)] shrink-0" />
+                                  </button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="px-4 py-3 border-b border-[var(--zsb-border)] flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-[var(--zsb-accent)]" />
+                    <span className="font-editorial text-[15px] font-bold text-[var(--zsb-ink)]">
+                      500分考期主核 · 全局导览
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFocusedNodeId(null)}
+                    className="p-1 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+                    title="收起导览"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+                <div className="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+                  <div className="space-y-1.5">
+                    <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                      点击学科查看下级章节，或直达专属笔试工作台
+                    </div>
+                    <div className="space-y-1.5">
+                      {subjects.map((sub) => (
+                        <div
+                          key={sub.id}
+                          className="px-3 py-2 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/80 flex items-center justify-between gap-2"
+                        >
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setFocusedNodeId(
+                                (["math1", "it_intro", "politics", "english"].includes(sub.code)
+                                  ? sub.code
+                                  : "core") as WorkbenchNodeId
+                              )
+                            }
+                            className="cursor-pointer text-left min-w-0 flex-1"
+                          >
+                            <div className="text-[13px] font-semibold text-[var(--zsb-ink)] truncate">
+                              {sub.name}
+                            </div>
+                            <div className="text-[10.5px] font-mono-index text-[var(--zsb-text-muted)]">
+                              点击展开下级章节 · 题 {sub.question_count} · 卡 {sub.due_card_count}
+                            </div>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => diveTo("knowledge", `/knowledge?subject=${sub.id}`)}
+                            className="cursor-pointer px-2.5 py-1 rounded-[4px] zsb-btn-ink text-[11px] shrink-0"
+                          >
+                            笔试台
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="space-y-1.5 pt-2 border-t border-[var(--zsb-border)]">
+                    <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                      常用功能直达
+                    </div>
+                    <div className="grid grid-cols-2 gap-1.5">
+                      {QUICK_DIRECTORY.slice(0, 8).map((item) => {
+                        const Icon = item.icon;
+                        return (
+                          <button
+                            key={item.to}
+                            type="button"
+                            onClick={() => diveTo(item.nodeId, item.to)}
+                            className="cursor-pointer px-2.5 py-2 rounded-[5px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/75 hover:border-[var(--zsb-accent)] text-left flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--zsb-ink)] transition"
+                          >
+                            <Icon className="w-3.5 h-3.5 text-[var(--zsb-accent)] shrink-0" />
+                            <span className="truncate">{item.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+          </motion.aside>
+        )}
+      </AnimatePresence>
+
       {/* 右侧可折叠「今日简报抽屉」（默认收起，保证 3D 空间 90%+ 纯净视野） */}
       <AnimatePresence>
         {briefingOpen && (
@@ -795,10 +1081,9 @@ export function DashboardPage() {
         )}
       </AnimatePresence>
 
-      {/* 底部单行超薄透明状态遥测条（今日闭环一键直达 + 列表快跳 + 3D 控制） */}
-      {/* v0.18 左侧默认展开「今日提分主卡」（贴底紧凑排布并支持拖拽，避让左下「政治/错题」3D 晶核） */}
+      {/* 桌面端左侧默认展开「今日提分主卡」（手机端改由底栏「今日任务」抽屉承接，彻底释放 3D 星图视口） */}
       <div
-        className="pointer-events-auto fixed left-3 md:left-4 z-20 max-w-[calc(100vw-1.5rem)] bottom-[calc(max(0.625rem,env(safe-area-inset-bottom))+52px)] xl:bottom-[max(0.75rem,env(safe-area-inset-bottom))]"
+        className="hidden md:block pointer-events-auto fixed left-4 z-20 max-w-[calc(100vw-1.5rem)] bottom-[calc(max(0.625rem,env(safe-area-inset-bottom))+52px)] xl:bottom-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
         <AnimatePresence mode="wait" initial={false}>
           {todayDockOpen ? (
@@ -900,57 +1185,61 @@ export function DashboardPage() {
                 <div className="grid grid-cols-2 gap-1.5">
                   <button
                     type="button"
+                    onClick={() => diveTo("knowledge", "/knowledge")}
+                    className="px-2.5 py-1.5 zsb-btn-soft text-[11.5px] inline-flex items-center justify-center gap-1"
+                  >
+                    <Network className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                    <span>笔试台/图谱</span>
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => diveTo("flashcards", "/flashcards")}
                     className="px-2.5 py-1.5 zsb-btn-soft text-[11.5px] inline-flex items-center justify-center gap-1"
                   >
                     <Brain className="w-3.5 h-3.5 text-[var(--zsb-iris)]" />
-                    <span>背卡 ({totalDue})</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      diveTo(
-                        dueWrongReviews.length > 0 ? "wrong" : "mock",
-                        dueWrongReviews.length > 0 ? "/wrong-book" : "/mock-exam"
-                      )
-                    }
-                    className="px-2.5 py-1.5 zsb-btn-soft text-[11.5px] inline-flex items-center justify-center gap-1"
-                  >
-                    {dueWrongReviews.length > 0 ? (
-                      <>
-                        <Flame className="w-3.5 h-3.5 text-[var(--zsb-coral)]" />
-                        <span>清错题 ({dueWrongReviews.length})</span>
-                      </>
-                    ) : (
-                      <>
-                        <ClipboardCheck className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
-                        <span>真题模考</span>
-                      </>
-                    )}
+                    <span>翻牌 ({totalDue})</span>
                   </button>
                 </div>
 
-                {weakPatterns[0] && (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      diveTo(
-                        "practice",
-                        `/practice?subject=${weakPatterns[0].subject_id}&pattern=${encodeURIComponent(
-                          weakPatterns[0].pattern
-                        )}`
-                      )
-                    }
-                    className="w-full px-2.5 py-1.5 rounded-[4px] border border-[var(--zsb-coral)]/30 bg-[var(--zsb-coral-soft)]/55 text-[11px] text-[var(--zsb-ink)] flex items-center justify-between gap-2 hover:border-[var(--zsb-coral)]/60 transition"
-                  >
-                    <span className="truncate">
-                      薄弱攻克：{weakPatterns[0].pattern.replace(/^题型:/, "")}
-                    </span>
-                    <span className="font-mono-index text-[10.5px] text-[var(--zsb-coral)] shrink-0">
-                      {Math.round(weakPatterns[0].accuracy * 100)}% →
-                    </span>
-                  </button>
-                )}
+                {weakPatterns[0] && (() => {
+                  const top = weakPatterns[0];
+                  const hasEvidence = top.attempted_count > 0;
+                  const cleanPattern = top.pattern.replace(/^题型:/, "");
+                  const isUnclassified = cleanPattern === "未分类题型";
+                  const qs = new URLSearchParams({
+                    subject: String(top.subject_id),
+                    prefer_unanswered: "1",
+                  });
+                  if (!isUnclassified) {
+                    qs.set("pattern", top.pattern);
+                  } else if (top.node_id) {
+                    qs.set("node", String(top.node_id));
+                  }
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => diveTo("practice", `/practice?${qs.toString()}`)}
+                      className={`w-full px-2.5 py-1.5 rounded-[4px] border text-[11px] text-[var(--zsb-ink)] flex items-center justify-between gap-2 transition ${
+                        hasEvidence
+                          ? "border-[var(--zsb-coral)]/30 bg-[var(--zsb-coral-soft)]/55 hover:border-[var(--zsb-coral)]/60"
+                          : "border-[var(--zsb-accent)]/30 bg-[var(--zsb-accent-soft)]/55 hover:border-[var(--zsb-accent)]/60"
+                      }`}
+                    >
+                      <span className="truncate">
+                        {hasEvidence ? `薄弱攻克：${cleanPattern}` : `今日摸底：${cleanPattern}`}
+                      </span>
+                      <span
+                        className={`font-mono-index text-[10.5px] shrink-0 ${
+                          hasEvidence ? "text-[var(--zsb-coral)]" : "text-[var(--zsb-accent)]"
+                        }`}
+                      >
+                        {hasEvidence
+                          ? `${Math.round(top.accuracy * 100)}% (${top.attempted_count}次) →`
+                          : "未测 · 摸底 →"}
+                      </span>
+                    </button>
+                  );
+                })()}
               </div>
             </motion.section>
           ) : (
@@ -975,8 +1264,262 @@ export function DashboardPage() {
         </AnimatePresence>
       </div>
 
+      {/* 手机端「今日任务与 3D 控制台」底部半屏抽屉（释放首页 3D 星图，避免多层重叠误触） */}
+      <AnimatePresence>
+        {mobileTodayOpen && (
+          <motion.div
+            data-zsb-overlay="true"
+            role="dialog"
+            aria-modal="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
+            onClick={() => setMobileTodayOpen(false)}
+            className="md:hidden pointer-events-auto fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] flex items-end"
+          >
+            <motion.div
+              initial={{ y: 40 }}
+              animate={{ y: 0 }}
+              exit={{ y: 40 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full zsb-facet-panel rounded-b-none p-4 space-y-3.5 max-h-[82vh] overflow-y-auto"
+              style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+            >
+              <div className="flex items-center justify-between pb-2 border-b border-[var(--zsb-border)]">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Sparkles className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
+                  <span className="font-editorial text-[15px] font-bold text-[var(--zsb-ink)]">
+                    今日提分主线
+                  </span>
+                  {countdownDays !== null && (
+                    <span className="font-mono-index text-[10.5px] px-1.5 py-0.5 rounded-[3px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] shrink-0">
+                      距考 {Math.max(0, countdownDays)} 天
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileTodayOpen(false)}
+                  aria-label="关闭今日任务抽屉"
+                  className="h-10 w-10 rounded-[6px] flex items-center justify-center text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)]"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {todayPlan && (
+                <div className="grid grid-cols-3 gap-2 text-center">
+                  {[
+                    {
+                      label: "刷题",
+                      done: todayPlan.completed_questions ?? 0,
+                      target: todayPlan.target_questions || 30,
+                      color: "var(--zsb-accent)",
+                    },
+                    {
+                      label: "背卡",
+                      done: todayPlan.completed_flashcards ?? 0,
+                      target: todayPlan.target_flashcards || 25,
+                      color: "var(--zsb-iris)",
+                    },
+                    {
+                      label: "错题",
+                      done: Math.max(0, dueWrongReviews.length),
+                      target: Math.max(1, dueWrongReviews.length),
+                      display: `${dueWrongReviews.length}待清`,
+                      color: "var(--zsb-coral)",
+                    },
+                  ].map((item) => {
+                    const pct = item.display
+                      ? item.done > 0
+                        ? 100
+                        : 0
+                      : Math.min(100, Math.round((item.done / Math.max(1, item.target)) * 100));
+                    return (
+                      <div
+                        key={item.label}
+                        className="px-2 py-2 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-paper)]/80 space-y-1"
+                      >
+                        <div className="text-[11px] text-[var(--zsb-text-muted)]">{item.label}</div>
+                        <div className="font-mono-index text-[13px] font-bold text-[var(--zsb-ink)]">
+                          {item.display ?? `${item.done}/${item.target}`}
+                        </div>
+                        <div className="h-1.5 rounded-full bg-black/[0.06] dark:bg-white/[0.08] overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{ width: `${pct}%`, backgroundColor: item.color }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {weakPatterns[0] && (() => {
+                const top = weakPatterns[0];
+                const hasEvidence = top.attempted_count > 0;
+                const cleanPattern = top.pattern.replace(/^题型:/, "");
+                const isUnclassified = cleanPattern === "未分类题型";
+                const qs = new URLSearchParams({
+                  subject: String(top.subject_id),
+                  prefer_unanswered: "1",
+                });
+                if (!isUnclassified) {
+                  qs.set("pattern", top.pattern);
+                } else if (top.node_id) {
+                  qs.set("node", String(top.node_id));
+                }
+                return (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileTodayOpen(false);
+                      diveTo("practice", `/practice?${qs.toString()}`);
+                    }}
+                    className={`w-full min-h-[48px] px-3.5 py-2 rounded-[6px] border text-[13px] text-[var(--zsb-ink)] flex items-center justify-between gap-2 transition ${
+                      hasEvidence
+                        ? "border-[var(--zsb-coral)]/35 bg-[var(--zsb-coral-soft)]/55"
+                        : "border-[var(--zsb-accent)]/35 bg-[var(--zsb-accent-soft)]/55"
+                    }`}
+                  >
+                    <span className="truncate font-medium">
+                      {hasEvidence ? `薄弱攻克：${cleanPattern}` : `今日摸底：${cleanPattern}`}
+                    </span>
+                    <span
+                      className={`font-mono-index text-[11.5px] shrink-0 ${
+                        hasEvidence ? "text-[var(--zsb-coral)]" : "text-[var(--zsb-accent)]"
+                      }`}
+                    >
+                      {hasEvidence ? `${Math.round(top.accuracy * 100)}% →` : "去摸底 →"}
+                    </span>
+                  </button>
+                );
+              })()}
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileTodayOpen(false);
+                    diveTo("knowledge", "/knowledge");
+                  }}
+                  className="min-h-[48px] px-3 zsb-btn-soft text-[13px] inline-flex items-center justify-center gap-1.5"
+                >
+                  <Network className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
+                  <span>笔试台 / 图谱</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileTodayOpen(false);
+                    diveTo("flashcards", "/flashcards");
+                  }}
+                  className="min-h-[48px] px-3 zsb-btn-soft text-[13px] inline-flex items-center justify-center gap-1.5"
+                >
+                  <Brain className="w-4 h-4 text-[var(--zsb-iris)] shrink-0" />
+                  <span>翻牌 ({totalDue})</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileTodayOpen(false);
+                    diveTo("share", "/import-export?tab=wechat");
+                  }}
+                  className="min-h-[48px] px-3 zsb-btn-soft text-[13px] inline-flex items-center justify-center gap-1.5"
+                >
+                  <FileUp className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
+                  <span>微信导入</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileTodayOpen(false);
+                    setModelManagerOpen(true);
+                  }}
+                  className="min-h-[48px] px-3 zsb-btn-soft text-[13px] inline-flex items-center justify-center gap-1.5"
+                >
+                  <Boxes className="w-4 h-4 text-[var(--zsb-ink)] shrink-0" />
+                  <span>管理 3D 模型</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-[var(--zsb-border)]">
+                <button
+                  type="button"
+                  onClick={toggleAutoRotate}
+                  className={`min-h-[44px] px-3 rounded-[6px] border text-[12.5px] inline-flex items-center justify-center gap-1.5 transition ${
+                    autoRotate
+                      ? "border-[var(--zsb-accent)]/50 bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-semibold"
+                      : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
+                  }`}
+                >
+                  <Orbit className="w-4 h-4" />
+                  <span>{autoRotate ? "暂停 3D 巡航" : "开启 3D 巡航"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    requestResetCamera();
+                    setMobileTodayOpen(false);
+                  }}
+                  className="min-h-[44px] px-3 rounded-[6px] border border-[var(--zsb-border)] text-[12.5px] text-[var(--zsb-ink)] inline-flex items-center justify-center gap-1.5"
+                >
+                  <RotateCcw className="w-4 h-4" />
+                  <span>3D 视角回正</span>
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 手机端极简 3 键底栏（48px 触控高度 + 充足间距，零遮挡 3D 模型） */}
       <div
-        className="pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1rem)]"
+        className="md:hidden pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 w-[calc(100vw-1.5rem)] max-w-[420px]"
+        style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+      >
+        <div className="zsb-spatial-hud p-1.5 grid grid-cols-12 gap-2">
+          <button
+            type="button"
+            onClick={() => diveTo("practice", resumeRoute)}
+            className="col-span-5 min-h-[46px] px-3 zsb-btn-ink text-[13px] font-semibold inline-flex items-center justify-center gap-1.5"
+          >
+            <span>{state?.last_route && state.last_route !== "/" ? "继续学习" : "开始刷题"}</span>
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileTodayOpen(true)}
+            className="col-span-4 min-h-[46px] px-2.5 zsb-btn-soft text-[12.5px] font-medium inline-flex items-center justify-center gap-1.5"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-[var(--zsb-accent)] shrink-0" />
+            <span>今日任务</span>
+            {totalDue + dueWrongReviews.length > 0 && (
+              <span className="font-mono-index text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] leading-none">
+                {totalDue + dueWrongReviews.length}
+              </span>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDirectoryOpen(true)}
+            className="col-span-3 min-h-[46px] px-2 zsb-btn-soft text-[12.5px] font-medium inline-flex items-center justify-center gap-1"
+            title="打开全部功能列表（小屏防误触）"
+          >
+            <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
+            <span>全部</span>
+          </button>
+        </div>
+      </div>
+
+      {/* 桌面端底部单行超薄透明状态遥测条 */}
+      <div
+        className="hidden md:block pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 max-w-[calc(100vw-1rem)]"
         style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
       >
         <div className="zsb-spatial-hud px-2 sm:px-3 py-1.5 flex items-center gap-1.5 sm:gap-2.5 text-[11.5px] whitespace-nowrap">

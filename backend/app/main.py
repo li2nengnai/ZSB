@@ -3,6 +3,7 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app import database
 from app.config import settings
 from app.database import engine, init_db
 from app.routers import (
@@ -22,12 +23,15 @@ from app.routers import (
     wrong_book,
 )
 from app.security import AppError, LocalSecurityMiddleware
+from app.services.exam_engine import repair_legacy_session_scores
 from app.services.seed import seed_if_empty
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     await init_db()
+    async with database.AsyncSessionLocal() as db:
+        await repair_legacy_session_scores(db)
     await seed_if_empty(_app)
     yield
     await engine.dispose()

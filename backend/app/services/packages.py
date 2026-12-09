@@ -5,6 +5,7 @@ from pydantic import ValidationError
 from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm.attributes import flag_modified
 
 from app.config import settings
 from app.models import ExamProfile, Flashcard, KnowledgeEdge, KnowledgeNode, KnowledgeNote, Question, Subject
@@ -16,6 +17,9 @@ from app.services.grading import add_version, content_hash, validate_answer
 from app.services.notes import validate_annotations
 from app.services.import_records import export_records, merge_records
 from app.services.core import digest, has_tag, infer_source
+from app.services.syllabus_classifier import classify_node_uid, is_legacy_node_uid, resolve_canonical_node_uid
+
+EXPORT_SOURCE = "ZSB 导出"
 
 MODELS = {
     "knowledge_nodes": KnowledgeNode,
@@ -219,6 +223,19 @@ async def apply_package(db: AsyncSession, source: PackageInput, *, persist: bool
             values.pop("uid")
             hashes[key][(code, fingerprint(key, values))] = row
 
+    node_map = records["knowledge_nodes"]
+
+    def _resolve_item_node_id(subject_code, raw_node_uid, title="", body="", tags=None):
+        raw = node_map.get(raw_node_uid)
+        raw_id = raw[1].id if raw and raw[0] == subject_code else None
+        if raw_id is not None and not is_legacy_node_uid(raw_node_uid):
+            canonical = resolve_canonical_node_uid(subject_code, raw_node_uid)
+            if canonical is None or canonical == raw_node_uid:
+                return raw_id
+        uid = classify_node_uid(subject_code, title=title, body=body, tags=tags, node_uid=raw_node_uid)
+        target = node_map.get(uid)
+        return target[1].id if target and target[0] == subject_code else raw_id
+
     def process(key: str, entries) -> list:
         fresh = []
         for index, item in entries:
@@ -233,6 +250,13 @@ async def apply_package(db: AsyncSession, source: PackageInput, *, persist: bool
                 if field not in data:
                     continue
                 uid = data.pop(field)
+                # ZSB exports retain their original chapter links when reimported.
+                if field == "node_uid" and package.meta.source_ref != EXPORT_SOURCE:
+                    data[attribute] = _resolve_item_node_id(
+                        code, uid, data.get("title") or data.get("stem_md") or data.get("front_md", ""),
+                        data.get("raw_text_md") or data.get("analysis_md") or data.get("back_md", ""), data.get("tags"),
+                    )
+                    continue
                 target = records[link_key].get(uid)
                 if uid is not None and (target is None or target[0] != code):
                     raise AppError(400, "ERR_IMPORT_REFERENCE", f"{location}.{field} 无法在本科目解析：{uid}")
@@ -254,6 +278,11 @@ async def apply_package(db: AsyncSession, source: PackageInput, *, persist: bool
             if duplicate is not None:
                 records[key][item.uid] = (code, duplicate)
                 skipped[key] += 1
+                if persist and data.get("node_id") is not None and duplicate.node_id is None:
+                    duplicate.node_id = data["node_id"]
+                    # A link-only repair preserves the package content timestamp.
+                    if duplicate.updated_at is not None:
+                        flag_modified(duplicate, "updated_at")
                 if key == "questions" and persist:
                     merged = list(duplicate.tags_json or [])
                     original_count = len(merged)
@@ -262,6 +291,7 @@ async def apply_package(db: AsyncSession, source: PackageInput, *, persist: bool
                             merged.append(tag)
                     if len(merged) != original_count:
                         duplicate.tags_json = merged
+                        duplicate.updated_at = utc_now()
                 continue
 
             if "source_origin" in data:
@@ -331,7 +361,7 @@ async def export_package(db: AsyncSession, codes: list[str] | None, include_ques
         public["answer_json"] = public_answer(question)
         public["scoring_points_json"] = public_scoring_points(question.scoring_points_json)
     profile = await db.scalar(select(ExamProfile).where(ExamProfile.is_default).order_by(ExamProfile.id).limit(1))
-    meta = {"title": "ZSB 科目共享包", "source_ref": "ZSB 导出"}
+    meta = {"title": "ZSB 科目共享包", "source_ref": EXPORT_SOURCE}
     if profile:
         meta.update(exam_year_ref=profile.exam_year, joint_group=profile.joint_group)
     import_records = await export_records(db)

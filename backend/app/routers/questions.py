@@ -1,12 +1,12 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Query
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.exc import IntegrityError
 
 from app.schemas.common import SourceOrigin
 from app.services.core import infer_source
-from app.models import AttemptLog, Question, WrongBook
+from app.models import AttemptLog, ExamPaper, Question, WrongBook
 from app.schemas.common import PageResult, QType
 from app.schemas.question import QuestionCreateIn, QuestionFilterMode, QuestionFullOut, QuestionUpdateIn
 from app.security import AppError
@@ -33,11 +33,14 @@ async def list_questions(
     source_origin: SourceOrigin | None = None,
     needs_review: bool | None = None,
     only_wrong: bool = False,
+    include_archived: bool = False,
     random: bool = False,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=200)] = 20,
 ):
     query = select(Question)
+    if not include_archived:
+        query = query.where(~Question.is_archived)
     if subject_id is not None:
         query = query.where(Question.subject_id == subject_id)
     if node_id is not None:
@@ -118,7 +121,23 @@ async def verify_ai(id: int, db: DB):
 
 
 @router.delete("/{id}")
-async def delete_question(id: int, db: DB) -> dict[str, bool]:
-    await db.delete(await require(db, Question, id))
+async def delete_question(id: int, db: DB) -> dict[str, bool | str]:
+    await begin_write(db)
+    question = await require(db, Question, id)
+    # Sessions retain their frozen question references through the paper.
+    sections = func.json_each(ExamPaper.sections_json).table_valued("value", joins_implicitly=True)
+    items = func.json_each(sections.c.value, "$.items").table_valued("value", joins_implicitly=True)
+    referenced = await db.scalar(select(or_(
+        select(AttemptLog.id).where(AttemptLog.question_id == id).exists(),
+        select(WrongBook.id).where(WrongBook.question_id == id).exists(),
+        select(ExamPaper.id).select_from(ExamPaper, sections, items).where(
+            func.json_extract(items.c.value, "$.question_id") == id,
+        ).exists(),
+    )))
+    if referenced:
+        question.is_archived = True
+        await commit(db)
+        return {"deleted": False, "archived": True, "reason": "referenced_by_history"}
+    await db.delete(question)
     await commit(db)
-    return {"deleted": True}
+    return {"deleted": True, "archived": False}

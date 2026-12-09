@@ -2,7 +2,6 @@ from fastapi import APIRouter
 from sqlalchemy import select
 
 from app.models import ExamPaper, ExamSession
-from app.models.base import utc_now
 from app.schemas.exam import (
     ExamPaperGenerateIn,
     ExamPaperOut,
@@ -41,7 +40,7 @@ async def generate_exam_paper(payload: ExamPaperGenerateIn, db: DB) -> ExamPaper
 @router.get("/sessions", response_model=list[ExamSessionOut])
 async def list_exam_sessions(db: DB) -> list[ExamSessionOut]:
     sessions = await db.scalars(exam_engine.session_query().order_by(ExamSession.id.desc()))
-    now = utc_now()
+    now = exam_engine.utc_now()
     return [exam_engine.session_out(session, now) for session in sessions]
 
 

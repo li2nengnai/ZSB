@@ -868,7 +868,7 @@ export function AiToolsPage() {
                 ? `桌面独立模式运行中 · 统一号池（${enabledPoolNodesCount} 个启用节点）已接管全部 7 项 AI 能力与微信导入增强${
                     desktopNativeProxy ? "，经由 Rust 原生代理直连（免 CORS）" : ""
                   }。`
-                : "当前为桌面独立运行模式（未启动 Python 后端）。在下方「桌面统一号池中心」填好本地反代或云号池地址与 Key，即可直接使用截图录题、书页勾画、作文批改与微信拆题。"}
+                : "当前为本地离线运行模式（未连接 Python 后端）。在下方「统一 AI 号池中心」填好本地反代或云号池地址与 Key，即可直接使用截图录题、书页勾画、作文批改与微信拆题。"}
             </span>
           </div>
           {!poolActive && tab !== "providers" && (

@@ -19,6 +19,17 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "backend") not in sys.path:
+    sys.path.insert(0, str(ROOT / "backend"))
+
+from app.services.syllabus_classifier import (  # noqa: E402
+    classify_node_uid,
+    get_ordered_sections,
+    get_subject_spine,
+    resolve_canonical_node_uid,
+    spine_weight_to_db_weight,
+)
+
 SEED_DIR = ROOT / "backend" / "seed_data"
 POLICY_PATH = SEED_DIR / "policy_hebei_reference.json"
 OUTPUT_PATH = ROOT / "frontend" / "src" / "data" / "offlineSeedBundle.json"
@@ -183,52 +194,96 @@ def build_nodes(packages, subject_ids, errors):
     rows: list[dict] = []
     by_uid: dict[str, dict] = {}
     duplicates = 0
-    for path, document in packages:
-        for item in document.get("knowledge_nodes") or []:
-            uid = item.get("uid")
-            if not isinstance(uid, str) or not uid:
-                errors.append(f"{path.name}: knowledge node without uid")
-                continue
-            if uid in by_uid:
-                duplicates += 1
-                continue
-            subject_id = require_subject(item, subject_ids, "knowledge_nodes", errors)
-            if subject_id is None:
-                continue
-            row = pick(item, NODE_FIELDS, {
-                "id": len(rows) + 1,
-                "subject_id": subject_id,
-                "parent_id": None,
-            })
-            rows.append(row)
-            by_uid[uid] = row
 
-    for row in rows:
-        parent_uid = row.get("parent_uid")
-        if parent_uid in (None, ""):
-            row["parent_uid"] = None
-            row["parent_id"] = None
-            require(row.get("level") == 1, f"knowledge_nodes {row['uid']}: root node level must be 1", errors)
+    # Canonical 4-subject Hebei ZSB syllabus tree from syllabusSpine.json (eliminates legacy M2/orphan trees)
+    for code in SUBJECT_ORDER:
+        subject_id = subject_ids.get(code)
+        spine = get_subject_spine(code)
+        if subject_id is None or spine is None:
+            errors.append(f"syllabusSpine: missing subject {code!r}")
             continue
-        parent = by_uid.get(parent_uid)
-        if parent is None:
-            errors.append(f"knowledge_nodes {row['uid']}: unknown parent_uid {parent_uid!r}")
+        for ch in spine.get("chapters") or []:
+            ch_uid = ch["uid"]
+            row = {
+                "id": len(rows) + 1,
+                "uid": ch_uid,
+                "subject_id": subject_id,
+                "subject_code": code,
+                "parent_id": None,
+                "parent_uid": None,
+                "title": ch["title"],
+                "level": 1,
+                "weight": spine_weight_to_db_weight(ch.get("weight", 10)),
+                "verification_status": "verified",
+                "summary_md": ch.get("summary_md", ""),
+                "sort_order": int(ch.get("chapter_order", 0)),
+            }
+            rows.append(row)
+            by_uid[ch_uid] = row
+
+    for code in SUBJECT_ORDER:
+        subject_id = subject_ids.get(code)
+        spine = get_subject_spine(code)
+        if subject_id is None or spine is None:
             continue
-        if parent["subject_id"] != row["subject_id"]:
-            errors.append(f"knowledge_nodes {row['uid']}: parent belongs to another subject")
-            continue
-        if row.get("level") != parent.get("level", 0) + 1:
-            errors.append(f"knowledge_nodes {row['uid']}: level does not match parent depth")
-            continue
-        row["parent_id"] = parent["id"]
+        for ch in spine.get("chapters") or []:
+            parent = by_uid[ch["uid"]]
+            for sec in ch.get("sections") or []:
+                sec_uid = sec["uid"]
+                summary = f"【{sec.get('score_label', '')}】{sec.get('exam_focus', '')}".strip()
+                row = {
+                    "id": len(rows) + 1,
+                    "uid": sec_uid,
+                    "subject_id": subject_id,
+                    "subject_code": code,
+                    "parent_id": parent["id"],
+                    "parent_uid": parent["uid"],
+                    "title": sec["title"],
+                    "level": 2,
+                    "weight": spine_weight_to_db_weight(sec.get("weight", 8)),
+                    "verification_status": "verified",
+                    "summary_md": summary,
+                    "sort_order": int(sec.get("step_order", 0)),
+                }
+                rows.append(row)
+                by_uid[sec_uid] = row
+
+    for _path, document in packages:
+        for item in document.get("knowledge_nodes") or []:
+            if item.get("uid") in by_uid:
+                duplicates += 1
     return rows, by_uid, duplicates
 
 
 def build_edges(packages, subject_ids, nodes_by_uid, errors):
     rows: list[dict] = []
     seen: set[str] = set()
+    seen_pairs: set[tuple[int, int, str]] = set()
     duplicates = 0
-    for path, document in packages:
+
+    # 1. Sequential prerequisite edges across ordered sections per subject
+    for code in SUBJECT_ORDER:
+        subject_id = subject_ids.get(code)
+        if subject_id is None:
+            continue
+        ordered = get_ordered_sections(code)
+        for idx in range(len(ordered) - 1):
+            src = nodes_by_uid.get(ordered[idx]["uid"])
+            tgt = nodes_by_uid.get(ordered[idx + 1]["uid"])
+            if src and tgt and src["id"] != tgt["id"]:
+                pair_key = (src["id"], tgt["id"], "causes")
+                seen_pairs.add(pair_key)
+                rows.append({
+                    "id": len(rows) + 1,
+                    "subject_id": subject_id,
+                    "source_node_id": src["id"],
+                    "target_node_id": tgt["id"],
+                    "relation_type": "causes",
+                    "label": "先修递进",
+                })
+
+    # 2. Seed semantic edges (remapped onto canonical nodes, skipping self-loops/unresolved legacy)
+    for _path, document in packages:
         for item in document.get("knowledge_edges") or []:
             uid = item.get("uid")
             if isinstance(uid, str) and uid:
@@ -236,20 +291,24 @@ def build_edges(packages, subject_ids, nodes_by_uid, errors):
                     duplicates += 1
                     continue
                 seen.add(uid)
+            code = item.get("subject_code")
             subject_id = require_subject(item, subject_ids, "knowledge_edges", errors)
-            if subject_id is None:
+            if subject_id is None or not isinstance(code, str):
                 continue
-            source = nodes_by_uid.get(item.get("source_node_uid"))
-            target = nodes_by_uid.get(item.get("target_node_uid"))
-            if source is None or target is None:
-                errors.append(f"knowledge_edges ({uid}): unresolved source/target node")
+            src_uid = resolve_canonical_node_uid(code, item.get("source_node_uid"))
+            tgt_uid = resolve_canonical_node_uid(code, item.get("target_node_uid"))
+            source = nodes_by_uid.get(src_uid) if src_uid else None
+            target = nodes_by_uid.get(tgt_uid) if tgt_uid else None
+            if source is None or target is None or source["id"] == target["id"]:
                 continue
             if source["subject_id"] != subject_id or target["subject_id"] != subject_id:
-                errors.append(f"knowledge_edges ({uid}): endpoints belong to another subject")
                 continue
-            if source["id"] == target["id"]:
-                errors.append(f"knowledge_edges ({uid}): self-loop is not allowed")
+            rel_type = item.get("relation_type") or "relates"
+            pair_key = (source["id"], target["id"], rel_type)
+            if pair_key in seen_pairs:
+                duplicates += 1
                 continue
+            seen_pairs.add(pair_key)
             rows.append(pick(item, EDGE_FIELDS, {
                 "id": len(rows) + 1,
                 "subject_id": subject_id,
@@ -287,11 +346,17 @@ def build_questions(packages, subject_ids, nodes_by_uid, errors):
             subject_id = require_subject(item, subject_ids, "questions", errors)
             if subject_id is None:
                 continue
-            node_uid = item.get("node_uid") or None
-            node = nodes_by_uid.get(node_uid) if node_uid else None
-            if node_uid and node is None:
-                errors.append(f"questions {uid}: unknown node_uid {node_uid!r}")
-                continue
+            subject_code = item.get("subject_code") or ""
+            raw_node_uid = item.get("node_uid") or None
+            resolved_uid = classify_node_uid(
+                subject_code,
+                title=item.get("stem_md") or "",
+                body=item.get("analysis_md") or "",
+                tags=list(item.get("tags") or []),
+                node_uid=raw_node_uid,
+            )
+            node = nodes_by_uid.get(resolved_uid) if resolved_uid else None
+            node_uid = node["uid"] if node else None
             if node is not None and node["subject_id"] != subject_id:
                 errors.append(f"questions {uid}: node belongs to another subject")
                 continue
@@ -329,11 +394,16 @@ def build_flashcards(packages, subject_ids, nodes_by_uid, questions_by_uid, erro
             subject_id = require_subject(item, subject_ids, "flashcards", errors)
             if subject_id is None:
                 continue
-            node_uid = item.get("node_uid") or None
-            node = nodes_by_uid.get(node_uid) if node_uid else None
-            if node_uid and node is None:
-                errors.append(f"flashcards {uid}: unknown node_uid {node_uid!r}")
-                continue
+            subject_code = item.get("subject_code") or ""
+            raw_node_uid = item.get("node_uid") or None
+            resolved_uid = classify_node_uid(
+                subject_code,
+                title=item.get("front_md") or "",
+                body=item.get("back_md") or "",
+                tags=list(item.get("tags") or []),
+                node_uid=raw_node_uid,
+            )
+            node = nodes_by_uid.get(resolved_uid) if resolved_uid else None
             if node is not None and node["subject_id"] != subject_id:
                 errors.append(f"flashcards {uid}: node belongs to another subject")
                 continue
@@ -374,11 +444,15 @@ def build_notes(packages, subject_ids, nodes_by_uid, errors):
             subject_id = require_subject(item, subject_ids, "knowledge_notes", errors)
             if subject_id is None:
                 continue
-            node_uid = item.get("node_uid") or None
-            node = nodes_by_uid.get(node_uid) if node_uid else None
-            if node_uid and node is None:
-                errors.append(f"knowledge_notes {uid}: unknown node_uid {node_uid!r}")
-                continue
+            subject_code = item.get("subject_code") or ""
+            raw_node_uid = item.get("node_uid") or None
+            resolved_uid = classify_node_uid(
+                subject_code,
+                title=item.get("title") or "",
+                body=item.get("raw_text_md") or "",
+                node_uid=raw_node_uid,
+            )
+            node = nodes_by_uid.get(resolved_uid) if resolved_uid else None
             if node is not None and node["subject_id"] != subject_id:
                 errors.append(f"knowledge_notes {uid}: node belongs to another subject")
                 continue

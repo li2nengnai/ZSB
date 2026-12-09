@@ -1227,7 +1227,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       const maxR = aspect < 0.78 ? 41.0 : 34.5;
       return Math.min(maxR, Math.max(21.5, base * Math.pow(factor, 0.72)));
     };
-    const defaultTarget = new THREE.Vector3(0, 0.25, 0);
+    const getAdaptiveTargetY = (w: number, h: number) =>
+      w / Math.max(1, h) < 0.78 ? -1.15 : 0.25;
+    const defaultTarget = new THREE.Vector3(0, getAdaptiveTargetY(initW, initH), 0);
     const defaultTheta = 0.03;
     const defaultPhi = 1.27;
     let defaultRadius = getAdaptiveRadius(initW, initH);
@@ -1247,6 +1249,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       const w = container.clientWidth || window.innerWidth;
       const h = container.clientHeight || window.innerHeight;
       defaultRadius = getAdaptiveRadius(w, h);
+      defaultTarget.set(0, getAdaptiveTargetY(w, h), 0);
       camState.goalTarget.copy(defaultTarget);
       camState.goalTheta = defaultTheta;
       camState.goalPhi = defaultPhi;

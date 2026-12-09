@@ -202,7 +202,7 @@ export function ItLabPage() {
               信息技术交互演练器
             </h1>
             <p className="text-[12px] text-[var(--zsb-text-secondary)]">
-              左侧自由输入即时拆解步骤，右侧无限随机出题自动归一化判分（100% 离线纯函数引擎）
+              自由输入即时拆解步骤，切换到「出题闯关」无限随机出题自动归一化判分（100% 离线纯函数引擎）
             </p>
           </div>
 

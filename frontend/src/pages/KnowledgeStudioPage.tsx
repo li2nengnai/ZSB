@@ -7,22 +7,18 @@ import {
   BookOpen,
   Brain,
   Camera,
-  CheckCircle2,
   Eye,
   EyeOff,
   Highlighter,
   Link2,
-  Mic,
+  ListOrdered,
   Network,
   PanelRightClose,
   PanelRightOpen,
   Plus,
-  RotateCcw,
   Save,
   Sparkles,
   Trash2,
-  Volume2,
-  VolumeX,
   X,
 } from "lucide-react";
 import { api } from "@/api/endpoints";
@@ -39,20 +35,12 @@ import { KnowledgeGraph3D } from "@/components/KnowledgeGraph3D";
 import { MagneticButton } from "@/components/MagneticButton";
 import {
   PROVENANCE_FILTER_OPTIONS,
-  ProvenanceBadge,
   matchesProvenanceFilter,
   type ProvenanceFilterValue,
 } from "@/components/ProvenanceBadge";
-import { SafeMarkdown } from "@/components/SafeMarkdown";
+import { SubjectStudyWorkbench } from "@/components/SubjectStudyWorkbench";
+import { SyllabusRoadmapView } from "@/components/SyllabusRoadmapView";
 import { useWorkspaceStore } from "@/stores/workspace";
-
-interface TextSegment {
-  text: string;
-  start: number;
-  end: number;
-  kinds: Set<AnnotationKind>;
-  annId: string | null;
-}
 
 const RELATION_STYLE: Record<EdgeRelationType, { label: string; dot: string; chip: string }> = {
   contains: {
@@ -89,41 +77,11 @@ const URGENCY_DOT: Record<GraphNode["urgency_level"], string> = {
   none: "var(--zsb-sage)",
 };
 
-/** 将原文按 box/underline/bracket 勾画区间切分为可交互渲染片段 */
-function buildAnnotatedSegments(raw: string, annotations: TextAnnotation[]): TextSegment[] {
-  if (!raw) return [];
-  const boundaries = new Set<number>([0, raw.length]);
-  for (const a of annotations) {
-    if (a.start >= 0 && a.end <= raw.length && a.start < a.end) {
-      boundaries.add(a.start);
-      boundaries.add(a.end);
-    }
-  }
-  const pts = Array.from(boundaries).sort((a, b) => a - b);
-  const segs: TextSegment[] = [];
-
-  for (let i = 0; i < pts.length - 1; i++) {
-    const start = pts[i];
-    const end = pts[i + 1];
-    const kinds = new Set<AnnotationKind>();
-    let annId: string | null = null;
-    for (let idx = 0; idx < annotations.length; idx++) {
-      const a = annotations[idx];
-      if (a.start <= start && a.end >= end) {
-        kinds.add(a.kind);
-        if (!annId) annId = `${a.kind}-${a.start}-${a.end}`;
-      }
-    }
-    segs.push({ text: raw.slice(start, end), start, end, kinds, annId });
-  }
-  return segs;
-}
-
 export function KnowledgeStudioPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const qc = useQueryClient();
-  const { state, setGraphState, setStudyMaskLevel } = useWorkspaceStore();
+  const { state, setGraphState } = useWorkspaceStore();
 
   const { data: subjects = [] } = useQuery({
     queryKey: ["subjects"],
@@ -135,10 +93,21 @@ export function KnowledgeStudioPage() {
     Number(searchParams.get("subject")) || subjects[0]?.id || 0
   );
 
-  // 默认主屏留给图谱，点击节点自动展开研习抽屉；同时支持一键切到「全文通读」直接看整体正文知识点
-  const [inspectorOpen, setInspectorOpen] = useState(false);
-  const [studioMode, setStudioMode] = useState<"graph" | "reader">("graph");
+  // 桌面端默认直接展开右侧「四科专属闭卷笔试研习台」，避免进入后找不到工作台
+  const [inspectorOpen, setInspectorOpen] = useState<boolean>(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1280 : true
+  );
+  const [studioMode, setStudioMode] = useState<"roadmap" | "graph">(() =>
+    searchParams.get("mode") === "graph" ? "graph" : "roadmap"
+  );
   const [editToolsOpen, setEditToolsOpen] = useState(false);
+
+  useEffect(() => {
+    const urlMode = searchParams.get("mode");
+    if (urlMode === "graph" || urlMode === "roadmap") {
+      setStudioMode(urlMode);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     const urlSub = Number(searchParams.get("subject"));
@@ -196,28 +165,9 @@ export function KnowledgeStudioPage() {
 
   const [tab, setTab] = useState<"study" | "pairs" | "editor" | "edges">("study");
 
-  // 遮罩背诵层级（持久化到 workspace state）
-  const persistedMask = activeNote ? state?.study_mask_state_json?.[activeNote.uid] ?? 1 : 1;
-  const [maskLevel, setMaskLevel] = useState<number>(persistedMask);
-  const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
-
-  useEffect(() => {
-    if (activeNote) {
-      setMaskLevel(state?.study_mask_state_json?.[activeNote.uid] ?? 1);
-      setRevealedIds(new Set());
-    }
-  }, [activeNote?.uid]);
-
   // 易混定语配对翻牌
   const [pairHideSide, setPairHideSide] = useState<"none" | "concept" | "attr">("concept");
   const [flippedPairs, setFlippedPairs] = useState<Set<number>>(new Set());
-
-  // 主动回忆（费曼关键词命中检测）
-  const [recallInput, setRecallInput] = useState("");
-
-  // 本地 Web Speech API 听背
-  const [speaking, setSpeaking] = useState(false);
-  const speechStopRef = useRef(false);
 
   // 手动荧光笔编辑器状态
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -273,12 +223,6 @@ export function KnowledgeStudioPage() {
   const handleChangeView = (m: "3d" | "2.5d") => {
     setViewMode(m);
     setGraphState(subjectId, { focused_node_id: selectedNodeId, view_mode: m });
-  };
-
-  const handleMaskChange = (lv: number) => {
-    setMaskLevel(lv);
-    setRevealedIds(new Set());
-    if (activeNote) setStudyMaskLevel(activeNote.uid, lv);
   };
 
   const saveNoteMutation = useMutation({
@@ -371,83 +315,51 @@ export function KnowledgeStudioPage() {
     setToast(`已标注「${text.slice(0, 12)}${text.length > 12 ? "…" : ""}」`);
   };
 
-  /** 本地 Web Speech API 语音听背（遇到框选关键词自动停顿 3 秒留时间默背） */
-  const stopAudioStudy = () => {
-    speechStopRef.current = true;
-    if (typeof window !== "undefined" && "speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-    }
-    setSpeaking(false);
-  };
-
-  const startAudioStudy = async () => {
-    if (!activeNote || typeof window === "undefined" || !("speechSynthesis" in window)) {
-      setToast("当前浏览器不支持本地语音朗读（Web Speech API）");
-      return;
-    }
-    stopAudioStudy();
-    speechStopRef.current = false;
-    setSpeaking(true);
-
-    const segs = buildAnnotatedSegments(activeNote.raw_text_md, activeNote.annotations_json);
-    const speakText = (txt: string) =>
-      new Promise<void>((resolve) => {
-        if (speechStopRef.current || !txt.trim()) return resolve();
-        const u = new SpeechSynthesisUtterance(txt);
-        u.lang = "zh-CN";
-        u.rate = 1.05;
-        u.onend = () => resolve();
-        u.onerror = () => resolve();
-        window.speechSynthesis.speak(u);
-      });
-
-    const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-
-    for (const seg of segs) {
-      if (speechStopRef.current) break;
-      if (seg.kinds.has("box")) {
-        await speakText("空，请默背");
-        await sleep(3000);
-        if (speechStopRef.current) break;
-        await speakText(`答案是：${seg.text}`);
-      } else {
-        await speakText(seg.text);
-      }
-    }
-    setSpeaking(false);
-  };
-
-  useEffect(() => () => stopAudioStudy(), []);
-
-  const segments = useMemo(
-    () => (activeNote ? buildAnnotatedSegments(activeNote.raw_text_md, activeNote.annotations_json) : []),
-    [activeNote]
-  );
-
-  // 主动回忆关键词命中统计
-  const boxKeywords = useMemo(() => {
-    if (!activeNote) return [];
-    const unique = new Set<string>();
-    activeNote.annotations_json
-      .filter((a) => a.kind === "box")
-      .forEach((a) => unique.add(a.text.trim()));
-    return Array.from(unique).filter(Boolean);
-  }, [activeNote]);
-
-  const recallStats = useMemo(() => {
-    const normalized = recallInput.replace(/\s+/g, "").toLowerCase();
-    const hit: string[] = [];
-    const missed: string[] = [];
-    for (const kw of boxKeywords) {
-      if (normalized.includes(kw.replace(/\s+/g, "").toLowerCase())) hit.push(kw);
-      else missed.push(kw);
-    }
-    return { hit, missed };
-  }, [recallInput, boxKeywords]);
+  const activeSubject = subjects.find((s) => s.id === subjectId) ?? subjects[0] ?? null;
+  const activeSubjectCode = activeSubject?.code ?? "english";
 
   const nodes = graphData?.nodes ?? [];
   const edges = graphData?.edges ?? [];
   const selectedNode = nodes.find((n) => n.id === selectedNodeId) ?? null;
+
+  // 支持从首页 3D 节点下级抽屉通过 ?nodeUid= 或 ?node= 直达对应考点并展开研习台；若未选中则默认聚焦首个二级考点
+  useEffect(() => {
+    if (nodes.length === 0) return;
+    const urlNodeUid = searchParams.get("nodeUid");
+    const urlNodeId = Number(searchParams.get("node"));
+    if (urlNodeUid) {
+      const hit = nodes.find((n) => n.uid === urlNodeUid);
+      if (hit && hit.id !== selectedNodeId) {
+        setSelectedNodeId(hit.id);
+        setInspectorOpen(true);
+        setTab("study");
+      }
+      return;
+    }
+    if (urlNodeId && nodes.some((n) => n.id === urlNodeId)) {
+      if (urlNodeId !== selectedNodeId) {
+        setSelectedNodeId(urlNodeId);
+        setInspectorOpen(true);
+        setTab("study");
+      }
+      return;
+    }
+    if (selectedNodeId === null || !nodes.some((n) => n.id === selectedNodeId)) {
+      const firstSection = nodes.find((n) => n.level >= 2) ?? nodes[0];
+      if (firstSection) {
+        setSelectedNodeId(firstSection.id);
+      }
+    }
+  }, [nodes, searchParams, selectedNodeId]);
+
+  const handleSelectNodeByUid = (uid: string) => {
+    const target = nodes.find((n) => n.uid === uid);
+    if (target) {
+      setActiveNoteId(null);
+      handleSelectNode(target);
+      setTab("study");
+    }
+  };
 
   // Obsidian 风格双向链接（当前选中节点的父级、子级及语义关联节点）
   const linkedConnections = useMemo(() => {
@@ -495,8 +407,8 @@ export function KnowledgeStudioPage() {
   return (
     <div className="space-y-4">
       {/* 顶部极简科目胶囊 + 图谱/全文通读切换 + 新建笔记 */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div className="flex flex-wrap items-center gap-1.5 text-[12px]">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0 sm:flex-wrap text-[12.5px] sm:text-[12px]">
           {subjects.map((s) => {
             const active = subjectId === s.id;
             return (
@@ -507,7 +419,7 @@ export function KnowledgeStudioPage() {
                   setSubjectId(s.id);
                   setSelectedNodeId(null);
                 }}
-                className={`relative px-3.5 py-1.5 rounded-[1px] font-medium transition-colors ${
+                className={`relative min-h-[42px] sm:min-h-0 px-3.5 py-1.5 rounded-[1px] font-medium transition-colors whitespace-nowrap shrink-0 ${
                   active
                     ? "text-[var(--zsb-ink)] font-semibold"
                     : "zsb-clay-pill"
@@ -552,60 +464,74 @@ export function KnowledgeStudioPage() {
           </AnimatePresence>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-[1px] border border-[var(--zsb-border-strong)] bg-transparent p-0.5 text-[12px]">
+        <div className="flex items-center justify-between sm:justify-end gap-2">
+          <div className="inline-flex rounded-[5px] border border-[var(--zsb-border-strong)] bg-[var(--zsb-surface-soft)] p-0.5 text-[12px]">
+            <button
+              type="button"
+              onClick={() => setStudioMode("roadmap")}
+              className={`cursor-pointer min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-[4px] font-medium transition inline-flex items-center gap-1.5 ${
+                studioMode === "roadmap"
+                  ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+                  : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+              }`}
+            >
+              <ListOrdered className="w-3.5 h-3.5" />
+              考纲路线图
+            </button>
             <button
               type="button"
               onClick={() => setStudioMode("graph")}
-              className={`px-3 py-1.5 rounded-[5px] font-medium transition ${
+              className={`cursor-pointer min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-[4px] font-medium transition inline-flex items-center gap-1.5 ${
                 studioMode === "graph"
                   ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
-                  : "text-[var(--zsb-text-secondary)]"
+                  : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
               }`}
             >
+              <Network className="w-3.5 h-3.5" />
               3D 图谱
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setStudioMode("reader");
-                setSelectedNodeId(null);
-              }}
-              className={`px-3 py-1.5 rounded-[5px] font-medium transition ${
-                studioMode === "reader"
-                  ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
-                  : "text-[var(--zsb-text-secondary)]"
-              }`}
-            >
-              全文通读
             </button>
           </div>
 
-          {studioMode === "graph" && (
-            <motion.button
-              type="button"
-              whileTap={{ scale: 0.94 }}
-              onClick={() => setInspectorOpen((v) => !v)}
-              className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] zsb-btn-soft"
-            >
-              {inspectorOpen ? (
-                <>
-                  <PanelRightClose className="w-3.5 h-3.5" />
-                  收起笔记
-                </>
-              ) : (
-                <>
-                  <PanelRightOpen className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
-                  展开笔记
-                </>
-              )}
-            </motion.button>
-          )}
+          <button
+            type="button"
+            onClick={() => setInspectorOpen((v) => !v)}
+            className="xl:hidden min-h-[42px] px-3 text-[12px] zsb-btn-soft inline-flex items-center gap-1.5 shrink-0"
+          >
+            {inspectorOpen ? (
+              <>
+                <X className="w-3.5 h-3.5" />
+                收起研习
+              </>
+            ) : (
+              <>
+                <PanelRightOpen className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                研习台
+              </>
+            )}
+          </button>
+
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            onClick={() => setInspectorOpen((v) => !v)}
+            className="hidden xl:inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] zsb-btn-soft"
+          >
+            {inspectorOpen ? (
+              <>
+                <PanelRightClose className="w-3.5 h-3.5" />
+                收起研习台
+              </>
+            ) : (
+              <>
+                <PanelRightOpen className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                展开研习台
+              </>
+            )}
+          </motion.button>
 
           <MagneticButton
             onClick={() => {
               loadNoteIntoEditor(null);
-              setStudioMode("graph");
               setInspectorOpen(true);
               setEditToolsOpen(true);
               setTab("editor");
@@ -618,84 +544,92 @@ export function KnowledgeStudioPage() {
         </div>
       </div>
 
-      {/* 模式 A：全文通读视图（不点节点也能直接浏览全部正文知识点） */}
-      {studioMode === "reader" ? (
-        <div className="space-y-4">
-          {notes.length === 0 ? (
-            <div className="zsb-facet-panel p-10 text-center text-[13px] text-[var(--zsb-text-secondary)]">
-              当前科目暂无整理稿，可点击右上角「新建笔记」或从微信导入资料。
-            </div>
-          ) : (
-            notes.map((note) => (
-              <article key={note.id} className="zsb-facet-panel p-5 md:p-6 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--zsb-border)]">
-                  <h2 className="font-editorial text-[17px] font-bold text-[var(--zsb-ink)]">
-                    {note.title}
-                  </h2>
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigate(
-                          note.node_id
-                            ? `/practice?subject=${subjectId}&node=${note.node_id}`
-                            : `/practice?subject=${subjectId}`
-                        )
-                      }
-                      className="px-2.5 py-1 zsb-btn-soft text-[11.5px]"
-                    >
-                      {note.node_id ? "刷本考点题" : "去刷本科题"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setActiveNoteId(note.id);
-                        setStudioMode("graph");
-                        setInspectorOpen(true);
-                        setTab("study");
-                      }}
-                      className="px-2.5 py-1 zsb-btn-ink text-[11.5px]"
-                    >
-                      遮罩背诵
-                    </button>
-                  </div>
-                </div>
-                <SafeMarkdown content={note.raw_text_md} className="text-[14.5px] leading-relaxed" />
-              </article>
-            ))
-          )}
-        </div>
-      ) : (
-      /* 模式 B：3D 知识图谱 + 点击节点展开研习抽屉 */
+      {/* 主区域：左侧「考纲阶梯路线图 ↔ 3D 知识图谱」 + 右侧「四科专属闭卷笔试研习台」 */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         <motion.div
           layout
           transition={{ type: "spring", stiffness: 360, damping: 34 }}
-          className={`${inspectorOpen ? "xl:col-span-7 xl:sticky xl:top-20" : "xl:col-span-12"} zsb-crystal-stage p-1.5`}
+          className={
+            studioMode === "graph"
+              ? `${inspectorOpen ? "xl:col-span-7 xl:sticky xl:top-20" : "xl:col-span-12"} zsb-crystal-stage p-1.5`
+              : `${inspectorOpen ? "xl:col-span-7" : "xl:col-span-12"}`
+          }
         >
-          <KnowledgeGraph3D
-            nodes={nodes}
-            edges={edges}
-            selectedNodeId={selectedNodeId}
-            viewMode={viewMode}
-            onChangeViewMode={handleChangeView}
-            onSelectNode={handleSelectNode}
-            onClearSelection={handleClearSelection}
-            tall={!inspectorOpen}
-          />
+          {studioMode === "roadmap" ? (
+            <SyllabusRoadmapView
+              subjectId={subjectId}
+              subjectCode={activeSubjectCode}
+              nodes={nodes}
+              selectedNodeId={selectedNodeId}
+              onOpenSectionStudy={(node, sectionUid) => {
+                setActiveNoteId(null);
+                if (node) {
+                  handleSelectNode(node);
+                } else {
+                  handleSelectNodeByUid(sectionUid);
+                  setInspectorOpen(true);
+                }
+                setTab("study");
+              }}
+              onJumpPractice={(nodeId) =>
+                navigate(
+                  nodeId
+                    ? `/practice?subject=${subjectId}&node=${nodeId}`
+                    : `/practice?subject=${subjectId}`
+                )
+              }
+            />
+          ) : (
+            <KnowledgeGraph3D
+              nodes={nodes}
+              edges={edges}
+              selectedNodeId={selectedNodeId}
+              viewMode={viewMode}
+              onChangeViewMode={handleChangeView}
+              onSelectNode={handleSelectNode}
+              onClearSelection={handleClearSelection}
+              tall={!inspectorOpen}
+            />
+          )}
         </motion.div>
 
-        {/* 右侧 5 列：手稿节点检视头 + 双向链接 + 4 维研习工作台 */}
+        {/* 右侧 5 列：手稿节点检视头 + 双向链接 + 4 维研习工作台（移动端以底部半屏抽屉弹出，绝不挤压 3D 图谱） */}
         <AnimatePresence initial={false}>
           {inspectorOpen && (
-            <motion.section
-              key="studio-inspector"
-              initial={{ opacity: 0, x: 18, scale: 0.985 }}
-              animate={{ opacity: 1, x: 0, scale: 1 }}
-              exit={{ opacity: 0, x: 18, scale: 0.985 }}
-              transition={{ type: "spring", stiffness: 380, damping: 34 }}
-              className="xl:col-span-5 zsb-facet-panel p-5 space-y-4"
-            >
+            <>
+              <motion.div
+                key="studio-inspector-backdrop"
+                data-zsb-overlay="true"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setInspectorOpen(false)}
+                className="xl:hidden fixed inset-0 z-30 bg-black/40 backdrop-blur-[1px]"
+              />
+              <motion.section
+                key="studio-inspector"
+                role="dialog"
+                aria-modal="true"
+                initial={{ opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 24 }}
+                transition={{ type: "spring", stiffness: 380, damping: 34 }}
+                className="fixed inset-x-0 bottom-0 z-40 max-h-[82vh] overflow-y-auto rounded-b-none xl:static xl:z-auto xl:max-h-none xl:overflow-visible xl:col-span-5 zsb-facet-panel p-4 sm:p-5 space-y-4"
+                style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
+              >
+                <div className="xl:hidden flex items-center justify-between pb-2.5 border-b border-[var(--zsb-border)]">
+                  <span className="font-editorial text-[14.5px] font-bold text-[var(--zsb-ink)] truncate">
+                    {selectedNode ? `考点研习 · ${selectedNode.title}` : "四科笔试研习台"}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setInspectorOpen(false)}
+                    aria-label="收起研习抽屉"
+                    className="h-10 w-10 rounded-[6px] flex items-center justify-center text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] shrink-0"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
               {/* 选中节点检视头与 Obsidian 双向链接带 */}
               {selectedNode && (
                 <motion.div
@@ -812,14 +746,14 @@ export function KnowledgeStudioPage() {
                     {(
                       (editToolsOpen
                         ? [
-                            ["study", "阅读背诵"],
-                            ["pairs", "易混速配"],
+                            ["study", "笔试研习"],
+                            ["pairs", "对比速配"],
                             ["editor", "编辑重点"],
                             ["edges", "图谱连线"],
                           ]
                         : [
-                            ["study", "阅读背诵"],
-                            ["pairs", "易混速配"],
+                            ["study", "笔试研习"],
+                            ["pairs", "对比速配"],
                           ]) as ReadonlyArray<readonly ["study" | "pairs" | "editor" | "edges", string]>
                     ).map(([t, label]) => {
                       const active = tab === t;
@@ -905,7 +839,7 @@ export function KnowledgeStudioPage() {
 
               {/* 内容区（丝滑标签切换动画） */}
               <AnimatePresence mode="wait">
-                {/* TAB 1: 三级渐进遮罩背诵 + 语音听背 + 主动回忆 */}
+                {/* TAB 1: 四科专属闭卷笔试研习工作台 */}
                 {tab === "study" && (
                   <motion.div
                     key="tab-study"
@@ -914,256 +848,17 @@ export function KnowledgeStudioPage() {
                     exit={{ opacity: 0, y: -4 }}
                     transition={{ type: "spring", stiffness: 460, damping: 36 }}
                   >
-                    {!activeNote ? (
-                      <div className="py-12 px-4 text-center space-y-3">
-                        <div className="mx-auto h-11 w-11 rounded-[6px] bg-[var(--zsb-surface-soft)] dark:bg-white/[0.06] flex items-center justify-center text-[var(--zsb-text-muted)]">
-                          <Highlighter className="w-5 h-5" />
-                        </div>
-                        <p className="text-[13px] text-[var(--zsb-text-secondary)] leading-relaxed">
-                          当前节点暂无勾画整理稿。点击右上角「新建勾画整理稿」，把政治或专业课重点粘贴进来划重点。
-                        </p>
-                      </div>
-                    ) : (
-                      <div className="space-y-4">
-                        {/* 控制条：遮罩级别 + 语音听背 + 一键转 FSRS */}
-                        <div className="space-y-2.5">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div className="relative isolate inline-flex flex-wrap items-center rounded-[5px] bg-[var(--zsb-surface-soft)] p-0.5 gap-0.5">
-                              {(
-                                [
-                                  [0, "Lv0 全显"],
-                                  [1, "Lv1 遮词"],
-                                  [2, "Lv2 遮句"],
-                                  [3, "Lv3 盲背"],
-                                ] as const
-                              ).map(([lv, label]) => {
-                                const active = maskLevel === lv;
-                                return (
-                                  <button
-                                    key={lv}
-                                    type="button"
-                                    onClick={() => handleMaskChange(lv)}
-                                    className={`relative px-2.5 py-1 rounded-[4px] text-[11px] font-semibold transition-colors ${
-                                      active
-                                        ? "text-[var(--zsb-ink)]"
-                                        : "text-[var(--zsb-text-secondary)]"
-                                    }`}
-                                  >
-                                    {active && (
-                                      <motion.div
-                                        layoutId="studio-mask-pill"
-                                        transition={{ type: "spring", stiffness: 520, damping: 35 }}
-                                        className="absolute inset-0 z-0 rounded-[4px] bg-[var(--zsb-surface)] border border-[var(--zsb-success)]/40 shadow-xs"
-                                      />
-                                    )}
-                                    <span className="relative z-10">{label}</span>
-                                  </button>
-                                );
-                              })}
-                            </div>
-
-                            {revealedIds.size > 0 && (
-                              <button
-                                type="button"
-                                onClick={() => setRevealedIds(new Set())}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full zsb-clay-pill text-[11px]"
-                              >
-                                <RotateCcw className="w-3 h-3" />
-                                重新遮罩
-                              </button>
-                            )}
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-2">
-                            <motion.button
-                              type="button"
-                              whileTap={{ scale: 0.95 }}
-                              onClick={speaking ? stopAudioStudy : () => void startAudioStudy()}
-                              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11.5px] font-semibold transition-all ${
-                                speaking
-                                  ? "bg-[var(--zsb-danger)] text-[var(--zsb-on-solid)] shadow-[0_6px_16px_rgba(176,58,45,0.28)]"
-                                  : "bg-[var(--zsb-success-soft)] text-[var(--zsb-success-strong)] border border-[var(--zsb-success)]/30 hover:brightness-97"
-                              }`}
-                            >
-                              {speaking ? (
-                                <>
-                                  <span className="inline-flex items-end gap-0.5 h-3 mr-0.5">
-                                    <span className="w-0.5 h-full bg-white rounded-full zsb-wave-bar" />
-                                    <span className="w-0.5 h-full bg-white rounded-full zsb-wave-bar [animation-delay:150ms]" />
-                                    <span className="w-0.5 h-full bg-white rounded-full zsb-wave-bar [animation-delay:300ms]" />
-                                  </span>
-                                  <VolumeX className="w-3.5 h-3.5" />
-                                  停止听背
-                                </>
-                              ) : (
-                                <>
-                                  <Volume2 className="w-3.5 h-3.5" />
-                                  语音听背（挖空停 3 秒）
-                                </>
-                              )}
-                            </motion.button>
-
-                            <motion.button
-                              type="button"
-                              whileTap={{ scale: 0.95 }}
-                              disabled={toFlashcardsMutation.isPending}
-                              onClick={() => toFlashcardsMutation.mutate(activeNote.id)}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11.5px] zsb-btn-ink disabled:opacity-50"
-                            >
-                              <Brain className="w-3.5 h-3.5" />
-                              一键转 FSRS 卡片
-                            </motion.button>
-                          </div>
-                        </div>
-
-                        {/* 速记口诀温润琥珀卡 */}
-                        {activeNote.mnemonic_text && (
-                          <div className="rounded-[1px] bg-[var(--zsb-warning-soft)]/45 border border-[var(--zsb-warning)]/45 px-4 py-3 flex items-start gap-2.5 text-[13px] text-[var(--zsb-warning-strong)]">
-                            <Sparkles className="w-4 h-4 text-[var(--zsb-warning)] shrink-0 mt-0.5" />
-                            <span className="leading-relaxed">
-                              <strong className="font-semibold text-[var(--zsb-warning-strong)]">
-                                速记口诀：
-                              </strong>
-                              {activeNote.mnemonic_text}
-                            </span>
-                          </div>
-                        )}
-
-                        {/* 实体暖白考卷纸感勾画阅读区 */}
-                        <div className="rounded-[1px] zsb-paper-grid border border-[var(--zsb-border-strong)] p-5 space-y-3">
-                          <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[rgba(48,38,28,0.08)] dark:border-white/[0.08]">
-                            <h3 className="text-[16px] font-semibold text-[var(--zsb-ink)]">
-                              {activeNote.title}
-                            </h3>
-                            <ProvenanceBadge
-                              sourceOrigin={activeNote.source_origin}
-                              needsReview={activeNote.needs_review}
-                            />
-                          </div>
-
-                          {maskLevel === 3 && !revealedIds.has("blind-all") ? (
-                            <motion.button
-                              type="button"
-                              whileHover={{ scale: 1.01 }}
-                              whileTap={{ scale: 0.985 }}
-                              onClick={() => setRevealedIds(new Set(["blind-all"]))}
-                              className="w-full py-12 px-4 rounded-[6px] border border-dashed border-[var(--zsb-success)]/40 bg-[var(--zsb-success-soft)]/60 text-[var(--zsb-success)] text-[13px] font-medium hover:bg-[var(--zsb-success-soft)] transition-colors"
-                            >
-                              盲背模式：先在心里或下方复述全部核心要点，点击翻开核对全文
-                            </motion.button>
-                          ) : (
-                            <div className="text-[14.5px] leading-9 text-[var(--zsb-ink)] whitespace-pre-wrap">
-                              {segments.map((seg, idx) => {
-                                const isBox = seg.kinds.has("box");
-                                const isUnder = seg.kinds.has("underline");
-                                const isBracket = seg.kinds.has("bracket");
-                                const masked =
-                                  ((maskLevel >= 1 && isBox) || (maskLevel >= 2 && isUnder)) &&
-                                  !(seg.annId && revealedIds.has(seg.annId));
-
-                                if (masked && seg.annId) {
-                                  const aid = seg.annId;
-                                  return (
-                                    <motion.button
-                                      key={idx}
-                                      type="button"
-                                      whileHover={{ scale: 1.04 }}
-                                      whileTap={{ scale: 0.94 }}
-                                      onClick={() => setRevealedIds((prev) => new Set(prev).add(aid))}
-                                      title="点击翻开核对"
-                                      className={`inline-block mx-0.5 px-2.5 py-0.5 rounded-[6px] text-[12px] align-baseline transition-colors select-none ${
-                                        isBox
-                                          ? "bg-[var(--zsb-warning-soft)] border border-[var(--zsb-warning)]/65 text-transparent hover:bg-[var(--zsb-warning)]/25"
-                                          : "bg-[var(--zsb-success-soft)] border border-[var(--zsb-success)]/55 text-transparent hover:bg-[var(--zsb-success)]/25"
-                                      }`}
-                                    >
-                                      {seg.text}
-                                    </motion.button>
-                                  );
-                                }
-
-                                return (
-                                  <span
-                                    key={idx}
-                                    className={`${
-                                      isBox
-                                        ? "px-1.5 py-0.5 mx-0.5 rounded-[6px] border border-[var(--zsb-warning)]/70 bg-[var(--zsb-warning-soft)] text-[var(--zsb-warning-strong)] font-semibold"
-                                        : ""
-                                    } ${
-                                      isUnder
-                                        ? "underline decoration-[var(--zsb-success)] decoration-2 underline-offset-4 bg-[var(--zsb-success-soft)]/65"
-                                        : ""
-                                    } ${
-                                      isBracket
-                                        ? "bg-[var(--zsb-iris)]/14 border-l-2 border-[var(--zsb-iris)] pl-1.5"
-                                        : ""
-                                    }`}
-                                  >
-                                    {seg.text}
-                                  </span>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* 主动回忆（费曼复述关键词命中检验） */}
-                        {boxKeywords.length > 0 && (
-                          <div className="rounded-[1px] bg-transparent border border-dashed border-[var(--zsb-border-strong)] p-4 space-y-3">
-                            <div className="flex items-center justify-between text-[12px]">
-                              <span className="font-semibold text-[var(--zsb-ink)] flex items-center gap-1.5">
-                                <Mic className="w-3.5 h-3.5 text-[var(--zsb-success)]" />
-                                主动回忆自测（实时检测漏背关键词）
-                              </span>
-                              <span className="text-[var(--zsb-success)] font-semibold tabular-nums">
-                                命中 {recallStats.hit.length} / {boxKeywords.length}
-                              </span>
-                            </div>
-
-                            {/* 命中率弹簧进度条 */}
-                            <div className="h-1.5 w-full rounded-full bg-[var(--zsb-surface-soft)] dark:bg-white/[0.08] overflow-hidden">
-                              <motion.div
-                                className="h-full rounded-full bg-[var(--zsb-success)]"
-                                initial={false}
-                                animate={{
-                                  width: `${Math.round((recallStats.hit.length / Math.max(boxKeywords.length, 1)) * 100)}%`,
-                                }}
-                                transition={{ type: "spring", stiffness: 280, damping: 28 }}
-                              />
-                            </div>
-
-                            <textarea
-                              rows={3}
-                              value={recallInput}
-                              onChange={(e) => setRecallInput(e.target.value)}
-                              placeholder="不看原文，在这里默写本考点核心要点..."
-                              className="w-full zsb-input p-3 text-[13px] leading-relaxed"
-                            />
-
-                            {recallInput.trim() && (
-                              <div className="flex flex-wrap gap-1.5 text-[11.5px]">
-                                {recallStats.hit.map((kw) => (
-                                  <span
-                                    key={kw}
-                                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--zsb-success-soft)] text-[var(--zsb-success-strong)] font-medium"
-                                  >
-                                    <CheckCircle2 className="w-3 h-3" /> {kw}
-                                  </span>
-                                ))}
-                                {recallStats.missed.map((kw) => (
-                                  <span
-                                    key={kw}
-                                    className="px-2.5 py-0.5 rounded-full bg-[var(--zsb-danger-soft)] text-[var(--zsb-danger)] font-medium"
-                                  >
-                                    漏背：{kw}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    )}
+                    <SubjectStudyWorkbench
+                      subjectId={subjectId}
+                      subjectCode={activeSubjectCode}
+                      selectedNode={selectedNode}
+                      allNodes={nodes}
+                      activeNote={activeNote}
+                      isGeneratingCards={toFlashcardsMutation.isPending}
+                      onGenerateFlashcards={(noteId) => toFlashcardsMutation.mutate(noteId)}
+                      onSelectNodeByUid={handleSelectNodeByUid}
+                      onNavigateRoute={(path) => navigate(path)}
+                    />
                   </motion.div>
                 )}
 
@@ -1622,10 +1317,10 @@ export function KnowledgeStudioPage() {
                 )}
               </AnimatePresence>
             </motion.section>
+            </>
           )}
         </AnimatePresence>
       </div>
-      )}
 
       {/* 底部居中自动淡隐灵动提示胶囊 */}
       <AnimatePresence>

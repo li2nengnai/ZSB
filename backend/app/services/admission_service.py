@@ -16,7 +16,7 @@ from app.schemas.admission import (
 from app.security import AppError
 from app.services.analytics import mastery
 from app.services.core import begin_write, commit, new_uid, require, update_fields
-from app.services.exam_engine import LOCKED
+from app.services.exam_engine import FULL_SUBJECTS, LOCKED, session_query
 from app.services.fsrs import USER, as_utc
 from app.services.seed import SUBJECT_CONFIGS
 
@@ -175,35 +175,32 @@ async def _require_target(db: AsyncSession, target_id: int) -> AdmissionTarget:
     return target
 
 
-async def _latest_mock(db: AsyncSession) -> tuple[int | None, float | None]:
-    sessions = await db.scalars(select(ExamSession).where(ExamSession.user_id == USER))
-    eligible = []
+def _locked_sections(session: ExamSession) -> list[str]:
+    return [code for code, state in session.section_states_json.items() if state["status"] in LOCKED]
+
+
+async def _latest_mocks(db: AsyncSession) -> tuple[ExamSession | None, ExamSession | None]:
+    sessions = await db.scalars(session_query())
+    full_subjects = set(FULL_SUBJECTS)
+    latest_full = latest_partial = None
+    full_key = partial_key = None
     for session in sessions:
-        sections = [
-            state for state in session.section_states_json.values()
-            if state["status"] in LOCKED and state.get("auto_graded_score") is not None
-        ]
-        finished = session.status in ("completed", "submitted")
-        if not finished and not sections:
+        locked = _locked_sections(session)
+        if not locked:
             continue
         section_dates = [
-            as_utc(datetime.fromisoformat(state["submitted_at"]))
-            for state in sections if state.get("submitted_at")
+            as_utc(datetime.fromisoformat(session.section_states_json[code]["submitted_at"])) for code in locked
         ]
-        submitted_at = session.submitted_at or max(section_dates, default=session.created_at)
-        stored_score = session.auto_graded_score if finished else sum(
-            state["auto_graded_score"] for state in sections
-        )
-        eligible.append((as_utc(submitted_at), session.id, stored_score))
-    if not eligible:
-        return None, None
-    _, session_id, stored_score = max(eligible)
-    # Self-grading changes the attempt rows after the session score snapshot was stored.
-    graded_score = await db.scalar(select(func.sum(AttemptLog.score_obtained)).where(
-        AttemptLog.exam_session_id == session_id, AttemptLog.user_id == USER,
-        AttemptLog.grading_status.in_(("correct", "partial", "wrong")),
-    ))
-    return session_id, graded_score if graded_score is not None else stored_score
+        key = (max(section_dates), session.id)
+        paper_subjects = {section["section_code"] for section in session.paper.sections_json}
+        if paper_subjects == set(locked) == full_subjects and session.pending_manual_score == 0:
+            if full_key is None or key > full_key:
+                latest_full, full_key = session, key
+        elif partial_key is None or key > partial_key:
+            latest_partial, partial_key = session, key
+    if full_key is not None and partial_key is not None and partial_key < full_key:
+        latest_partial = None
+    return latest_full, latest_partial
 
 
 async def _practice_score(db: AsyncSession) -> float | None:
@@ -228,16 +225,27 @@ async def _practice_score(db: AsyncSession) -> float | None:
 async def _target_overview(
     db: AsyncSession, targets: list[AdmissionTarget],
 ) -> AdmissionTargetOverviewOut:
-    mock_id, mock_score = await _latest_mock(db)
+    mock, partial = await _latest_mocks(db)
+    mock_score = mock.auto_graded_score if mock is not None else None
     estimate = await _practice_score(db)
     effective = mock_score if mock_score is not None else estimate
     outputs = await _targets_with_references(db, targets, effective) if targets else []
-    return AdmissionTargetOverviewOut(
-        latest_mock_session_id=mock_id, latest_mock_score=mock_score,
+    overview = AdmissionTargetOverviewOut(
+        latest_mock_session_id=mock.id if mock is not None else None, latest_mock_score=mock_score,
         estimated_practice_score=estimate, effective_current_score=effective,
         score_basis="mock_exam" if mock_score is not None else "practice_estimate" if estimate is not None else "none",
         targets=outputs,
     )
+    if partial is not None:
+        overview.latest_partial_session_id = partial.id
+        overview.latest_partial_submitted_sections = _locked_sections(partial)
+        overview.latest_partial_full_score = partial.paper.total_score
+        overview.latest_partial_pending_manual_score = partial.pending_manual_score
+        overview.score_basis_note = (
+            "最新模考尚未提交完整四科" if len(overview.latest_partial_submitted_sections) != len(FULL_SUBJECTS)
+            else "最新四科模考仍有待自评题目"
+        )
+    return overview
 
 
 async def _targets_with_references(

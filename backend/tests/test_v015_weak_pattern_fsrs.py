@@ -3,7 +3,7 @@ import sqlite3
 
 import pytest
 
-from app.services import fsrs, grading, wrong_reviews
+from app.services import exam_engine, fsrs, grading, wrong_reviews
 from conftest import API, add_node, add_question, result, subject_id, submit
 
 TAG = "系统:错题FSRS"
@@ -17,6 +17,7 @@ def clock(monkeypatch):
     monkeypatch.setattr(fsrs, "utc_now", lambda: times[0])
     monkeypatch.setattr(grading, "utc_now", lambda: times[0])
     monkeypatch.setattr(wrong_reviews, "utc_now", lambda: times[0])
+    monkeypatch.setattr(exam_engine, "utc_now", lambda: times[0])
     return times
 
 

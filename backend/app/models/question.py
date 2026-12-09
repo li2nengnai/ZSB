@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import DateTime, Float, ForeignKey, Integer, JSON, String, Text, UniqueConstraint
+from sqlalchemy import DateTime, Float, ForeignKey, Integer, JSON, String, Text, UniqueConstraint, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, ProvenanceMixin, TimestampMixin, utc_now
@@ -20,6 +20,7 @@ class Question(Base, TimestampMixin, ProvenanceMixin):
         String(32), nullable=False, index=True
     )  # single / multiple / judge / fill / essay / calc
     current_version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    is_archived: Mapped[bool] = mapped_column(nullable=False, server_default=false())
     stem_md: Mapped[str] = mapped_column(Text, nullable=False)
     options_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     answer_json: Mapped[dict] = mapped_column(JSON, nullable=False)
@@ -90,7 +91,7 @@ class AttemptLog(Base):
 
 
 class WrongBook(Base, TimestampMixin):
-    """错题本（仅明确判错 wrong 时递增 wrong_count）"""
+    """错题本（自动判错或部分得分时递增 wrong_count）"""
 
     __tablename__ = "wrong_book"
     __table_args__ = (UniqueConstraint("user_id", "question_id", name="uq_wrong_book_user_q"),)

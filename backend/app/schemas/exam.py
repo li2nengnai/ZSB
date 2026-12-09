@@ -2,11 +2,12 @@ from datetime import datetime
 from typing import Any, Literal
 from pydantic import BaseModel, Field
 
-from app.schemas.common import GradingStatus, OrmBase, QType
+from app.schemas.common import GradingStatus, OrmBase, QType, VerificationStatus
 
 ExamMode = Literal["single_subject", "full_4_subjects"]
 ExamSessionStatus = Literal["in_progress", "submitted", "expired"]
 ExamSectionStatus = Literal["not_started", "in_progress", "submitted", "auto_locked"]
+PastPaperOrigin = Literal["verified_past_paper", "authored_mock", "unknown"]
 
 
 class ExamPaperItemRef(BaseModel):
@@ -48,6 +49,8 @@ class PastPaperSummaryOut(BaseModel):
     subject_name: str
     question_count: int
     q_type_counts: dict[str, int]
+    paper_origin: PastPaperOrigin = "unknown"
+    verification_status: VerificationStatus = "unverified"
 
 
 class ExamPaperOut(OrmBase):

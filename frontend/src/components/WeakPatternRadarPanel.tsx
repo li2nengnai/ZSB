@@ -80,13 +80,32 @@ export function WeakPatternRadarPanel({
     return patterns.filter((item) => item.mastery_level === levelFilter);
   }, [patterns, levelFilter]);
 
+  const [emptyNoticeKey, setEmptyNoticeKey] = useState<string | null>(null);
+
   const startDrill = (item: WeakPatternOut) => {
+    const key = `${item.subject_id}-${item.pattern}-${item.node_id ?? "none"}`;
+    if (item.total_questions <= 0) {
+      setEmptyNoticeKey(key);
+      return;
+    }
+    setEmptyNoticeKey(null);
+    const cleanPattern = item.pattern.replace(/^题型:/, "");
+    const isUnclassified = cleanPattern === "未分类题型";
+    const onlyWrongFallback = item.attempted_count >= item.total_questions && item.active_wrong_count > 0;
     const qs = new URLSearchParams({
       subject: String(item.subject_id),
-      pattern: item.pattern,
-      prefer_unanswered: "1",
+      from: "radar",
     });
-    if (item.node_id) qs.set("node", String(item.node_id));
+    if (!isUnclassified) {
+      qs.set("pattern", item.pattern);
+    } else if (item.node_id) {
+      qs.set("node", String(item.node_id));
+    }
+    if (onlyWrongFallback) {
+      qs.set("only_wrong", "1");
+    } else {
+      qs.set("prefer_unanswered", "1");
+    }
     navigate(`/practice?${qs.toString()}`);
   };
 
@@ -277,7 +296,11 @@ export function WeakPatternRadarPanel({
                 {/* 动作栏 */}
                 <div className="mt-4 flex items-center justify-between gap-2 border-t border-[var(--zsb-border)]/70 pt-3">
                   <span className="text-[11px] text-[var(--zsb-text-muted)]">
-                    {item.recommended_action === "review_due"
+                    {emptyNoticeKey === `${item.subject_id}-${item.pattern}-${item.node_id ?? "none"}` || item.total_questions <= 0
+                      ? "当前题库暂无本专项可练题目，请先导入或切换其他专项"
+                      : item.attempted_count >= item.total_questions && item.active_wrong_count > 0
+                      ? "本专项新题已刷完，直接重练错题巩固"
+                      : item.recommended_action === "review_due"
                       ? "建议先复测到期错题，再刷同类新题"
                       : item.recommended_action === "drill_new"
                       ? "优先推送本专项未做母题与变式"
@@ -285,10 +308,17 @@ export function WeakPatternRadarPanel({
                   </span>
                   <button
                     type="button"
+                    disabled={item.total_questions <= 0}
                     onClick={() => startDrill(item)}
-                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[var(--zsb-accent)] px-3 py-1.5 text-xs font-medium text-white transition hover:opacity-90"
+                    className="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-lg bg-[var(--zsb-accent)] px-3 py-1.5 text-xs font-medium text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
                   >
-                    <span>专项攻克</span>
+                    <span>
+                      {item.total_questions <= 0
+                        ? "暂无可练题"
+                        : item.attempted_count >= item.total_questions && item.active_wrong_count > 0
+                        ? "重练本专项错题"
+                        : "专项攻克"}
+                    </span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>

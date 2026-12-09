@@ -1041,7 +1041,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
-              当前字数：{pasteText.length} 字 · 零网络即可离线拆解
+              当前字数：{pasteText.length} 字 · {autoCommit ? "自动入库模式（拆解后直接保存）" : "手动预览模式（确认后才入库）"}
             </span>
             <div className="flex items-center gap-2">
               {pasteText && (
@@ -1059,7 +1059,7 @@ export function WechatImportWorkbench({ onImportSuccess }: WechatImportWorkbench
                 disabled={!pasteText.trim() || Boolean(busyMsg)}
                 className="zsb-btn-soft px-3.5 py-1.5 text-[12px] font-semibold border-[var(--zsb-ink)]/50"
               >
-                离线智能拆解预览
+                {autoCommit ? "离线拆解并直接入库" : "仅离线拆解预览"}
               </button>
             </div>
           </div>

@@ -82,6 +82,7 @@ class QuestionBlindOut(OrmBase):
 class QuestionFullOut(QuestionBlindOut):
     """题库管理与背题模式专用：包含完整答案与解析"""
 
+    is_archived: bool = False
     answer_json: dict[str, Any]
     analysis_md: str
     scoring_points_json: list[dict[str, Any]]

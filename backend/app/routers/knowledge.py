@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 
 from app.schemas.common import SourceOrigin
 from app.services.core import infer_source
-from app.models import Flashcard, FsrsState, KnowledgeEdge, KnowledgeNode, KnowledgeNote, Question
+from app.models import Flashcard, FsrsState, KnowledgeEdge, KnowledgeNode, KnowledgeNote, Question, Subject
 from app.models.base import utc_now
 from app.schemas.knowledge import (
     GraphNodeOut, KnowledgeEdgeCreateIn, KnowledgeEdgeOut, KnowledgeGraphOut, KnowledgeNoteCreateIn,
@@ -17,6 +17,7 @@ from app.services.core import (
 )
 from app.services.fsrs import USER, as_utc, day_window, new_card
 from app.services.notes import validate_annotations
+from app.services.syllabus_classifier import build_subject_note_flashcards, classify_node_uid
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge"], responses=ERROR_RESPONSES)
 
@@ -102,11 +103,23 @@ async def get_note(id: int, db: DB):
     return await require(db, KnowledgeNote, id)
 
 
+async def _classify_note_node(db: DB, subject: Subject, title: str, raw_text: str) -> int | None:
+    uid = classify_node_uid(subject.code, title=title, body=raw_text)
+    if uid is None:
+        return None
+    return await db.scalar(select(KnowledgeNode.id).where(
+        KnowledgeNode.subject_id == subject.id, KnowledgeNode.uid == uid,
+    ))
+
+
 @router.post("/notes", response_model=KnowledgeNoteOut, status_code=201)
 async def create_note(payload: KnowledgeNoteCreateIn, db: DB):
-    await check_subject(db, payload.subject_id, payload.node_id)
+    subject = await require(db, Subject, payload.subject_id)
+    await check_node(db, subject.id, payload.node_id)
     fields = payload.model_dump()
     validate_annotations(fields["raw_text_md"], fields["annotations_json"])
+    if payload.node_id is None:
+        fields["node_id"] = await _classify_note_node(db, subject, payload.title, payload.raw_text_md)
     uid = new_uid(payload.uid)
     fields["source_origin"] = fields["source_origin"] or infer_source(uid)
     note = KnowledgeNote(**(fields | {"uid": uid}))
@@ -146,25 +159,22 @@ async def delete_note(id: int, db: DB) -> dict[str, bool]:
 async def note_to_cards(id: int, db: DB):
     await begin_write(db)
     note = await require(db, KnowledgeNote, id)
-    entries = []
-    for annotation in note.annotations_json:
-        text = annotation["text"]
-        if annotation["kind"] == "box":
-            entries.append(("cloze", f"{{{{c1::{text}}}}}", text))
-        elif annotation["kind"] == "underline":
-            entries.append(("basic", annotation.get("label") or note.title, text))
-    for pair in note.confusable_pairs_json:
-        entries.append(("pair", pair["attr"], "\n\n".join(filter(None, (pair["concept"], pair.get("note"))))))
-    candidates = {f"note-card-{digest([note.uid, entry])}": entry for entry in entries}
+    subject = await require(db, Subject, note.subject_id)
+    if note.node_id is None:
+        note.node_id = await _classify_note_node(db, subject, note.title, note.raw_text_md)
+    entries = build_subject_note_flashcards(
+        subject.code, note.title, note.raw_text_md, note.annotations_json, note.confusable_pairs_json,
+    )
+    candidates = {f"note-card-{digest([note.uid, entry[:3]])}": entry for entry in entries}
     existing = dict((await db.execute(select(Flashcard.uid, Flashcard.id)
                                       .where(Flashcard.uid.in_(candidates)))).all())
     fresh = []
-    for uid, (card_type, front, back) in candidates.items():
+    for uid, (card_type, front, back, tags) in candidates.items():
         if uid in existing:
             continue
         card = new_card(
             uid=uid, subject_id=note.subject_id, node_id=note.node_id, source_note_id=note.id,
-            card_type=card_type, front_md=front, back_md=back, mnemonic_hint=note.mnemonic_text,
+            card_type=card_type, front_md=front, back_md=back, tags_json=tags, mnemonic_hint=note.mnemonic_text,
             source_ref=note.source_ref, license=note.license,
             source_origin=note.source_origin, needs_review=note.needs_review,
         )

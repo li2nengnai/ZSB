@@ -134,4 +134,9 @@ class AdmissionTargetOverviewOut(BaseModel):
     estimated_practice_score: float | None = None
     effective_current_score: float | None = None
     score_basis: Literal["mock_exam", "practice_estimate", "none"] = "none"
+    latest_partial_session_id: int | None = None
+    latest_partial_submitted_sections: list[str] = Field(default_factory=list)
+    latest_partial_full_score: float = 0.0
+    latest_partial_pending_manual_score: float = 0.0
+    score_basis_note: str = ""
     targets: list[AdmissionTargetOut] = Field(default_factory=list)

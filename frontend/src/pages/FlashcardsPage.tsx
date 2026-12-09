@@ -4,11 +4,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookOpen,
   Brain,
+  Calculator,
   CheckCircle2,
   Eye,
   Lightbulb,
   Network,
   Pencil,
+  PenLine,
   Plus,
   RotateCw,
   Sparkles,
@@ -25,7 +27,9 @@ import {
   type ProvenanceFilterValue,
 } from "@/components/ProvenanceBadge";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
+import { ScratchpadCanvas } from "@/components/ScratchpadCanvas";
 import type { CrystalPalette } from "@/lib/crystalThree";
+import { inspectFlashcardForWrittenDrill } from "@/lib/subjectPedagogy";
 import { detectHorizontalSwipe } from "@/lib/touchSwipe";
 import { useSpatialStore } from "@/stores/spatial";
 
@@ -76,6 +80,8 @@ export function FlashcardsPage() {
   const [showHint, setShowHint] = useState(false);
   const [reviewId, setReviewId] = useState<string>(newReviewId);
   const [lastFeedback, setLastFeedback] = useState<string | null>(null);
+  const [sessionReviewedCount, setSessionReviewedCount] = useState(0);
+  const fromPractice = searchParams.get("from") === "practice";
   const [showCreate, setShowCreate] = useState(false);
   const [editingCard, setEditingCard] = useState(false);
   const [editFront, setEditFront] = useState("");
@@ -117,7 +123,44 @@ export function FlashcardsPage() {
 
   const currentCard = dueCards[0] ?? null;
   const activeSubId = subjectId ?? currentCard?.subject_id ?? subjects[0]?.id;
-  const activeSubName = subjects.find((s) => s.id === activeSubId)?.name ?? null;
+  const activeSubjectObj = subjects.find((s) => s.id === activeSubId) ?? null;
+  const activeSubName = activeSubjectObj?.name ?? null;
+  const activeSubCode = activeSubjectObj?.code;
+
+  // v0.19 笔试靶向自测模式状态
+  const [drillMode, setDrillMode] = useState<"written" | "quick">("written");
+  const [spellInput, setSpellInput] = useState("");
+  const [spellChecked, setSpellChecked] = useState(false);
+  const [showMathPad, setShowMathPad] = useState(false);
+  const [itDraftAnswer, setItDraftAnswer] = useState("");
+  const [checkedRubricIdx, setCheckedRubricIdx] = useState<Set<number>>(new Set());
+
+  const cardDrillSpec = useMemo(
+    () =>
+      currentCard
+        ? inspectFlashcardForWrittenDrill(
+            activeSubCode,
+            currentCard.front_md,
+            currentCard.back_md
+          )
+        : { englishTargetWord: null, politicsRubricPoints: [], isItTrueFalse: false },
+    [currentCard, activeSubCode]
+  );
+
+  const recommendedRating = useMemo<1 | 2 | 3 | 4 | null>(() => {
+    if (
+      drillMode !== "written" ||
+      activeSubCode !== "politics" ||
+      cardDrillSpec.politicsRubricPoints.length === 0 ||
+      checkedRubricIdx.size === 0
+    ) {
+      return null;
+    }
+    const ratio = checkedRubricIdx.size / cardDrillSpec.politicsRubricPoints.length;
+    if (ratio >= 0.99) return 3;
+    if (ratio >= 0.5) return 2;
+    return 1;
+  }, [drillMode, activeSubCode, cardDrillSpec.politicsRubricPoints.length, checkedRubricIdx]);
 
   useEffect(() => {
     setRevealed(false);
@@ -125,6 +168,10 @@ export function FlashcardsPage() {
     setEditingCard(false);
     setReviewId(newReviewId());
     setTilt({ rx: 0, ry: 0 });
+    setSpellInput("");
+    setSpellChecked(false);
+    setItDraftAnswer("");
+    setCheckedRubricIdx(new Set());
   }, [currentCard?.id]);
 
   const flipCard = () => {
@@ -138,6 +185,7 @@ export function FlashcardsPage() {
       api.reviewFlashcard(cardId, { client_review_id: reviewId, rating }),
     onSuccess: (res) => {
       setPulseTick((n) => n + 1);
+      setSessionReviewedCount((n) => n + 1);
       triggerPulse("flip");
       markCloudSyncDirty(1);
       setLastFeedback(
@@ -322,12 +370,40 @@ export function FlashcardsPage() {
                 </div>
               </div>
               <div className="px-1.5">
-                <div className="text-[10px] font-mono-index text-[var(--zsb-text-muted)]">已复习</div>
+                <div className="text-[10px] font-mono-index text-[var(--zsb-text-muted)]">本轮已背</div>
                 <div className="font-mono-index text-[18px] font-bold text-[var(--zsb-ink)]">
-                  {currentCard?.fsrs_state?.reps ?? 0}
+                  {sessionReviewedCount}
                 </div>
               </div>
             </div>
+            {currentCard && (
+              <div className="flex items-center justify-between text-[11px] font-mono-index text-[var(--zsb-text-muted)] px-0.5">
+                <span>本卡历史复习：{currentCard.fsrs_state?.reps ?? 0} 次</span>
+                <span>遗忘：{currentCard.fsrs_state?.lapses ?? 0} 次</span>
+              </div>
+            )}
+            {(fromPractice || targetCardIds) && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {fromPractice && (
+                  <button
+                    type="button"
+                    onClick={() => navigate(-1)}
+                    className="flex-1 py-1.5 px-2.5 text-[11.5px] zsb-btn-soft font-medium"
+                  >
+                    ← 返回刚才的练习
+                  </button>
+                )}
+                {targetCardIds && (
+                  <button
+                    type="button"
+                    onClick={() => navigate(subjectId ? `/flashcards?subject=${subjectId}` : "/flashcards", { replace: true })}
+                    className="flex-1 py-1.5 px-2.5 text-[11.5px] zsb-btn-soft font-medium"
+                  >
+                    查看全部待复习
+                  </button>
+                )}
+              </div>
+            )}
 
             <div className="space-y-1.5 pt-1">
               <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">学科晶簇筛选</div>
@@ -487,6 +563,176 @@ export function FlashcardsPage() {
             </div>
           ) : (
             <div className="space-y-4">
+              {/* v0.19 复习范式切换条：四科笔试靶向自测 vs 极速纯翻牌 + 三步用法速览 */}
+              <div className="zsb-facet-panel px-4 py-3 space-y-2 text-[12px]">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <PenLine className="w-3.5 h-3.5 text-[var(--zsb-accent)] shrink-0" />
+                    <span className="font-semibold text-[var(--zsb-ink)]">
+                      {activeSubCode === "english"
+                        ? "英语笔试模式：先手打英文词形/拼写再翻牌"
+                        : activeSubCode === "math1"
+                          ? "高数笔试模式：先在草稿纸默推公式再核对"
+                          : activeSubCode === "it_intro"
+                            ? "信息笔试模式：先判正误/填参数再核对"
+                            : activeSubCode === "politics"
+                              ? "政治笔试模式：先默想关键词，翻牌后逐条勾选采分点"
+                              : "闭卷笔试靶向复习"}
+                    </span>
+                  </div>
+                  <div className="inline-flex rounded-[5px] bg-[var(--zsb-surface-soft)] p-0.5 border border-[var(--zsb-border)] text-[11.5px]">
+                    <button
+                      type="button"
+                      onClick={() => setDrillMode("written")}
+                      className={`cursor-pointer px-2.5 py-1 rounded-[4px] font-semibold transition ${
+                        drillMode === "written"
+                          ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)]"
+                          : "text-[var(--zsb-text-secondary)]"
+                      }`}
+                    >
+                      笔试靶向自测
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDrillMode("quick")}
+                      className={`cursor-pointer px-2.5 py-1 rounded-[4px] font-semibold transition ${
+                        drillMode === "quick"
+                          ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)]"
+                          : "text-[var(--zsb-text-secondary)]"
+                      }`}
+                    >
+                      极速纯翻牌
+                    </button>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[var(--zsb-text-muted)] pt-1 border-t border-[var(--zsb-border)]">
+                  <span>① 正面闭卷作答/默写</span>
+                  <span>→</span>
+                  <span>② 点「翻开核对」或按空格看解析</span>
+                  <span>→</span>
+                  <span>③ 按 1~4 给 FSRS 间隔评级（系统自动排下次复习）</span>
+                </div>
+              </div>
+
+              {drillMode === "written" && !revealed && activeSubCode === "politics" && (
+                <div className="zsb-facet-panel px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[12px] text-[var(--zsb-text-secondary)]">
+                  <span>政治主观/帽词卡：先在脑中列出 2~3 个核心关键词，再翻牌逐条勾选踩中采分点。</span>
+                  <button
+                    type="button"
+                    onClick={flipCard}
+                    className="cursor-pointer px-3 py-1 rounded-[5px] zsb-btn-ink text-[11.5px] shrink-0"
+                  >
+                    翻牌核对采分点
+                  </button>
+                </div>
+              )}
+
+              {/* 翻牌前四科专属笔试输入/草稿区 */}
+              {drillMode === "written" && !revealed && activeSubCode === "english" && (
+                <div className="zsb-facet-panel p-3.5 flex flex-wrap items-center gap-2">
+                  <input
+                    type="text"
+                    value={spellInput}
+                    onChange={(e) => setSpellInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        setSpellChecked(true);
+                        flipCard();
+                      }
+                    }}
+                    placeholder={
+                      cardDrillSpec.englishTargetWord
+                        ? "输入挖空处英文词形/短语，按 Enter 核对拼写并翻牌..."
+                        : "默写核心英文表达，按 Enter 翻牌对照..."
+                    }
+                    className="flex-1 min-w-[200px] zsb-input px-3 py-2 text-[13px] font-mono rounded-[5px]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSpellChecked(true);
+                      flipCard();
+                    }}
+                    className="cursor-pointer px-3.5 py-2 rounded-[5px] zsb-btn-ink text-[12px]"
+                  >
+                    核对拼写并翻牌
+                  </button>
+                </div>
+              )}
+
+              {drillMode === "written" && !revealed && activeSubCode === "math1" && (
+                <div className="zsb-facet-panel p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between text-[12px]">
+                    <span className="text-[var(--zsb-text-secondary)] inline-flex items-center gap-1.5">
+                      <Calculator className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
+                      高数忌“光看眼熟”：建议先默写上下限、正负号与积分常数再翻牌
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setShowMathPad((v) => !v)}
+                      className="cursor-pointer px-2.5 py-1 rounded-[4px] zsb-btn-soft text-[11.5px]"
+                    >
+                      {showMathPad ? "收起演算板" : "展开手写演算板"}
+                    </button>
+                  </div>
+                  {showMathPad && <ScratchpadCanvas />}
+                </div>
+              )}
+
+              {drillMode === "written" && !revealed && activeSubCode === "it_intro" && (
+                <div className="zsb-facet-panel p-3.5 flex flex-wrap items-center justify-between gap-2">
+                  {cardDrillSpec.isItTrueFalse ? (
+                    <>
+                      <span className="text-[12px] text-[var(--zsb-text-secondary)]">
+                        闭卷先做决断，防止看答案后产生“我本来就知道”错觉：
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setItDraftAnswer("正确");
+                            flipCard();
+                          }}
+                          className="cursor-pointer px-3 py-1.5 rounded-[5px] zsb-btn-soft text-[12px] font-semibold"
+                        >
+                          判：正确
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setItDraftAnswer("错误");
+                            flipCard();
+                          }}
+                          className="cursor-pointer px-3 py-1.5 rounded-[5px] zsb-btn-soft text-[12px] font-semibold"
+                        >
+                          判：错误
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      <input
+                        type="text"
+                        value={itDraftAnswer}
+                        onChange={(e) => setItDraftAnswer(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") flipCard();
+                        }}
+                        placeholder="先输入笔算数值 / 参数关键词，按 Enter 翻牌核对..."
+                        className="flex-1 min-w-[200px] zsb-input px-3 py-1.5 text-[12.5px] font-mono rounded-[5px]"
+                      />
+                      <button
+                        type="button"
+                        onClick={flipCard}
+                        className="cursor-pointer px-3.5 py-1.5 rounded-[5px] zsb-btn-ink text-[12px]"
+                      >
+                        核对答案
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+
               {/* 3D 透视叠层背卡舞台（支持触屏左右滑手势翻牌/评分） */}
               <div
                 className="relative py-2 zsb-3d-scene"
@@ -696,9 +942,85 @@ export function FlashcardsPage() {
                 </div>
               )}
 
-              {/* 4 档 FSRS-5 评分条（实时预览下次复习间隔） */}
+              {/* 4 档 FSRS-5 评分条（含英语拼写结果 / 信息预判回显 / 政治采分点勾选推荐） */}
               {revealed && (
-                <div className="zsb-facet-panel p-4 space-y-2.5">
+                <div className="zsb-facet-panel p-4 space-y-3">
+                  {drillMode === "written" &&
+                    activeSubCode === "english" &&
+                    spellChecked &&
+                    spellInput.trim() && (
+                      <div
+                        className={`rounded-[5px] px-3 py-2 text-[12px] ${
+                          cardDrillSpec.englishTargetWord &&
+                          spellInput.trim().toLowerCase() ===
+                            cardDrillSpec.englishTargetWord.toLowerCase()
+                            ? "bg-[var(--zsb-success-soft)] text-[var(--zsb-success-strong)]"
+                            : "bg-[var(--zsb-warning-soft)] text-[var(--zsb-warning-strong)]"
+                        }`}
+                      >
+                        你的拼写：<strong className="font-mono">{spellInput.trim()}</strong>
+                        {cardDrillSpec.englishTargetWord && (
+                          <>
+                            {" "}
+                            · 标准词形：
+                            <strong className="font-mono">
+                              {cardDrillSpec.englishTargetWord}
+                            </strong>
+                          </>
+                        )}
+                      </div>
+                    )}
+
+                  {drillMode === "written" &&
+                    activeSubCode === "it_intro" &&
+                    itDraftAnswer.trim() && (
+                      <div className="rounded-[5px] bg-[var(--zsb-surface-soft)] border border-[var(--zsb-border)] px-3 py-2 text-[12px] text-[var(--zsb-ink)]">
+                        翻牌前你的作答：<strong className="font-mono">{itDraftAnswer}</strong>
+                        （请与上方标准答案比对后选择 FSRS 档位）
+                      </div>
+                    )}
+
+                  {drillMode === "written" &&
+                    activeSubCode === "politics" &&
+                    cardDrillSpec.politicsRubricPoints.length > 0 && (
+                      <div className="rounded-[5px] bg-[var(--zsb-surface-soft)]/80 border border-[var(--zsb-border)] p-3 space-y-2">
+                        <div className="flex items-center justify-between text-[11.5px]">
+                          <span className="font-semibold text-[var(--zsb-ink)]">
+                            勾选你刚才完整背出的主观采分点（自动校准评分档位）：
+                          </span>
+                          <span className="font-mono-index text-[var(--zsb-accent)] font-semibold">
+                            已中 {checkedRubricIdx.size}/{cardDrillSpec.politicsRubricPoints.length}
+                          </span>
+                        </div>
+                        <div className="space-y-1.5">
+                          {cardDrillSpec.politicsRubricPoints.map((pt, idx) => {
+                            const checked = checkedRubricIdx.has(idx);
+                            return (
+                              <label
+                                key={idx}
+                                className="cursor-pointer flex items-start gap-2 text-[12px] text-[var(--zsb-ink)]"
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() =>
+                                    setCheckedRubricIdx((prev) => {
+                                      const next = new Set(prev);
+                                      if (next.has(idx)) next.delete(idx);
+                                      else next.add(idx);
+                                      return next;
+                                    })
+                                  }
+                                  className="mt-0.5 accent-[var(--zsb-accent)]"
+                                />
+                                <span>{pt}</span>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     {(
                       [
@@ -710,13 +1032,18 @@ export function FlashcardsPage() {
                     ).map(([rating, title, sub, accent]) => {
                       const nextHint =
                         currentCard.interval_preview?.[String(rating) as "1" | "2" | "3" | "4"] ?? sub;
+                      const isRecommended = recommendedRating === rating;
                       return (
                         <button
                           key={rating}
                           type="button"
                           disabled={reviewMutation.isPending}
                           onClick={() => reviewMutation.mutate({ cardId: currentCard.id, rating })}
-                          className="group rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/70 hover:border-[var(--zsb-border-strong)] py-3 px-3 text-left transition disabled:opacity-50 flex items-center justify-between hover:-translate-y-0.5"
+                          className={`cursor-pointer group rounded-[6px] border py-3 px-3 text-left transition disabled:opacity-50 flex items-center justify-between hover:-translate-y-0.5 ${
+                            isRecommended
+                              ? "border-[var(--zsb-accent)] bg-[var(--zsb-accent-soft)]/60 ring-1 ring-[var(--zsb-accent)]"
+                              : "border-[var(--zsb-border)] bg-[var(--zsb-surface)]/70 hover:border-[var(--zsb-border-strong)]"
+                          }`}
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <span

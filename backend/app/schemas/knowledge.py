@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Any, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.schemas.common import SourceOrigin
 from app.schemas.common import AnnotationKind, EdgeRelationType, OrmBase, VerificationStatus
@@ -66,6 +66,13 @@ class KnowledgeNoteOut(OrmBase):
     license: str
     verification_status: VerificationStatus
     updated_at: datetime
+
+    @field_validator("annotations_json", "confusable_pairs_json", mode="before")
+    @classmethod
+    def _coerce_list_json(cls, value: Any) -> list[Any]:
+        if isinstance(value, list):
+            return value
+        return []
 
 
 class KnowledgeEdgeCreateIn(BaseModel):

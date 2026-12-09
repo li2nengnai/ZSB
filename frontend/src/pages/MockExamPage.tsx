@@ -1718,7 +1718,7 @@ export function MockExamPage() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-4 shrink-0">
+                  <div className="order-first md:order-last flex items-center justify-between md:justify-end gap-4 shrink-0">
                     <InkVerdictStamp
                       label={report.auto_graded_score >= report.total_max_score * 0.6 ? "已 评 卷" : "待 冲 刺"}
                       sublabel={`${fmtScore(report.auto_graded_score)}/${fmtScore(report.total_max_score)}`}
@@ -1770,34 +1770,82 @@ export function MockExamPage() {
                 </div>
 
                 {/* Stage C：500 分折算诊断 + 目标线对比 + 题型失分 + 提分处方 */}
-                {reportDiagnosis && reportBenchmark && (
+                {reportDiagnosis && reportBenchmark && (() => {
+                  const fullFourSubmitted =
+                    ["politics", "english", "math1", "it_intro"].every((code) =>
+                      report.sections.some((s) => s.section_code === code && s.status !== "not_started")
+                    );
+                  const hasPendingManual = report.pending_manual_score > 0;
+                  const isComparableFull500 = fullFourSubmitted && !hasPendingManual;
+                  const subjectNames = report.sections.map((s) => s.subject_name).join(" / ");
+                  return (
                   <div className="relative z-10 mt-4 pt-4 border-t border-[var(--zsb-border)] grid grid-cols-1 lg:grid-cols-12 gap-3.5">
                     <div className="lg:col-span-4 rounded-[2px] p-3 border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/75 space-y-1.5">
-                      <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
-                        500 分制折算预估 · {reportBenchmark.label}
-                      </div>
-                      <div className="flex items-baseline gap-2">
-                        <span className="font-mono-index text-[24px] font-bold text-[var(--zsb-accent)]">
-                          {fmtScore(reportDiagnosis.projectedScore500)}
-                        </span>
-                        <span className="text-[12px] text-[var(--zsb-text-muted)]">/ 500 分</span>
-                      </div>
-                      <div className="text-[11.5px] font-mono-index">
-                        {reportDiagnosis.gapToTarget >= 0 ? (
-                          <span className="text-[var(--zsb-success)]">
-                            超出目标线（{reportDiagnosis.targetScore}分）+{fmtScore(reportDiagnosis.gapToTarget)} 分
-                          </span>
-                        ) : (
-                          <span className="text-[var(--zsb-danger)]">
-                            距目标线（{reportDiagnosis.targetScore}分）还差 {fmtScore(Math.abs(reportDiagnosis.gapToTarget))} 分
-                          </span>
-                        )}
-                      </div>
-                      {reportBenchmark.nextBenchmark && (
-                        <div className="text-[11px] text-[var(--zsb-text-secondary)]">
-                          距下一档「{reportBenchmark.nextBenchmark.label}({reportBenchmark.nextBenchmark.score}分)」差{" "}
-                          {fmtScore(reportBenchmark.pointsToNext)} 分
-                        </div>
+                      {isComparableFull500 ? (
+                        <>
+                          <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                            四科完整成绩 · {reportBenchmark.label}
+                          </div>
+                          <div className="flex items-baseline gap-2">
+                            <span className="font-mono-index text-[24px] font-bold text-[var(--zsb-accent)]">
+                              {fmtScore(reportDiagnosis.projectedScore500)}
+                            </span>
+                            <span className="text-[12px] text-[var(--zsb-text-muted)]">/ 500 分</span>
+                          </div>
+                          <div className="text-[11.5px] font-mono-index">
+                            {reportDiagnosis.gapToTarget >= 0 ? (
+                              <span className="text-[var(--zsb-success)]">
+                                超出目标线（{reportDiagnosis.targetScore}分）+{fmtScore(reportDiagnosis.gapToTarget)} 分
+                              </span>
+                            ) : (
+                              <span className="text-[var(--zsb-danger)]">
+                                距目标线（{reportDiagnosis.targetScore}分）还差 {fmtScore(Math.abs(reportDiagnosis.gapToTarget))} 分
+                              </span>
+                            )}
+                          </div>
+                          {reportBenchmark.nextBenchmark && (
+                            <div className="text-[11px] text-[var(--zsb-text-secondary)]">
+                              距下一档「{reportBenchmark.nextBenchmark.label}({reportBenchmark.nextBenchmark.score}分)」差{" "}
+                              {fmtScore(reportBenchmark.pointsToNext)} 分
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <>
+                          <div className="text-[11px] font-mono-index text-[var(--zsb-text-muted)]">
+                            {fullFourSubmitted ? "四科待自评 · 暂不做全科达线判定" : `单科/分科测验（${subjectNames}）`}
+                          </div>
+                          <div className="flex items-baseline gap-2">
+                            <span className="font-mono-index text-[24px] font-bold text-[var(--zsb-accent)]">
+                              {fmtScore(report.auto_graded_score)}
+                            </span>
+                            <span className="text-[12px] text-[var(--zsb-text-muted)]">
+                              / {fmtScore(report.total_max_score)} 分
+                            </span>
+                          </div>
+                          {hasPendingManual ? (
+                            <div className="space-y-1.5">
+                              <div className="text-[11.5px] font-mono-index text-[var(--zsb-warm)]">
+                                待自评主观题上限：+{fmtScore(report.pending_manual_score)} 分（最高可达{" "}
+                                {fmtScore(report.auto_graded_score + report.pending_manual_score)} 分）
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  const el = document.querySelector("[data-pending-self-grade='true']");
+                                  el?.scrollIntoView({ behavior: "smooth", block: "center" });
+                                }}
+                                className="px-2.5 py-1 text-[11.5px] zsb-btn-ink font-semibold"
+                              >
+                                去自评主观题 ↓
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="text-[11px] text-[var(--zsb-text-secondary)]">
+                              本次仅考 {report.sections.length} 科，不折算四科 500 分省控线结论；完成四科全真模考后自动对比 2026 理工 3 省控线（303 分）。
+                            </div>
+                          )}
+                        </>
                       )}
                     </div>
 
@@ -1838,7 +1886,8 @@ export function MockExamPage() {
                       </ul>
                     </div>
                   </div>
-                )}
+                  );
+                })()}
 
                 {/* v0.17：按专门题型失分热力复盘 + 历史模考分数趋势 */}
                 {((report.pattern_breakdown && report.pattern_breakdown.length > 0) ||
@@ -2093,7 +2142,7 @@ export function MockExamPage() {
 
                               {isPending && item.attempt_id && (
                                 <div className="pt-2 border-t border-[var(--zsb-border)] space-y-2.5">
-                                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                                  <div data-pending-self-grade="true" className="flex items-center justify-between gap-2 flex-wrap">
                                     <span className="text-[11.5px] text-[var(--zsb-warning)]">
                                       对照采分点完成自评：
                                     </span>

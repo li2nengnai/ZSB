@@ -10,6 +10,7 @@ import type {
   SyncQuestionItem, VerificationStatus, WorkspaceState, WrongBookErrorTag, WrongBookItem,
 } from "../../api/types";
 import { APP_VERSION } from "../appVersion";
+import { buildSubjectNoteFlashcards, classifyNodeUid, isLegacyNodeUid, resolveCanonicalNodeUid } from "../syllabusClassifier";
 import { DAY_MS, newFsrsState, newWrongFsrsState, previewFsrsIntervals, scheduleFsrs5 } from "./fsrs5";
 import { gradeQuestion, scoringPoints } from "./grading";
 import { flushOfflineStorage } from "./idbBridge";
@@ -108,6 +109,12 @@ function checkNode(db: OfflineDatabase, subjectId: number, nodeId?: number | nul
   const node = requireRow(db.knowledge_nodes, nodeId, "考纲节点");
   if (node.subject_id !== subjectId) fail(400, "ERR_NODE_SUBJECT_MISMATCH", "考纲节点不属于指定科目");
   return node;
+}
+
+function classifiedNodeId(db: OfflineDatabase, subject: OfflineDatabase["subjects"][number],
+  input: Parameters<typeof classifyNodeUid>[1]): number | null {
+  const uid = classifyNodeUid(subject.code, input);
+  return db.knowledge_nodes.find((node) => node.subject_id === subject.id && node.uid === uid)?.id ?? null;
 }
 
 function questionAt(db: OfflineDatabase, id: number, version: number): QuestionFull {
@@ -563,9 +570,16 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Omit<Api,
         && (!(body.only_wrong || mode === "review") || wrongIds.has(row.id))
         && (body.source_tag == null || row.tags_json.includes(body.source_tag))).sort(byId);
       if (body.pattern != null) {
-        const tagged = candidates.filter((row) => row.tags_json.includes(PATTERN_PREFIX + body.pattern));
-        const nodes = new Set(db.knowledge_nodes.filter((row) => row.title === body.pattern).map((row) => row.id));
-        candidates = tagged.length ? tagged : candidates.filter((row) => row.node_id != null && nodes.has(row.node_id));
+        const cleanPattern = body.pattern.replace(/^题型:/, "");
+        if (cleanPattern === "未分类题型") {
+          candidates = candidates.filter((row) => patternContext(db, row).pattern === "未分类题型");
+        } else {
+          const tagged = candidates.filter((row) => row.tags_json.includes(PATTERN_PREFIX + cleanPattern));
+          const nodes = new Set(db.knowledge_nodes.filter((row) => row.title === cleanPattern).map((row) => row.id));
+          candidates = tagged.length
+            ? tagged
+            : candidates.filter((row) => (row.node_id != null && nodes.has(row.node_id)) || patternContext(db, row).pattern === cleanPattern);
+        }
       }
       if (mode === "random") candidates = shuffle(candidates);
       if (body.prefer_unanswered) {
@@ -692,13 +706,14 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Omit<Api,
     },
     async createFlashcard(body) {
       return write((db, now) => {
-        requireRow(db.subjects, body.subject_id, "科目");
-        checkNode(db, body.subject_id, body.node_id);
+        const subject = requireRow(db.subjects, body.subject_id, "科目");
+        const node = checkNode(db, subject.id, body.node_id);
         if (body.source_question_id != null
           && requireRow(db.questions, body.source_question_id, "题目").subject_id !== body.subject_id) {
           fail(400, "ERR_QUESTION_SUBJECT_MISMATCH", "来源题目不属于指定科目");
         }
-        return cardOutput(createCard(db, now, body), now);
+        const node_id = node?.id ?? classifiedNodeId(db, subject, { title: body.front_md, body: body.back_md, tags: body.tags_json });
+        return cardOutput(createCard(db, now, { ...body, node_id }), now);
       });
     },
     async updateFlashcard(cardId, body) {
@@ -757,10 +772,11 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Omit<Api,
     },
     async createKnowledgeNote(body) {
       return write((db, now) => {
-        requireRow(db.subjects, body.subject_id, "科目");
-        checkNode(db, body.subject_id, body.node_id);
+        const subject = requireRow(db.subjects, body.subject_id, "科目");
+        const node = checkNode(db, subject.id, body.node_id);
+        const node_id = node?.id ?? classifiedNodeId(db, subject, { title: body.title, body: body.raw_text_md });
         const row: KnowledgeNote = { ...body, id: nextId(db.knowledge_notes), uid: newUid(),
-          node_id: body.node_id ?? null, mnemonic_text: body.mnemonic_text ?? "", confusable_pairs_json: body.confusable_pairs_json ?? [],
+          node_id, mnemonic_text: body.mnemonic_text ?? "", confusable_pairs_json: body.confusable_pairs_json ?? [],
           verification_status: "unverified", updated_at: now.toISOString(), source_ref: "", license: "",
           source_origin: body.source_origin ?? "builtin_seed", needs_review: body.needs_review ?? false };
         validateAnnotations(row);
@@ -787,20 +803,29 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Omit<Api,
       });
     },
     async noteToFlashcards(noteId) {
-      const note = requireRow(load().knowledge_notes, noteId, "批注笔记");
-      const candidates = await noteCardCandidates(note);
+      const snapshot = load();
+      const note = requireRow(snapshot.knowledge_notes, noteId, "批注笔记");
+      const subject = requireRow(snapshot.subjects, note.subject_id, "科目");
+      const candidates = await noteCardCandidates(subject.code, note);
       return write((db, now) => {
         const current = requireRow(db.knowledge_notes, noteId, "批注笔记");
+        if (current.node_id == null) {
+          const nodeId = classifiedNodeId(db, subject, { title: current.title, body: current.raw_text_md });
+          if (nodeId != null) {
+            current.node_id = nodeId;
+            current.updated_at = now.toISOString();
+          }
+        }
         const card_ids: number[] = [];
         let skipped_count = 0;
-        for (const { uid, entry: [card_type, front_md, back_md] } of candidates) {
+        for (const { uid, card: { card_type, front_md, back_md, tags } } of candidates) {
           if (db.flashcards.some((card) => card.uid === uid || (card.source_note_id === noteId
             && card.card_type === card_type && card.front_md === front_md && card.back_md === back_md))) {
             skipped_count++;
             continue;
           }
           const card = createCard(db, now, { subject_id: current.subject_id, node_id: current.node_id,
-            card_type, front_md, back_md, mnemonic_hint: current.mnemonic_text },
+            card_type, front_md, back_md, tags_json: tags, mnemonic_hint: current.mnemonic_text },
           { uid: uid ?? newUid(), source_note_id: noteId, source_ref: current.source_ref, license: current.license, ...provenance(current) });
           card_ids.push(card.id);
         }
@@ -1729,7 +1754,18 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
     return rows.find((row) => row.uid === uid && row.subject_id === subject)?.id
       ?? fail(400, "ERR_IMPORT_REFERENCE", field + " 无法在本科目解析：" + String(uid));
   }
-  function insert<T extends { uid: string; subject_id: number; id: number }>(
+  function itemNodeId(row: Record<string, unknown>, subjectId: number, title: string, body: string, tags?: string[]) {
+    const subject = requireRow(db.subjects, subjectId, "科目");
+    const nodeUid = optionalPackageField<string | null>(row, "node_uid", null,
+      (value) => value === null || typeof value === "string");
+    const rawNode = db.knowledge_nodes.find((node) => node.uid === nodeUid && node.subject_id === subjectId);
+    if (rawNode && !isLegacyNodeUid(nodeUid)) {
+      const canonical = resolveCanonicalNodeUid(subject.code, nodeUid);
+      if (canonical == null || canonical === nodeUid) return rawNode.id;
+    }
+    return classifiedNodeId(db, subject, { nodeUid, title, body, tags }) ?? rawNode?.id ?? null;
+  }
+  function insert<T extends { uid: string; subject_id: number; id: number; node_id?: number | null }>(
     key: Exclude<PackageKey, "subjects">, rows: T[],
     convert: (row: Record<string, unknown>, base: { id: number; uid: string; subject_id: number }) => T,
     options?: { sources?: PackageInput[typeof key]; mergeExisting?: (existing: T, candidate: T) => void },
@@ -1741,6 +1777,9 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
       if (existing && existing.subject_id !== subject) fail(400, "ERR_IMPORT_REFERENCE", "UID 已属于其他科目：" + uid);
       if (existing) {
         skipped[key]++;
+        if (existing.node_id === null && candidate.node_id != null) {
+          existing.node_id = candidate.node_id;
+        }
         options?.mergeExisting?.(existing, candidate);
       } else {
         rows.push(candidate);
@@ -1775,12 +1814,13 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
     if (!record(answer_json) || !validAnswerOrPending(q_type, answer_json, allowEmpty)) invalidPackage("answer_json 与题型不匹配");
     const options_json = optionalPackageField<QuestionFull["options_json"]>(row, "options_json", null, (value) =>
       value === null || (record(value) && Object.values(value).every((label) => typeof label === "string")));
+    const stem_md = packageString(row, "stem_md"), analysis_md = optionalPackageField(row, "analysis_md", "");
+    const tags_json = optionalPackageField<string[]>(row, "tags", [], listOfStrings);
     return { ...base, ...provenance, q_type, answer_json, options_json,
-      node_id: link(db.knowledge_nodes, row, "node_uid", base.subject_id),
-      current_version: 1, stem_md: packageString(row, "stem_md"), difficulty: optionalPackageField(row, "difficulty", 3, integer(1, 5)),
-      analysis_md: optionalPackageField(row, "analysis_md", ""),
+      node_id: itemNodeId(row, base.subject_id, stem_md, analysis_md, tags_json),
+      current_version: 1, stem_md, analysis_md, difficulty: optionalPackageField(row, "difficulty", 3, integer(1, 5)),
       scoring_points_json: optionalPackageField<QuestionFull["scoring_points_json"]>(row, "scoring_points_json", [], validScoringPoints),
-      verification_status: status(row), tags_json: optionalPackageField<string[]>(row, "tags", [], listOfStrings),
+      verification_status: status(row), tags_json,
       created_at: stamp, updated_at: stamp };
   }, {
     mergeExisting(existing, candidate) {
@@ -1793,8 +1833,9 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
     },
   });
   insert("knowledge_notes", db.knowledge_notes, (row, base) => {
-    const note: KnowledgeNote = { ...base, ...sources(row), node_id: link(db.knowledge_nodes, row, "node_uid", base.subject_id),
-      title: packageString(row, "title"), raw_text_md: packageString(row, "raw_text_md"),
+    const title = packageString(row, "title"), raw_text_md = packageString(row, "raw_text_md");
+    const note: KnowledgeNote = { ...base, ...sources(row), node_id: itemNodeId(row, base.subject_id, title, raw_text_md),
+      title, raw_text_md,
       annotations_json: optionalPackageField(row, "annotations_json", [], (value) => Array.isArray(value)
         && value.every((item) => record(item) && ["box", "underline", "bracket"].includes(String(item.kind))
           && typeof item.text === "string" && typeof item.label === "string")),
@@ -1806,16 +1847,19 @@ function applyPackage(db: OfflineDatabase, input: PackageInput, now: Date) {
     validateAnnotations(note);
     return note;
   });
-  insert("flashcards", db.flashcards, (row, base) => ({
-    ...base, ...sources(row), node_id: link(db.knowledge_nodes, row, "node_uid", base.subject_id),
-    source_question_id: link(db.questions, row, "source_question_uid", base.subject_id),
-    source_note_id: link(db.knowledge_notes, row, "source_note_uid", base.subject_id),
-    card_type: optionalPackageField<Flashcard["card_type"]>(row, "card_type", "basic",
-      (value) => ["basic", "cloze", "mnemonic", "vocab", "pair", "qa"].includes(String(value))),
-    front_md: packageString(row, "front_md"), back_md: packageString(row, "back_md"),
-    mnemonic_hint: optionalPackageField(row, "mnemonic_hint", ""), tags_json: optionalPackageField(row, "tags", [], listOfStrings),
-    fsrs_state: newFsrsState(now), updated_at: stamp,
-  }));
+  insert("flashcards", db.flashcards, (row, base) => {
+    const front_md = packageString(row, "front_md"), back_md = packageString(row, "back_md");
+    const tags_json = optionalPackageField<string[]>(row, "tags", [], listOfStrings);
+    return {
+      ...base, ...sources(row), node_id: itemNodeId(row, base.subject_id, front_md, back_md, tags_json),
+      source_question_id: link(db.questions, row, "source_question_uid", base.subject_id),
+      source_note_id: link(db.knowledge_notes, row, "source_note_uid", base.subject_id),
+      card_type: optionalPackageField<Flashcard["card_type"]>(row, "card_type", "basic",
+        (value) => ["basic", "cloze", "mnemonic", "vocab", "pair", "qa"].includes(String(value))),
+      front_md, back_md, tags_json, mnemonic_hint: optionalPackageField(row, "mnemonic_hint", ""),
+      fsrs_state: newFsrsState(now), updated_at: stamp,
+    };
+  });
   insert("knowledge_edges", db.knowledge_edges, (row, base) => {
     const source_node_id = link(db.knowledge_nodes, row, "source_node_uid", base.subject_id);
     const target_node_id = link(db.knowledge_nodes, row, "target_node_uid", base.subject_id);
@@ -1855,19 +1899,14 @@ function validateAnnotations(note: Pick<KnowledgeNote, "raw_text_md" | "annotati
   });
 }
 
-async function noteCardCandidates(note: KnowledgeNote) {
-  const entries: [Flashcard["card_type"], string, string][] = [];
-  for (const annotation of note.annotations_json) {
-    if (annotation.kind === "box") entries.push(["cloze", "{{c1::" + annotation.text + "}}", annotation.text]);
-    if (annotation.kind === "underline") entries.push(["basic", annotation.label || note.title, annotation.text]);
-  }
-  for (const pair of note.confusable_pairs_json) entries.push(["pair", pair.attr, [pair.concept, pair.note].filter(Boolean).join("\n\n")]);
-  const unique = new Map(entries.map((entry) => [JSON.stringify(entry), entry]));
-  return Promise.all(Array.from(unique.values(), async (entry) => {
-    if (!crypto.subtle) return { entry, uid: undefined };
-    const data = new TextEncoder().encode(JSON.stringify([note.uid, entry]));
+async function noteCardCandidates(subjectCode: string, note: KnowledgeNote) {
+  const entries = buildSubjectNoteFlashcards(subjectCode, note);
+  const unique = new Map(entries.map((card) => [JSON.stringify([note.uid, [card.card_type, card.front_md, card.back_md]]), card]));
+  return Promise.all(Array.from(unique, async ([key, card]) => {
+    if (!crypto.subtle) return { card, uid: undefined };
+    const data = new TextEncoder().encode(key);
     const checksum = await crypto.subtle.digest("SHA-256", data);
-    return { entry, uid: "note-card-" + toHex(new Uint8Array(checksum)) };
+    return { card, uid: "note-card-" + toHex(new Uint8Array(checksum)) };
   }));
 }
 

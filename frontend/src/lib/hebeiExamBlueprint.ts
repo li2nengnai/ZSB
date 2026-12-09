@@ -88,7 +88,7 @@ export const MOCK_EXAM_PRESETS: readonly MockExamPreset[] = [
   {
     id: "full_500",
     title: "河北 500 分全真模考",
-    subtitle: "政治 · 英语 · 高数一 · 信息技术概论四科连考，300 分钟全真还原",
+    subtitle: "政治 · 英语 · 高数一 · 信息技术概论四科净答题 300 分钟（不含场间与午休）",
     mode: "full_4_subjects",
     maxQuestionsPerSection: 30,
     badge: "全真 · 500 分",
@@ -122,13 +122,13 @@ export const MOCK_EXAM_PRESETS: readonly MockExamPreset[] = [
   },
 ];
 
-/** 河北省控线与公办院校参考线（500 分制）。 */
+/** 河北省控线与公办院校参考线（500 分制；省控线对齐 2026 河北理工 3 种子数据）。 */
 export const HEBEI_SCORE_BENCHMARKS: readonly ScoreBenchmark[] = [
   {
     id: "provincial",
-    label: "省控参考线",
-    score: 240,
-    description: "低于此线基本无缘省内任何院校，需优先补齐四科基础分。",
+    label: "2026 理工 3 省控参考线（普通）",
+    score: 303,
+    description: "2026 年河北理工 3 普通考生省控线 303 分（原建档立卡 300 分）；2027 年公布后可自定义更新。",
   },
   {
     id: "public_safe",

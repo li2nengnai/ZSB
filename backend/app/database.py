@@ -55,3 +55,5 @@ async def init_db() -> None:
                     ELSE 'builtin_seed' END""")
             if "needs_review" not in columns:
                 await conn.exec_driver_sql(f"ALTER TABLE {table} ADD COLUMN needs_review INTEGER DEFAULT 0")
+            if table == "questions" and "is_archived" not in columns:
+                await conn.exec_driver_sql("ALTER TABLE questions ADD COLUMN is_archived BOOLEAN NOT NULL DEFAULT 0")

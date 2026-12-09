@@ -50,7 +50,6 @@ import type {
   QuestionFull,
 } from "@/api/types";
 import { VectorProgressLine } from "@/components/CrystalPolyhedronIcon";
-import { CrystalSpecimenStage } from "@/components/CrystalSpecimenStage";
 import { MathFormulaModal } from "@/components/MathFormulaModal";
 import {
   PROVENANCE_FILTER_OPTIONS,
@@ -61,20 +60,17 @@ import {
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { ScratchpadCanvas } from "@/components/ScratchpadCanvas";
 import { InkVerdictStamp } from "@/components/SketchCraft";
-import type { CrystalPalette } from "@/lib/crystalThree";
 import { useSpatialStore } from "@/stores/spatial";
 import { useWorkspaceStore } from "@/stores/workspace";
 
-const PRISM_PALETTE: CrystalPalette = {
-  shellLight: 0xd0e6df,
-  shellDark: 0x1b3831,
-  coreLight: 0x226655,
-  coreDark: 0x5ed6b7,
-  edgeLight: 0x205246,
-  edgeDark: 0x9df0da,
-  accentHexLight: "#3F6B4E",
-  accentHexDark: "#93C7A0",
-};
+interface SessionAttemptRecord {
+  result: PracticeSubmitResponse;
+  singleVal: string;
+  multiVal: string[];
+  judgeVal: boolean | null;
+  fillVals: string[];
+  essayVal: string;
+}
 
 const QTYPE_LABEL: Record<string, string> = {
   single: "单选题",
@@ -125,7 +121,6 @@ export function PracticePage() {
   const [searchParams] = useSearchParams();
   const qc = useQueryClient();
   const triggerPulse = useSpatialStore((s) => s.triggerPulse);
-  const [prismPulse, setPrismPulse] = useState(0);
   const { state, setPracticeCursor } = useWorkspaceStore();
 
   const {
@@ -148,7 +143,11 @@ export function PracticePage() {
     const raw = searchParams.get("node");
     return raw ? Number(raw) : null;
   });
-  const [patternFilter, setPatternFilter] = useState<string>(() => searchParams.get("pattern") || "");
+  const [patternFilter, setPatternFilter] = useState<string>(() => {
+    const raw = searchParams.get("pattern") || "";
+    return raw.replace(/^题型:/, "") === "未分类题型" ? "" : raw;
+  });
+  const fromRadar = searchParams.get("from") === "radar";
   const [preferUnanswered, setPreferUnanswered] = useState<boolean>(
     () => searchParams.get("prefer_unanswered") === "1"
   );
@@ -198,7 +197,21 @@ export function PracticePage() {
   };
   const [noteDrawerOpen, setNoteDrawerOpen] = useState(false);
   const autoNextTimerRef = useRef<number | null>(null);
+  const [autoAdvancing, setAutoAdvancing] = useState(false);
+  const cancelAutoAdvance = () => {
+    if (autoNextTimerRef.current) {
+      window.clearTimeout(autoNextTimerRef.current);
+      autoNextTimerRef.current = null;
+    }
+    setAutoAdvancing(false);
+  };
   const [mobileDrawerTab, setMobileDrawerTab] = useState<"sheet" | "scratchpad" | null>(null);
+  const [lastCreatedCardId, setLastCreatedCardId] = useState<number | null>(null);
+  const [justGradedGuard, setJustGradedGuard] = useState(false);
+  const resultPanelRef = useRef<HTMLDivElement | null>(null);
+  const sheetTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const scratchTriggerRef = useRef<HTMLButtonElement | null>(null);
+  const noteTriggerRef = useRef<HTMLButtonElement | null>(null);
   const [elapsedSec, setElapsedSec] = useState(0);
   const [sideTab, setSideTab] = useState<"sheet" | "scratchpad">("sheet");
   const [dockFolded, setDockFolded] = useState(false);
@@ -343,17 +356,46 @@ export function PracticePage() {
   }, [rawQuestions, targetQuestionIds, qTypeFilter, provenanceFilter, yearFilter, originFilter]);
   const savedCursor = state?.practice_cursors_json?.[String(subjectId)];
   const [currentIndex, setCurrentIndex] = useState(0);
-  // 本轮答题卡状态记录
+  // 本轮答题卡状态记录 + 每道已做题的完整作答与解析缓存（支持跳回任意对/错题查看完整解析）
   const [sessionMarks, setSessionMarks] = useState<Record<number, GradingStatus>>({});
+  const [sessionRecords, setSessionRecords] = useState<Record<number, SessionAttemptRecord>>({});
+  const [lastSubmittedInfo, setLastSubmittedInfo] = useState<{
+    questionId: number;
+    index: number;
+    status: GradingStatus;
+  } | null>(null);
 
   useEffect(() => {
     setSessionMarks({});
-    if (questions.length > 0 && savedCursor && savedCursor.mode === mode) {
+    setSessionRecords({});
+    setLastSubmittedInfo(null);
+    if (questions.length === 0) {
+      setCurrentIndex(0);
+      return;
+    }
+    let restoredIdx = -1;
+    // 优先按题目 ID 精准恢复（先看服务端/离线游标，再看 sessionStorage 即时快照）
+    const candidateQid =
+      (savedCursor && savedCursor.mode === mode ? (savedCursor as { question_id?: number }).question_id : undefined) ??
+      (() => {
+        try {
+          const raw = window.sessionStorage.getItem(`zsb.practice.qid.${subjectId}.${mode}`);
+          return raw ? Number(raw) : undefined;
+        } catch {
+          return undefined;
+        }
+      })();
+    if (candidateQid) {
+      restoredIdx = questions.findIndex((q) => q.id === candidateQid);
+    }
+    if (restoredIdx >= 0) {
+      setCurrentIndex(restoredIdx);
+    } else if (savedCursor && savedCursor.mode === mode) {
       setCurrentIndex(Math.min(savedCursor.index, questions.length - 1));
     } else {
       setCurrentIndex(0);
     }
-  }, [subjectId, mode, nodeId, onlyWrong, questions.length]);
+  }, [subjectId, mode, nodeId, onlyWrong, questions.length, savedCursor?.index, (savedCursor as { question_id?: number } | undefined)?.question_id]);
 
   const verifyAiMutation = useMutation({
     mutationFn: (qId: number) => api.verifyQuestionAi(qId),
@@ -367,6 +409,23 @@ export function PracticePage() {
 
   const currentQuestion = questions[currentIndex] ?? null;
 
+  // 实时记录当前题 ID 到 sessionStorage，防止快速切换页面时丢失断点
+  useEffect(() => {
+    if (!subjectId || !currentQuestion) return;
+    try {
+      window.sessionStorage.setItem(`zsb.practice.qid.${subjectId}.${mode}`, String(currentQuestion.id));
+    } catch {
+      // ignore storage errors
+    }
+  }, [subjectId, mode, currentQuestion?.id]);
+
+  // 专项攻克防落空兜底：若优先未做返回空题单，自动放宽为重练本专项全部题
+  useEffect(() => {
+    if (!sessionLoading && patternFilter && preferUnanswered && session && session.questions.length === 0) {
+      setPreferUnanswered(false);
+    }
+  }, [sessionLoading, patternFilter, preferUnanswered, session]);
+
   const [singleVal, setSingleVal] = useState("");
   const [multiVal, setMultiVal] = useState<string[]>([]);
   const [judgeVal, setJudgeVal] = useState<boolean | null>(null);
@@ -378,17 +437,61 @@ export function PracticePage() {
   const [toast, setToast] = useState<string | null>(null);
   const [formulaOpen, setFormulaOpen] = useState(false);
 
+  const latestInputsRef = useRef({
+    singleVal: "",
+    multiVal: [] as string[],
+    judgeVal: null as boolean | null,
+    fillVals: [""],
+    essayVal: "",
+  });
+  latestInputsRef.current = { singleVal, multiVal, judgeVal, fillVals, essayVal };
+
   useEffect(() => {
+    cancelAutoAdvance();
+    const saved = currentQuestion ? sessionRecords[currentQuestion.id] : undefined;
+    if (saved) {
+      setSingleVal(saved.singleVal);
+      setMultiVal(saved.multiVal);
+      setJudgeVal(saved.judgeVal);
+      setFillVals(saved.fillVals);
+      setEssayVal(saved.essayVal);
+      setResult(saved.result);
+    } else {
+      setSingleVal("");
+      setMultiVal([]);
+      setJudgeVal(null);
+      setFillVals([""]);
+      setEssayVal("");
+      setResult(null);
+    }
+    setSubmissionId(newSubmissionId());
+    setStartedAt(Date.now());
+    setToast(null);
+  }, [currentQuestion?.id, mode]);
+
+  const handleRedoCurrentQuestion = () => {
+    if (!currentQuestion) return;
+    cancelAutoAdvance();
+    setSessionRecords((prev) => {
+      const next = { ...prev };
+      delete next[currentQuestion.id];
+      return next;
+    });
+    setSessionMarks((prev) => {
+      const next = { ...prev };
+      delete next[currentQuestion.id];
+      return next;
+    });
     setSingleVal("");
     setMultiVal([]);
     setJudgeVal(null);
     setFillVals([""]);
     setEssayVal("");
+    setResult(null);
     setSubmissionId(newSubmissionId());
     setStartedAt(Date.now());
-    setResult(null);
-    setToast(null);
-  }, [currentQuestion?.id, mode]);
+    setToast("已重置本题，可重新作答");
+  };
 
   useEffect(() => {
     if (subjectId > 0 && questions.length > 0) {
@@ -399,18 +502,42 @@ export function PracticePage() {
   const submitMutation = useMutation({
     mutationFn: api.submitPractice,
     onSuccess: (data) => {
+      const snap = latestInputsRef.current;
       setResult(data);
       setSessionMarks((prev) => ({ ...prev, [data.question_id]: data.grading_status }));
-      setPrismPulse((n) => n + 1);
+      setSessionRecords((prev) => ({
+        ...prev,
+        [data.question_id]: {
+          result: data,
+          singleVal: snap.singleVal,
+          multiVal: [...snap.multiVal],
+          judgeVal: snap.judgeVal,
+          fillVals: [...snap.fillVals],
+          essayVal: snap.essayVal,
+        },
+      }));
+      setLastSubmittedInfo({
+        questionId: data.question_id,
+        index: currentIndex,
+        status: data.grading_status,
+      });
       triggerPulse(data.grading_status === "wrong" ? "wrong" : "correct");
       markCloudSyncDirty(1);
       void qc.invalidateQueries({ queryKey: ["subjects"] });
       void qc.invalidateQueries({ queryKey: ["wrong-book"] });
-      if (speedMode && data.grading_status === "correct") {
-        if (autoNextTimerRef.current) window.clearTimeout(autoNextTimerRef.current);
+      if (
+        speedMode &&
+        data.grading_status !== "pending_review" &&
+        currentIndex < questions.length - 1
+      ) {
+        cancelAutoAdvance();
+        setAutoAdvancing(true);
+        const delayMs = data.grading_status === "correct" ? 650 : 950;
         autoNextTimerRef.current = window.setTimeout(() => {
+          autoNextTimerRef.current = null;
+          setAutoAdvancing(false);
           setCurrentIndex((i) => (i < questions.length - 1 ? i + 1 : i));
-        }, 800);
+        }, delayMs);
       }
     },
   });
@@ -424,9 +551,25 @@ export function PracticePage() {
       grading_status: "correct" | "partial" | "wrong";
     }) => api.selfGradeAttempt(attemptId, { grading_status }),
     onSuccess: (data) => {
+      const snap = latestInputsRef.current;
       setResult(data);
       setSessionMarks((prev) => ({ ...prev, [data.question_id]: data.grading_status }));
-      setPrismPulse((n) => n + 1);
+      setSessionRecords((prev) => ({
+        ...prev,
+        [data.question_id]: {
+          result: data,
+          singleVal: snap.singleVal,
+          multiVal: [...snap.multiVal],
+          judgeVal: snap.judgeVal,
+          fillVals: [...snap.fillVals],
+          essayVal: snap.essayVal,
+        },
+      }));
+      setLastSubmittedInfo({
+        questionId: data.question_id,
+        index: currentIndex,
+        status: data.grading_status,
+      });
       triggerPulse(data.grading_status === "wrong" ? "wrong" : "correct");
       markCloudSyncDirty(1);
       void qc.invalidateQueries({ queryKey: ["subjects"] });
@@ -454,9 +597,11 @@ export function PracticePage() {
           result?.analysis_md ||
           (isFullQuestion(q) ? q.analysis_md : "请结合原题答案与解析补充记忆要点"),
       }),
-    onSuccess: () => {
+    onSuccess: (created) => {
+      setLastCreatedCardId(created.id);
       setToast("已转为 FSRS 记忆卡片");
       void qc.invalidateQueries({ queryKey: ["subjects"] });
+      void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
     },
   });
 
@@ -496,6 +641,7 @@ export function PracticePage() {
   const handlePickSingle = (key: string) => {
     if (result) return;
     setSingleVal(key);
+    latestInputsRef.current = { ...latestInputsRef.current, singleVal: key };
     if (speedMode && mode !== "memorize") {
       submitAnswerPayload({ selected: key });
     }
@@ -504,6 +650,7 @@ export function PracticePage() {
   const handlePickJudge = (val: boolean) => {
     if (result) return;
     setJudgeVal(val);
+    latestInputsRef.current = { ...latestInputsRef.current, judgeVal: val };
     if (speedMode && mode !== "memorize") {
       submitAnswerPayload({ value: val });
     }
@@ -571,6 +718,38 @@ export function PracticePage() {
         }
         return;
       }
+      if (e.key === "Escape") {
+        if (formulaOpen) {
+          e.preventDefault();
+          e.stopPropagation();
+          setFormulaOpen(false);
+          return;
+        }
+        if (mobileDrawerTab) {
+          const closedTab = mobileDrawerTab;
+          e.preventDefault();
+          e.stopPropagation();
+          setMobileDrawerTab(null);
+          window.setTimeout(() => {
+            if (closedTab === "sheet") sheetTriggerRef.current?.focus();
+            else scratchTriggerRef.current?.focus();
+          }, 0);
+          return;
+        }
+        if (noteDrawerOpen) {
+          e.preventDefault();
+          e.stopPropagation();
+          setNoteDrawerOpen(false);
+          window.setTimeout(() => noteTriggerRef.current?.focus(), 0);
+          return;
+        }
+        if (mobileFilterOpen) {
+          e.preventDefault();
+          e.stopPropagation();
+          setMobileFilterOpen(false);
+          return;
+        }
+      }
       if (result) return;
       if (action.type === "select_option") {
         const optIdx = action.index;
@@ -584,9 +763,20 @@ export function PracticePage() {
         }
       }
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [currentIndex, questions.length, currentQuestion, mode, result, optionEntries, submitMutation.isPending, speedMode]);
+    window.addEventListener("keydown", onKeyDown, true);
+    return () => window.removeEventListener("keydown", onKeyDown, true);
+  }, [currentIndex, questions.length, currentQuestion, mode, result, optionEntries, submitMutation.isPending, speedMode, formulaOpen, mobileDrawerTab, noteDrawerOpen, mobileFilterOpen]);
+
+  // 判分后窄屏优先滚入解析区并开启 450ms 防连点误翻页保护
+  useEffect(() => {
+    if (!result) return;
+    setJustGradedGuard(true);
+    const guardTimer = window.setTimeout(() => setJustGradedGuard(false), 450);
+    window.requestAnimationFrame(() => {
+      resultPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    return () => window.clearTimeout(guardTimer);
+  }, [result?.attempt_id]);
 
   const correctOptionSet = useMemo(() => {
     if (!result?.correct_answer || !("correct" in result.correct_answer)) return new Set<string>();
@@ -629,7 +819,7 @@ export function PracticePage() {
   };
 
   return (
-    <div className="space-y-3.5 pb-16 lg:pb-0">
+    <div className="space-y-3.5 pb-24 lg:pb-0">
       {/* 顶部进度轨 + 单题计时 */}
       {questions.length > 0 && (
         <div className="flex items-center gap-3 px-0.5">
@@ -650,16 +840,56 @@ export function PracticePage() {
         </div>
       )}
 
-      {/* v0.18 顶部极简控制条（默认收起大堆筛选器，沉浸刷题一键触达） */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0 flex-1">
+      {/* 手机端单行摘要胶囊（折叠多行下拉与开关，点开底部筛选抽屉，杜绝窄屏重叠误触） */}
+      <div className="sm:hidden flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setMobileFilterOpen((v) => !v)}
+          className={`flex-1 min-h-[44px] px-3 rounded-[6px] border text-left flex items-center justify-between gap-2 transition ${
+            mobileFilterOpen
+              ? "border-[var(--zsb-accent)] bg-[var(--zsb-accent-soft)]/50 text-[var(--zsb-ink)]"
+              : "border-[var(--zsb-border-strong)] bg-[var(--zsb-surface)] text-[var(--zsb-ink)]"
+          }`}
+        >
+          <div className="min-w-0 flex items-center gap-1.5 text-[13px] font-semibold truncate">
+            <span className="truncate">
+              {subjects.find((s) => s.id === subjectId)?.name ?? "选择科目"}
+            </span>
+            <span className="text-[var(--zsb-text-muted)] font-normal">·</span>
+            <span className="text-[12px] font-normal text-[var(--zsb-text-secondary)] truncate">
+              {nodeId ? flatNodes.find((n) => n.id === nodeId)?.label ?? "指定章节" : "全部章节"}
+            </span>
+          </div>
+          <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[var(--zsb-accent)] shrink-0">
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            {mobileFilterOpen ? "收起" : "筛选"}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleSpeedMode}
+          className={`min-h-[44px] px-3 rounded-[6px] border text-[12px] inline-flex items-center gap-1 shrink-0 transition ${
+            speedMode
+              ? "border-[var(--zsb-accent)] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-semibold"
+              : "border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)]"
+          }`}
+        >
+          <Zap className="w-3.5 h-3.5 shrink-0" />
+          <span>{speedMode ? "极速" : "常规"}</span>
+        </button>
+      </div>
+
+      {/* 桌面/平板顶部聚焦控制条（sm 及以上常驻展示） */}
+      <div className="hidden sm:flex flex-row flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 min-w-0 flex-1">
           <select
             value={subjectId}
             onChange={(e) => {
               setSubjectId(Number(e.target.value));
               setNodeId(null);
             }}
-            className="zsb-input px-3 py-1.5 text-[13px] font-semibold max-w-[190px]"
+            className="zsb-input w-full sm:w-auto sm:max-w-[180px] min-h-[40px] sm:min-h-0 px-3 py-1.5 text-[13px] font-semibold"
           >
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
@@ -667,41 +897,64 @@ export function PracticePage() {
               </option>
             ))}
           </select>
-          {nodeId && (
-            <button
-              type="button"
-              onClick={() => setNodeId(null)}
-              title="点击取消单考点锁定"
-              className="px-2 py-1 rounded-[4px] border border-[var(--zsb-accent)]/40 bg-[var(--zsb-accent-soft)] text-[11px] text-[var(--zsb-accent)] inline-flex items-center gap-1 truncate max-w-[180px]"
-            >
-              <span className="truncate">
-                考点：{flatNodes.find((n) => n.id === nodeId)?.label.replace(/^—\s*/g, "") || `#${nodeId}`}
-              </span>
-              <X className="w-3 h-3 shrink-0" />
-            </button>
-          )}
+
+          <select
+            value={nodeId ?? ""}
+            onChange={(e) => setNodeId(e.target.value ? Number(e.target.value) : null)}
+            className="zsb-input w-full sm:w-auto sm:max-w-[200px] min-h-[38px] sm:min-h-0 px-2.5 py-1.5 text-[12px]"
+            title="按考纲章节/考点筛选"
+          >
+            <option value="">全部考纲章节</option>
+            {flatNodes.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.label}
+              </option>
+            ))}
+          </select>
+
+          <div className="inline-flex rounded-[5px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)] p-0.5 text-[11.5px]">
+            {(
+              [
+                ["practice", "刷题"],
+                ["memorize", "背题"],
+              ] as const
+            ).map(([m, label]) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMode(m)}
+                className={`cursor-pointer px-2.5 py-1 rounded-[4px] font-medium transition ${
+                  mode === m
+                    ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+                    : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-1.5 w-full sm:w-auto shrink-0">
           <button
             type="button"
             onClick={toggleSpeedMode}
-            title="极速模式：单选/判断点选即判，答对自动切下一题"
-            className={`px-2.5 py-1.5 rounded-[4px] border text-[11.5px] inline-flex items-center gap-1 transition ${
+            title="自动跳题：选完选项立即判分并自动跳下一题（对错均保留解析，随时点顶部「回看上一题解析」查看）"
+            className={`cursor-pointer px-2.5 py-1.5 rounded-[4px] border text-[11.5px] inline-flex items-center gap-1 transition ${
               speedMode
                 ? "border-[var(--zsb-accent)] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-semibold"
                 : "border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)]"
             }`}
           >
             <Zap className="w-3.5 h-3.5" />
-            <span>{speedMode ? "极速开" : "极速关"}</span>
+            <span>{speedMode ? "自动跳题开" : "自动跳题关"}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setNoteDrawerOpen((v) => !v)}
             title="同页查看当前题关联的考点笔记与口诀（快捷键 N）"
-            className={`px-2.5 py-1.5 rounded-[4px] border text-[11.5px] inline-flex items-center gap-1 transition ${
+            className={`cursor-pointer px-2.5 py-1.5 rounded-[4px] border text-[11.5px] inline-flex items-center gap-1 transition ${
               noteDrawerOpen
                 ? "border-[var(--zsb-iris)] bg-[var(--zsb-iris)]/12 text-[var(--zsb-iris)] font-semibold"
                 : "border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
@@ -714,83 +967,128 @@ export function PracticePage() {
           <button
             type="button"
             onClick={() => setMobileFilterOpen((v) => !v)}
-            className={`zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1 shrink-0 ${
+            className={`cursor-pointer zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1 shrink-0 ${
               mobileFilterOpen ? "border-[var(--zsb-accent)] text-[var(--zsb-accent)]" : ""
             }`}
           >
             <SlidersHorizontal className="w-3.5 h-3.5" />
-            <span>{mobileFilterOpen ? "收起筛选" : "筛选"}</span>
+            <span>{mobileFilterOpen ? "收起筛选" : "更多筛选"}</span>
           </button>
         </div>
       </div>
 
-      <div className={`${mobileFilterOpen ? "flex" : "hidden"} flex-wrap items-center gap-2 p-2.5 rounded-[4px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/55`}>
-        {(patternFilter || sourceTagFilter) && (
-          <div className="w-full flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--zsb-accent)]/35 bg-[var(--zsb-accent-soft)] px-3 py-2 text-[12px]">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-semibold text-[var(--zsb-accent)]">
-                {patternFilter ? `专门题型专项攻克：${patternFilter}` : `定向标签练习：${sourceTagFilter}`}
-              </span>
-              {preferUnanswered && (
-                <span className="rounded bg-[var(--zsb-surface)] px-1.5 py-0.5 text-[11px] text-[var(--zsb-text-secondary)]">
-                  优先推送未做新题与错题
-                </span>
-              )}
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => navigate("/wrong-book?tab=weak")}
-                className="cursor-pointer text-[11.5px] text-[var(--zsb-accent)] underline underline-offset-2"
-              >
-                返回薄弱雷达
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setPatternFilter("");
-                  setSourceTagFilter("");
-                  setPreferUnanswered(false);
-                }}
-                className="cursor-pointer rounded border border-[var(--zsb-border)] bg-[var(--zsb-surface)] px-2 py-0.5 text-[11px] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
-              >
-                退出专项
-              </button>
-            </div>
+      {/* 极速切题后可一键跳回查看上一题完整解析 */}
+      {lastSubmittedInfo &&
+        currentQuestion &&
+        lastSubmittedInfo.questionId !== currentQuestion.id &&
+        lastSubmittedInfo.index < questions.length && (
+          <div className="px-3 py-1.5 rounded-[5px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)]/85 flex items-center justify-between gap-2 text-[12px]">
+            <span className="text-[var(--zsb-text-secondary)] inline-flex items-center gap-1.5 truncate">
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  lastSubmittedInfo.status === "correct"
+                    ? "bg-[var(--zsb-success)]"
+                    : lastSubmittedInfo.status === "wrong"
+                      ? "bg-[var(--zsb-danger)]"
+                      : "bg-[var(--zsb-warning)]"
+                }`}
+              />
+              刚刚完成第 {lastSubmittedInfo.index + 1} 题（
+              {lastSubmittedInfo.status === "correct"
+                ? "答对"
+                : lastSubmittedInfo.status === "wrong"
+                  ? "答错"
+                  : "已评"}
+              ），作答与解析已保留
+            </span>
+            <button
+              type="button"
+              onClick={() => setCurrentIndex(lastSubmittedInfo.index)}
+              className="cursor-pointer px-2.5 py-1 rounded-[4px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-semibold text-[11.5px] shrink-0 hover:brightness-95 transition"
+            >
+              回看上一题解析
+            </button>
           </div>
         )}
-        <select
-          value={subjectId}
-          onChange={(e) => {
-            setSubjectId(Number(e.target.value));
-            setNodeId(null);
-          }}
-          className="hidden lg:block zsb-elevated-pill px-3.5 py-1.5 text-[12.5px] font-semibold focus:outline-none"
-        >
-          {subjects.map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.name}
-            </option>
-          ))}
-        </select>
 
-        <select
-          value={nodeId ?? ""}
-          onChange={(e) => setNodeId(e.target.value ? Number(e.target.value) : null)}
-          className="zsb-clay-pill px-3 py-1.5 text-[12px] max-w-[180px] focus:outline-none"
-        >
-          <option value="">全部章节</option>
-          {flatNodes.map((n) => (
-            <option key={n.id} value={n.id}>
-              {n.label}
-            </option>
-          ))}
-        </select>
+      {(patternFilter || sourceTagFilter || fromRadar) && (
+        <div className="w-full flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-[var(--zsb-accent)]/35 bg-[var(--zsb-accent-soft)] px-3 py-2 text-[12px]">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold text-[var(--zsb-accent)]">
+              {patternFilter
+                ? `${fromRadar ? "来自错题本 · " : ""}专门题型专项攻克：${patternFilter}`
+                : sourceTagFilter
+                ? `定向标签练习：${sourceTagFilter}`
+                : "来自错题本 · 专项攻克"}
+            </span>
+            {preferUnanswered && (
+              <span className="rounded bg-[var(--zsb-surface)] px-1.5 py-0.5 text-[11px] text-[var(--zsb-text-secondary)]">
+                优先推送未做新题与错题
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => navigate("/wrong-book?tab=weak")}
+              className="cursor-pointer text-[11.5px] text-[var(--zsb-accent)] underline underline-offset-2"
+            >
+              返回薄弱雷达
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPatternFilter("");
+                setSourceTagFilter("");
+                setPreferUnanswered(false);
+              }}
+              className="cursor-pointer rounded border border-[var(--zsb-border)] bg-[var(--zsb-surface)] px-2 py-0.5 text-[11px] text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
+            >
+              退出专项
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div
+        data-zsb-overlay={mobileFilterOpen ? "true" : undefined}
+        className={`${mobileFilterOpen ? "flex" : "hidden"} flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-2 p-3 sm:p-2.5 rounded-[6px] sm:rounded-[4px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)] sm:bg-[var(--zsb-surface-soft)]/55`}
+      >
+        {/* 手机端在折叠筛选面板内提供完整 44px 科目、章节与刷题/背题切换 */}
+        <div className="sm:hidden grid grid-cols-1 gap-2 pb-2 border-b border-[var(--zsb-border)]">
+          <select
+            value={subjectId}
+            onChange={(e) => {
+              setSubjectId(Number(e.target.value));
+              setNodeId(null);
+            }}
+            className="zsb-input w-full min-h-[44px] px-3 py-2 text-[13.5px] font-semibold"
+          >
+            {subjects.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={nodeId ?? ""}
+            onChange={(e) => setNodeId(e.target.value ? Number(e.target.value) : null)}
+            className="zsb-input w-full min-h-[44px] px-3 py-2 text-[13px]"
+          >
+            <option value="">全部考纲章节</option>
+            {flatNodes.map((n) => (
+              <option key={n.id} value={n.id}>
+                {n.label}
+              </option>
+            ))}
+          </select>
+        </div>
 
         <select
           value={qTypeFilter}
           onChange={(e) => setQTypeFilter(e.target.value)}
-          className="zsb-clay-pill px-3 py-1.5 text-[12px] focus:outline-none"
+          className="zsb-clay-pill min-h-[44px] sm:min-h-0 px-3 py-1.5 text-[13px] sm:text-[12px] focus:outline-none"
         >
           <option value="">全部题型</option>
           {Object.entries(QTYPE_LABEL).map(([k, lbl]) => (
@@ -1125,8 +1423,28 @@ export function PracticePage() {
                     </div>
 
                     {toast && (
-                      <div className="px-3.5 py-2 rounded-[1px] bg-[var(--zsb-accent-soft)] border border-dashed border-[var(--zsb-accent)]/50 text-[var(--zsb-accent)] text-xs font-semibold">
-                        {toast}
+                      <div className="px-3.5 py-2 rounded-[1px] bg-[var(--zsb-accent-soft)] border border-dashed border-[var(--zsb-accent)]/50 text-[var(--zsb-accent)] text-xs font-semibold flex flex-wrap items-center justify-between gap-2">
+                        <span>{toast}</span>
+                        <div className="flex items-center gap-2">
+                          {lastCreatedCardId && toast.includes("记忆卡片") && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                navigate(`/flashcards?card_ids=${lastCreatedCardId}&from=practice&subject=${subjectId}`)
+                              }
+                              className="px-2 py-0.5 rounded-[3px] bg-[var(--zsb-accent)] text-white text-[11px] font-medium hover:opacity-90"
+                            >
+                              查看这张卡 →
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => setToast(null)}
+                            className="text-[11px] underline underline-offset-2 opacity-80 hover:opacity-100"
+                          >
+                            继续第 {currentIndex + 1} 题
+                          </button>
+                        </div>
                       </div>
                     )}
 
@@ -1275,7 +1593,7 @@ export function PracticePage() {
                               <button
                                 type="button"
                                 onClick={() => setFillVals((prev) => [...prev, ""])}
-                                className="text-xs font-semibold text-[var(--zsb-accent)] hover:underline"
+                                className="min-h-[44px] inline-flex items-center px-2.5 text-xs font-semibold text-[var(--zsb-accent)] hover:underline"
                               >
                                 + 添加填空栏位
                               </button>
@@ -1295,7 +1613,7 @@ export function PracticePage() {
                         )}
 
                         {!result && (
-                          <div className="pt-2 flex flex-wrap items-center gap-3">
+                          <div className="hidden lg:flex pt-2 flex-wrap items-center gap-3">
                             <button
                               type="button"
                               disabled={submitMutation.isPending}
@@ -1316,6 +1634,7 @@ export function PracticePage() {
                     {/* 判分结果 + 朱砂评卷印章盖章动效 + 红笔批注解析 */}
                     {result && (
                       <motion.div
+                        ref={resultPanelRef}
                         initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
                         className="relative rounded-[1px] border-l-2 border border-[var(--zsb-border-strong)] p-5 space-y-3.5 bg-transparent"
@@ -1356,27 +1675,50 @@ export function PracticePage() {
                           />
                         </motion.div>
 
-                        <div className="flex items-center gap-2 font-bold text-sm pr-24">
-                          {result.grading_status === "correct" && (
-                            <span className="flex items-center gap-1.5 text-[var(--zsb-success)]">
-                              <CheckCircle2 className="w-5 h-5" /> 回答正确！
-                            </span>
-                          )}
-                          {result.grading_status === "partial" && (
-                            <span className="flex items-center gap-1.5 text-[var(--zsb-warning)]">
-                              <HelpCircle className="w-5 h-5" /> 部分正确（漏选/部分空对）
-                            </span>
-                          )}
-                          {result.grading_status === "wrong" && (
-                            <span className="flex items-center gap-1.5 text-[var(--zsb-danger)]">
-                              <XCircle className="w-5 h-5" /> 回答错误（已自动收录错题本）
-                            </span>
-                          )}
-                          {result.grading_status === "pending_review" && (
-                            <span className="flex items-center gap-1.5 text-[var(--zsb-iris)]">
-                              <HelpCircle className="w-5 h-5" /> 主观题待自评
-                            </span>
-                          )}
+                        <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-sm pr-24">
+                          <div className="flex items-center gap-2">
+                            {result.grading_status === "correct" && (
+                              <span className="flex items-center gap-1.5 text-[var(--zsb-success)]">
+                                <CheckCircle2 className="w-5 h-5" /> 回答正确！
+                              </span>
+                            )}
+                            {result.grading_status === "partial" && (
+                              <span className="flex items-center gap-1.5 text-[var(--zsb-warning)]">
+                                <HelpCircle className="w-5 h-5" /> 部分正确（漏选/部分空对）
+                              </span>
+                            )}
+                            {result.grading_status === "wrong" && (
+                              <span className="flex items-center gap-1.5 text-[var(--zsb-danger)]">
+                                <XCircle className="w-5 h-5" /> 回答错误（已自动收录错题本）
+                              </span>
+                            )}
+                            {result.grading_status === "pending_review" && (
+                              <span className="flex items-center gap-1.5 text-[var(--zsb-iris)]">
+                                <HelpCircle className="w-5 h-5" /> 主观题待自评
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            {autoAdvancing && (
+                              <button
+                                type="button"
+                                onClick={cancelAutoAdvance}
+                                className="cursor-pointer px-2.5 py-1 rounded-[4px] border border-[var(--zsb-accent)]/45 bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] text-[11.5px] font-semibold hover:brightness-95 transition"
+                                title="取消本次自动跳转，留在本题细看解析"
+                              >
+                                留在本题看解析
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={handleRedoCurrentQuestion}
+                              className="cursor-pointer px-2.5 py-1 rounded-[4px] zsb-btn-soft text-[11.5px] font-medium inline-flex items-center gap-1"
+                              title="清空本题作答并重新作答"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              重做本题
+                            </button>
+                          </div>
                         </div>
 
                         {result.grading_status === "pending_review" && (
@@ -1502,8 +1844,8 @@ export function PracticePage() {
                       </div>
                     )}
 
-                    {/* 底部翻题 */}
-                    <div className="pt-4 border-t border-dashed border-[var(--zsb-border)] flex items-center justify-between text-[12px]">
+                    {/* 底部翻题（窄屏统一走底栏，避免两套重复操作） */}
+                    <div className="hidden lg:flex pt-4 border-t border-dashed border-[var(--zsb-border)] items-center justify-between text-[12px]">
                       <button
                         type="button"
                         disabled={currentIndex === 0}
@@ -1591,22 +1933,6 @@ export function PracticePage() {
                 </div>
               </div>
 
-              {/* 实时脉冲 3D 刷题晶柱（判题正确/错误时光学脉冲共振） */}
-              <CrystalSpecimenStage
-                morphology="prism"
-                palette={PRISM_PALETTE}
-                pulseTick={prismPulse}
-                alertRipple={result?.grading_status === "wrong"}
-                caption={
-                  result?.grading_status === "correct"
-                    ? "判题共振 · 正确"
-                    : result?.grading_status === "wrong"
-                    ? "薄弱脉冲 · 已入错题"
-                    : "刷题晶柱 · 拖拽旋转"
-                }
-                className="h-28 w-full"
-              />
-
               <div className="grid grid-cols-2 rounded-[1px] bg-transparent border border-[var(--zsb-border)] p-0.5 text-[12px] font-medium">
                 <button
                   type="button"
@@ -1653,7 +1979,11 @@ export function PracticePage() {
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-5 gap-1.5 max-h-[280px] overflow-y-auto p-1.5 pr-2">
+                  <div className="text-[11px] text-[var(--zsb-text-muted)]">
+                    点击任意已做题号（绿=对 / 红=错），立即跳回查看原选项与完整解析
+                  </div>
+
+                  <div className="grid grid-cols-5 gap-1.5 max-h-[380px] overflow-y-auto p-1.5 pr-2">
                     {questions.map((q, idx) => {
                       const mark = sessionMarks[q.id];
                       const isCur = idx === currentIndex;
@@ -1702,71 +2032,61 @@ export function PracticePage() {
         </aside>
       </div>
 
-      {/* 手机端底部固定拇指操作栏（上一题 / 提交或下一题 / 答题卡 / 草稿） */}
+      {/* 手机端底部固定 3 键大拇指操作栏（上题 / 居中加宽提交或下题 / 工具抽屉，46px 高度防误触） */}
       {currentQuestion && (
         <div
           className="lg:hidden fixed inset-x-0 bottom-0 z-30 border-t border-[var(--zsb-border)] bg-[var(--zsb-surface)]/95 backdrop-blur-md px-3 pt-2"
-          style={{ paddingBottom: "max(0.5rem, env(safe-area-inset-bottom))" }}
+          style={{ paddingBottom: "max(0.625rem, env(safe-area-inset-bottom))" }}
         >
-          <div className="grid grid-cols-5 gap-1">
+          <div className="grid grid-cols-4 gap-2 max-w-[520px] mx-auto">
             <button
               type="button"
               disabled={currentIndex === 0}
               onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-              className="zsb-btn-soft py-2 text-[11.5px] inline-flex items-center justify-center gap-0.5 disabled:opacity-40"
+              className="col-span-1 zsb-btn-soft min-h-[46px] px-2 text-[13px] font-medium inline-flex items-center justify-center gap-1 disabled:opacity-40"
             >
-              <ChevronLeft className="w-3.5 h-3.5" /> 上题
+              <ChevronLeft className="w-4 h-4 shrink-0" /> 上题
             </button>
             {mode !== "memorize" && !result ? (
               <button
                 type="button"
                 disabled={submitMutation.isPending}
                 onClick={handleSubmit}
-                className="zsb-btn-ink py-2 text-[11.5px] font-semibold"
+                className="col-span-2 zsb-btn-ink min-h-[46px] px-3 text-[13.5px] font-semibold inline-flex items-center justify-center"
               >
-                提交
+                {submitMutation.isPending ? "判分中…" : "提交作答"}
               </button>
             ) : (
               <button
                 type="button"
-                disabled={currentIndex >= questions.length - 1}
+                disabled={currentIndex >= questions.length - 1 || justGradedGuard}
                 onClick={() => setCurrentIndex((i) => Math.min(questions.length - 1, i + 1))}
-                className="zsb-btn-ink py-2 text-[11.5px] font-semibold inline-flex items-center justify-center gap-0.5 disabled:opacity-40"
+                className="col-span-2 zsb-btn-ink min-h-[46px] px-3 text-[13.5px] font-semibold inline-flex items-center justify-center gap-1 disabled:opacity-40"
               >
-                下题 <ChevronRight className="w-3.5 h-3.5" />
+                下一题 <ChevronRight className="w-4 h-4 shrink-0" />
               </button>
             )}
             <button
+              ref={sheetTriggerRef}
               type="button"
-              onClick={() => setNoteDrawerOpen((v) => !v)}
-              className={`zsb-btn-soft py-2 text-[11.5px] inline-flex items-center justify-center gap-0.5 ${
-                noteDrawerOpen ? "border-[var(--zsb-iris)] text-[var(--zsb-iris)]" : ""
+              onClick={() => setMobileDrawerTab((t) => (t ? null : "sheet"))}
+              className={`col-span-1 zsb-btn-soft min-h-[46px] px-2 text-[13px] font-medium inline-flex items-center justify-center gap-1 ${
+                mobileDrawerTab || noteDrawerOpen ? "border-[var(--zsb-accent)] text-[var(--zsb-accent)]" : ""
               }`}
             >
-              <BookOpen className="w-3.5 h-3.5" /> 考点
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileDrawerTab((t) => (t === "sheet" ? null : "sheet"))}
-              className="zsb-btn-soft py-2 text-[11.5px] inline-flex items-center justify-center gap-0.5"
-            >
-              <Grid2X2 className="w-3.5 h-3.5" /> 题卡
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileDrawerTab((t) => (t === "scratchpad" ? null : "scratchpad"))}
-              className="zsb-btn-soft py-2 text-[11.5px] inline-flex items-center justify-center gap-0.5"
-            >
-              <PenTool className="w-3.5 h-3.5" /> 草稿
+              <Grid2X2 className="w-4 h-4 shrink-0" /> 工具
             </button>
           </div>
         </div>
       )}
 
-      {/* 手机端答题卡 / 草稿板底部抽屉 */}
+      {/* 手机端答题卡 / 草稿板 / 考点速查统一底部工具抽屉 */}
       <AnimatePresence>
         {mobileDrawerTab && (
           <motion.div
+            data-zsb-overlay="true"
+            role="dialog"
+            aria-modal="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -1778,19 +2098,53 @@ export function PracticePage() {
               animate={{ y: 0 }}
               exit={{ y: 40 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full zsb-facet-panel rounded-b-none p-4 space-y-3 max-h-[72vh] overflow-y-auto"
+              className="w-full zsb-facet-panel rounded-b-none p-4 space-y-3.5 max-h-[78vh] overflow-y-auto"
               style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
             >
-              <div className="flex items-center justify-between">
-                <span className="font-editorial text-[14.5px] font-bold text-[var(--zsb-ink)]">
-                  {mobileDrawerTab === "sheet" ? `答题卡 (${answeredCount}/${questions.length})` : "演算草稿板"}
-                </span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="inline-flex rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)] p-0.5 text-[12.5px]">
+                  <button
+                    type="button"
+                    onClick={() => setMobileDrawerTab("sheet")}
+                    className={`min-h-[38px] px-3 rounded-[5px] inline-flex items-center gap-1.5 font-medium transition ${
+                      mobileDrawerTab === "sheet"
+                        ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+                        : "text-[var(--zsb-text-secondary)]"
+                    }`}
+                  >
+                    <Grid2X2 className="w-3.5 h-3.5" /> 题卡 ({answeredCount}/{questions.length})
+                  </button>
+                  <button
+                    ref={scratchTriggerRef}
+                    type="button"
+                    onClick={() => setMobileDrawerTab("scratchpad")}
+                    className={`min-h-[38px] px-3 rounded-[5px] inline-flex items-center gap-1.5 font-medium transition ${
+                      mobileDrawerTab === "scratchpad"
+                        ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+                        : "text-[var(--zsb-text-secondary)]"
+                    }`}
+                  >
+                    <PenTool className="w-3.5 h-3.5" /> 草稿
+                  </button>
+                  <button
+                    ref={noteTriggerRef}
+                    type="button"
+                    onClick={() => {
+                      setMobileDrawerTab(null);
+                      setNoteDrawerOpen(true);
+                    }}
+                    className="min-h-[38px] px-3 rounded-[5px] inline-flex items-center gap-1.5 font-medium text-[var(--zsb-iris)] hover:bg-[var(--zsb-surface)]/70 transition"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" /> 考点速查
+                  </button>
+                </div>
                 <button
                   type="button"
                   onClick={() => setMobileDrawerTab(null)}
-                  className="p-1 text-[var(--zsb-text-muted)]"
+                  aria-label="关闭工具抽屉"
+                  className="h-10 w-10 rounded-[6px] flex items-center justify-center text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] shrink-0"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
               {mobileDrawerTab === "sheet" ? (
@@ -1833,6 +2187,9 @@ export function PracticePage() {
       <AnimatePresence>
         {noteDrawerOpen && (
           <motion.div
+            data-zsb-overlay="true"
+            role="dialog"
+            aria-modal="true"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

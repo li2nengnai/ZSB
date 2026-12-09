@@ -459,7 +459,7 @@ export function PolicyAdmissionPage() {
               ) : !targetOverview || targetOverview.targets.length === 0 ? (
                 <div className="zsb-facet-panel p-8 text-center space-y-2.5">
                   <div className="text-[13px] text-[var(--zsb-text-secondary)]">
-                    尚未设定冲/稳/保志愿目标。可在右侧快速新增，或在「公办/民办院校库」点击一键加入。
+                    尚未设定冲/稳/保志愿目标。可在下方或右侧表单快速新增，或在「公办/民办院校库」点击一键加入。
                   </div>
                   <button
                     type="button"

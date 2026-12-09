@@ -15,6 +15,7 @@ from app.services.fsrs import USER, WEIGHTS, WRONG_FSRS_TAG
 
 PATTERN_PREFIX = "题型:"
 WRONG_FSRS_PREFIX = "wrong-fsrs-"
+WRONG_BOOK_GRADES = ("wrong", "partial")
 
 CORE_FIELDS = (
     "q_type", "stem_md", "options_json", "answer_json", "analysis_md", "scoring_points_json"

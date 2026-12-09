@@ -219,7 +219,10 @@ def test_target_crud_practice_estimate_and_latest_mock_override(open_app, policy
             if code == "politics":
                 assert graded["session_status"] == "in_progress"
                 partial = result(client.get(TARGETS))
-                assert (partial["latest_mock_session_id"], partial["latest_mock_score"]) == (session["id"], 100)
+                assert (partial["latest_mock_session_id"], partial["latest_mock_score"]) == (None, None)
+                assert (partial["score_basis"], partial["effective_current_score"]) == ("practice_estimate", 275)
+                assert partial["latest_partial_session_id"] == session["id"]
+                assert partial["latest_partial_submitted_sections"] == ["politics"]
         assert graded["session_status"] == "submitted"
         newer = result(client.post(f"{EXAMS}/sessions", json={"paper_id": paper["id"]}), 201)
         overview = result(client.get(TARGETS))
@@ -235,8 +238,10 @@ def test_target_crud_practice_estimate_and_latest_mock_override(open_app, policy
             "client_submit_id": "mock-english-zero", "answers": {str(questions["english"]["id"]): {"selected": "B"}},
         }))
         overview = result(client.get(TARGETS))
-        assert (overview["score_basis"], overview["latest_mock_session_id"]) == ("mock_exam", newer["id"])
-        assert overview["latest_mock_score"] == overview["effective_current_score"] == 0
+        assert (overview["score_basis"], overview["latest_mock_session_id"]) == ("mock_exam", session["id"])
+        assert overview["latest_mock_score"] == overview["effective_current_score"] == 500
+        assert overview["latest_partial_session_id"] == newer["id"]
+        assert overview["latest_partial_submitted_sections"] == ["english"]
 
         assert result(client.delete(url)) == {"deleted": True}
         assert result(client.get(TARGETS))["targets"] == []

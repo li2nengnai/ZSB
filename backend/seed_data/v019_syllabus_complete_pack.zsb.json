@@ -1,0 +1,4821 @@
+{
+  "schema_version": "1.0",
+  "exported_at": "2026-12-01T09:00:00+08:00",
+  "meta": {
+    "title": "2026-2027 河北专升本全考纲缺章补齐与四科笔试结构化讲义包（v0.19）",
+    "exam_year_ref": 2026,
+    "joint_group": "ligong3",
+    "license": "CC-BY-4.0",
+    "source_ref": "河北省教育考试院专升本考试说明对齐"
+  },
+  "subjects": [
+    {
+      "code": "math1",
+      "name": "高等数学（一）",
+      "category": "professional",
+      "sort_order": 3
+    },
+    {
+      "code": "english",
+      "name": "英语",
+      "category": "common",
+      "sort_order": 2
+    },
+    {
+      "code": "politics",
+      "name": "政治",
+      "category": "common",
+      "sort_order": 1
+    },
+    {
+      "code": "it_intro",
+      "name": "信息技术概论",
+      "category": "professional",
+      "sort_order": 4
+    }
+  ],
+  "knowledge_nodes": [
+    {
+      "uid": "node-english-ch1",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "核心词汇与词法构词",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【全卷基石 · 直通15选10与完形】掌握专科英语课标 3000 核心词、派生转化构词法、动词短语搭配及形近近义词词性辨析。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-english-ch2",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "核心语法与长难句法",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【贯穿选词/完形/阅读/写作】聚焦时态语态、非谓语动词、三大从句与虚拟倒装，建立笔试一秒判形与长难句拆主干能力。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-english-ch3",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "阅读理解与15选10选词填空",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【50分半壁江山 (30+20分)】两篇四选一阅读（30分）+ 一篇15选10选词填空（20分），靠定位、同义替换与词性归类拿稳高分。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-english-ch5",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "完形填空语篇逻辑",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【20分必拿 (10×2分)】首句不设空定基调，紧抓原词/同义复现、感情色彩一致与逻辑连词（but/however/therefore）破题。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-english-ch0",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "语音辨析与情景对话",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【15分快抢 (语音5+对话10)】纯笔试客观送分板块：掌握元音/辅音字母组合读音特例与7选5英美交际应答逻辑，5分钟稳拿15分。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-english-ch4",
+      "subject_code": "english",
+      "parent_uid": null,
+      "title": "书面表达与翻译造句",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【15分主观写作 (100-120词)】15分钟写出结构工整、零低级语法错误的120词书信/通知/观点短文，用高分连接词与升级句式拉满档次。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-math1-ch1",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "函数、极限与连续",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【全科地基 · 约25-30分】微积分入口：掌握定义域性质、七种未定式极限判型、等价无穷小替换边界与连续间断点分类。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch2",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "一元函数微分学及其应用",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【核心枢纽 · 约25-30分】贯通导数定义、复合隐参求导、洛必达法则与函数单调极值凹凸最值应用题。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-math1-ch3",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "一元函数积分学及其应用",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【大题重镇 · 约25-30分】不定积分三大手法（凑微分/第二换元/分部反对幂指三）与定积分变上限导数、面积旋转体体积。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-math1-ch4",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "常微分方程",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【套路最稳 · 约15分】题型高度固定，判清阶数与类型后直接套通解公式拿满10分大题。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-math1-ch6",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "多元函数微积分与曲线积分",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【数一重头 · 约20-25分】涵盖偏导全微分、多元极值、二重积分（直角/极坐标交换次序）及数一专属格林公式曲线积分。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-math1-ch8",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "线性代数（约占16%）",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约24分独立提分仓】与微积分低耦合、投资回报率最高！吃透初等行变换即可通杀行列式、求逆、求秩与线性方程组大题。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-math1-ch5",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "向量代数与空间解析几何",
+      "level": 1,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【数一几何套公式拿分】用法向量 n 与方向向量 s 的点积（垂直=0）和叉积（公垂向量）秒写空间平面与直线方程。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-math1-ch7",
+      "subject_code": "math1",
+      "parent_uid": null,
+      "title": "无穷级数",
+      "level": 1,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【审敛与收敛域必考】掌握正项/交错级数审敛判据与幂级数收敛半径 R（切记单独检验左右端点开闭！）。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-it-ch2",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "计算机系统组成与操作系统",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约25分 · 单选/多选/判断大户】厘清冯·诺依曼五大部件、CPU与三级存储体系性能指标，以及 Windows 进程文件目录与快捷键。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-it-ch1",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "数制转换、定长补码与多媒体编码",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约25分 · 笔算必拿满分】纸面手算稳拿分模块：权位展开/除R取余、8位补码范围 -128~127、ASCII大小写差32与音视频图像存储字节换算。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-it-ch6",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "办公自动化（Office 2016 笔试专攻）",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约25-30分 · 细节拉分王】针对无上机纸面考法，重点突破 Word 分节样式邮件合并、Excel 相对/绝对引用与核心函数读表、PPT 母版放映。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-it-ch3",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "计算机网络与信息安全基础",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约25分 · 协议+子网必考】打通网络体系结构、各层设备协议端口号、IPv4 子网划分计算与加密防火墙安全机制。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-it-ch4",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "数据库技术与 SQL 语言",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约20分 · SQL必考大题/填空】掌握关系模型码与完整性约束、选择投影连接运算，以及 SQL 查询书写与分组过滤顺序。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-it-ch5",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "数据结构与算法程序设计",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【约18分 · 读流程图与栈树计算】吃透栈(LIFO)/队列(FIFO)/二叉树性质公式，熟练用纸面变量追踪表写出循环分支流程图输出结果。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-it-ch7",
+      "subject_code": "it_intro",
+      "parent_uid": null,
+      "title": "信息素养与新一代信息技术",
+      "level": 1,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【约12分 · 概念辨析送分题】掌握布尔检索算符、知识产权信息伦理，以及云计算(IaaS/PaaS/SaaS)、大数据4V、物联网三层、AI与区块链核心定位。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-politics-ch1",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "马克思主义哲学原理",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约28分 · 42分材料分析题头号粮仓】辩证唯物论、唯物辩证法、认识论、唯物史观四大板块，既是单选辨析难点，更是材料分析题必考原理库。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-politics-ch2",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "毛泽东思想和中国特色社会主义理论体系概论",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约25分 · 帽词单选多选密集区】纵向串清马克思主义中国化时代化历次飞跃的核心主题、精髓、总依据与基本路线。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-politics-ch3",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "习近平新时代中国特色社会主义思想",
+      "level": 1,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【约35分 · 论述18分与选择绝对重心】分值最高板块：掌握核心内容“十个明确/十四个坚持/十三个方面成就/六个必须坚持”、中国式现代化与五位一体部署。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-politics-ch4",
+      "subject_code": "politics",
+      "parent_uid": null,
+      "title": "年度重大时政与60分主观大题实战模板",
+      "level": 1,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【时政约10分 + 60分大题踩分术】汇总考前一年国内外重大方针会议时政，并训练60分钟内快速定位材料原理、按点分段书写的抢分模板。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-english-ch1-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch1",
+      "title": "高频动词与短语搭配",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【完形/选词高频】同一动词+不同介副词（take/turn/put/look/make/give）在完形4选1与15选10中的语义辨析。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-english-ch1-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch1",
+      "title": "词性构词法与近义词辨析",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【15选10词性预判必考】前缀改义、后缀定词性（-tion/-ment/-able/-ly/-ive），秒判15选10空格所需词性与词形。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-english-ch2-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch2",
+      "title": "时态语态、主谓一致与虚拟倒装",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【动词变形核心】时间轴锁定时态、及物性锁定主被动、if虚拟三态错位表及否定词置首半倒装。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-english-ch2-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch2",
+      "title": "三大从句与非谓语动词",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【长难句与选形王牌】定语从句缺成分选that/which vs 完整选where/when；非谓语逻辑主语判 doing/done/to do。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-english-ch3-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch3",
+      "title": "主旨大意与篇章结构题",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【每题3分 · 首尾转折定位】首尾段主题句串联、高频主题词复现、排除以偏概全与过度引申干扰项。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-english-ch3-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch3",
+      "title": "细节同义替换、猜词与推理判断",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【每题3分 · 阅读主力题型】题干关键词回文定位，正确答案90%为原文同义改写；照抄原文但偷换因果/程度必错。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-english-ch3-s3",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch3",
+      "title": "15选10选词填空词性九宫格法",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【20分专项 (10×2分)】先把15个备选词按 n./v./adj./adv. 标词性归框，再按空格前后语法槽位缩小到2选1结合句意秒填。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-english-ch5-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch5",
+      "title": "词汇复现、逻辑衔接与语境完形",
+      "level": 2,
+      "weight": 5,
+      "verification_status": "verified",
+      "summary_md": "【20分 (10×2分)】瞻前顾后找线索词：转折对比反义选、因果递进同向选、动词宾语搭配成对选。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-english-ch0-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch0",
+      "title": "划线字母组合发音辨析（5分）",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【5分 (5×1分)】熟记 ea/oo/ou/ow/th/ch/gh/-ed/-s 及不发音字母（b/k/w/h）的高频特殊词。",
+      "sort_order": 9
+    },
+    {
+      "uid": "node-english-ch0-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch0",
+      "title": "情景对话7选5交际应答（10分）",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【10分 (5×2分)】先看空格下一句答语反推问句类型（一般疑问/特殊疑问/建议请求），警惕中式客套陷阱（Would you mind -> Not at all）。",
+      "sort_order": 10
+    },
+    {
+      "uid": "node-english-ch4-s1",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch4",
+      "title": "汉译英核心句式与高分升级表达",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【造句零错底盘】形式主语 It is essential that...、非谓语伴随状语、定语从句与过渡衔接词替换平庸简单句。",
+      "sort_order": 11
+    },
+    {
+      "uid": "node-english-ch4-s2",
+      "subject_code": "english",
+      "parent_uid": "node-english-ch4",
+      "title": "120词应用文与议论文三段骨架",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【15分必背模板】建议信/感谢信/道歉信/通知/利弊议论文：首段点明写信目的→中段两点一例分层→尾段期待回复，严守格式与字数。",
+      "sort_order": 12
+    },
+    {
+      "uid": "node-math1-ch1-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch1",
+      "title": "函数定义域、复合反函数与性质",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【选填必考】具体与抽象函数定义域求解、奇偶性单调性有界性快速判定（奇函数在对称区间定积分为0铺垫）。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-math1-ch1-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch1",
+      "title": "数列与函数极限、两个重要极限",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【选择+计算大题第1题】先代入定型（0/0、∞/∞、1^∞、∞-∞），熟练套用 sin□/□→1 与 (1+□)^(1/□)→e 标准幂指化简。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-math1-ch1-s3",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch1",
+      "title": "无穷小阶比较、连续性与间断点",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【选填高频易错】乘除因子大胆等价替换、加减慎用；分段函数分段点左右极限判可去/跳跃/无穷/振荡间断点与零点定理。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-math1-ch2-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch2",
+      "title": "导数定义、隐函数与参数方程求导",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【选填+计算常考】导数定义凑增量系数、可导必连续反之不成立、切线法线方程、隐函数两边对x求导及对数求导法。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-math1-ch2-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch2",
+      "title": "微分、高阶导数与中值定理洛必达",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【极限与证明利器】dy=f'(x)dx、莱布尼茨高阶导、罗尔/拉格朗日中值定理构造辅助函数证明及洛必达前先化简定型。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-math1-ch2-s3",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch2",
+      "title": "单调极值、凹凸拐点、渐近线与最值应用",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【选择+10分应用大题】驻点与不可导点列表判极值拐点；水平/铅直/斜渐近线三查法；几何与经济最值建模应用题。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-math1-ch3-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch3",
+      "title": "不定积分：凑微分、换元与分部积分",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【10分计算大题必考】基本积分表倒背如流，凑微分与根式三角换元回代，分部积分按“反对幂指三”选 u 且结果绝不漏 +C。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-math1-ch3-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch3",
+      "title": "定积分、变限求导、反常积分与面积体积",
+      "level": 2,
+      "weight": 4,
+      "verification_status": "verified",
+      "summary_md": "【计算+几何应用10分压轴】定积分换元必换限、对称区间偶倍奇零、变限积分求导公式、平面图形面积与绕x/y轴旋转体体积公式。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-math1-ch4-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch4",
+      "title": "一阶可分离变量、齐次与线性微分方程",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【填空/10分计算题】识别 y'+P(x)y=Q(x) 直接代通解公式 y=e^(-∫Pdx)(∫Qe^(∫Pdx)dx+C)，初值问题代入求特解。",
+      "sort_order": 9
+    },
+    {
+      "uid": "node-math1-ch4-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch4",
+      "title": "二阶常系数齐次与非齐次线性微分方程",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【特征根与待定系数必考】特征方程 r²+pr+q=0 三种根对应齐次通解；非齐次按 λ 是否为特征单根/重根设 x^k·P_m(x)e^(λx) 特解。",
+      "sort_order": 10
+    },
+    {
+      "uid": "node-math1-ch6-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch6",
+      "title": "偏导数、全微分、复合隐函数与二元极值",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【选填+10分计算】链式树状图求二阶混合偏导、隐函数公式 F_x/-F_z、无条件极值 AC-B² 判别与拉格朗日乘数法。",
+      "sort_order": 11
+    },
+    {
+      "uid": "node-math1-ch6-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch6",
+      "title": "二重积分：直角坐标交换次序与极坐标",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【10分计算大题高频】画积分区域草图定上下限（后积先定限）、遇 e^(x²) 必须交换积分次序、圆域用极坐标切记乘雅可比 r！",
+      "sort_order": 12
+    },
+    {
+      "uid": "node-math1-ch6-s3",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch6",
+      "title": "平面上对坐标的曲线积分与格林公式",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【数一考纲专属考点】参数化法直接计算第二类曲线积分；闭区域正向边界套格林公式 ∮Pdx+Qdy=∬(∂Q/∂x-∂P/∂y)dxdy 及路径无关条件 ∂Q/∂x=∂P/∂y。",
+      "sort_order": 13
+    },
+    {
+      "uid": "node-math1-ch8-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch8",
+      "title": "行列式的性质与按行展开计算",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【选填稳拿5分】倍加变换造零按某行（列）代数余子式展开、上三角与范德蒙行列式、|kA|=k^n|A| 与 |AB|=|A||B|。",
+      "sort_order": 14
+    },
+    {
+      "uid": "node-math1-ch8-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch8",
+      "title": "矩阵运算、伴随逆矩阵、初等变换与秩",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【选填+计算高频】矩阵乘法不满足交换律、AA*=|A|E、初等行变换求逆及化行阶梯形数非零行定秩 r(A)。",
+      "sort_order": 15
+    },
+    {
+      "uid": "node-math1-ch8-s3",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch8",
+      "title": "向量组线性相关性与线性方程组通解",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【10分线代大题必考】增广矩阵 (A|b) 化行最简形：r(A)=r(A|b)=n 唯一解，<n 无穷多解（n-r 个基础解系向量 + 1个特解）。",
+      "sort_order": 16
+    },
+    {
+      "uid": "node-math1-ch5-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch5",
+      "title": "空间向量数量积、向量积与夹角垂直",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【选填5分】a·b=0 判垂直，a×b 行列式求垂直于两向量的新向量，对应坐标成比例判平行。",
+      "sort_order": 17
+    },
+    {
+      "uid": "node-math1-ch5-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch5",
+      "title": "空间平面、空间直线与常见旋转曲面",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【填空/选择高频】平面点法式 A(x-x₀)+B(y-y₀)+C(z-z₀)=0、直线对称式与点到平面距离公式、球面柱面旋转面识别。",
+      "sort_order": 18
+    },
+    {
+      "uid": "node-math1-ch7-s1",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch7",
+      "title": "常数项级数性质与正项/交错审敛法",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【选填5分】收敛必要条件 lim u_n=0、p-级数与几何级数基准、比值/根值审敛法及莱布尼茨交错级数条件收敛判定。",
+      "sort_order": 19
+    },
+    {
+      "uid": "node-math1-ch7-s2",
+      "subject_code": "math1",
+      "parent_uid": "node-math1-ch7",
+      "title": "幂级数收敛半径、收敛域与函数展开",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【填空/计算常考】阿贝尔定理、ρ=lim|a_(n+1)/a_n| 求 R=1/ρ，必须把 x=±R 代回原级数判端点收敛性定开闭区间！",
+      "sort_order": 20
+    },
+    {
+      "uid": "node-it-ch2-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch2",
+      "title": "冯·诺依曼体系、CPU与存储层次指标",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【概念必考】控制器+运算器=CPU；寄存器>Cache(SRAM)>内存(DRAM/ROM)>外存速度容量断电特性对比；字长/主频/总线宽度。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-it-ch2-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch2",
+      "title": "操作系统原理、进程状态与 Windows 文件管理",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【判断/单选高频】进程三态转换（就绪→运行，运行↔阻塞，就绪绝不直接到阻塞！）、死锁、路径斜杠、通配符 * 与 ? 及回收站/剪贴板规则。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-it-ch1-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch1",
+      "title": "二/八/十/十六进制互转与小数转换",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选/填空必考】整数除基倒取余、小数乘基顺取整；二进制与十六进制“四位一分组”（8421码）秒算比大小。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-it-ch1-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch1",
+      "title": "原码、反码、补码与定长表示范围",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【高频陷阱点】正数三码合一；负数符号位1不变、数值位取反加1；8位补码范围 -128(10000000)~+127，0的补码唯一。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-it-ch1-s3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch1",
+      "title": "ASCII/汉字编码与图像音频容量笔算",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【填空计算常考】ASCII 7位有效（'0'=48<'A'=65<'a'=97 差32）；国标码+8080H=机内码；位图字节=分辨率×色深/8，音频=采样率×量化位×声道×秒/8（注意 KB=1024B vs kbps=1000b/s）。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-it-ch6-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch6",
+      "title": "Word 2016：分节符、样式目录与邮件合并",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选/多选/简答】奇偶页/各章独立页眉必须插入“分节符”并取消“链接到前一节”；自动生成目录前提是套用标题样式；邮件合并主文档+数据源。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-it-ch6-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch6",
+      "title": "Excel 2016：单元格引用与核心函数纸面读题",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【必考公式填结果】拖拽复制公式时 ＄ 锁列锁行（如 ＄A1、A＄1、＄A＄1）；吃透 SUM/AVERAGE/COUNTIF/SUMIF/IF/RANK/VLOOKUP 与 #VALUE!/#REF!/#NAME? 报错原因及分类汇总前必先排序！",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-it-ch6-s3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch6",
+      "title": "PowerPoint 2016：幻灯片母版、动画与放映控制",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选/判断稳拿】统一全篇 Logo 字体改“幻灯片母版”；切换效果（页间）vs 动画效果（页内进入/强调/退出/路径）；F5从头放映 vs Shift+F5从当前页放映。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-it-ch3-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch3",
+      "title": "OSI七层/TCP-IP模型、协议端口与网络设备",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【单选/多选必考】物理层(中继器/集线器-比特)→数据链路层(交换机/网桥-帧-MAC)→网络层(路由器-IP包)→传输层(TCP可靠/UDP快)；HTTP(80)/HTTPS(443)/DNS(53)/FTP(21/20)/SMTP(25)/POP3(110)。",
+      "sort_order": 9
+    },
+    {
+      "uid": "node-it-ch3-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch3",
+      "title": "IPv4 地址分类、子网掩码划分与可用主机数",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【填空/计算高频】A/B/C类与私有地址段（10./172.16-31./192.168.）；IP与掩码按位与得网络地址；主机位 h 位则可用主机数 = 2^h - 2（扣全0网络号与全1广播号）。",
+      "sort_order": 10
+    },
+    {
+      "uid": "node-it-ch3-s3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch3",
+      "title": "信息安全三要素、对称/非对称加密与防火墙病毒",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【判断/单选常考】CIA三性（保密性/完整性/可用性）、对称加密(AES/DES) vs 非对称公钥(RSA)+数字签名防抵赖、计算机病毒四大特征（传染/潜伏/破坏/寄生，非生物！）。",
+      "sort_order": 11
+    },
+    {
+      "uid": "node-it-ch4-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch4",
+      "title": "关系模型概念、三类完整性与关系代数",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选/填空核心】元组(行)/属性(列)/候选码/主码/外码；实体完整性(主码非空唯一) vs 参照完整性(外码为空或等于主码)；选择(行)/投影(列)/自然连接；E-R图1:1/1:n/m:n转换。",
+      "sort_order": 12
+    },
+    {
+      "uid": "node-it-ch4-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch4",
+      "title": "SQL 语言：SELECT分组聚合、多表连接与增删改",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【综合题与填空重头】WHERE 筛选分组前行（绝不能放聚合函数） vs GROUP BY ... HAVING 筛选分组后聚合结果；LIKE '%_' 通配符；ORDER BY DESC；INSERT/UPDATE/DELETE。",
+      "sort_order": 13
+    },
+    {
+      "uid": "node-it-ch5-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch5",
+      "title": "线性表、栈出栈序列、队列与二叉树性质",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【选填计算稳拿】顺序表随机存取 vs 链表插入删除不移动元素；栈后进先出合法出栈序列判断；二叉树 n₀=n₂+1 与先/中/后序遍历还原树！",
+      "sort_order": 14
+    },
+    {
+      "uid": "node-it-ch5-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch5",
+      "title": "算法五大特征、流程图符号与循环程序追踪",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【读程序写结果必考】有穷性/确定性/可行性/0或多个输入/1或多个输出；流程图菱形判别框；列 i, s 变量每轮变化表追踪累加、阶乘、最大公约数。",
+      "sort_order": 15
+    },
+    {
+      "uid": "node-it-ch5-s3",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch5",
+      "title": "查找排序基本思想与时间复杂度",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【单选高频】二分查找前提“有序顺序表”且最多比较 ⌊log₂n⌋+1 次 O(log n)；冒泡/选择/插入 O(n²) vs 快排归并 O(n log n)。",
+      "sort_order": 16
+    },
+    {
+      "uid": "node-it-ch7-s1",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch7",
+      "title": "信息检索逻辑、知识产权与数字社会责任",
+      "level": 2,
+      "weight": 1,
+      "verification_status": "verified",
+      "summary_md": "【单选/判断稳拿】AND(缩小)/OR(扩大)/NOT(排除) 与 filetype:/site: 检索；软件著作权、个人隐私保护与信息真伪交叉核验。",
+      "sort_order": 17
+    },
+    {
+      "uid": "node-it-ch7-s2",
+      "subject_code": "it_intro",
+      "parent_uid": "node-it-ch7",
+      "title": "云计算、大数据、物联网、人工智能与区块链",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选/多选/简答必考】云计算 IaaS(基础设施)/PaaS(平台)/SaaS(软件)；大数据 4V(大量/高速/多样/低价值密度)；物联网感知层/网络层/应用层；区块链去中心化不可篡改；生成式AI。",
+      "sort_order": 18
+    },
+    {
+      "uid": "node-politics-ch1-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "辩证唯物论：物质、意识与客观规律主观能动性",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选+材料原理】哲学基本问题（思维和存在）、物质唯一特性（客观实在性）vs 根本属性（运动）、意识能动作用及尊重客观规律与发挥主观能动性辩证统一。",
+      "sort_order": 1
+    },
+    {
+      "uid": "node-politics-ch1-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "唯物辩证法：联系发展与对立统一矛盾分析法",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【材料分析题第一高频】两大总特征（普遍联系、永恒发展）；对立统一规律是实质和核心；矛盾普遍性与特殊性（共性个性/试点推广/因地制宜）、主次矛盾与矛盾主次方面（两点论与重点论）、量变质变、辩证否定。",
+      "sort_order": 2
+    },
+    {
+      "uid": "node-politics-ch1-s3",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "认识论：实践与认识辩证运动、真理与价值",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【材料分析双核之一】实践决定认识四表现（来源/动力/目的/唯一检验标准）与认识反作用；感性认识到理性认识两次飞跃；真理绝对性与相对性、真理尺度与价值尺度统一。",
+      "sort_order": 3
+    },
+    {
+      "uid": "node-politics-ch1-s4",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch1",
+      "title": "唯物史观：社会基本矛盾、改革与人民群众史观",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选+论述高频】社会存在决定社会意识；生产力与生产关系、经济基础与上层建筑两对基本矛盾；改革是社会主义社会发展直接动力；人民群众是历史创造者（群众观点与群众路线）。",
+      "sort_order": 4
+    },
+    {
+      "uid": "node-politics-ch2-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch2",
+      "title": "毛泽东思想活的灵魂、新民主主义革命与三大改造",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【单选/多选必考】活的灵魂（实事求是[精髓]、群众路线、独立自主）；新民主主义总路线（无产阶级领导权是中心问题）与三大法宝（统一战线、武装斗争、党的建设）；一化三改与初步探索《论十大关系》。",
+      "sort_order": 5
+    },
+    {
+      "uid": "node-politics-ch2-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch2",
+      "title": "邓小平理论、“三个代表”与科学发展观核心对比",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【易混帽词重灾区】横向锁死首要基本理论问题（什么是社会主义、怎样建设社会主义 vs 建设什么样的党 vs 实现什么样的发展）；社会主义本质五句话、初级阶段基本路线“一个中心两个基本点”、改革开放。",
+      "sort_order": 6
+    },
+    {
+      "uid": "node-politics-ch3-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch3",
+      "title": "新时代社会主要矛盾、核心要义与中国式现代化",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【选择+18分论述核心】“两个结合”、社会主要矛盾转化、党的领导是最本质特征和最大优势、以人民为中心、中国式现代化五大特征（人口规模巨大/共同富裕/物质精神协调/人与自然和谐/和平发展）与五个重大原则。",
+      "sort_order": 7
+    },
+    {
+      "uid": "node-politics-ch3-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch3",
+      "title": "高质量发展、新质生产力、全过程人民民主与文化自信",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【论述与材料热点】首要任务是高质量发展、新发展理念（创新第一动力/协调内生特点/绿色普遍形态/开放必由之路/共享根本目的）、新质生产力、科教兴国教育科技人才一体推进、全过程人民民主、社会主义法治与文化自信。",
+      "sort_order": 8
+    },
+    {
+      "uid": "node-politics-ch3-s3",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch3",
+      "title": "生态文明、总体国家安全观、人类命运共同体与自我革命",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【单选/多选/材料全覆盖】绿水青山就是金山银山；总体国家安全观（人民安全为宗旨、政治安全为根本、经济安全为基础）；三大全球倡议与人类命运共同体；勇于自我革命与全面从严治党。",
+      "sort_order": 9
+    },
+    {
+      "uid": "node-politics-ch4-s1",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch4",
+      "title": "年度重大会议精神、十五五规划与科技社会时政",
+      "level": 2,
+      "weight": 2,
+      "verification_status": "verified",
+      "summary_md": "【单选时政必考】二十届三中/四中全会进一步全面深化改革、十五五规划导向、中央经济工作会议、年度政府工作报告关键指标与重大科技外交事件。",
+      "sort_order": 10
+    },
+    {
+      "uid": "node-politics-ch4-s2",
+      "subject_code": "politics",
+      "parent_uid": "node-politics-ch4",
+      "title": "18分论述+42分材料分析：信号词锁原理与三段采分法",
+      "level": 2,
+      "weight": 3,
+      "verification_status": "verified",
+      "summary_md": "【60分主观大题提分器】看到“因地制宜/试点”锁矛盾普特、看到“既要又要/核心突破”锁两点重点论、看到“调查研究/改革试错”锁实践与认识；严格按“①原理主干句 ②方法论要求 ③结合材料展开”分点编号书写。",
+      "sort_order": 11
+    }
+  ],
+  "knowledge_edges": [
+    {
+      "uid": "edge-v019-english-step-1",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch1-s1",
+      "target_node_uid": "node-english-ch1-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-english-step-2",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch1-s2",
+      "target_node_uid": "node-english-ch2-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-english-step-3",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch2-s1",
+      "target_node_uid": "node-english-ch2-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-english-step-4",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch2-s2",
+      "target_node_uid": "node-english-ch3-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-english-step-5",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch3-s1",
+      "target_node_uid": "node-english-ch3-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-english-step-6",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch3-s2",
+      "target_node_uid": "node-english-ch3-s3",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-english-step-7",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch3-s3",
+      "target_node_uid": "node-english-ch5-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-english-step-8",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch5-s1",
+      "target_node_uid": "node-english-ch0-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-english-step-9",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch0-s1",
+      "target_node_uid": "node-english-ch0-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-english-step-10",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch0-s2",
+      "target_node_uid": "node-english-ch4-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-english-step-11",
+      "subject_code": "english",
+      "source_node_uid": "node-english-ch4-s1",
+      "target_node_uid": "node-english-ch4-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-1",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch1-s1",
+      "target_node_uid": "node-math1-ch1-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-2",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch1-s2",
+      "target_node_uid": "node-math1-ch1-s3",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-3",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch1-s3",
+      "target_node_uid": "node-math1-ch2-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-4",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch2-s1",
+      "target_node_uid": "node-math1-ch2-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-5",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch2-s2",
+      "target_node_uid": "node-math1-ch2-s3",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-6",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch2-s3",
+      "target_node_uid": "node-math1-ch3-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-7",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch3-s1",
+      "target_node_uid": "node-math1-ch3-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-8",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch3-s2",
+      "target_node_uid": "node-math1-ch4-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-9",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch4-s1",
+      "target_node_uid": "node-math1-ch4-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-10",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch4-s2",
+      "target_node_uid": "node-math1-ch6-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-11",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch6-s1",
+      "target_node_uid": "node-math1-ch6-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-12",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch6-s2",
+      "target_node_uid": "node-math1-ch6-s3",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-13",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch6-s3",
+      "target_node_uid": "node-math1-ch8-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-14",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch8-s1",
+      "target_node_uid": "node-math1-ch8-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-15",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch8-s2",
+      "target_node_uid": "node-math1-ch8-s3",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-16",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch8-s3",
+      "target_node_uid": "node-math1-ch5-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-17",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch5-s1",
+      "target_node_uid": "node-math1-ch5-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-18",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch5-s2",
+      "target_node_uid": "node-math1-ch7-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-math1-step-19",
+      "subject_code": "math1",
+      "source_node_uid": "node-math1-ch7-s1",
+      "target_node_uid": "node-math1-ch7-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-1",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch2-s1",
+      "target_node_uid": "node-it-ch2-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-2",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch2-s2",
+      "target_node_uid": "node-it-ch1-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-3",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch1-s1",
+      "target_node_uid": "node-it-ch1-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-4",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch1-s2",
+      "target_node_uid": "node-it-ch1-s3",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-5",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch1-s3",
+      "target_node_uid": "node-it-ch6-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-6",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch6-s1",
+      "target_node_uid": "node-it-ch6-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-7",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch6-s2",
+      "target_node_uid": "node-it-ch6-s3",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-8",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch6-s3",
+      "target_node_uid": "node-it-ch3-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-9",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch3-s1",
+      "target_node_uid": "node-it-ch3-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-10",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch3-s2",
+      "target_node_uid": "node-it-ch3-s3",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-11",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch3-s3",
+      "target_node_uid": "node-it-ch4-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-12",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch4-s1",
+      "target_node_uid": "node-it-ch4-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-13",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch4-s2",
+      "target_node_uid": "node-it-ch5-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-14",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch5-s1",
+      "target_node_uid": "node-it-ch5-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-15",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch5-s2",
+      "target_node_uid": "node-it-ch5-s3",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-16",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch5-s3",
+      "target_node_uid": "node-it-ch7-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-it_intro-step-17",
+      "subject_code": "it_intro",
+      "source_node_uid": "node-it-ch7-s1",
+      "target_node_uid": "node-it-ch7-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-politics-step-1",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s1",
+      "target_node_uid": "node-politics-ch1-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-politics-step-2",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s2",
+      "target_node_uid": "node-politics-ch1-s3",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-politics-step-3",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s3",
+      "target_node_uid": "node-politics-ch1-s4",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-politics-step-4",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch1-s4",
+      "target_node_uid": "node-politics-ch2-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-politics-step-5",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch2-s1",
+      "target_node_uid": "node-politics-ch2-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-politics-step-6",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch2-s2",
+      "target_node_uid": "node-politics-ch3-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-politics-step-7",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch3-s1",
+      "target_node_uid": "node-politics-ch3-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-politics-step-8",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch3-s2",
+      "target_node_uid": "node-politics-ch3-s3",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-politics-step-9",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch3-s3",
+      "target_node_uid": "node-politics-ch4-s1",
+      "relation_type": "causes",
+      "label": "先修递进"
+    },
+    {
+      "uid": "edge-v019-politics-step-10",
+      "subject_code": "politics",
+      "source_node_uid": "node-politics-ch4-s1",
+      "target_node_uid": "node-politics-ch4-s2",
+      "relation_type": "causes",
+      "label": "先修递进"
+    }
+  ],
+  "knowledge_notes": [
+    {
+      "uid": "note-v019-english-01",
+      "subject_code": "english",
+      "node_uid": "node-english-ch0-s1",
+      "title": "划线字母组合发音辨析：ea / oo / ou / ow / th / ch / gh 与 -ed、-s 特例表",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先默写下列关键短语与词形，再读规则精讲：\ngreat, break, steak\nread, bread, head\nsaid, says, paid\n\n## 一、5分语音题怎么考\n河北专升本英语第一大题固定 5 小题、每题 1 分：从 A-D 中选出画线部分读音与所给词相同或不同的一项。判分只看读音、不看词义，是全卷性价比最高的 5 分。\n\n## 二、字母组合读音对照表\n| 字母组合 | 常规读音 | 高频例词 | 特例陷阱 |\n| :--- | :--- | :--- | :--- |\n| ea | iː | tea, teach, clean | bread, head, ready 读 e；great, break, steak 读 eɪ |\n| oo | uː | food, moon, school | book, good, look 读 ʊ；blood, flood 读 ʌ |\n| ou | aʊ | house, about | country, trouble 读 ʌ；group 读 uː |\n| ow | aʊ 或 əʊ | now, down / know, grow | 同形两读，必须按词记 |\n| th | θ 或 ð | think, thank / this, that | 代词与冠词多读 ð |\n| ch | tʃ | chair, teacher | school, chemistry 读 k；machine 读 ʃ |\n| gh | 不发音 | night, light, high | laugh, cough 读 f |\n| -ed | t / d / ɪd | asked, played, wanted | 看前面是清辅音、浊辅音还是 t 与 d |\n| -s | s / z / ɪz | books, dogs, boxes | 看前面是清辅音、浊辅音还是 s、x、ch、sh |\n\n## 三、真题级例句与听辨口令\nGreat lakes once supplied fresh water to the whole area, but bread and steak were still the most expensive food on the breakfast table.\nAfter the heavy rain, the children read the same story again and again.\n\n## 四、5分钟秒判流程\n第一步标出四个选项的画线字母组合，第二步回忆该组合的常规读音，第三步只对特例词做二次确认，第四步用 -ed 与 -s 尾音规则兜底。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 31,
+          "end": 50,
+          "text": "great, break, steak",
+          "label": "ea 读 eɪ 的特例三词"
+        },
+        {
+          "kind": "box",
+          "start": 51,
+          "end": 68,
+          "text": "read, bread, head",
+          "label": "ea 的 e 与 iː 两读对比"
+        },
+        {
+          "kind": "box",
+          "start": 69,
+          "end": 85,
+          "text": "said, says, paid",
+          "label": "ai 与 ay 读音陷阱"
+        }
+      ],
+      "mnemonic_text": "ea 三读记牢：iː 是常规，e 记 bread，eɪ 记 great、break、steak。",
+      "confusable_pairs_json": [
+        {
+          "attr": "ea 读 e 还是 iː",
+          "concept": "bread、head、ready 读 e；tea、teach、clean 读 iː",
+          "note": "great、break、steak 读 eɪ，只能硬记"
+        },
+        {
+          "attr": "-ed 尾音三选一",
+          "concept": "清辅音后读 t，浊辅音与元音后读 d，t 与 d 结尾读 ɪd",
+          "note": "asked 读 t，played 读 d，wanted 读 ɪd"
+        },
+        {
+          "attr": "-s 尾音三选一",
+          "concept": "清辅音后读 s，浊辅音与元音后读 z，s、x、ch、sh 结尾读 ɪz",
+          "note": "books 读 s，dogs 读 z，boxes 读 ɪz"
+        },
+        {
+          "attr": "gh 组合",
+          "concept": "night、light、high 中不发音；laugh、cough 读 f",
+          "note": "位置不同读音不同"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-english-02",
+      "subject_code": "english",
+      "node_uid": "node-english-ch0-s2",
+      "title": "情景对话7选5：按答语反推问句类型与高频应答陷阱",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先默写下列关键短语与词形，再读规则精讲：\nwould you mind\nNot at all\nWhy not?\n\n## 一、7选5的判分逻辑\n情景对话共 5 空、每空 2 分共 10 分，7 个选项里有 2 个是干扰项，多选或错选都不得分。\n\n## 二、按答语反推问句的四类句型\n| 空格下一句答语 | 反推问句类型 | 高频正确选项 | 中式陷阱 |\n| :--- | :--- | :--- | :--- |\n| Yes. / No. / Sure. | 一般疑问句 | Could you...? / Would you mind...? | Would you mind 必须答 Not at all |\n| 具体时间地点 | 特殊疑问句 | Where / When / How far | 疑问词答非所问 |\n| Good idea. / I would love to. | 建议邀请 | Why not...? / Shall we...? | 别选陈述句 |\n| You are welcome. | 感谢或道歉 | Thank you. / Sorry. | 答语与场景错位 |\n\n## 三、真题级交际例句\nWould you mind turning down the music? — Not at all. I will do it right away.\nCould you tell me how to get to the railway station? — Go straight and turn left at the second crossing.\n\n## 四、4步秒杀流程\n先读题干场景，再看空格下一句答语，接着按疑问类型锁定选项，最后用排除法删掉两个干扰项。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 31,
+          "end": 45,
+          "text": "would you mind",
+          "label": "最易答错的中式陷阱句型"
+        },
+        {
+          "kind": "box",
+          "start": 46,
+          "end": 56,
+          "text": "Not at all",
+          "label": "mind 句型的唯一否定式答语"
+        },
+        {
+          "kind": "box",
+          "start": 57,
+          "end": 65,
+          "text": "Why not?",
+          "label": "建议类交际高频选项"
+        }
+      ],
+      "mnemonic_text": "mind 问句答否定，Could you 答肯定，Why not 表建议。",
+      "confusable_pairs_json": [
+        {
+          "attr": "Would you mind...?",
+          "concept": "答语用否定式：Not at all. 或 Of course not.",
+          "note": "答 Yes 会被判错，不介意才表示答应"
+        },
+        {
+          "attr": "Could you...?",
+          "concept": "答语用肯定式：Sure. 或 Of course. 或 With pleasure.",
+          "note": "与 Would you mind 的答语正好相反"
+        },
+        {
+          "attr": "Why not 加动词原形",
+          "concept": "表示建议，不是否定疑问",
+          "note": "常与 Shall we 或 How about doing 一起考"
+        },
+        {
+          "attr": "What is the matter?",
+          "concept": "询问病情或麻烦，答语如 I have a headache.",
+          "note": "与 What is wrong with you 同义"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-english-03",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "title": "三大从句与非谓语动词笔试秒判（that/which 与 doing/done/to do）",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先默写下列关键短语与词形，再读规则精讲：\nthe reason why\nHaving finished\nto be discussed\n\n## 一、三大从句一句话判据\n定语从句：先行词后从句缺成分就选 that、which、who，句子完整就选 where、when、why。\n名词性从句：缺成分用 what，不缺成分用 that 或 whether。\n状语从句：按时间、原因、条件、让步等逻辑连词直接判。\n\n## 二、非谓语三选一\n| 逻辑关系 | 形式 | 例句 |\n| :--- | :--- | :--- |\n| 主动进行 | doing | Seeing the teacher, the students stood up. |\n| 被动完成 | done | Seen from the hill, the city looks beautiful. |\n| 目的将来 | to do | The problem to be discussed tomorrow is urgent. |\n\n## 三、真题级长难句拆解\nThe reason why he was late for the meeting is that the bus he took broke down on the way.\n先找先行词 reason 与 that 从句，再看 he took 作 bus 的定语，主干立刻浮出水面。\n\n## 四、笔试30秒判形流程\n缺成分先数句子成分，再判主动与被动，最后看动作先后决定 doing、done 还是 to do。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 31,
+          "end": 45,
+          "text": "the reason why",
+          "label": "关系副词 why 的先行词信号"
+        },
+        {
+          "kind": "box",
+          "start": 46,
+          "end": 61,
+          "text": "Having finished",
+          "label": "完成式主动非谓语"
+        },
+        {
+          "kind": "box",
+          "start": 62,
+          "end": 77,
+          "text": "to be discussed",
+          "label": "不定式被动表将来"
+        }
+      ],
+      "mnemonic_text": "缺成分用代词，完整用副词；主动 doing，被动 done，将来 to do。",
+      "confusable_pairs_json": [
+        {
+          "attr": "从句缺主语或宾语",
+          "concept": "定语从句用 that、which、who，名词性从句用 what",
+          "note": "定语从句有先行词，名词性从句没有"
+        },
+        {
+          "attr": "从句缺状语",
+          "concept": "用 where、when、why 关系副词",
+          "note": "先行词是 place、time、reason 时才可能用关系副词"
+        },
+        {
+          "attr": "逻辑主语是动作承受者",
+          "concept": "用过去分词 done",
+          "note": "seen、known、given 开头多为被动"
+        },
+        {
+          "attr": "动作发生在谓语之前",
+          "concept": "用 having done 或 having been done",
+          "note": "强调先后顺序时必用完成式"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-english-04",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s3",
+      "title": "15选10选词填空：词性九宫格预判法与语法槽位两轮填空",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先默写下列关键短语与词形，再读规则精讲：\nnoun. / verb. / adj.\ncontext clue\nword class\n\n## 一、15选10考法与分值\n10 空、每空 2 分共 20 分，15 个备选词先标词性再填空，词性错一步必错。\n\n## 二、词性九宫格\n| 词性 | 识别标志 | 句中槽位 | 注意 |\n| :--- | :--- | :--- | :--- |\n| n. | -tion、-ment、-ness | 冠词或介词后 | 注意单复数 |\n| v. | -ize、-fy、-ate | 情态动词后、主语后 | 时态与三单 |\n| adj. | -able、-ful、-ive | 名词前、系动词后 | 可能有比较级 |\n| adv. | -ly | 动词或形容词前 | 也可能修饰整句 |\n\n## 三、空格前后语法槽位速判\nThe manager made a ______ decision. 空格在冠词与名词之间，填形容词。\nShe ______ the report before the meeting. 空格在主语后缺谓语，填动词过去式。\n\n## 四、真题级选词例句\nRegular exercise can ______ your risk of heart disease and improve your sleep quality. 空格在情态动词 can 后，只能填动词原形 reduce。\n\n## 五、两轮填空法\n第一轮只填语法槽位唯一确定的空，第二轮把剩余词按句意与搭配回填，最后通读检查词性。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 31,
+          "end": 51,
+          "text": "noun. / verb. / adj.",
+          "label": "词性归框第一步"
+        },
+        {
+          "kind": "box",
+          "start": 52,
+          "end": 64,
+          "text": "context clue",
+          "label": "第二轮靠语境定词"
+        },
+        {
+          "kind": "box",
+          "start": 65,
+          "end": 75,
+          "text": "word class",
+          "label": "先定词性再定词形"
+        }
+      ],
+      "mnemonic_text": "先归框定词性，再看槽位缩范围，最后用句意二选一。",
+      "confusable_pairs_json": [
+        {
+          "attr": "空格前有冠词 a、an、the",
+          "concept": "填名词或形容词",
+          "note": "先看空格在形容词前还是名词前"
+        },
+        {
+          "attr": "空格前是情态动词 can、must",
+          "concept": "填动词原形",
+          "note": "备选词若带 -ed 或 -s 要还原"
+        },
+        {
+          "attr": "空格后已有名词",
+          "concept": "空格多为形容词",
+          "note": "形容词加名词是最稳的搭配槽位"
+        },
+        {
+          "attr": "空格位于句首且后有逗号",
+          "concept": "多为副词或现在分词",
+          "note": "副词可修饰整句，如 However、Therefore"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-english-05",
+      "subject_code": "english",
+      "node_uid": "node-english-ch5-s1",
+      "title": "完形填空：词汇复现、逻辑衔接与语境破题三遍法",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先默写下列关键短语与词形，再读规则精讲：\nhowever\ntherefore\nin other words\n\n## 一、完形20分的真实结构\n10 空、每空 2 分，首句通常不设空，是全篇定基调的句子。\n\n## 二、三大线索\n| 线索 | 标志词 | 破题动作 |\n| :--- | :--- | :--- |\n| 原词或同义复现 | 同词根、近义词 | 回上文找同义表达 |\n| 转折对比 | but、however、while | 选反义项 |\n| 因果递进 | because、therefore、moreover | 选同向项 |\n| 动词搭配 | 介词与宾语 | 优先固定搭配 |\n\n## 三、真题级完形片段\nMany students feel tired before exams. ______, those who keep a regular sleep schedule usually perform better.\n前后语义相反，因此只有 however 能承担转折。\n\n## 四、三遍阅读法\n第一遍通读首句与段首定基调，第二遍按线索逐空落笔，第三遍把选项代入复读检查语义连贯。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 31,
+          "end": 38,
+          "text": "however",
+          "label": "转折连词核心信号"
+        },
+        {
+          "kind": "box",
+          "start": 39,
+          "end": 48,
+          "text": "therefore",
+          "label": "因果连词核心信号"
+        },
+        {
+          "kind": "box",
+          "start": 49,
+          "end": 63,
+          "text": "in other words",
+          "label": "同义复现提示语"
+        }
+      ],
+      "mnemonic_text": "转折选反义，因果选同向，复现回上文，搭配看介词。",
+      "confusable_pairs_json": [
+        {
+          "attr": "空格前后语义相反",
+          "concept": "选转折连词 however、but、while",
+          "note": "转折处必考，先看标点再看句意"
+        },
+        {
+          "attr": "空格前后是因果",
+          "concept": "前因后果选 therefore，前果后因选 because",
+          "note": "as a result 也表结果"
+        },
+        {
+          "attr": "空格在介词后",
+          "concept": "选名词或动名词",
+          "note": "depend on、result in 等固定搭配优先"
+        },
+        {
+          "attr": "四个选项词性相同",
+          "concept": "用复现与感情色彩排除",
+          "note": "完形四选项常为同词性近义词"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-english-06",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s2",
+      "title": "120词应用文与议论文：三段满分功能句库与格式扣分红线",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先默写下列关键短语与词形，再读规则精讲：\nDear Sir or Madam\nI am writing to\nYours sincerely\n\n## 一、15分写作的评分口径\n内容要点齐全、三段结构清晰、语言准确、字数 100 到 120、格式规范，这五项直接决定档次。\n\n## 二、三段骨架\n| 段落 | 功能 | 满分功能句 |\n| :--- | :--- | :--- |\n| 首段 | 点明目的 | I am writing to express my sincere thanks for... |\n| 中段 | 两点一例 | First and foremost... What is more... For example... |\n| 尾段 | 期待回复 | I would appreciate it if you could reply at your earliest convenience. |\n\n## 三、真题级范文段落\nDear Sir or Madam, I am writing to apply for the volunteer position advertised on your website. First and foremost, I have a good command of English and I am willing to help others.\n\n## 四、15分钟时间分配\n3 分钟审题列要点，8 分钟成文，4 分钟检查时态、拼写与字数。",
+      "annotations_json": [
+        {
+          "kind": "box",
+          "start": 31,
+          "end": 48,
+          "text": "Dear Sir or Madam",
+          "label": "不知姓名时的书信称呼"
+        },
+        {
+          "kind": "box",
+          "start": 49,
+          "end": 64,
+          "text": "I am writing to",
+          "label": "首段目的句万能开头"
+        },
+        {
+          "kind": "box",
+          "start": 65,
+          "end": 80,
+          "text": "Yours sincerely",
+          "label": "知道姓名时的落款"
+        }
+      ],
+      "mnemonic_text": "首段一句目的，中段两点一例，尾段一句期待回复，落款看是否知道姓名。",
+      "confusable_pairs_json": [
+        {
+          "attr": "建议信与申请信",
+          "concept": "建议信用 suggest，申请信用 apply for",
+          "note": "开头目的句决定文体"
+        },
+        {
+          "attr": "通知与书信格式",
+          "concept": "通知无称呼、常用 Notice 标题；书信有称呼与落款",
+          "note": "格式错会直接扣分"
+        },
+        {
+          "attr": "Yours sincerely 与 Yours faithfully",
+          "concept": "知道对方姓名用前者，不知姓名用后者",
+          "note": "Dear Sir or Madam 对应 Yours faithfully"
+        },
+        {
+          "attr": "字数不足",
+          "concept": "补一个具体例子或一条建议",
+          "note": "低于 100 词按比例扣分"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-math1-01",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s3",
+      "title": "单调极值、凹凸拐点与水平/铅直/斜渐近线三查法",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住结论默写下列公式与判据，再读SOP：\n$f'(x)>0$\n$f''(x)=0$\n\n## 一、核心公式与适用条件\n单调性：$f'(x)>0$ 时函数单调递增，$f'(x)<0$ 时单调递减，等号只在孤立点成立。\n极值：$f'(x_0)=0$ 且 $f''(x_0)>0$ 为极小值，$f''(x_0)<0$ 为极大值；二阶导为 0 时必须回用一阶导左右变号判定。\n凹凸与拐点：$f''(x)>0$ 为凹，$f''(x)<0$ 为凸，$f''(x_0)=0$ 且左右变号才是拐点。\n渐近线：水平看 $x→∞$ 的极限，铅直看分母零点处的单侧极限，斜渐近线用 $a=lim f(x)/x$ 与 $b=lim(f(x)-ax)$。\n\n## 二、标准破题步骤（SOP）\n第一步写定义域；第二步求 $f'(x)$ 并解出驻点与不可导点；第三步列表判定一阶导符号定单调区间与极值；第四步求 $f''(x)$ 定凹凸与拐点；第五步分别排查水平、铅直、斜渐近线；第六步若问最值则把极值与端点值一起比较。\n\n## 三、笔试必防扣分坑\n极值点必须落在定义域内；单调区间写成区间而不是点集；拐点必须写坐标 $(x_0,f(x_0))$；三类渐近线要分别排查，斜渐近线的 a 与 b 不要写反；最值题必须比较端点值。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 32,
+          "end": 41,
+          "text": "$f'(x)>0$",
+          "label": "单调递增的一阶导判据"
+        },
+        {
+          "kind": "underline",
+          "start": 42,
+          "end": 52,
+          "text": "$f''(x)=0$",
+          "label": "凹凸拐点候选点的二阶导条件"
+        }
+      ],
+      "mnemonic_text": "一阶导定单调与极值，二阶导定凹凸与拐点，渐近线分三类查。",
+      "confusable_pairs_json": [
+        {
+          "attr": "题眼：求单调区间",
+          "concept": "解 $f'(x)>0$ 与 $f'(x)<0$，答案写区间不写点",
+          "note": "用导数符号表列表最稳"
+        },
+        {
+          "attr": "题眼：求极值",
+          "concept": "驻点加二阶导或一阶导变号判定",
+          "note": "$f''(x)>0$ 极小，$f''(x)<0$ 极大，二阶导为 0 时回用一阶导变号"
+        },
+        {
+          "attr": "题眼：求拐点",
+          "concept": "$f''(x)=0$ 且左右变号，写成坐标 $(x_0,f(x_0))$",
+          "note": "只写 x=x0 会扣一半分"
+        },
+        {
+          "attr": "题眼：求渐近线",
+          "concept": "水平看 x→∞ 极限，铅直看无定义点单侧极限，斜用 $a=lim f(x)/x$",
+          "note": "三类要分别排查，别混"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-math1-02",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s3",
+      "title": "平面上对坐标的曲线积分与格林公式（正向边界与补线）",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住结论默写下列公式与判据，再读SOP：\n$∫_L Pdx+Qdy$\n$∮Pdx+Qdy=∬(∂Q/∂x-∂P/∂y)dxdy$\n\n## 一、核心公式与适用条件\n第二类曲线积分参数化：$∫_L Pdx+Qdy$ 用 x=x(t)、y=y(t) 代换，下限对应起点、上限对应终点。\n格林公式三前提：L 为闭曲线、取正向、P 与 Q 在闭区域 D 上有一阶连续偏导，此时 $∮Pdx+Qdy=∬(∂Q/∂x-∂P/∂y)dxdy$。\n路径无关：单连通区域内 $∂Q/∂x=∂P/∂y$ 则曲线积分只与起终点有关，可换路径或找原函数。\n\n## 二、标准破题步骤（SOP）\n第一步判断是否为闭曲线；闭曲线且满足三前提直接用格林公式化二重积分；不闭合先补线再用格林公式并减去补线积分；非闭曲线也可直接参数化或找原函数。\n\n## 三、笔试必防扣分坑\n格林公式必须写正向边界，逆时针为正向；补线要注明方向并单独扣除；二重积分区域要画草图确认；路径无关结论不能用于有洞区域。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 32,
+          "end": 45,
+          "text": "$∫_L Pdx+Qdy$",
+          "label": "第二类曲线积分记号"
+        },
+        {
+          "kind": "underline",
+          "start": 46,
+          "end": 75,
+          "text": "$∮Pdx+Qdy=∬(∂Q/∂x-∂P/∂y)dxdy$",
+          "label": "格林公式主式"
+        }
+      ],
+      "mnemonic_text": "闭曲线加正向加连续偏导，才可格林公式化二重；不闭合先补线再减补线。",
+      "confusable_pairs_json": [
+        {
+          "attr": "题眼：闭曲线正向边界",
+          "concept": "套 $∮Pdx+Qdy=∬(∂Q/∂x-∂P/∂y)dxdy$",
+          "note": "逆时针为正向，顺时针要加负号"
+        },
+        {
+          "attr": "题眼：不闭合曲线",
+          "concept": "先补线成闭曲线再减去补线上的积分",
+          "note": "补线方向要写清楚"
+        },
+        {
+          "attr": "题眼：路径无关",
+          "concept": "单连通区域内 $∂Q/∂x=∂P/∂y$",
+          "note": "有洞区域即使偏导相等也不一定路径无关"
+        },
+        {
+          "attr": "题眼：直接计算第二类曲线积分",
+          "concept": "参数化代入 $∫_L Pdx+Qdy$，起点对下限、终点对上限",
+          "note": "方向反了结果变号"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-math1-03",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch7-s1",
+      "title": "常数项级数敛散性判别流：必要条件、基准级数与比值审敛",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住结论默写下列公式与判据，再读SOP：\n$u_n→0$\n$Σ u_n$\n\n## 一、核心公式与适用条件\n收敛必要条件：$lim u_n=0$，不趋于 0 必发散，但趋于 0 不一定收敛。\n几何级数基准：$Σ q^n$ 当 $|q|<1$ 收敛，当 $|q|≥1$ 发散。\np-级数基准：$Σ 1/n^p$ 当 $p>1$ 收敛，当 $p≤1$ 发散。\n比值审敛：$ρ=lim|a_(n+1)/a_n|$，ρ<1 收敛，ρ>1 发散，ρ=1 失效。\n莱布尼茨判别：交错级数 $Σ(-1)^n u_n$ 若 u_n 单调递减且趋于 0 则收敛。\n\n## 二、标准破题步骤（SOP）\n第一步先看通项是否趋于 0，不趋于 0 直接判发散；第二步认基准级数；第三步正项级数用比值或根值审敛；第四步交错级数用莱布尼茨判别；第五步区分绝对收敛与条件收敛。\n\n## 三、笔试必防扣分坑\n必要条件只判发散不判收敛；ρ=1 时比值法失效必须换比较法；条件收敛要特别说明不绝对收敛；级数求和前先确认收敛。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 32,
+          "end": 39,
+          "text": "$u_n→0$",
+          "label": "收敛必要条件"
+        },
+        {
+          "kind": "underline",
+          "start": 40,
+          "end": 47,
+          "text": "$Σ u_n$",
+          "label": "常数项级数记号"
+        }
+      ],
+      "mnemonic_text": "先看通项趋零，再认几何与 p 级数，正项用比值，交错用莱布尼茨。",
+      "confusable_pairs_json": [
+        {
+          "attr": "题眼：通项不趋于 0",
+          "concept": "直接判发散",
+          "note": "这是必要条件，反向不成立"
+        },
+        {
+          "attr": "题眼：通项趋于 0",
+          "concept": "还需用比值、根值或比较审敛判定",
+          "note": "调和级数通项趋零却发散"
+        },
+        {
+          "attr": "题眼：交错级数",
+          "concept": "莱布尼茨判别要求 u_n 单调递减且趋于 0",
+          "note": "满足时是条件收敛，不满足要另判"
+        },
+        {
+          "attr": "题眼：比值极限等于 1",
+          "concept": "比值审敛失效，改用比较法或定义",
+          "note": "ρ=1 是失效点，不是收敛点"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-math1-04",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch7-s2",
+      "title": "幂级数：阿贝尔定理、收敛半径与端点单检",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住结论默写下列公式与判据，再读SOP：\n$R=1/ρ$\n$ρ=lim|a_(n+1)/a_n|$\n\n## 一、核心公式与适用条件\n阿贝尔定理：幂级数在收敛区间内绝对收敛，在区间外发散，端点必须单独检验。\n收敛半径：对 $Σ a_n x^n$ 用 $ρ=lim|a_(n+1)/a_n|$ 或根值 $ρ=lim|a_n|^(1/n)$ 得 $R=1/ρ$；ρ=0 时 R 为无穷大，ρ 为无穷大时 R=0。\n收敛域：把 $x=R$ 与 $x=-R$ 分别代回原级数，收敛则端点取闭、发散则取开。\n常用展开：$e^x$、$sin x$、$1/(1-x)=Σ x^n$，成立区间为 $|x|<1$。\n\n## 二、标准破题步骤（SOP）\n第一步写通项并求相邻系数比值；第二步求 ρ 与 R；第三步分别代 x 等于正负 R 判端点；第四步写出完整收敛域；第五步若要求展开则套用标准麦克劳林公式并注明成立区间。\n\n## 三、笔试必防扣分坑\n漏检端点是幂级数题第一大扣分点；收敛半径不等于收敛域；端点代回要用原级数而不是比值式；R 为无穷大时收敛域为全体实数。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 32,
+          "end": 39,
+          "text": "$R=1/ρ$",
+          "label": "收敛半径公式"
+        },
+        {
+          "kind": "underline",
+          "start": 40,
+          "end": 60,
+          "text": "$ρ=lim|a_(n+1)/a_n|$",
+          "label": "相邻系数比值求 ρ"
+        }
+      ],
+      "mnemonic_text": "先求 ρ 得 R，代正负 R 判端点，收敛域才算写完。",
+      "confusable_pairs_json": [
+        {
+          "attr": "题眼：求收敛半径",
+          "concept": "$R=1/ρ$，ρ 由相邻系数比值或根值求得",
+          "note": "ρ=0 时 R 为无穷大"
+        },
+        {
+          "attr": "题眼：求收敛域",
+          "concept": "在收敛区间基础上单独检验 $x=±R$ 两个端点",
+          "note": "漏检端点是第一大扣分点"
+        },
+        {
+          "attr": "题眼：端点代入",
+          "concept": "代回原级数判敛散，不能代比值式",
+          "note": "代错对象等于白算"
+        },
+        {
+          "attr": "题眼：收敛半径与收敛域",
+          "concept": "半径是长度，收敛域是区间",
+          "note": "两者不能混写"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-math1-05",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch8-s1",
+      "title": "行列式性质、按行展开与范德蒙德/爪形降阶",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住结论默写下列公式与判据，再读SOP：\n$|A|≠0$\n$|AB|=|A||B|$\n\n## 一、核心公式与适用条件\n行列式性质：交换两行变号；某行乘 k 则行列式乘 k；行倍加不变；两行相同则行列式为 0。\n按行展开：$|A|=Σ a_ij·A_ij$，A_ij 为代数余子式，符号为 $(-1)^(i+j)$。\n三角与范德蒙：上三角行列式等于主对角线乘积；范德蒙行列式按 $∏(x_j-x_i)$ 计算。\n乘法性质：$|AB|=|A||B|$，$|kA|=k^n|A|$，$|A^(-1)|=1/|A|$。\n\n## 二、标准破题步骤（SOP）\n第一步观察是否有零行、相同行或成比例行；第二步用倍加变换造出零元素；第三步选零最多的行或列按代数余子式展开降阶；第四步识别上三角、爪形与范德蒙结构直接写答案。\n\n## 三、笔试必防扣分坑\n代数余子式符号极易漏；倍加变换不改变行列式但换行要变号；$∏(x_j-x_i)$ 的下标顺序决定正负；求逆公式里要除以 $|A|$。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 32,
+          "end": 39,
+          "text": "$|A|≠0$",
+          "label": "可逆与线性无关的判据"
+        },
+        {
+          "kind": "underline",
+          "start": 40,
+          "end": 53,
+          "text": "$|AB|=|A||B|$",
+          "label": "行列式乘法性质"
+        }
+      ],
+      "mnemonic_text": "换行变号，倍加不变，两行相同为零；造零展开降阶最快。",
+      "confusable_pairs_json": [
+        {
+          "attr": "题眼：求行列式值",
+          "concept": "用倍加变换造零后按零最多的行或列展开",
+          "note": "换行要变号"
+        },
+        {
+          "attr": "题眼：判断可逆",
+          "concept": "$|A|≠0$ 时矩阵可逆且向量组线性无关",
+          "note": "行列式为 0 必不可逆"
+        },
+        {
+          "attr": "题眼：范德蒙行列式",
+          "concept": "按 $∏(x_j-x_i)$ 计算，下标顺序决定符号",
+          "note": "顺序写反会差一个负号"
+        },
+        {
+          "attr": "题眼：求逆中的行列式",
+          "concept": "$|A^(-1)|=1/|A|$，$|kA|=k^n|A|$",
+          "note": "阶数 n 不能漏"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-math1-06",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch8-s2",
+      "title": "矩阵乘法不交换、伴随与初等行变换求逆、矩阵的秩",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住结论默写下列公式与判据，再读SOP：\n$AA*=|A|E$\n$|AB|=|A||B|$\n\n## 一、核心公式与适用条件\n乘法：矩阵乘法不满足交换律，一般 $AB≠BA$，但满足结合律。\n伴随：$AA*=|A|E$，当 $|A|≠0$ 时 $A^(-1)=A*/|A|$。\n初等行变换求逆：$(A|E)→(E|A^(-1))$，只能做初等行变换。\n秩：把矩阵化成行阶梯形，非零行数就是 $r(A)$，且 $r(AB)≤min(r(A),r(B))$。\n\n## 二、标准破题步骤（SOP）\n第一步求逆先算 $|A|$ 判断是否可逆；第二步构造 $(A|E)$ 只用行变换化左半为单位阵；第三步右半即为逆矩阵；第四步求秩时化行阶梯形数非零行；第五步注意转置与伴随的区别：$A^T$ 是行列互换，$A*$ 是代数余子式转置。\n\n## 三、笔试必防扣分坑\n矩阵方程 $AX=B$ 要左乘逆矩阵而不是右乘；求逆不能做列变换；伴随矩阵元素是代数余子式并要转置；$r(A)=r(A^T)$ 但 $A$ 与 $A^T$ 本身不相等。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 32,
+          "end": 42,
+          "text": "$AA*=|A|E$",
+          "label": "伴随矩阵核心恒等式"
+        },
+        {
+          "kind": "underline",
+          "start": 43,
+          "end": 56,
+          "text": "$|AB|=|A||B|$",
+          "label": "行列式与乘积的关系"
+        }
+      ],
+      "mnemonic_text": "乘法不交换，伴随伴随单位阵，求逆只做行变换，化阶梯数非零行定秩。",
+      "confusable_pairs_json": [
+        {
+          "attr": "题眼：矩阵方程",
+          "concept": "$AX=B$ 左乘逆矩阵得 $X=A^(-1)B$",
+          "note": "右乘会错，因为乘法不交换"
+        },
+        {
+          "attr": "题眼：求逆矩阵",
+          "concept": "构造 $(A|E)$ 只做初等行变换化左半为单位阵",
+          "note": "做列变换必然出错"
+        },
+        {
+          "attr": "题眼：求矩阵的秩",
+          "concept": "化行阶梯形，非零行数就是 $r(A)$",
+          "note": "初等变换不改变秩"
+        },
+        {
+          "attr": "题眼：伴随与转置",
+          "concept": "$A*$ 是代数余子式构成的转置矩阵，$A^T$ 只是行列互换",
+          "note": "两者不能混"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-math1-07",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch8-s3",
+      "title": "线性方程组解的判定与基础解系通解步骤",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住结论默写下列公式与判据，再读SOP：\n$r(A)=r(A|b)=n$\n$r(A)=r(A|b)<n$\n\n## 一、核心公式与适用条件\n判定：$r(A)=r(A|b)$ 时有解，否则无解；有解且等于未知量个数 n 时唯一解，小于 n 时有无穷多解。\n基础解系：齐次方程组 $Ax=0$ 的基础解系含 $n-r(A)$ 个线性无关解向量。\n通解结构：非齐次通解等于齐次通解加一个特解，即 $x=k_1ξ_1+...+k_(n-r)ξ_(n-r)+η$。\n\n## 二、标准破题步骤（SOP）\n第一步写增广矩阵 $(A|b)$；第二步只用初等行变换化行最简形；第三步比较 $r(A)$ 与 $r(A|b)$ 判解的情况；第四步齐次取自由未知量依次取 1 与 0 求基础解系；第五步非齐次再求一个特解并与齐次通解相加。\n\n## 三、笔试必防扣分坑\n必须比较增广矩阵的秩；无穷多解要写出 n-r 个基础解系和一个特解；自由未知量的取法要写清；含参数方程组要对参数分类讨论。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 32,
+          "end": 47,
+          "text": "$r(A)=r(A|b)=n$",
+          "label": "唯一解的秩判定"
+        },
+        {
+          "kind": "underline",
+          "start": 48,
+          "end": 63,
+          "text": "$r(A)=r(A|b)<n$",
+          "label": "无穷多解的秩判定"
+        }
+      ],
+      "mnemonic_text": "先比两个秩，再看与 n 的关系，等于 n 唯一解，小于 n 无穷多解。",
+      "confusable_pairs_json": [
+        {
+          "attr": "题眼：判断方程组是否有解",
+          "concept": "比较 $r(A)$ 与 $r(A|b)$，相等才有解",
+          "note": "只看系数矩阵的秩会漏判"
+        },
+        {
+          "attr": "题眼：唯一解",
+          "concept": "$r(A)=r(A|b)=n$",
+          "note": "n 是未知量个数"
+        },
+        {
+          "attr": "题眼：无穷多解",
+          "concept": "$r(A)=r(A|b)<n$，基础解系含 n-r 个向量",
+          "note": "数量写错直接扣分"
+        },
+        {
+          "attr": "题眼：非齐次通解",
+          "concept": "齐次通解加一个特解",
+          "note": "别忘了特解那一步"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-it-01",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s3",
+      "title": "ASCII、汉字区位码/国标码/机内码与多媒体容量笔算",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住关键参数默写，再读对比矩阵：\nASCII: '0'=48 'A'=65 'a'=97\n国标码 +8080H = 机内码\n\n## 一、编码与容量对照矩阵\n| 考点 | 规则 | 例题 | 易错点 |\n| :--- | :--- | :--- | :--- |\n| ASCII | 7 位有效、最高位为 0 | 0 是 48，A 是 65，a 是 97 | 小写比大写大 32 |\n| 区位码转国标码 | 区位码十进制先各加 32 | 区位 1601 变 5041H | 必须两组各加 20H |\n| 国标码转机内码 | 国标码加 8080H | 5041H 加 8080H 得 D0C1H | 两次各加 80H |\n| 位图容量 | 分辨率乘色深除以 8 | 1024 乘 768 乘 24 位 | 除以 8 才是字节 |\n| 音频容量 | 采样率乘量化位乘声道乘秒除以 8 | 44.1kHz 16 位立体声 | kbps 是 1000 位每秒 |\n\n## 二、高频判断与多选排雷清单\n汉字机内码两个字节的最高位都是 1，因此必大于 80H；区位码、国标码、机内码三者可以互相换算但符号位不同；容量计算里 1KB 等于 1024B 而网络带宽 1kbps 等于 1000b/s；位图字节数不要忘记除以 8。\n\n## 三、纸面笔算样例\n一幅 1024 乘 768 的 24 位真彩色图像，未压缩字节数为 1024 乘 768 乘 24 除以 8 等于 2359296B，约 2.25MB。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 28,
+          "end": 55,
+          "text": "ASCII: '0'=48 'A'=65 'a'=97",
+          "label": "ASCII 三个基准码"
+        },
+        {
+          "kind": "underline",
+          "start": 56,
+          "end": 72,
+          "text": "国标码 +8080H = 机内码",
+          "label": "汉字编码换算口诀"
+        }
+      ],
+      "mnemonic_text": "0 是 48，A 是 65，a 是 97；国标加 8080H 得机内码。",
+      "confusable_pairs_json": [
+        {
+          "attr": "小写字母 ASCII 值",
+          "concept": "小写比大写大 32",
+          "note": "a 是 97，A 是 65"
+        },
+        {
+          "attr": "汉字机内码最高位",
+          "concept": "两个字节最高位都为 1",
+          "note": "所以机内码必大于 80H"
+        },
+        {
+          "attr": "位图容量公式",
+          "concept": "分辨率乘色深除以 8",
+          "note": "漏除以 8 会差 8 倍"
+        },
+        {
+          "attr": "音频容量公式",
+          "concept": "采样率乘量化位乘声道乘秒除以 8",
+          "note": "立体声要乘 2 声道"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-it-02",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch6-s1",
+      "title": "Word 2016：分节符、奇偶页页眉、样式目录与邮件合并",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住关键参数默写，再读对比矩阵：\n分节符\n标题样式 → 自动目录\n\n## 一、Word 笔试对照矩阵\n| 操作 | 关键命令 | 笔试考点 | 易错点 |\n| :--- | :--- | :--- | :--- |\n| 不同章节独立页眉 | 插入分节符 | 取消链接到前一节 | 分页符不能分节 |\n| 奇偶页不同页眉 | 页眉页脚选项勾选 | 奇偶页不同 | 只对当前节生效 |\n| 自动生成目录 | 引用目录 | 必须套用标题样式 | 手打标题无效 |\n| 邮件合并 | 邮件选项卡 | 主文档加数据源 | 必须先连数据源 |\n\n## 二、高频判断与多选排雷清单\n分页符只是换页不分节，因此不能让不同章节拥有不同页眉；生成目录的前提是正文使用内置标题样式；邮件合并的数据源常为 Excel 表格；目录更新要右键更新域而不是重新手打。\n\n## 三、纸面操作顺序\n先分节、再断开链接到前一节、最后设置奇偶页不同；写邮件合并题时按主文档、数据源、插入域、合并到新文档的顺序作答。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 28,
+          "end": 31,
+          "text": "分节符",
+          "label": "独立页眉的唯一前提"
+        },
+        {
+          "kind": "underline",
+          "start": 32,
+          "end": 43,
+          "text": "标题样式 → 自动目录",
+          "label": "自动目录的生成前提"
+        }
+      ],
+      "mnemonic_text": "页眉要独立先分节，目录要自动先套样式，邮件合并先连数据源。",
+      "confusable_pairs_json": [
+        {
+          "attr": "分节符与分页符",
+          "concept": "只有分节符才能让不同章节拥有独立页眉",
+          "note": "分页符只换页不分节"
+        },
+        {
+          "attr": "自动目录前提",
+          "concept": "正文必须套用内置标题样式",
+          "note": "手打标题无法生成目录"
+        },
+        {
+          "attr": "奇偶页不同页眉",
+          "concept": "在页眉页脚选项中勾选奇偶页不同",
+          "note": "设置只对当前节生效"
+        },
+        {
+          "attr": "邮件合并要素",
+          "concept": "主文档加数据源加合并域",
+          "note": "顺序写反不得分"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-it-03",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch6-s2",
+      "title": "Excel 2016：相对/绝对/混合引用拖拽与 SUMIF/COUNTIF/VLOOKUP/IF 纸面推演",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住关键参数默写，再读对比矩阵：\n＄A＄1 绝对引用\nVLOOKUP 四参\n\n## 一、引用与函数对照矩阵\n| 考点 | 规则 | 拖拽后变化 | 易错点 |\n| :--- | :--- | :--- | :--- |\n| 相对引用 A1 | 行列都变 | 随位置平移 | 复制到别处会错位 |\n| 绝对引用 ＄A＄1 | 行列都锁 | 位置不变 | 漏写美元符导致错位 |\n| 混合引用 ＄A1 | 锁列不锁行 | 行变列不变 | 列号不变最容易混 |\n| SUMIF | 条件区域与求和区域 | 返回满足条件之和 | 两个区域大小要一致 |\n| COUNTIF | 统计满足条件个数 | 返回计数 | 条件是文本要加引号 |\n| VLOOKUP | 查找值、区域、列号、0 | 首列必须含查找值 | 漏写 0 会近似匹配 |\n| IF | 条件、真值、假值 | 三参缺一不可 | 嵌套层数要配对 |\n\n## 二、高频判断与多选排雷清单\nVLOOKUP 的查找值必须位于所选区域的第一列；分类汇总之前必须先按分类字段排序；SUMIF 与 COUNTIF 的区域大小必须一致；公式出现 #REF! 一般是引用区域被删除。\n\n## 三、纸面推演样例\n把 ＄A＄1 公式向右拖动一列，引用仍是 ＄A＄1；把 A1 向右拖动一列则变为 B1，这就是相对与绝对的分水岭。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 28,
+          "end": 37,
+          "text": "＄A＄1 绝对引用",
+          "label": "锁行锁列写法"
+        },
+        {
+          "kind": "underline",
+          "start": 38,
+          "end": 48,
+          "text": "VLOOKUP 四参",
+          "label": "查找函数四参数"
+        }
+      ],
+      "mnemonic_text": "美元符锁谁谁不变，相对引用随位置平移，混合引用锁一半。",
+      "confusable_pairs_json": [
+        {
+          "attr": "相对引用",
+          "concept": "行列都随拖拽平移",
+          "note": "A1 向右拖拽变 B1"
+        },
+        {
+          "attr": "绝对引用",
+          "concept": "行列都由美元符锁定",
+          "note": "＄A＄1 拖拽后仍是 ＄A＄1"
+        },
+        {
+          "attr": "混合引用",
+          "concept": "＄A1 锁列不锁行",
+          "note": "列号不随拖拽变化"
+        },
+        {
+          "attr": "VLOOKUP 第四参",
+          "concept": "写 0 表示精确匹配",
+          "note": "漏写会变成近似匹配"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-it-04",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch6-s3",
+      "title": "PowerPoint 2016：幻灯片母版、进入/强调/退出动画与放映快捷键",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住关键参数默写，再读对比矩阵：\n幻灯片母版\nF5 从头放映\n\n## 一、PPT 笔试对照矩阵\n| 考点 | 操作位置 | 作用范围 | 易错点 |\n| :--- | :--- | :--- | :--- |\n| 幻灯片母版 | 视图选项卡 | 全篇统一字体与 Logo | 单页改格式不算母版 |\n| 切换效果 | 切换选项卡 | 幻灯片之间 | 与动画不是一回事 |\n| 进入动画 | 动画选项卡 | 页内对象出现 | 退出动画反向设置 |\n| 强调动画 | 动画选项卡 | 页内对象突出 | 与进入动画可叠加 |\n| 排练计时 | 幻灯片放映选项卡 | 记录每页停留时间 | 不会自动保存 |\n| F5 | 键盘 | 从头开始放映 | 不是从当前页 |\n| Shift+F5 | 键盘 | 从当前页放映 | 常与 F5 混淆 |\n\n## 二、高频判断与多选排雷清单\n统一全篇字体与 Logo 要改幻灯片母版；切换是页与页之间的效果，动画是页内对象的效果；F5 从头放映，Shift+F5 从当前页放映；排练计时可以用于自动放映。\n\n## 三、纸面操作顺序\n统一风格先改母版，设置页间过渡用切换，设置页内动效在动画选项卡，最后用放映快捷键验收。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 28,
+          "end": 33,
+          "text": "幻灯片母版",
+          "label": "统一全篇格式的唯一入口"
+        },
+        {
+          "kind": "underline",
+          "start": 34,
+          "end": 41,
+          "text": "F5 从头放映",
+          "label": "放映快捷键"
+        }
+      ],
+      "mnemonic_text": "统一格式改母版，页间用切换，页内用动画，F5 从头、Shift+F5 从当前。",
+      "confusable_pairs_json": [
+        {
+          "attr": "切换与动画",
+          "concept": "切换作用于幻灯片之间，动画作用于页内对象",
+          "note": "两者选项卡不同"
+        },
+        {
+          "attr": "F5 与 Shift+F5",
+          "concept": "F5 从头放映，Shift+F5 从当前页放映",
+          "note": "考试常反向设错"
+        },
+        {
+          "attr": "统一字体与 Logo",
+          "concept": "改幻灯片母版",
+          "note": "逐页修改不算母版操作"
+        },
+        {
+          "attr": "排练计时",
+          "concept": "记录每页停留时间，可用于自动放映",
+          "note": "需要手动保存"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-it-05",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s3",
+      "title": "信息安全：对称 AES/DES、非对称 RSA、数字签名、防火墙与病毒特征",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住关键参数默写，再读对比矩阵：\nAES/DES 对称加密\nRSA 非对称加密\n\n## 一、安全机制对照矩阵\n| 考点 | 核心特征 | 典型算法或机制 | 易错点 |\n| :--- | :--- | :--- | :--- |\n| 对称加密 | 加解密同一密钥 | AES、DES | 密钥分发难 |\n| 非对称加密 | 公钥加密私钥解密 | RSA | 速度慢不适合大数据 |\n| 数字签名 | 私钥签名公钥验证 | 防抵赖与完整性 | 不负责保密 |\n| 防火墙 | 内外网访问控制 | 包过滤与应用代理 | 不能杀毒 |\n| 计算机病毒 | 传染潜伏破坏寄生 | 需要宿主程序 | 不是生物病毒 |\n\n## 二、高频判断与多选排雷清单\n数字签名解决防抵赖与身份认证，不承担加密保密职责；对称加密速度快但密钥分发困难；非对称加密适合密钥交换与签名而不是大批量数据加密；防火墙负责访问控制但不能清除病毒。\n\n## 三、笔试辨析样例\n甲用乙的公钥加密文件再把密文发给乙，乙用自己的私钥解密，这属于非对称加密而不是数字签名。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 28,
+          "end": 40,
+          "text": "AES/DES 对称加密",
+          "label": "对称算法与同一密钥"
+        },
+        {
+          "kind": "underline",
+          "start": 41,
+          "end": 50,
+          "text": "RSA 非对称加密",
+          "label": "非对称算法与公私钥"
+        }
+      ],
+      "mnemonic_text": "对称一把钥匙，非对称一对钥匙，签名用私钥，验证用公钥。",
+      "confusable_pairs_json": [
+        {
+          "attr": "对称加密",
+          "concept": "加解密使用同一密钥，速度快",
+          "note": "密钥分发是短板"
+        },
+        {
+          "attr": "非对称加密",
+          "concept": "公钥加密私钥解密，密钥分发方便",
+          "note": "速度慢不适合大数据"
+        },
+        {
+          "attr": "数字签名",
+          "concept": "私钥签名公钥验证，用于防抵赖与完整性",
+          "note": "不负责保密"
+        },
+        {
+          "attr": "防火墙",
+          "concept": "内外网访问控制",
+          "note": "不能清除病毒"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-it-06",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch7-s2",
+      "title": "云计算 IaaS/PaaS/SaaS、大数据 4V、物联网三层、人工智能与区块链辨析",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住关键参数默写，再读对比矩阵：\nIaaS/PaaS/SaaS\n大数据 4V\n\n## 一、新一代信息技术对照矩阵\n| 概念 | 分层或特征 | 典型例子 | 易错点 |\n| :--- | :--- | :--- | :--- |\n| 云计算 IaaS | 基础设施即服务 | 云主机、云存储 | 用户还要管系统以上 |\n| 云计算 PaaS | 平台即服务 | 数据库平台、开发平台 | 用户只写应用 |\n| 云计算 SaaS | 软件即服务 | 在线办公、网盘 | 用户直接用软件 |\n| 大数据 4V | 大量、高速、多样、低价值密度 | 用户行为分析 | 不是 4G |\n| 物联网 | 感知层、网络层、应用层 | 传感器、5G、智慧城市 | 三层顺序不能乱 |\n| 区块链 | 去中心化、不可篡改 | 分布式账本 | 不等于比特币 |\n| 人工智能 | 机器学习、深度学习 | 生成式 AI | 不是简单自动化 |\n\n## 二、高频判断与多选排雷清单\nIaaS 提供基础设施，SaaS 提供可直接使用的软件；大数据 4V 中的价值密度是低而不是高；物联网三层是感知层、网络层、应用层；区块链的核心是去中心化与不可篡改。\n\n## 三、笔试辨析样例\n把公司自建的数据中心搬迁到云上、由云厂商提供虚拟机与存储，属于 IaaS 而不是 SaaS。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 28,
+          "end": 42,
+          "text": "IaaS/PaaS/SaaS",
+          "label": "云服务三层模型"
+        },
+        {
+          "kind": "underline",
+          "start": 43,
+          "end": 49,
+          "text": "大数据 4V",
+          "label": "大数据四特征"
+        }
+      ],
+      "mnemonic_text": "IaaS 给硬件，PaaS 给平台，SaaS 给软件；4V 里的价值密度是低。",
+      "confusable_pairs_json": [
+        {
+          "attr": "IaaS",
+          "concept": "提供基础设施，如云主机与云存储",
+          "note": "用户仍需管理操作系统以上"
+        },
+        {
+          "attr": "PaaS",
+          "concept": "提供开发与运行平台",
+          "note": "用户只写应用"
+        },
+        {
+          "attr": "SaaS",
+          "concept": "提供可直接使用的软件",
+          "note": "如在线办公与网盘"
+        },
+        {
+          "attr": "大数据 4V",
+          "concept": "大量、高速、多样、低价值密度",
+          "note": "价值密度是低不是高"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-it-07",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch7-s1",
+      "title": "信息检索布尔算符、知识产权与数字社会责任",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先遮住关键参数默写，再读对比矩阵：\nAND / OR / NOT\nfiletype:\n\n## 一、检索与信息素养对照矩阵\n| 考点 | 规则 | 示例 | 易错点 |\n| :--- | :--- | :--- | :--- |\n| AND | 逻辑与缩小范围 | 病毒 AND 防护 | 会漏掉同义表达 |\n| OR | 逻辑或扩大范围 | 计算机 OR 电脑 | 结果噪声大 |\n| NOT | 逻辑非排除 | 病毒 NOT 生物 | 可能误排相关内容 |\n| filetype: | 限定文件类型 | filetype:pdf | 冒号不能省略 |\n| site: | 限定站点 | site:gov.cn | 只能限定域名 |\n| 软件著作权 | 完成即自动产生 | 登记不是取得前提 | 与专利权不同 |\n\n## 二、高频判断与多选排雷清单\nAND 会缩小检索范围而 OR 会扩大范围；软件著作权自作品完成之日起自动产生；网络转载他人作品要注明出处并获得授权；判断信息真伪应交叉核对权威来源。\n\n## 三、笔试辨析样例\n查找教育部网站上的 PDF 文件，应写成教育部 site:moe.gov.cn filetype:pdf，而不是用 AND 连接两个条件词。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 28,
+          "end": 42,
+          "text": "AND / OR / NOT",
+          "label": "布尔检索三算符"
+        },
+        {
+          "kind": "underline",
+          "start": 43,
+          "end": 52,
+          "text": "filetype:",
+          "label": "文件类型限定语法"
+        }
+      ],
+      "mnemonic_text": "AND 缩小，OR 扩大，NOT 排除；filetype 限类型，site 限站点。",
+      "confusable_pairs_json": [
+        {
+          "attr": "AND 检索",
+          "concept": "逻辑与，缩小结果范围",
+          "note": "会漏掉同义表达"
+        },
+        {
+          "attr": "OR 检索",
+          "concept": "逻辑或，扩大结果范围",
+          "note": "噪声明显变大"
+        },
+        {
+          "attr": "NOT 检索",
+          "concept": "逻辑非，排除指定词",
+          "note": "可能误排相关内容"
+        },
+        {
+          "attr": "软件著作权",
+          "concept": "自作品完成之日起自动产生",
+          "note": "登记不是取得权利的前提"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-politics-01",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "title": "唯物辩证法：对立统一规律与矛盾分析法42分材料大题采分库",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先默写唯一帽词，再读采分库：\n对立统一规律\n矛盾普遍性与特殊性\n\n## 一、唯一帽词锁分（单选/多选防混）\n| 帽词 | 唯一对应表述 | 常见张冠李戴 |\n| :--- | :--- | :--- |\n| 唯物辩证法的实质和核心 | 对立统一规律 | 别选质量互变规律 |\n| 事物发展的根本动力 | 内部矛盾 | 别选外部条件 |\n| 矛盾问题的精髓 | 普遍性与特殊性关系 | 别选主次矛盾 |\n| 两点论与重点论统一 | 主次矛盾与矛盾主次方面 | 别选量变质变 |\n| 辩证否定的实质 | 扬弃 | 别选全盘否定 |\n\n## 二、主观大题三段采分库（原理 / 方法论 / 扣材料）\n原理句：矛盾具有普遍性，要敢于承认和分析矛盾。\n方法论句：坚持一分为二与两点论重点论统一，抓主要矛盾同时不忽视次要矛盾。\n扣材料句：材料中既强调核心突破又兼顾整体推进，正是两点论与重点论统一的体现。\n\n## 三、材料信号词审题速查\n看到因地制宜、试点推广、共性个性就锁矛盾普遍性与特殊性；看到既要又要、核心突破、统筹兼顾就锁两点论与重点论；看到量变积累、阶段跃升就锁量变质变规律。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 25,
+          "end": 31,
+          "text": "对立统一规律",
+          "label": "辩证法实质与核心的唯一帽词"
+        },
+        {
+          "kind": "underline",
+          "start": 32,
+          "end": 41,
+          "text": "矛盾普遍性与特殊性",
+          "label": "矛盾问题精髓的唯一帽词"
+        }
+      ],
+      "mnemonic_text": "核心是规律：实质核心锁对立统一，精髓锁普特关系，两点重点论锁主次。",
+      "confusable_pairs_json": [
+        {
+          "attr": "唯物辩证法的实质和核心",
+          "concept": "对立统一规律",
+          "note": "不要与质量互变规律混"
+        },
+        {
+          "attr": "矛盾问题的精髓",
+          "concept": "矛盾普遍性与特殊性的关系",
+          "note": "不要与主次矛盾混"
+        },
+        {
+          "attr": "事物发展的根本动力",
+          "concept": "事物内部的矛盾",
+          "note": "不要与外部条件混"
+        },
+        {
+          "attr": "辩证否定的实质",
+          "concept": "扬弃",
+          "note": "不是全盘否定也不是全盘肯定"
+        },
+        {
+          "attr": "两点论与重点论的统一",
+          "concept": "主次矛盾与矛盾主次方面",
+          "note": "不要与量变质变混"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-politics-02",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "title": "高质量发展首要任务、新质生产力与全面深化改革论述骨架",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先默写唯一帽词，再读采分库：\n高质量发展\n新质生产力\n\n## 一、唯一帽词锁分（单选/多选防混）\n| 帽词 | 唯一对应表述 | 常见张冠李戴 |\n| :--- | :--- | :--- |\n| 全面建设社会主义现代化国家的首要任务 | 高质量发展 | 别选共同富裕 |\n| 新发展理念中的第一动力 | 创新 | 别选协调 |\n| 新发展理念中的普遍形态 | 绿色 | 别选开放 |\n| 新质生产力的核心标志 | 全要素生产率大幅提升 | 别选劳动力数量 |\n| 全面深化改革的出发点和落脚点 | 促进社会公平正义、增进人民福祉 | 别选单纯经济增长 |\n\n## 二、主观大题三段采分库（原理 / 方法论 / 扣材料）\n原理句：发展是解决我国一切问题的基础和关键，必须坚持高质量发展。\n方法论句：完整准确全面贯彻创新、协调、绿色、开放、共享的新发展理念，因地制宜发展新质生产力。\n扣材料句：材料中产业升级与科技创新并举，体现以创新驱动高质量发展、以新质生产力塑造新优势。\n\n## 三、材料信号词审题速查\n看到产业升级、科技创新、全要素生产率就锁新质生产力与高质量发展；看到效率与公平、收入分配就锁以人民为中心与共同富裕；看到改革试点、体制机制就锁全面深化改革。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 25,
+          "end": 30,
+          "text": "高质量发展",
+          "label": "首要任务唯一帽词"
+        },
+        {
+          "kind": "underline",
+          "start": 31,
+          "end": 36,
+          "text": "新质生产力",
+          "label": "新质生产力核心帽词"
+        }
+      ],
+      "mnemonic_text": "首要任务锁高质量发展，第一动力锁创新，普遍形态锁绿色。",
+      "confusable_pairs_json": [
+        {
+          "attr": "全面建设社会主义现代化国家的首要任务",
+          "concept": "高质量发展",
+          "note": "不是共同富裕"
+        },
+        {
+          "attr": "新发展理念中的第一动力",
+          "concept": "创新",
+          "note": "不是协调"
+        },
+        {
+          "attr": "新发展理念中的普遍形态",
+          "concept": "绿色",
+          "note": "不是开放"
+        },
+        {
+          "attr": "新质生产力的核心标志",
+          "concept": "全要素生产率大幅提升",
+          "note": "不是劳动力数量"
+        },
+        {
+          "attr": "全面深化改革的出发点和落脚点",
+          "concept": "促进社会公平正义、增进人民福祉",
+          "note": "不是单纯经济增长"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-politics-03",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s3",
+      "title": "两山理论生态文明、总体国家安全观、人类命运共同体与党的自我革命帽词",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先默写唯一帽词，再读采分库：\n总体国家安全观\n勇于自我革命\n\n## 一、唯一帽词锁分（单选/多选防混）\n| 帽词 | 唯一对应表述 | 常见张冠李戴 |\n| :--- | :--- | :--- |\n| 总体国家安全观的宗旨 | 人民安全 | 别选政治安全 |\n| 总体国家安全观的根本 | 政治安全 | 别选经济安全 |\n| 总体国家安全观的基础 | 经济安全 | 别选军事安全 |\n| 生态文明理念的核心 | 绿水青山就是金山银山 | 别选先污染后治理 |\n| 党区别于其他政党的显著标志 | 勇于自我革命 | 别选密切联系群众 |\n\n## 二、主观大题三段采分库（原理 / 方法论 / 扣材料）\n原理句：人与自然和谐共生是中国特色社会主义的重要特征，生态兴则文明兴。\n方法论句：坚持绿水青山就是金山银山，统筹发展和安全，以自我革命精神推进全面从严治党。\n扣材料句：材料中生态修复与绿色产业协同推进，体现绿水青山就是金山银山；安全与发展并重体现总体国家安全观。\n\n## 三、材料信号词审题速查\n看到生态修复、绿色转型、双碳就锁生态文明与两山理论；看到国家安全、风险防控就锁总体国家安全观；看到刀刃向内、从严治党就锁党的自我革命。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 25,
+          "end": 32,
+          "text": "总体国家安全观",
+          "label": "安全板块唯一帽词"
+        },
+        {
+          "kind": "underline",
+          "start": 33,
+          "end": 39,
+          "text": "勇于自我革命",
+          "label": "党的自我革命唯一帽词"
+        }
+      ],
+      "mnemonic_text": "安全观三句话：宗旨人民、根本政治、基础经济；党旗标志锁自我革命。",
+      "confusable_pairs_json": [
+        {
+          "attr": "总体国家安全观的宗旨",
+          "concept": "人民安全",
+          "note": "不是政治安全"
+        },
+        {
+          "attr": "总体国家安全观的根本",
+          "concept": "政治安全",
+          "note": "不是经济安全"
+        },
+        {
+          "attr": "总体国家安全观的基础",
+          "concept": "经济安全",
+          "note": "不是军事安全"
+        },
+        {
+          "attr": "生态文明理念的核心",
+          "concept": "绿水青山就是金山银山",
+          "note": "不是先污染后治理"
+        },
+        {
+          "attr": "党区别于其他政党的显著标志",
+          "concept": "勇于自我革命",
+          "note": "不是密切联系群众"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-politics-04",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s1",
+      "title": "2025-2026 时事政治核心事件与理论映射锚点",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先默写唯一帽词，再读采分库：\n十五五规划\n进一步全面深化改革\n\n## 一、唯一帽词锁分（单选/多选防混）\n| 帽词 | 唯一对应表述 | 常见张冠李戴 |\n| :--- | :--- | :--- |\n| 进一步全面深化改革的总目标 | 继续完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化 | 别选基本实现现代化 |\n| 十五五规划的时间跨度 | 2026 年至 2030 年 | 别选 2025 年 |\n| 新发展格局 | 以国内大循环为主体、国内国际双循环相互促进 | 别选单循环 |\n| 中国式现代化的本质要求 | 坚持中国共产党领导 | 别选经济优先 |\n\n## 二、主观大题三段采分库（原理 / 方法论 / 扣材料）\n原理句：改革开放是决定当代中国命运的关键一招，也是决定中国式现代化成败的关键一招。\n方法论句：坚持系统观念，以经济体制改革为牵引，统筹推进各领域改革。\n扣材料句：材料中体制机制创新与高水平开放并举，正是进一步全面深化改革、构建新发展格局的实践。\n\n## 三、材料信号词审题速查\n看到规划纲要、五年目标就锁十五五规划；看到体制机制、放管服就锁全面深化改革；看到双循环、扩大内需就锁新发展格局。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 25,
+          "end": 30,
+          "text": "十五五规划",
+          "label": "规划周期锚点"
+        },
+        {
+          "kind": "underline",
+          "start": 31,
+          "end": 40,
+          "text": "进一步全面深化改革",
+          "label": "改革任务锚点"
+        }
+      ],
+      "mnemonic_text": "十五五规划是 2026 到 2030，改革总目标锁制度与治理现代化。",
+      "confusable_pairs_json": [
+        {
+          "attr": "进一步全面深化改革的总目标",
+          "concept": "继续完善和发展中国特色社会主义制度、推进国家治理体系和治理能力现代化",
+          "note": "不是基本实现现代化"
+        },
+        {
+          "attr": "十五五规划时间跨度",
+          "concept": "2026 年至 2030 年",
+          "note": "不是 2025 年"
+        },
+        {
+          "attr": "新发展格局",
+          "concept": "以国内大循环为主体、国内国际双循环相互促进",
+          "note": "不是单一国内循环"
+        },
+        {
+          "attr": "中国式现代化的本质要求",
+          "concept": "坚持中国共产党领导",
+          "note": "不是经济优先"
+        }
+      ]
+    },
+    {
+      "uid": "note-v019-politics-05",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s2",
+      "title": "60分论述与材料分析万能审题：信号词锁原理与三段采模板",
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "raw_text_md": "## 零、遮词速览\n先默写唯一帽词，再读采分库：\n原理+方法论+扣材料\n因地制宜\n\n## 一、唯一帽词锁分（单选/多选防混）\n| 帽词 | 唯一对应表述 | 常见张冠李戴 |\n| :--- | :--- | :--- |\n| 因地制宜、试点推广 | 矛盾普遍性与特殊性 | 别选主次矛盾 |\n| 既要又要、核心突破 | 两点论与重点论统一 | 别选量变质变 |\n| 调查研究、改革试错 | 实践是认识的基础 | 别选真理绝对性 |\n| 蓝图绘就、接续奋斗 | 量变到质变 | 别选否定之否定 |\n\n## 二、主观大题三段采分库（原理 / 方法论 / 扣材料）\n原理句：矛盾普遍性与特殊性相互联结，普遍性寓于特殊性之中。\n方法论句：坚持共性与个性具体的历史的统一，做到因地制宜、试点先行再推广。\n扣材料句：材料中先行试点后全面推广，体现从特殊性中概括普遍性、再用普遍性指导特殊性的认识秩序。\n\n## 三、材料信号词审题速查\n看到因地制宜、试点就锁矛盾普特关系；看到既要又要、统筹兼顾就锁两点论与重点论；看到调查研究、实践检验就锁实践与认识；看到久久为功、阶段推进就锁量变质变。",
+      "annotations_json": [
+        {
+          "kind": "underline",
+          "start": 25,
+          "end": 35,
+          "text": "原理+方法论+扣材料",
+          "label": "三段采分书写顺序"
+        },
+        {
+          "kind": "underline",
+          "start": 36,
+          "end": 40,
+          "text": "因地制宜",
+          "label": "矛盾普特关系信号词"
+        }
+      ],
+      "mnemonic_text": "先写原理主干句，再写方法论要求，最后结合材料分点展开。",
+      "confusable_pairs_json": [
+        {
+          "attr": "因地制宜与试点推广",
+          "concept": "矛盾普遍性与特殊性",
+          "note": "不是主次矛盾"
+        },
+        {
+          "attr": "既要又要与核心突破",
+          "concept": "两点论与重点论统一",
+          "note": "不是量变质变"
+        },
+        {
+          "attr": "调查研究与改革试错",
+          "concept": "实践是认识的基础",
+          "note": "不是真理绝对性"
+        },
+        {
+          "attr": "蓝图绘就与接续奋斗",
+          "concept": "量变到质变",
+          "note": "不是否定之否定"
+        },
+        {
+          "attr": "主观大题书写顺序",
+          "concept": "原理主干句、方法论要求、结合材料展开三段",
+          "note": "顺序写反会丢结构分"
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "uid": "q-v019-english-01",
+      "subject_code": "english",
+      "node_uid": "node-english-ch0-s1",
+      "q_type": "single",
+      "stem_md": "下列单词中划线部分（ea）读音与其他三项不同的一项是（ ）。",
+      "options_json": {
+        "A": "great",
+        "B": "break",
+        "C": "steak",
+        "D": "bread"
+      },
+      "answer_json": {
+        "correct": "D"
+      },
+      "analysis_md": "great、break、steak 三词中的 ea 都读 /eɪ/，而 bread 中的 ea 读 /e/。同类特例还有 head、ready、weather。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "语音辨析",
+        "ea组合"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-english-02",
+      "subject_code": "english",
+      "node_uid": "node-english-ch0-s2",
+      "q_type": "single",
+      "stem_md": "— Would you mind opening the window? — ______.",
+      "options_json": {
+        "A": "Yes, I do.",
+        "B": "Not at all.",
+        "C": "Yes, please.",
+        "D": "No, I do not."
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "Would you mind 问的是对方是否介意，答应帮忙要用否定式答语，常用 Not at all 或 Of course not，因此选 B。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "情景对话",
+        "交际应答"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-english-03",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "q_type": "single",
+      "stem_md": "It took him three years to ______ the habit of smoking.",
+      "options_json": {
+        "A": "give up",
+        "B": "give in",
+        "C": "give out",
+        "D": "give away"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "give up 表示放弃，与 the habit of smoking 搭配最自然；give in 是让步，give out 是分发或耗尽，give away 是赠送或泄露。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "动词短语",
+        "固定搭配"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-english-04",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s2",
+      "q_type": "fill",
+      "stem_md": "用括号内单词的正确形式填空：The manager spoke to us ______ (patient).",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "patiently"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "空格修饰动词 spoke，需要副词，patient 的副词形式为 patiently。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "词性转换",
+        "副词"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-english-05",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s1",
+      "q_type": "single",
+      "stem_md": "By the end of last term, we ______ over 2000 English words.",
+      "options_json": {
+        "A": "learned",
+        "B": "have learned",
+        "C": "had learned",
+        "D": "learn"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "By the end of last term 指向过去某一时间点之前完成的动作，用过去完成时 had learned。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "时态",
+        "过去完成时"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-english-06",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "q_type": "single",
+      "stem_md": "The problem ______ at tomorrow's meeting is of great importance.",
+      "options_json": {
+        "A": "discussed",
+        "B": "to be discussed",
+        "C": "discussing",
+        "D": "to discuss"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "problem 与 discuss 是被动关系，且讨论发生在明天，用不定式被动 to be discussed 表将来。",
+      "difficulty": 3,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "非谓语动词",
+        "不定式被动"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-english-07",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s1",
+      "q_type": "single",
+      "stem_md": "某篇说明文首段提出主题句、后文用两段例子支撑。关于该文主旨大意题正确选项的特征，下列说法正确的是（ ）。",
+      "options_json": {
+        "A": "照搬原文某一段的细节",
+        "B": "覆盖首尾段高频主题词且概括全文",
+        "C": "只概括其中一段例子",
+        "D": "在原文基础上过度引申作者态度"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "主旨题正确选项必须覆盖全文、复现高频主题词；照搬细节、只概括局部或过度引申都是典型干扰项。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "主旨大意",
+        "阅读"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-english-08",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s2",
+      "q_type": "single",
+      "stem_md": "细节题题干关键词回文定位后，正确选项最常见的形式是（ ）。",
+      "options_json": {
+        "A": "与原文一字不差的原句",
+        "B": "原文的同义改写",
+        "C": "与原文因果颠倒的句子",
+        "D": "出现原文所有数字的句子"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "细节题正确项约九成是原文的同义改写；与原文完全相同的选项常被用来设置偷换因果或程度的陷阱。",
+      "difficulty": 3,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "细节题",
+        "同义替换"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-english-09",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s3",
+      "q_type": "single",
+      "stem_md": "在 15 选 10 中，若空格前是冠词 a、空格后是名词 decision，该空最可能填（ ）。",
+      "options_json": {
+        "A": "名词",
+        "B": "形容词",
+        "C": "副词",
+        "D": "动词"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "a 与名词 decision 之间需要形容词作定语，构成 a + adj. + n. 结构，这是选词填空最稳的语法槽位。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "选词填空",
+        "词性预判"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-english-10",
+      "subject_code": "english",
+      "node_uid": "node-english-ch5-s1",
+      "q_type": "single",
+      "stem_md": "Many students feel tired before exams. ______, those who keep a regular sleep schedule usually perform better.",
+      "options_json": {
+        "A": "Therefore",
+        "B": "However",
+        "C": "Moreover",
+        "D": "Otherwise"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "前句说考前疲惫，后句说作息规律者表现更好，前后语义相反，需要转折连词 however。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "完形填空",
+        "逻辑衔接"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-english-11",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "q_type": "fill",
+      "stem_md": "用所给动词的正确形式填空：______ (see) from the top of the hill, the city looks beautiful.",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "Seen",
+              "seen"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "逻辑主语 the city 是动作 see 的承受者，用过去分词 Seen 作状语，且句首首字母大写。",
+      "difficulty": 3,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "语法填空",
+        "过去分词"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-english-12",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s2",
+      "q_type": "essay",
+      "stem_md": "某校英语社团正在招募志愿者，请以李华的名义给负责人 Mr. Smith 写一封 100 到 120 词的申请信：说明写信目的、介绍自己的英语能力与志愿服务经历，并表达期待回复。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "Dear Mr. Smith, I am writing to apply for the volunteer position advertised on your website. First and foremost, I have a good command of English and I have passed the CET-4 examination. What is more, I once worked as a volunteer guide in the city museum, which improved my communication skills. For example, I successfully helped more than fifty foreign visitors last summer. I would appreciate it if you could give me this opportunity. Looking forward to your reply. Yours sincerely, Li Hua"
+      },
+      "scoring_points_json": [
+        {
+          "keyword": "称呼与落款格式正确",
+          "score": 2
+        },
+        {
+          "keyword": "首段点明写信目的",
+          "score": 3
+        },
+        {
+          "keyword": "中段两点一例分层清晰",
+          "score": 6
+        },
+        {
+          "keyword": "尾段期待回复",
+          "score": 2
+        },
+        {
+          "keyword": "字数 100 至 120 且无明显语法错误",
+          "score": 2
+        }
+      ],
+      "analysis_md": "三段式骨架：首段点明目的，中段两点一例，尾段期待回复；同时检查称呼、落款与字数。",
+      "difficulty": 4,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "应用文写作",
+        "申请信"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-math1-01",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s3",
+      "q_type": "single",
+      "stem_md": "函数 $f(x)=x^3-3x$ 的单调递减区间是（ ）。",
+      "options_json": {
+        "A": "(-1,1)",
+        "B": "(-∞,-1)",
+        "C": "(1,+∞)",
+        "D": "(-∞,+∞)"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "求导得 $f'(x)=3x^2-3$，令 $f'(x)<0$ 得 $-1<x<1$，故单调递减区间为 (-1,1)。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "单调区间",
+        "导数应用"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-math1-02",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s3",
+      "q_type": "single",
+      "stem_md": "设 L 为圆周 $x^2+y^2=1$ 的正向边界，则 $∮_L ydx-xdy$ 等于（ ）。",
+      "options_json": {
+        "A": "0",
+        "B": "-2π",
+        "C": "2π",
+        "D": "π"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "取 P=y、Q=-x，则 $∂Q/∂x-∂P/∂y=-2$，由格林公式得 $∬(-2)dxdy=-2π$，故选 B。",
+      "difficulty": 3,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "格林公式",
+        "曲线积分"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-math1-03",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch7-s1",
+      "q_type": "single",
+      "stem_md": "级数 $Σ 1/n^2$ 的敛散性是（ ）。",
+      "options_json": {
+        "A": "绝对收敛",
+        "B": "条件收敛",
+        "C": "发散",
+        "D": "无法判定"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "这是 p 等于 2 的 p 级数，$p>1$ 时收敛，且各项均为正数，因此是绝对收敛。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "p级数",
+        "收敛判别"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-math1-04",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch8-s1",
+      "q_type": "single",
+      "stem_md": "三阶行列式交换两行后，其值（ ）。",
+      "options_json": {
+        "A": "不变",
+        "B": "变号",
+        "C": "变为零",
+        "D": "变为原来的两倍"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "行列式交换两行（列）要变号，这是行列式最基本的性质之一；倍加变换才不改变行列式的值。",
+      "difficulty": 1,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "行列式性质"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-math1-05",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch8-s2",
+      "q_type": "single",
+      "stem_md": "若 $A$ 为三阶可逆矩阵，则 $r(A)$ 等于（ ）。",
+      "options_json": {
+        "A": "0",
+        "B": "1",
+        "C": "2",
+        "D": "3"
+      },
+      "answer_json": {
+        "correct": "D"
+      },
+      "analysis_md": "可逆矩阵的秩等于其阶数，三阶可逆矩阵满秩，故 $r(A)=3$。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "矩阵的秩",
+        "可逆矩阵"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-math1-06",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch7-s2",
+      "q_type": "fill",
+      "stem_md": "幂级数 $Σ x^n$ 的收敛域是 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "(-1,1)",
+              "(-1, 1)",
+              "-1<x<1"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "该级数为几何级数，公比绝对值小于 1 时收敛；端点 $x=1$ 与 $x=-1$ 时通项不趋于 0，故收敛域为 (-1,1)。",
+      "difficulty": 3,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "幂级数",
+        "收敛域"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-math1-07",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch8-s1",
+      "q_type": "fill",
+      "stem_md": "若 $|A|=2$ 且 $A$ 为三阶矩阵，则 $|2A|=$ ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "16"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "由 $|kA|=k^n|A|$ 得 $|2A|=2^3×2=16$，注意阶数 n 不能漏。",
+      "difficulty": 3,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "行列式性质",
+        "数乘"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-math1-08",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s3",
+      "q_type": "fill",
+      "stem_md": "函数 $y=x^3-3x$ 的极大值为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "2"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "由 $y'=3x^2-3$ 得驻点 $x=±1$，$x=-1$ 时二阶导为负，取极大值 $f(-1)=2$。",
+      "difficulty": 3,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "极值",
+        "二阶导判别"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-math1-09",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s3",
+      "q_type": "calc",
+      "stem_md": "计算 $∮_L (x^2-y)dx+(x+y^2)dy$，其中 L 为圆周 $x^2+y^2=1$ 的正向边界，要求写出使用格林公式的完整步骤。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "取 P=x^2-y、Q=x+y^2，则 ∂Q/∂x=1、∂P/∂y=-1，故 ∂Q/∂x-∂P/∂y=2。L 为闭曲线且取正向，满足格林公式条件，因此原积分等于 ∬_D 2 dxdy，其中 D 为单位圆盘，面积为 π，所以结果为 2π。"
+      },
+      "scoring_points_json": [
+        {
+          "keyword": "写出 P 与 Q 并求偏导",
+          "score": 3
+        },
+        {
+          "keyword": "写出格林公式并说明正向边界前提",
+          "score": 4
+        },
+        {
+          "keyword": "化为二重积分并计算面积",
+          "score": 2
+        },
+        {
+          "keyword": "得出结果 2π",
+          "score": 1
+        }
+      ],
+      "analysis_md": "第二类曲线积分遇闭曲线优先考虑格林公式；本题偏导差为常数 2，二重积分化为面积计算。",
+      "difficulty": 4,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "格林公式",
+        "按步给分"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-math1-10",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch8-s3",
+      "q_type": "calc",
+      "stem_md": "设线性方程组的增广矩阵经初等行变换化为行阶梯形后满足 $r(A)=r(A|b)=2$，未知量个数 $n=3$。求基础解系所含向量的个数，并写出通解结构。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "由 r(A)=r(A|b)=2<n=3，方程组有无穷多解。基础解系含 n-r(A)=3-2=1 个线性无关解向量 ξ。非齐次方程组的通解结构为 x=η+kξ，其中 η 为一个特解，k 为任意常数。"
+      },
+      "scoring_points_json": [
+        {
+          "keyword": "比较两个秩说明有无穷多解",
+          "score": 3
+        },
+        {
+          "keyword": "写出基础解系向量个数 n-r(A)=1",
+          "score": 3
+        },
+        {
+          "keyword": "写出通解结构 x=η+kξ 并说明 η 与 ξ",
+          "score": 3
+        },
+        {
+          "keyword": "注明 k 为任意常数",
+          "score": 1
+        }
+      ],
+      "analysis_md": "先比较系数矩阵与增广矩阵的秩，再用 n 减去秩得到基础解系向量个数，最后按齐次通解加特解写结构。",
+      "difficulty": 4,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "线性方程组",
+        "基础解系"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-math1-11",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s3",
+      "q_type": "calc",
+      "stem_md": "求函数 $f(x)=x^3-3x^2+1$ 的单调区间、极值与拐点坐标。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "定义域为全体实数。f'(x)=3x^2-6x=3x(x-2)，驻点为 x=0 与 x=2。当 x<0 或 x>2 时 f'(x)>0 单调递增，当 0<x<2 时 f'(x)<0 单调递减，故 x=0 处取极大值 f(0)=1，x=2 处取极小值 f(2)=-3。f''(x)=6x-6，令 f''(x)=0 得 x=1，且左右变号，拐点为 (1,-1)。"
+      },
+      "scoring_points_json": [
+        {
+          "keyword": "求导并写出驻点 x=0 与 x=2",
+          "score": 3
+        },
+        {
+          "keyword": "正确写出单调递增与递减区间",
+          "score": 3
+        },
+        {
+          "keyword": "判断极大值 1 与极小值 -3",
+          "score": 2
+        },
+        {
+          "keyword": "求二阶导并写出拐点坐标 (1,-1)",
+          "score": 2
+        }
+      ],
+      "analysis_md": "按 SOP 走：定义域、一阶导定单调与极值、二阶导定凹凸与拐点，最后检查端点与符号表。",
+      "difficulty": 4,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "单调极值",
+        "拐点"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-math1-12",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch7-s2",
+      "q_type": "calc",
+      "stem_md": "求幂级数 $Σ x^n/n$ 的收敛半径与收敛域。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "系数 a_n=1/n，由 ρ=lim|a_(n+1)/a_n|=1 得收敛半径 R=1。端点检验：x=1 时级数为调和级数 Σ 1/n，发散；x=-1 时为交错级数 Σ (-1)^n/n，满足莱布尼茨条件，收敛。故收敛域为 [-1,1)。"
+      },
+      "scoring_points_json": [
+        {
+          "keyword": "写出相邻系数比值并求 ρ",
+          "score": 3
+        },
+        {
+          "keyword": "得出收敛半径 R=1",
+          "score": 2
+        },
+        {
+          "keyword": "分别代入 x=1 与 x=-1 判端点",
+          "score": 4
+        },
+        {
+          "keyword": "写出收敛域 [-1,1)",
+          "score": 1
+        }
+      ],
+      "analysis_md": "幂级数必须单独检验两个端点；本题右端点发散、左端点条件收敛，因此收敛域为左闭右开。",
+      "difficulty": 4,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "幂级数",
+        "端点检验"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-it_intro-01",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s3",
+      "q_type": "single",
+      "stem_md": "ASCII 码中字母 a 与字母 A 的十进制值分别是（ ）。",
+      "options_json": {
+        "A": "65 和 97",
+        "B": "97 和 65",
+        "C": "48 和 65",
+        "D": "97 和 68"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "ASCII 中小写字母比对应大写字母大 32：A 为 65，a 为 97；数字 0 为 48。",
+      "difficulty": 1,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "ASCII",
+        "编码"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-it_intro-02",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch6-s3",
+      "q_type": "single",
+      "stem_md": "在 PowerPoint 2016 中，按 F5 键的作用是（ ）。",
+      "options_json": {
+        "A": "从当前幻灯片开始放映",
+        "B": "从头开始放映",
+        "C": "结束放映",
+        "D": "进入幻灯片母版"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "F5 从头开始放映，Shift+F5 从当前页开始放映，Esc 结束放映，进入母版需在视图选项卡操作。",
+      "difficulty": 1,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "PPT",
+        "放映快捷键"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-it_intro-03",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s3",
+      "q_type": "single",
+      "stem_md": "数字签名的主要作用是（ ）。",
+      "options_json": {
+        "A": "对文件内容加密保证保密性",
+        "B": "身份认证与防抵赖，保证完整性",
+        "C": "压缩文件体积",
+        "D": "防止计算机病毒传染"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "数字签名用私钥签名、公钥验证，解决身份认证、完整性与防抵赖；保密性由加密承担，二者不能混为一谈。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "数字签名",
+        "信息安全"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-it_intro-04",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch7-s2",
+      "q_type": "single",
+      "stem_md": "云服务商向用户提供虚拟机、云存储等基础设施资源，这类服务属于（ ）。",
+      "options_json": {
+        "A": "IaaS",
+        "B": "PaaS",
+        "C": "SaaS",
+        "D": "DaaS"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "IaaS 提供基础设施，PaaS 提供开发运行平台，SaaS 提供可直接使用的软件；虚拟机与存储属于基础设施。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "云计算",
+        "IaaS"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-it_intro-05",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch6-s2",
+      "q_type": "multiple",
+      "stem_md": "关于 Excel 2016 的单元格引用，下列说法正确的有（ ）。",
+      "options_json": {
+        "A": "＄A＄1 是绝对引用，行列都不随拖动变化",
+        "B": "＄A1 是混合引用，锁列不锁行",
+        "C": "A1 是相对引用，拖动后会随位置平移",
+        "D": "VLOOKUP 的查找值可以位于所选区域的任意列"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "VLOOKUP 的查找值必须位于所选区域的第一列，因此 D 错；其余三项分别正确描述绝对引用、混合引用与相对引用。",
+      "difficulty": 3,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "Excel",
+        "单元格引用"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-it_intro-06",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s3",
+      "q_type": "multiple",
+      "stem_md": "关于对称加密，下列说法正确的有（ ）。",
+      "options_json": {
+        "A": "加解密使用同一密钥",
+        "B": "运算速度一般快于非对称加密",
+        "C": "密钥分发与保管是难点",
+        "D": "RSA 是典型的对称加密算法"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "RSA 属于非对称加密，D 错；对称加密的加解密同钥、速度快，但密钥分发困难。",
+      "difficulty": 3,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "对称加密",
+        "多选"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-it_intro-07",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch7-s1",
+      "q_type": "multiple",
+      "stem_md": "关于信息检索与知识产权，下列说法正确的有（ ）。",
+      "options_json": {
+        "A": "AND 用于缩小检索范围",
+        "B": "OR 用于扩大检索范围",
+        "C": "NOT 用于排除指定关键词",
+        "D": "filetype:pdf 表示只检索 PDF 文件"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "analysis_md": "四句均正确：三个布尔算符分别起缩小、扩大、排除作用，filetype 限定文件类型。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "信息检索",
+        "布尔算符"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-it_intro-08",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch6-s1",
+      "q_type": "judge",
+      "stem_md": "在 Word 2016 中，插入分页符就可以让不同章节拥有各自不同的页眉。",
+      "options_json": null,
+      "answer_json": {
+        "correct": false
+      },
+      "analysis_md": "分页符只是换页不分节；要让不同章节拥有独立页眉，必须插入分节符并取消链接到前一节。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "Word",
+        "分节符"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-it_intro-09",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s3",
+      "q_type": "judge",
+      "stem_md": "汉字机内码的两个字节的最高位都是 1。",
+      "options_json": null,
+      "answer_json": {
+        "correct": true
+      },
+      "analysis_md": "机内码在国标码基础上两个字节各加 80H，使最高位都为 1，从而与 ASCII 区分。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "汉字编码",
+        "机内码"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-it_intro-10",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch6-s2",
+      "q_type": "fill",
+      "stem_md": "在 Excel 中，要使单元格引用在向下和向右拖动时都不发生变化，应写成的引用形式是 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "＄A＄1",
+              "$A$1",
+              "绝对引用"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "列标与行号前都加美元符即为绝对引用，拖动时行列都不变；只锁一个是混合引用。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "Excel",
+        "绝对引用"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-it_intro-11",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s3",
+      "q_type": "fill",
+      "stem_md": "一幅 1024×768 的 24 位真彩色图像，未压缩容量约为 ______ MB（结果保留两位小数）。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "2.25",
+              "2.25MB",
+              "2.25 MB"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "字节数等于 1024×768×24÷8=2359296B，除以 1024 再除以 1024 得 2.25MB。",
+      "difficulty": 3,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "图像容量",
+        "笔算"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-it_intro-12",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s2",
+      "q_type": "fill",
+      "stem_md": "某主机 IP 地址为 192.168.1.10，子网掩码为 255.255.255.0，该子网可分配给主机的地址数为 ______。",
+      "options_json": null,
+      "answer_json": {
+        "blanks": [
+          {
+            "acceptable": [
+              "254"
+            ],
+            "case_sensitive": false
+          }
+        ]
+      },
+      "analysis_md": "主机位为 8 位，可用主机数等于 2^8-2=254，需扣除全 0 网络号与全 1 广播地址。",
+      "difficulty": 3,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "子网掩码",
+        "可用主机数"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-politics-01",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "single",
+      "stem_md": "唯物辩证法的实质和核心是（ ）。",
+      "options_json": {
+        "A": "质量互变规律",
+        "B": "对立统一规律",
+        "C": "否定之否定规律",
+        "D": "普遍联系的观点"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "对立统一规律揭示了事物发展的源泉和动力，是唯物辩证法的实质和核心。",
+      "difficulty": 1,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "帽词",
+        "辩证法"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-politics-02",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "single",
+      "stem_md": "矛盾问题的精髓是（ ）。",
+      "options_json": {
+        "A": "矛盾的普遍性",
+        "B": "矛盾的特殊性",
+        "C": "矛盾普遍性与特殊性的关系",
+        "D": "主要矛盾与次要矛盾的关系"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "矛盾普遍性与特殊性的关系即共性与个性的关系，是矛盾问题的精髓，也是认识事物的根本方法。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "帽词",
+        "矛盾精髓"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-politics-03",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "q_type": "single",
+      "stem_md": "全面建设社会主义现代化国家的首要任务是（ ）。",
+      "options_json": {
+        "A": "共同富裕",
+        "B": "高质量发展",
+        "C": "对外开放",
+        "D": "科技自立自强"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "党的二十大报告明确指出，高质量发展是全面建设社会主义现代化国家的首要任务。",
+      "difficulty": 1,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "帽词",
+        "高质量发展"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-politics-04",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s3",
+      "q_type": "single",
+      "stem_md": "总体国家安全观的宗旨是（ ）。",
+      "options_json": {
+        "A": "政治安全",
+        "B": "经济安全",
+        "C": "人民安全",
+        "D": "军事安全"
+      },
+      "answer_json": {
+        "correct": "C"
+      },
+      "analysis_md": "总体国家安全观以人民安全为宗旨、以政治安全为根本、以经济安全为基础、以军事科技文化社会安全为保障。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "帽词",
+        "国家安全"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-politics-05",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s3",
+      "q_type": "single",
+      "stem_md": "党区别于其他政党的显著标志是（ ）。",
+      "options_json": {
+        "A": "密切联系群众",
+        "B": "勇于自我革命",
+        "C": "坚持民主集中制",
+        "D": "坚持独立自主"
+      },
+      "answer_json": {
+        "correct": "B"
+      },
+      "analysis_md": "勇于自我革命是中国共产党区别于其他政党的显著标志，也是党永葆青春活力的强大支撑。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "帽词",
+        "自我革命"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-politics-06",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "q_type": "single",
+      "stem_md": "毛泽东思想活的灵魂中，被称为精髓的是（ ）。",
+      "options_json": {
+        "A": "实事求是",
+        "B": "群众路线",
+        "C": "独立自主",
+        "D": "艰苦奋斗"
+      },
+      "answer_json": {
+        "correct": "A"
+      },
+      "analysis_md": "毛泽东思想的活的灵魂包括实事求是、群众路线、独立自主，其中实事求是是精髓。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "帽词",
+        "毛泽东思想"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-politics-07",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "q_type": "multiple",
+      "stem_md": "新民主主义革命时期，中国共产党战胜敌人的三大法宝包括（ ）。",
+      "options_json": {
+        "A": "统一战线",
+        "B": "武装斗争",
+        "C": "党的建设",
+        "D": "改革开放"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "三大法宝是统一战线、武装斗争、党的建设；改革开放是十一届三中全会以后的内容。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "三大法宝",
+        "多选"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-politics-08",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "q_type": "multiple",
+      "stem_md": "新发展理念包括（ ）。",
+      "options_json": {
+        "A": "创新",
+        "B": "协调",
+        "C": "绿色",
+        "D": "开放与共享"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ]
+      },
+      "analysis_md": "新发展理念是创新、协调、绿色、开放、共享五大理念，创新是第一动力，绿色是普遍形态。",
+      "difficulty": 2,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "新发展理念",
+        "多选"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-politics-09",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s4",
+      "q_type": "multiple",
+      "stem_md": "下列属于唯物史观基本观点的有（ ）。",
+      "options_json": {
+        "A": "社会存在决定社会意识",
+        "B": "生产力决定生产关系",
+        "C": "人民群众是历史的创造者",
+        "D": "英雄人物决定历史发展方向"
+      },
+      "answer_json": {
+        "correct": [
+          "A",
+          "B",
+          "C"
+        ]
+      },
+      "analysis_md": "D 属于英雄史观，与唯物史观相对立；其余三项都是唯物史观的基本观点。",
+      "difficulty": 3,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "唯物史观",
+        "多选"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-politics-10",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "q_type": "essay",
+      "stem_md": "材料：某市在推进乡村振兴时，先选择三个基础较好的村庄试点，形成可复制经验后再因地制宜地向全市推广；同时又集中力量解决农民最关心的增收问题，兼顾生态与人居环境整治。结合材料，运用矛盾分析法分析该市的做法。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "①矛盾的普遍性与特殊性相互联结，普遍性寓于特殊性之中。该市先试点后推广，体现了从特殊性中概括普遍性、再用普遍性指导特殊性的认识秩序。②主要矛盾与次要矛盾相互影响，要抓重点、抓关键。该市集中力量解决农民增收这一主要矛盾，同时兼顾生态与人居环境整治。③矛盾具有特殊性，要坚持具体问题具体分析。该市因地制宜推广经验，避免了照搬照抄。"
+      },
+      "scoring_points_json": [
+        {
+          "keyword": "矛盾普遍性与特殊性关系的原理句",
+          "score": 4
+        },
+        {
+          "keyword": "试点推广对应特殊性到普遍性的方法论",
+          "score": 4
+        },
+        {
+          "keyword": "主次矛盾与两点论重点论的原理句",
+          "score": 3
+        },
+        {
+          "keyword": "抓增收主要矛盾兼顾其他的方法论",
+          "score": 3
+        },
+        {
+          "keyword": "具体问题具体分析与因地制宜",
+          "score": 3
+        },
+        {
+          "keyword": "结合材料分点展开书写",
+          "score": 3
+        }
+      ],
+      "analysis_md": "材料分析题按原理句、方法论句、扣材料句三段展开，并注意分点编号；信号词试点推广锁矛盾普特关系，核心突破锁主次矛盾。",
+      "difficulty": 4,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "材料分析",
+        "矛盾分析法"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-politics-11",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "q_type": "essay",
+      "stem_md": "论述：为什么说高质量发展是全面建设社会主义现代化国家的首要任务？请结合新发展理念与新质生产力加以说明。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "①发展是解决我国一切问题的基础和关键，我国社会主要矛盾已经转化为人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾，必须靠高质量发展解决。②高质量发展就是体现新发展理念的发展，创新是第一动力、协调是内生特点、绿色是普遍形态、开放是必由之路、共享是根本目的。③发展新质生产力是推动高质量发展的内在要求，要以科技创新推动产业创新，因地制宜发展新质生产力。④高质量发展为共同富裕、科技自立自强和国家安全提供坚实物质基础。"
+      },
+      "scoring_points_json": [
+        {
+          "keyword": "发展是解决一切问题的基础和关键",
+          "score": 3
+        },
+        {
+          "keyword": "社会主要矛盾转化",
+          "score": 2
+        },
+        {
+          "keyword": "新发展理念五个维度",
+          "score": 4
+        },
+        {
+          "keyword": "新质生产力与科技创新",
+          "score": 4
+        },
+        {
+          "keyword": "为共同富裕与国家安全提供物质基础",
+          "score": 2
+        },
+        {
+          "keyword": "分段分点书写",
+          "score": 2
+        }
+      ],
+      "analysis_md": "论述题按理论依据、现实依据、实践要求三段展开，帽词必须写准：首要任务、第一动力、普遍形态不能混。",
+      "difficulty": 4,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "论述题",
+        "高质量发展"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    },
+    {
+      "uid": "q-v019-politics-12",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s2",
+      "q_type": "essay",
+      "stem_md": "材料：某地为治理污染，先关停高耗能企业，又引入绿色产业；在推进过程中坚持先行试点、逐步推开，并强调既要发展经济又要守住生态底线。请运用所学原理分析上述做法。",
+      "options_json": null,
+      "answer_json": {
+        "reference_md": "①坚持绿水青山就是金山银山的生态文明理念。关停高耗能企业、引入绿色产业，体现了人与自然和谐共生。②坚持两点论与重点论的统一。既要发展经济又要守住生态底线，体现了统筹兼顾、全面把握。③坚持矛盾普遍性与特殊性的统一。先行试点、逐步推开，体现了从个别到一般、再用一般指导个别的认识秩序。④坚持尊重客观规律与发挥主观能动性的统一，治理污染必须按生态规律办事。"
+      },
+      "scoring_points_json": [
+        {
+          "keyword": "绿水青山就是金山银山的原理句",
+          "score": 4
+        },
+        {
+          "keyword": "人与自然和谐共生的方法论",
+          "score": 3
+        },
+        {
+          "keyword": "两点论与重点论统一的原理句",
+          "score": 3
+        },
+        {
+          "keyword": "先行试点的普特关系原理",
+          "score": 3
+        },
+        {
+          "keyword": "尊重客观规律与主观能动性",
+          "score": 3
+        },
+        {
+          "keyword": "结合材料分点编号书写",
+          "score": 3
+        }
+      ],
+      "analysis_md": "材料信号词扫一遍：生态与绿色锁两山理论，既要又要锁两点重点论，先行试点锁普特关系。",
+      "difficulty": 4,
+      "source_origin": "official_research",
+      "verification_status": "verified",
+      "tags": [
+        "材料分析",
+        "三段采分"
+      ],
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0"
+    }
+  ],
+  "flashcards": [
+    {
+      "uid": "fc-v019-english-01",
+      "subject_code": "english",
+      "node_uid": "node-english-ch0-s1",
+      "card_type": "cloze",
+      "front_md": "Great lakes once supplied fresh water to the whole area. 句中 great 的 ea 读 {{c1::/eɪ/}}，与 bread 中 ea 的读音不同。",
+      "back_md": "**答案**：/eɪ/\n\n**完整语境**：great、break、steak 三词中的 ea 都读 /eɪ/，属于必须硬记的特例；bread、head、ready 中的 ea 读 /e/。",
+      "mnemonic_hint": "ea 三读：iː 常规、e 记 bread、eɪ 记 great。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:english_spell",
+        "语音辨析",
+        "ea组合"
+      ]
+    },
+    {
+      "uid": "fc-v019-english-02",
+      "subject_code": "english",
+      "node_uid": "node-english-ch0-s1",
+      "card_type": "cloze",
+      "front_md": "bread、head、ready 三个词中 ea 的读音是 {{c1::/e/}}。",
+      "back_md": "**答案**：/e/\n\n**完整语境**：这三个词与 tea、teach、clean 中的 /iː/ 形成对照，是语音题最常见的干扰设置。",
+      "mnemonic_hint": "bread 家族读短音 e。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:english_spell",
+        "语音辨析",
+        "ea组合"
+      ]
+    },
+    {
+      "uid": "fc-v019-english-03",
+      "subject_code": "english",
+      "node_uid": "node-english-ch0-s2",
+      "card_type": "cloze",
+      "front_md": "— Would you mind turning down the music? — {{c1::Not at all}}. I will do it right away.",
+      "back_md": "**答案**：Not at all.\n\n**完整语境**：Would you mind 问是否介意，答应帮忙必须用否定式答语，不能用 Yes, I do。",
+      "mnemonic_hint": "mind 问句答否定。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:english_spell",
+        "情景对话",
+        "交际应答"
+      ]
+    },
+    {
+      "uid": "fc-v019-english-04",
+      "subject_code": "english",
+      "node_uid": "node-english-ch0-s2",
+      "card_type": "cloze",
+      "front_md": "— Could you tell me how to get to the railway station? — {{c1::Go straight and turn left}} at the second crossing.",
+      "back_md": "**答案**：Go straight and turn left\n\n**完整语境**：Could you 引导的是礼貌请求，答语用肯定式并给出具体指路信息。",
+      "mnemonic_hint": "Could you 问句答肯定加做法。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:english_spell",
+        "情景对话",
+        "问路"
+      ]
+    },
+    {
+      "uid": "fc-v019-english-05",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "card_type": "cloze",
+      "front_md": "{{c1::Having finished}} his homework, he went out to play.（主动且动作先发生）",
+      "back_md": "**答案**：Having finished\n\n**完整语境**：逻辑主语 he 主动完成作业且先于谓语 went out，故用完成式主动非谓语 having done。",
+      "mnemonic_hint": "先发生且主动用 having done。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:english_spell",
+        "非谓语动词",
+        "完成式"
+      ]
+    },
+    {
+      "uid": "fc-v019-english-06",
+      "subject_code": "english",
+      "node_uid": "node-english-ch2-s2",
+      "card_type": "cloze",
+      "front_md": "{{c1::Seen}} from the top of the hill, the city looks beautiful.（the city 被看）",
+      "back_md": "**答案**：Seen\n\n**完整语境**：逻辑主语 the city 是 see 的承受者，用过去分词作状语；主动关系则用 Seeing。",
+      "mnemonic_hint": "被动 done，主动 doing。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:english_spell",
+        "非谓语动词",
+        "过去分词"
+      ]
+    },
+    {
+      "uid": "fc-v019-english-07",
+      "subject_code": "english",
+      "node_uid": "node-english-ch3-s3",
+      "card_type": "cloze",
+      "front_md": "Regular exercise can {{c1::reduce}} your risk of heart disease and improve your sleep quality.",
+      "back_md": "**答案**：reduce\n\n**完整语境**：空格位于情态动词 can 之后，必须填动词原形；备选词若给出 reduction 要转回动词。",
+      "mnemonic_hint": "情态动词后接原形。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:english_spell",
+        "选词填空",
+        "动词槽位"
+      ]
+    },
+    {
+      "uid": "fc-v019-english-08",
+      "subject_code": "english",
+      "node_uid": "node-english-ch5-s1",
+      "card_type": "cloze",
+      "front_md": "Many students feel tired before exams. {{c1::However}}, those who keep a regular sleep schedule perform better.",
+      "back_md": "**答案**：However\n\n**完整语境**：前句说疲惫、后句说表现更好，语义相反，必须用转折连词 however；therefore 是因果，moreover 是递进。",
+      "mnemonic_hint": "语义相反选 however。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:english_spell",
+        "完形填空",
+        "逻辑连词"
+      ]
+    },
+    {
+      "uid": "fc-v019-english-09",
+      "subject_code": "english",
+      "node_uid": "node-english-ch4-s2",
+      "card_type": "cloze",
+      "front_md": "Dear Sir or Madam, I am writing to {{c1::apply for}} the volunteer position advertised on your website.",
+      "back_md": "**答案**：apply for\n\n**完整语境**：申请职位用 apply for；建议则用 suggest，感谢用 express my thanks for，首段目的句决定文体。",
+      "mnemonic_hint": "申请职位 apply for。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:english_spell",
+        "应用文",
+        "功能句"
+      ]
+    },
+    {
+      "uid": "fc-v019-english-10",
+      "subject_code": "english",
+      "node_uid": "node-english-ch1-s1",
+      "card_type": "pair",
+      "front_md": "【笔试词形/句式对比】take off / take up / take over",
+      "back_md": "**答案**：take off 起飞、脱下；take up 开始从事、占据；take over 接管、接手。\n\n**完整语境**：同一动词搭配不同介副词，完形与选词最常考这类短语辨析。",
+      "mnemonic_hint": "off 离开、up 开始、over 接手。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:english_spell",
+        "动词短语",
+        "易混搭配"
+      ]
+    },
+    {
+      "uid": "fc-v019-math1-01",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s3",
+      "card_type": "cloze",
+      "front_md": "【公式/定理条件默推】函数单调递增的一阶导判据是 {{c1::$f'(x)>0$}}。",
+      "back_md": "**答案**：$f'(x)>0$\n\n**完整语境**：$f'(x)>0$ 时单调递增，$f'(x)<0$ 时单调递减，等号只在孤立点成立，因此答案必须写成区间而不是点集。",
+      "mnemonic_hint": "一阶导定单调，二阶导定凹凸。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:math_derive",
+        "单调性",
+        "导数判据"
+      ]
+    },
+    {
+      "uid": "fc-v019-math1-02",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s3",
+      "card_type": "cloze",
+      "front_md": "【公式/定理条件默推】拐点的判定条件是 {{c1::$f''(x_0)=0$ 且左右变号}}。",
+      "back_md": "**答案**：$f''(x_0)=0$ 且左右变号\n\n**完整语境**：只满足二阶导为零还不够，必须左右异号；拐点要写坐标 $(x_0,f(x_0))$。",
+      "mnemonic_hint": "零点加变号才是拐点。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:math_derive",
+        "拐点",
+        "二阶导"
+      ]
+    },
+    {
+      "uid": "fc-v019-math1-03",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch6-s3",
+      "card_type": "cloze",
+      "front_md": "【公式/定理条件默推】L 为正向闭曲线时，格林公式写成 {{c1::$∮Pdx+Qdy=∬(∂Q/∂x-∂P/∂y)dxdy$}}。",
+      "back_md": "**答案**：$∮Pdx+Qdy=∬(∂Q/∂x-∂P/∂y)dxdy$\n\n**完整语境**：使用前提是 L 为闭曲线、取正向、P 与 Q 在闭区域 D 上有一阶连续偏导。",
+      "mnemonic_hint": "闭曲线正向边界才可格林化二重。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:math_derive",
+        "格林公式",
+        "曲线积分"
+      ]
+    },
+    {
+      "uid": "fc-v019-math1-04",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch7-s1",
+      "card_type": "cloze",
+      "front_md": "【公式/定理条件默推】p 级数 $Σ 1/n^p$ 收敛的条件是 {{c1::$p>1$}}。",
+      "back_md": "**答案**：$p>1$\n\n**完整语境**：$p>1$ 收敛，$p≤1$ 发散；p 等于 1 的调和级数是发散基准。",
+      "mnemonic_hint": "p 大于 1 才收敛。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:math_derive",
+        "p级数",
+        "审敛"
+      ]
+    },
+    {
+      "uid": "fc-v019-math1-05",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch7-s2",
+      "card_type": "cloze",
+      "front_md": "【公式/定理条件默推】幂级数的收敛半径公式是 {{c1::$R=1/ρ$}}。",
+      "back_md": "**答案**：$R=1/ρ$\n\n**完整语境**：ρ 由相邻系数比值 $ρ=lim|a_(n+1)/a_n|$ 求得；求出 R 后必须把 $x=±R$ 代回原级数单独检验端点。",
+      "mnemonic_hint": "先求 ρ 得 R，再单独检端点。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:math_derive",
+        "幂级数",
+        "收敛半径"
+      ]
+    },
+    {
+      "uid": "fc-v019-math1-06",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch8-s1",
+      "card_type": "cloze",
+      "front_md": "【公式/定理条件默推】$|A|≠0$ 时矩阵可逆；反之 {{c1::$|A|=0$}} 时不可逆。",
+      "back_md": "**答案**：$|A|=0$\n\n**完整语境**：$|A|≠0$ 等价于矩阵可逆、向量组线性无关、齐次方程组只有零解。",
+      "mnemonic_hint": "行列式为零则不可逆。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:math_derive",
+        "行列式",
+        "可逆判据"
+      ]
+    },
+    {
+      "uid": "fc-v019-math1-07",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch8-s2",
+      "card_type": "cloze",
+      "front_md": "【公式/定理条件默推】伴随矩阵的核心恒等式是 {{c1::$AA*=|A|E$}}。",
+      "back_md": "**答案**：$AA*=|A|E$\n\n**完整语境**：当 $|A|≠0$ 时两边同除 $|A|$ 得 $A^(-1)=A*/|A|$；伴随矩阵元素是代数余子式并要转置。",
+      "mnemonic_hint": "伴随乘原阵等于行列式乘单位阵。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:math_derive",
+        "伴随矩阵",
+        "求逆"
+      ]
+    },
+    {
+      "uid": "fc-v019-math1-08",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch8-s3",
+      "card_type": "cloze",
+      "front_md": "【公式/定理条件默推】非齐次线性方程组有解的判据是 {{c1::$r(A)=r(A|b)$}}。",
+      "back_md": "**答案**：$r(A)=r(A|b)$\n\n**完整语境**：两个秩相等才有解；等于未知量个数 n 时唯一解，小于 n 时有无穷多解，基础解系含 n-r(A) 个向量。",
+      "mnemonic_hint": "先比两个秩，再看与 n 的关系。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:math_derive",
+        "线性方程组",
+        "秩判定"
+      ]
+    },
+    {
+      "uid": "fc-v019-math1-09",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch4-s1",
+      "card_type": "cloze",
+      "front_md": "【公式/定理条件默推】一阶线性微分方程 $y'+P(x)y=Q(x)$ 的通解公式是 {{c1::$y=e^(-∫Pdx)(∫Qe^(∫Pdx)dx+C)$}}。",
+      "back_md": "**答案**：$y=e^(-∫Pdx)(∫Qe^(∫Pdx)dx+C)$\n\n**完整语境**：先化成标准形式确认 P 与 Q，再直接套通解公式；有初值条件时代入求特解。",
+      "mnemonic_hint": "先标准化，再套公式，最后代初值。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:math_derive",
+        "微分方程",
+        "通解公式"
+      ]
+    },
+    {
+      "uid": "fc-v019-math1-10",
+      "subject_code": "math1",
+      "node_uid": "node-math1-ch2-s3",
+      "card_type": "pair",
+      "front_md": "【题眼判型/公式条件】极大值与极小值的二阶导判据",
+      "back_md": "**答案**：$f''(x_0)<0$ 为极大值；$f''(x_0)>0$ 为极小值；$f''(x_0)=0$ 时必须回用一阶导左右变号判定。\n\n**完整语境**：先求驻点，再用二阶导判型，二阶导为零时回到符号表。",
+      "mnemonic_hint": "二阶导负为极大，正为极小。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:math_derive",
+        "极值",
+        "判型"
+      ]
+    },
+    {
+      "uid": "fc-v019-it_intro-01",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s3",
+      "card_type": "cloze",
+      "front_md": "ASCII 码中字母 a 的十进制值为 {{c1::97}}，比大写 A 大 32。",
+      "back_md": "**答案**：97\n\n**完整语境**：0 是 48，A 是 65，a 是 97；小写字母比对应大写字母大 32，是选择题高频考点。",
+      "mnemonic_hint": "48、65、97 三个基准码。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:it_check",
+        "ASCII",
+        "编码"
+      ]
+    },
+    {
+      "uid": "fc-v019-it_intro-02",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch1-s3",
+      "card_type": "cloze",
+      "front_md": "8 位补码能够表示的整数范围是 {{c1::-128 到 127}}。",
+      "back_md": "**答案**：-128 到 127\n\n**完整语境**：正数三码合一；负数符号位不变、数值位取反加 1；0 的补码唯一，最小值 -128 的补码为 10000000。",
+      "mnemonic_hint": "8 位补码：负 128 到正 127。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:it_check",
+        "补码",
+        "表示范围"
+      ]
+    },
+    {
+      "uid": "fc-v019-it_intro-03",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch6-s1",
+      "card_type": "cloze",
+      "front_md": "要让不同章节拥有各自独立的页眉，必须插入 {{c1::分节符}} 并取消链接到前一节。",
+      "back_md": "**答案**：分节符\n\n**完整语境**：分页符只换页不分节，无法让不同章节拥有独立页眉；插入分节符后还要在页眉设置里断开与前一节的链接。",
+      "mnemonic_hint": "页眉要独立先分节。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:it_check",
+        "Word",
+        "分节符"
+      ]
+    },
+    {
+      "uid": "fc-v019-it_intro-04",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch6-s2",
+      "card_type": "cloze",
+      "front_md": "在 Excel 的 VLOOKUP 函数中，第四个参数写 {{c1::0}} 表示精确匹配。",
+      "back_md": "**答案**：0\n\n**完整语境**：查找值必须位于所选区域的第一列；漏写第四参数会变成近似匹配，容易查错。",
+      "mnemonic_hint": "0 精确、1 近似。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:it_check",
+        "Excel",
+        "VLOOKUP"
+      ]
+    },
+    {
+      "uid": "fc-v019-it_intro-05",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch6-s3",
+      "card_type": "cloze",
+      "front_md": "在 PowerPoint 2016 中，F5 的作用是 {{c1::从头开始放映}}，Shift+F5 则从当前页放映。",
+      "back_md": "**答案**：从头开始放映\n\n**完整语境**：切换效果作用于幻灯片之间，动画效果作用于页内对象，放映快捷键与两者都不是一回事。",
+      "mnemonic_hint": "F5 从头、Shift+F5 从当前。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:it_check",
+        "PPT",
+        "放映"
+      ]
+    },
+    {
+      "uid": "fc-v019-it_intro-06",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s3",
+      "card_type": "cloze",
+      "front_md": "数字签名使用 {{c1::私钥签名、公钥验证}}，用于防抵赖与完整性校验。",
+      "back_md": "**答案**：私钥签名、公钥验证\n\n**完整语境**：数字签名不负责内容保密；保密性由加密承担，公钥加密、私钥解密属于非对称加密。",
+      "mnemonic_hint": "私钥签名，公钥验证。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:it_check",
+        "数字签名",
+        "信息安全"
+      ]
+    },
+    {
+      "uid": "fc-v019-it_intro-07",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch7-s2",
+      "card_type": "cloze",
+      "front_md": "云计算三层服务中，向用户提供虚拟机与存储资源的是 {{c1::IaaS}}。",
+      "back_md": "**答案**：IaaS\n\n**完整语境**：IaaS 提供基础设施，PaaS 提供开发运行平台，SaaS 提供可直接使用的软件。",
+      "mnemonic_hint": "IaaS 给硬件，PaaS 给平台，SaaS 给软件。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:it_check",
+        "云计算",
+        "IaaS"
+      ]
+    },
+    {
+      "uid": "fc-v019-it_intro-08",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch7-s2",
+      "card_type": "cloze",
+      "front_md": "大数据 4V 指大量、高速、多样与 {{c1::低价值密度}}。",
+      "back_md": "**答案**：低价值密度\n\n**完整语境**：4V 是 Volume、Velocity、Variety、Value 的概括，其中价值密度低而不是高，这一点最容易设陷阱。",
+      "mnemonic_hint": "4V 的价值密度是低。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:it_check",
+        "大数据",
+        "4V"
+      ]
+    },
+    {
+      "uid": "fc-v019-it_intro-09",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch7-s1",
+      "card_type": "cloze",
+      "front_md": "信息检索中，{{c1::AND}} 会缩小结果范围，OR 会扩大范围。",
+      "back_md": "**答案**：AND\n\n**完整语境**：AND 逻辑与缩小范围，OR 逻辑或扩大范围，NOT 逻辑非排除指定词，filetype 与 site 用于限定类型与站点。",
+      "mnemonic_hint": "与缩小、或扩大、非排除。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:it_check",
+        "信息检索",
+        "布尔算符"
+      ]
+    },
+    {
+      "uid": "fc-v019-it_intro-10",
+      "subject_code": "it_intro",
+      "node_uid": "node-it-ch3-s2",
+      "card_type": "pair",
+      "front_md": "【参数/正误排雷】子网可用主机数的计算公式",
+      "back_md": "**答案**：主机位为 h 位时，可用主机数为 2 的 h 次方减 2。\n\n**完整语境**：必须扣掉全 0 网络号与全 1 广播地址；掩码 255.255.255.0 时主机位为 8 位，故可用主机数为 254。",
+      "mnemonic_hint": "2 的 h 次方减 2。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:it_check",
+        "子网掩码",
+        "可用主机数"
+      ]
+    },
+    {
+      "uid": "fc-v019-politics-01",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "card_type": "cloze",
+      "front_md": "唯物辩证法的实质和核心是 {{c1::对立统一规律}}。",
+      "back_md": "**答案**：对立统一规律\n\n**完整语境**：它揭示事物发展的源泉和动力；质量互变规律揭示状态，否定之否定规律揭示方向，三者不能混。",
+      "mnemonic_hint": "核心锁对立统一。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:politics_rubric",
+        "帽词",
+        "辩证法"
+      ]
+    },
+    {
+      "uid": "fc-v019-politics-02",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "card_type": "cloze",
+      "front_md": "矛盾问题的精髓是 {{c1::矛盾普遍性与特殊性的关系}}。",
+      "back_md": "**答案**：矛盾普遍性与特殊性的关系\n\n**完整语境**：即共性与个性的关系，是认识事物的根本方法；试点推广、因地制宜都是这一原理的材料信号词。",
+      "mnemonic_hint": "精髓锁普特关系。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:politics_rubric",
+        "帽词",
+        "矛盾精髓"
+      ]
+    },
+    {
+      "uid": "fc-v019-politics-03",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch1-s2",
+      "card_type": "cloze",
+      "front_md": "两点论与重点论的统一，对应的是 {{c1::主次矛盾与矛盾主次方面}}。",
+      "back_md": "**答案**：主次矛盾与矛盾主次方面\n\n**完整语境**：主要矛盾决定发展进程，矛盾的主要方面决定事物性质；既要抓住重点，又要统筹兼顾。",
+      "mnemonic_hint": "两点重点锁主次。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:politics_rubric",
+        "帽词",
+        "两点论"
+      ]
+    },
+    {
+      "uid": "fc-v019-politics-04",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "card_type": "cloze",
+      "front_md": "全面建设社会主义现代化国家的首要任务是 {{c1::高质量发展}}。",
+      "back_md": "**答案**：高质量发展\n\n**完整语境**：发展是解决我国一切问题的基础和关键；新发展理念中创新是第一动力，绿色是普遍形态。",
+      "mnemonic_hint": "首要任务锁高质量发展。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:politics_rubric",
+        "帽词",
+        "高质量发展"
+      ]
+    },
+    {
+      "uid": "fc-v019-politics-05",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s2",
+      "card_type": "cloze",
+      "front_md": "新发展理念中，第一动力是 {{c1::创新}}，普遍形态是绿色。",
+      "back_md": "**答案**：创新\n\n**完整语境**：创新是第一动力，协调是内生特点，绿色是普遍形态，开放是必由之路，共享是根本目的。",
+      "mnemonic_hint": "创新第一，绿色普遍。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:politics_rubric",
+        "帽词",
+        "新发展理念"
+      ]
+    },
+    {
+      "uid": "fc-v019-politics-06",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s3",
+      "card_type": "cloze",
+      "front_md": "总体国家安全观的宗旨是 {{c1::人民安全}}，根本是政治安全。",
+      "back_md": "**答案**：人民安全\n\n**完整语境**：以人民安全为宗旨、以政治安全为根本、以经济安全为基础、以军事科技文化社会安全为保障。",
+      "mnemonic_hint": "宗旨人民、根本政治、基础经济。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:politics_rubric",
+        "帽词",
+        "国家安全"
+      ]
+    },
+    {
+      "uid": "fc-v019-politics-07",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch3-s3",
+      "card_type": "cloze",
+      "front_md": "党区别于其他政党的显著标志是 {{c1::勇于自我革命}}。",
+      "back_md": "**答案**：勇于自我革命\n\n**完整语境**：勇于自我革命是党永葆青春活力的强大支撑，与全面从严治党、刀刃向内是同一考点群。",
+      "mnemonic_hint": "党的标志锁自我革命。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:politics_rubric",
+        "帽词",
+        "自我革命"
+      ]
+    },
+    {
+      "uid": "fc-v019-politics-08",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s2",
+      "card_type": "cloze",
+      "front_md": "主观大题的三段式书写顺序是 {{c1::原理句、方法论句、扣材料句}}。",
+      "back_md": "**答案**：原理句、方法论句、扣材料句\n\n**完整语境**：每点都要先写原理主干句，再写方法论要求，最后结合材料展开，并分点编号；顺序写反会丢结构分。",
+      "mnemonic_hint": "原理、方法论、扣材料三步走。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:politics_rubric",
+        "主观题",
+        "三段采分"
+      ]
+    },
+    {
+      "uid": "fc-v019-politics-09",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch2-s1",
+      "card_type": "cloze",
+      "front_md": "毛泽东思想活的灵魂包括实事求是、群众路线和 {{c1::独立自主}}。",
+      "back_md": "**答案**：独立自主\n\n**完整语境**：三者缺一不可，其中实事求是是精髓；这一组帽词常在单选与多选中互相替换设错。",
+      "mnemonic_hint": "实事求是是精髓，三者合为活的灵魂。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:politics_rubric",
+        "帽词",
+        "毛泽东思想"
+      ]
+    },
+    {
+      "uid": "fc-v019-politics-10",
+      "subject_code": "politics",
+      "node_uid": "node-politics-ch4-s1",
+      "card_type": "cloze",
+      "front_md": "十五五规划的时间跨度是 {{c1::2026 年至 2030 年}}。",
+      "back_md": "**答案**：2026 年至 2030 年\n\n**完整语境**：五年规划以五年为周期，十五五对应 2026 到 2030 年；不要与十四五的 2021 到 2025 年混淆。",
+      "mnemonic_hint": "十五五对应 2026 到 2030。",
+      "source_ref": "河北省教育考试院专升本考试说明对齐",
+      "license": "CC-BY-4.0",
+      "tags": [
+        "学科卡型:politics_rubric",
+        "时政",
+        "十五五"
+      ]
+    }
+  ],
+  "import_reports": [],
+  "import_inbox": []
+}
