@@ -559,9 +559,11 @@ export function DashboardPage() {
                     <CalendarClock className="w-3.5 h-3.5 text-[var(--zsb-coral)]" />
                     考期方案
                   </span>
-                  {countdownDays !== null && countdownDays >= 0 && (
+                  {countdownDays !== null && countdownDays >= 0 ? (
                     <span className="text-[var(--zsb-coral)] font-semibold">剩余 {countdownDays} 天</span>
-                  )}
+                  ) : activeProfile && activeProfile.policy_status !== "historical" ? (
+                    <span className="text-[var(--zsb-accent)] font-semibold">请先设置考试日期</span>
+                  ) : null}
                 </div>
 
                 <div className="flex flex-wrap gap-1.5">
@@ -668,6 +670,7 @@ export function DashboardPage() {
                 dueWrongCount={dueWrongReviews.length}
                 dueFlashcardCount={totalDue}
                 weakPatterns={weakPatterns}
+                completedQuestionsToday={todayPlan?.completed_questions ?? 0}
                 onNavigate={diveTo}
               />
 
@@ -1104,11 +1107,22 @@ export function DashboardPage() {
                   <span className="text-[12px] font-semibold text-[var(--zsb-ink)] truncate">
                     今日提分主线
                   </span>
-                  {countdownDays !== null && (
+                  {countdownDays !== null ? (
                     <span className="font-mono-index text-[9.5px] px-1.5 py-0.5 rounded-[2px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] shrink-0">
                       距考 {Math.max(0, countdownDays)} 天
                     </span>
-                  )}
+                  ) : activeProfile && activeProfile.policy_status !== "historical" ? (
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setBriefingOpen(true);
+                      }}
+                      className="cursor-pointer font-mono-index text-[9.5px] px-1.5 py-0.5 rounded-[2px] border border-[var(--zsb-accent)]/40 bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] hover:opacity-85 shrink-0"
+                    >
+                      设置考试日期
+                    </button>
+                  ) : null}
                 </div>
                 <button
                   type="button"
@@ -1293,11 +1307,22 @@ export function DashboardPage() {
                   <span className="font-editorial text-[15px] font-bold text-[var(--zsb-ink)]">
                     今日提分主线
                   </span>
-                  {countdownDays !== null && (
+                  {countdownDays !== null ? (
                     <span className="font-mono-index text-[10.5px] px-1.5 py-0.5 rounded-[3px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] shrink-0">
                       距考 {Math.max(0, countdownDays)} 天
                     </span>
-                  )}
+                  ) : activeProfile && activeProfile.policy_status !== "historical" ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMobileTodayOpen(false);
+                        setBriefingOpen(true);
+                      }}
+                      className="cursor-pointer font-mono-index text-[10.5px] px-2 py-0.5 rounded-[3px] border border-[var(--zsb-accent)]/40 bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] shrink-0"
+                    >
+                      设置考试日期
+                    </button>
+                  ) : null}
                 </div>
                 <button
                   type="button"
@@ -1478,9 +1503,21 @@ export function DashboardPage() {
 
       {/* 手机端极简双键浮条（位于 5 槽底栏上方，单行不换行，零遮挡 3D 模型） */}
       <div
-        className="md:hidden pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 w-[calc(100vw-1.5rem)] max-w-[396px]"
+        className="md:hidden pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 w-[calc(100vw-1.5rem)] max-w-[396px] space-y-1.5"
         style={{ bottom: "calc(68px + env(safe-area-inset-bottom))" }}
       >
+        {countdownDays === null && activeProfile && activeProfile.policy_status !== "historical" && (
+          <button
+            type="button"
+            onClick={() => setBriefingOpen(true)}
+            className="w-full min-h-[36px] px-3 py-1.5 zsb-spatial-hud rounded-[8px] border border-[var(--zsb-accent)]/40 text-[12px] text-[var(--zsb-accent)] font-medium flex items-center justify-between gap-2 active:scale-[0.98]"
+          >
+            <span className="truncate">{activeProfile.exam_year} 备考档尚未设置考试日期</span>
+            <span className="font-mono-index text-[11px] font-semibold shrink-0 underline underline-offset-2">
+              设置考试日期 →
+            </span>
+          </button>
+        )}
         <div className="zsb-spatial-hud p-1.5 grid grid-cols-12 gap-2 rounded-[10px]">
           <button
             type="button"

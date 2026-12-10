@@ -1,16 +1,15 @@
-from collections import Counter
-
 from fastapi import APIRouter
 from sqlalchemy import func, select, update
 
-from app.models import ExamProfile, KnowledgeNode, Question, Subject, UserWorkspaceState, WrongBook
+from app.models import ExamProfile, Flashcard, KnowledgeNode, Question, Subject, UserWorkspaceState, WrongBook
+from app.models.base import utc_now
 from app.schemas.policy import (
     ExamProfileOut, ExamProfileUpdateIn, KnowledgeNodeCreateIn, KnowledgeNodeTreeOut, SubjectSummaryOut,
 )
 from app.security import AppError
 from app.services.analytics import attempt_totals, mastery, subject_tree
 from app.services.core import DB, ERROR_RESPONSES, begin_write, check_subject, commit, new_uid, require, update_fields
-from app.services.fsrs import USER, queue
+from app.services.fsrs import USER, day_window, due_review_counts
 
 router = APIRouter(tags=["policy"], responses=ERROR_RESPONSES)
 
@@ -42,11 +41,12 @@ async def subjects(db: DB):
     ).group_by(Question.subject_id))).all())
     wrong = dict((await db.execute(select(Question.subject_id, func.count()).join(WrongBook)
                                    .where(WrongBook.user_id == USER).group_by(Question.subject_id))).all())
-    due = Counter(card.subject_id for card, _state in await queue(db))
+    _, end = await day_window(db, utc_now())
+    due = await due_review_counts(db, Flashcard.subject_id, end)
     attempts = await attempt_totals(db, Question.subject_id)
     return [SubjectSummaryOut.model_validate(subject).model_copy(update={
         "question_count": questions.get(subject.id, 0), "wrong_count": wrong.get(subject.id, 0),
-        "due_card_count": due[subject.id], "mastery_rate": mastery(*attempts.get(subject.id, (0, 0, 0))),
+        "due_card_count": due.get(subject.id, 0), "mastery_rate": mastery(*attempts.get(subject.id, (0, 0, 0))),
         "mastery_status": "ok" if subject.id in attempts else "no_data",
     }) for subject in rows]
 

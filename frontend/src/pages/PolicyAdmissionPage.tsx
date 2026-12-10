@@ -146,7 +146,7 @@ export function PolicyAdmissionPage() {
   const [targetSchoolName, setTargetSchoolName] = useState("");
   const [targetMajor, setTargetMajor] = useState("计算机科学与技术");
   const [targetCategory, setTargetCategory] = useState<CandidateCategory>("ordinary");
-  const [targetScore, setTargetScore] = useState("340");
+  const [targetScore, setTargetScore] = useState("303");
   const [targetTier, setTargetTier] = useState<TargetPriorityTier>("stable");
   const [targetNote, setTargetNote] = useState("");
 

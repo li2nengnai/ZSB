@@ -123,6 +123,17 @@ export function FlashcardsPage() {
     [rawDueCards, provenanceFilter]
   );
 
+  // 到期背卡统一口径：仅统计已学过且到期的复习卡（state !== "new"），新卡单独标注
+  const dueReviewCount = useMemo(
+    () => dueCards.filter((c) => c.fsrs_state && c.fsrs_state.state !== "new").length,
+    [dueCards]
+  );
+  const newCardCount = dueCards.length - dueReviewCount;
+  const totalSubjectDue = useMemo(
+    () => subjects.reduce((acc, s) => acc + s.due_card_count, 0),
+    [subjects]
+  );
+
   const currentCard = dueCards[0] ?? null;
   const activeSubId = subjectId ?? currentCard?.subject_id ?? subjects[0]?.id;
   const activeSubjectObj = subjects.find((s) => s.id === activeSubId) ?? null;
@@ -299,7 +310,7 @@ export function FlashcardsPage() {
             onChange={(e) => setSubjectId(e.target.value ? Number(e.target.value) : undefined)}
             className="zsb-input px-2.5 py-1.5 text-[13px] max-w-[140px]"
           >
-            <option value="">全部 ({dueCards.length})</option>
+            <option value="">全部 ({totalSubjectDue})</option>
             {subjects.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name} ({s.due_card_count})
@@ -319,7 +330,7 @@ export function FlashcardsPage() {
             ))}
           </select>
           <span className="font-mono-index text-[12px] text-[var(--zsb-iris)] font-semibold shrink-0">
-            待背 {dueCards.length}
+            到期 {dueReviewCount}{newCardCount > 0 ? ` · 新卡 ${newCardCount}` : ""}
           </span>
         </div>
         <button
@@ -360,10 +371,15 @@ export function FlashcardsPage() {
 
             <div className="grid grid-cols-3 divide-x divide-dashed divide-[var(--zsb-border-strong)] border-y border-[var(--zsb-border-strong)] text-center py-2">
               <div className="px-1.5">
-                <div className="text-[10px] font-mono-index text-[var(--zsb-text-muted)]">待复习</div>
+                <div className="text-[10px] font-mono-index text-[var(--zsb-text-muted)]">到期复习</div>
                 <div className="font-mono-index text-[18px] font-bold text-[var(--zsb-accent)]">
-                  {dueCards.length}
+                  {dueReviewCount}
                 </div>
+                {newCardCount > 0 && (
+                  <div className="text-[9.5px] font-mono-index text-[var(--zsb-text-muted)]">
+                    新卡 {newCardCount}
+                  </div>
+                )}
               </div>
               <div className="px-1.5">
                 <div className="text-[10px] font-mono-index text-[var(--zsb-text-muted)]">当前状态</div>
@@ -420,7 +436,7 @@ export function FlashcardsPage() {
                   }`}
                 >
                   {subjectId === undefined && <span className="w-1.5 h-1.5 rounded-full bg-[var(--zsb-seal-red)]" />}
-                  全部 ({dueCards.length})
+                  全部 ({totalSubjectDue})
                 </button>
                 {subjects.map((s) => (
                   <button

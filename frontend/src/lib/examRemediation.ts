@@ -45,10 +45,12 @@ export interface ExamDiagnosisSummary {
   pendingManualScore: number;
   submittedSectionCount: number;
   totalSectionCount: number;
-  projectedScore500: number;
+  isFullFourSubjects: boolean;
+  projectedScore500: number | null;
   targetScore: number;
-  gapToTarget: number;
-  readinessTier: ReadinessTier;
+  gapToTarget: number | null;
+  readinessTier: ReadinessTier | null;
+  overallAccuracyPct: number;
   subjectGaps: SubjectGapStat[];
   qTypeGaps: QTypeGapStat[];
   remediationItems: RemediationItem[];
@@ -60,7 +62,8 @@ export interface ExamHistoryPoint {
   paperTitle: string;
   mode: ExamSessionOut["mode"];
   dateLabel: string;
-  projectedScore500: number;
+  isFullFourSubjects: boolean;
+  projectedScore500: number | null;
   accuracyPct: number;
   submittedSections: number;
 }
@@ -95,7 +98,8 @@ export interface RemediationFlashcardDraft {
 type ReportSection = ExamReportOut["sections"][number];
 type SessionSection = ExamSessionOut["sections"][number];
 
-const DEFAULT_TARGET_SCORE = 340;
+const DEFAULT_TARGET_SCORE = 303;
+const FULL_SUBJECT_CODES = ["politics", "english", "math1", "it_intro"];
 const QUESTION_TYPE_NAMES: Record<string, string> = {
   single: "单选题",
   multiple: "多选题",
@@ -118,8 +122,10 @@ export function analyzeExamReport(
   const scored = submitted.filter((subject) => subject.maxScore > 0);
   const obtained = scored.reduce((sum, subject) => sum + subject.obtainedScore, 0);
   const max = scored.reduce((sum, subject) => sum + subject.maxScore, 0);
-  const projectedScore500 = round1(scoreRatio(obtained, max) * 500);
-  const gapToTarget = projectedScore500 - targetScore;
+  const ratio = scoreRatio(obtained, max);
+  const isFullFourSubjects = FULL_SUBJECT_CODES.every((code) => submitted.some((subject) => subject.sectionCode === code));
+  const projectedScore500 = isFullFourSubjects ? round1(ratio * 500) : null;
+  const gapToTarget = projectedScore500 === null ? null : projectedScore500 - targetScore;
   const qTypeGaps = [...qTypes.values()]
     .map((gap) => ({ ...gap, lostScore: round1(gap.lostScore) }))
     .filter((gap) => gap.lostScore > 0)
@@ -133,10 +139,12 @@ export function analyzeExamReport(
     pendingManualScore: report.pending_manual_score,
     submittedSectionCount: submitted.length,
     totalSectionCount: subjectGaps.length,
+    isFullFourSubjects,
     projectedScore500,
     targetScore,
     gapToTarget,
-    readinessTier: readinessTier(gapToTarget),
+    readinessTier: gapToTarget === null ? null : readinessTier(gapToTarget),
+    overallAccuracyPct: Math.round(ratio * 100),
     subjectGaps,
     qTypeGaps,
     remediationItems,
@@ -174,25 +182,29 @@ export function summarizeExamHistory(
     const obtained = scored.reduce((sum, section) => sum + section.auto_graded_score, 0);
     const max = scored.reduce((sum, section) => sum + section.total_score, 0);
     const ratio = scoreRatio(obtained, max);
+    const isFullFourSubjects = session.mode === "full_4_subjects"
+      && session.sections.length >= 4 && sections.length >= 4;
     return {
       sessionId: session.id,
       paperTitle: session.paper_title,
       mode: session.mode,
       dateLabel: date.slice(5, 10),
-      projectedScore500: round1(ratio * 500),
+      isFullFourSubjects,
+      projectedScore500: isFullFourSubjects ? round1(ratio * 500) : null,
       accuracyPct: Math.round(ratio * 100),
       submittedSections: sections.length,
     };
   });
 
-  const latestProjected500 = points.at(-1)?.projectedScore500 ?? null;
-  const previous = points.at(-2);
+  const projections = points.flatMap(({ projectedScore500 }) => projectedScore500 === null ? [] : [projectedScore500]);
+  const latestProjected500 = projections.at(-1) ?? null;
+  const previous = projections.at(-2);
   const subjectLatest = [...subjects.values()];
   return {
     totalCompletedSessions: completed.length,
     latestProjected500,
-    deltaFromPrev: latestProjected500 !== null && previous
-      ? round1(latestProjected500 - previous.projectedScore500)
+    deltaFromPrev: latestProjected500 !== null && previous !== undefined
+      ? round1(latestProjected500 - previous)
       : null,
     targetScore,
     gapToTarget: latestProjected500 === null ? null : latestProjected500 - targetScore,

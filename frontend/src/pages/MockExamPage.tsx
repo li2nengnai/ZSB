@@ -283,7 +283,7 @@ export function MockExamPage() {
     const targets = targetOverviewQuery.data?.targets ?? [];
     const primary = targets[0];
     const score = primary?.target_score ?? primary?.latest_admission_min;
-    return typeof score === "number" && Number.isFinite(score) && score > 0 ? score : 340;
+    return typeof score === "number" && Number.isFinite(score) && score > 0 ? score : 303;
   }, [targetOverviewQuery.data]);
 
   const subjectIdByCode = useMemo(() => {
@@ -647,7 +647,10 @@ export function MockExamPage() {
   );
 
   const reportBenchmark = useMemo(
-    () => (reportDiagnosis ? getBenchmarkStatus(reportDiagnosis.projectedScore500) : null),
+    () =>
+      reportDiagnosis && reportDiagnosis.projectedScore500 !== null
+        ? getBenchmarkStatus(reportDiagnosis.projectedScore500)
+        : null,
     [reportDiagnosis]
   );
 
@@ -855,11 +858,18 @@ export function MockExamPage() {
           </section>
 
           {/* v0.15 历年真题全真模拟套卷 */}
-          {pastPapers.length > 0 && (
-            <section className="zsb-card p-4 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <EditorialRule label="历年真题套卷 · 真实考场模拟" meta={`共 ${pastPapers.length} 套真题卷 · 交卷自动喂入薄弱题型诊断`} />
-              </div>
+          <section className="zsb-card p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <EditorialRule
+                label="历年真题套卷 · 真实考场模拟"
+                meta={
+                  pastPapers.length > 0
+                    ? `共 ${pastPapers.length} 套真题卷 · 交卷自动喂入薄弱题型诊断`
+                    : "需导入带「真题:」标签的题库"
+                }
+              />
+            </div>
+            {pastPapers.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {pastPapers.map((paper, idx) => (
                   <div
@@ -901,8 +911,26 @@ export function MockExamPage() {
                   </div>
                 ))}
               </div>
-            </section>
-          )}
+            ) : (
+              <div className="rounded-[6px] border border-dashed border-[var(--zsb-border-strong)] bg-[var(--zsb-surface)]/65 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-[13px] font-medium text-[var(--zsb-ink)]">
+                    内置没有真题卷，需要导入带 <code className="font-mono-index px-1 py-0.5 rounded bg-[var(--zsb-surface-soft)] text-[var(--zsb-accent)]">真题:</code> 标签的题
+                  </div>
+                  <p className="text-[12px] text-[var(--zsb-text-secondary)]">
+                    导入包含 <code className="font-mono-index">真题:2025高数</code> 等标签的题包后，系统会自动按年份与科目归集为历年真题考场卷。
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigate("/import-export")}
+                  className="cursor-pointer shrink-0 min-h-[44px] sm:min-h-0 px-3.5 py-2 sm:py-1.5 zsb-btn-soft text-[12.5px] font-medium"
+                >
+                  去导入真题包 →
+                </button>
+              </div>
+            )}
+          </section>
 
           {/* Stage C：河北 500 分一键模考蓝图预设 */}
           <section className="zsb-card p-4 space-y-3">
@@ -970,13 +998,17 @@ export function MockExamPage() {
                   </span>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-[12px] font-mono-index">
-                  {historyTrend.latestProjected500 !== null && (
+                  {historyTrend.latestProjected500 !== null ? (
                     <span>
                       最新折算{" "}
                       <strong className="text-[15px] text-[var(--zsb-accent)]">
                         {fmtScore(historyTrend.latestProjected500)}
                       </strong>{" "}
                       / 500
+                    </span>
+                  ) : (
+                    <span className="text-[11.5px] text-[var(--zsb-text-muted)]">
+                      未完成四科，不折算 500 分
                     </span>
                   )}
                   {historyTrend.deltaFromPrev !== null && (
@@ -1008,23 +1040,34 @@ export function MockExamPage() {
               </div>
 
               <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-3 items-end">
-                {/* 最近最多 8 场柱状走势 */}
+                {/* 最近最多 8 场柱状走势（仅四科全交展示 500 分折算，单科展示本科得分率） */}
                 <div className="lg:col-span-7 flex items-end gap-2 h-24 pt-3 px-2 rounded-[2px] border border-dashed border-[var(--zsb-border)]">
                   {historyTrend.points.slice(-8).map((pt) => {
-                    const pct = Math.max(8, Math.min(100, Math.round((pt.projectedScore500 / 500) * 100)));
-                    const hitTarget = pt.projectedScore500 >= historyTrend.targetScore;
+                    const isFull = pt.projectedScore500 !== null;
+                    const pct = isFull
+                      ? Math.max(8, Math.min(100, Math.round((pt.projectedScore500! / 500) * 100)))
+                      : Math.max(8, Math.min(100, pt.accuracyPct));
+                    const hitTarget = isFull && pt.projectedScore500! >= historyTrend.targetScore;
                     return (
                       <div key={pt.sessionId} className="flex-1 flex flex-col items-center gap-1 min-w-0">
                         <span className="font-mono-index text-[10px] text-[var(--zsb-text-secondary)]">
-                          {fmtScore(pt.projectedScore500)}
+                          {isFull ? fmtScore(pt.projectedScore500!) : `${pt.accuracyPct}%`}
                         </span>
                         <div className="w-full h-14 flex items-end justify-center">
                           <div
                             className={`w-full max-w-[28px] rounded-t-[2px] transition-all ${
-                              hitTarget ? "bg-[var(--zsb-success)]" : "bg-[var(--zsb-accent)]/75"
+                              !isFull
+                                ? "bg-[var(--zsb-border-strong)]"
+                                : hitTarget
+                                ? "bg-[var(--zsb-success)]"
+                                : "bg-[var(--zsb-accent)]/75"
                             }`}
                             style={{ height: `${pct}%` }}
-                            title={`${pt.paperTitle} · 折算 ${pt.projectedScore500} 分`}
+                            title={
+                              isFull
+                                ? `${pt.paperTitle} · 四科折算 ${pt.projectedScore500} 分`
+                                : `${pt.paperTitle} · 本科得分率 ${pt.accuracyPct}%（未完成四科，不折算）`
+                            }
                           />
                         </div>
                         <span className="font-mono-index text-[9.5px] text-[var(--zsb-text-muted)] truncate">
@@ -1907,13 +1950,15 @@ export function MockExamPage() {
                 </div>
 
                 {/* Stage C：500 分折算诊断 + 目标线对比 + 题型失分 + 提分处方 */}
-                {reportDiagnosis && reportBenchmark && (() => {
-                  const fullFourSubmitted =
-                    ["politics", "english", "math1", "it_intro"].every((code) =>
-                      report.sections.some((s) => s.section_code === code && s.status !== "not_started")
-                    );
+                {reportDiagnosis && (() => {
+                  const fullFourSubmitted = reportDiagnosis.isFullFourSubjects;
                   const hasPendingManual = report.pending_manual_score > 0;
-                  const isComparableFull500 = fullFourSubmitted && !hasPendingManual;
+                  const isComparableFull500 =
+                    fullFourSubmitted &&
+                    !hasPendingManual &&
+                    reportDiagnosis.projectedScore500 !== null &&
+                    reportDiagnosis.gapToTarget !== null &&
+                    reportBenchmark !== null;
                   const subjectNames = report.sections.map((s) => s.subject_name).join(" / ");
                   return (
                   <div className="relative z-10 mt-4 pt-4 border-t border-[var(--zsb-border)] grid grid-cols-1 lg:grid-cols-12 gap-3.5">
@@ -1925,18 +1970,18 @@ export function MockExamPage() {
                           </div>
                           <div className="flex items-baseline gap-2">
                             <span className="font-mono-index text-[24px] font-bold text-[var(--zsb-accent)]">
-                              {fmtScore(reportDiagnosis.projectedScore500)}
+                              {fmtScore(reportDiagnosis.projectedScore500!)}
                             </span>
                             <span className="text-[12px] text-[var(--zsb-text-muted)]">/ 500 分</span>
                           </div>
                           <div className="text-[11.5px] font-mono-index">
-                            {reportDiagnosis.gapToTarget >= 0 ? (
+                            {reportDiagnosis.gapToTarget! >= 0 ? (
                               <span className="text-[var(--zsb-success)]">
-                                超出目标线（{reportDiagnosis.targetScore}分）+{fmtScore(reportDiagnosis.gapToTarget)} 分
+                                超出目标线（{reportDiagnosis.targetScore}分）+{fmtScore(reportDiagnosis.gapToTarget!)} 分
                               </span>
                             ) : (
                               <span className="text-[var(--zsb-danger)]">
-                                距目标线（{reportDiagnosis.targetScore}分）还差 {fmtScore(Math.abs(reportDiagnosis.gapToTarget))} 分
+                                距目标线（{reportDiagnosis.targetScore}分）还差 {fmtScore(Math.abs(reportDiagnosis.gapToTarget!))} 分
                               </span>
                             )}
                           </div>
@@ -1957,7 +2002,7 @@ export function MockExamPage() {
                               {fmtScore(report.auto_graded_score)}
                             </span>
                             <span className="text-[12px] text-[var(--zsb-text-muted)]">
-                              / {fmtScore(report.total_max_score)} 分
+                              / {fmtScore(report.total_max_score)} 分（得分率 {reportDiagnosis.overallAccuracyPct}%）
                             </span>
                           </div>
                           {hasPendingManual ? (
@@ -1979,7 +2024,7 @@ export function MockExamPage() {
                             </div>
                           ) : (
                             <div className="text-[11px] text-[var(--zsb-text-secondary)]">
-                              本次仅考 {report.sections.length} 科，不折算四科 500 分省控线结论；完成四科全真模考后自动对比 2026 理工 3 省控线（303 分）。
+                              未完成四科，不折算 500 分；完成四科全真模考后自动对比目标线（{reportDiagnosis.targetScore} 分）。
                             </div>
                           )}
                         </>

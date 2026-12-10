@@ -4,6 +4,8 @@ import sqlite3
 
 import pytest
 
+from app.config import settings
+from app.routers import policy
 from app.services import plan_service
 from conftest import API, add_node, add_question, result, subject_id, submit
 
@@ -18,6 +20,7 @@ DAY_START = datetime(2026, 11, 29, 20, tzinfo=timezone.utc)
 @pytest.fixture(autouse=True)
 def fixed_clock(monkeypatch):
     monkeypatch.setattr(plan_service, "utc_now", lambda: NOW)
+    monkeypatch.setattr(policy, "utc_now", lambda: NOW)
 
 
 def _write(path, statement, values=()):
@@ -60,10 +63,15 @@ def _set_exam_date(client, profile_id, exam_date):
 def test_today_profile_defaults_and_non_null_upsert(open_app):
     with open_app() as (client, path):
         profiles = result(client.get(f"{API}/exam-profiles"))
-        first_id = min(row["id"] for row in profiles)
-        other = next(row for row in profiles if row["id"] != first_id)
+        default = next(row for row in profiles if row["is_default"])
+        other = next(row for row in profiles if row["exam_year"] == 2026)
+        assert default["exam_year"] == 2027
+        assert _rows(path, "SELECT user_id, active_profile_id, timezone, day_rollover_hour FROM user_workspace_state") == [
+            (settings.default_user_id, default["id"], settings.default_timezone, settings.day_rollover_hour),
+        ]
         normal = result(client.get(PLAN))
-        assert (normal["exam_profile_id"], normal["plan_date"]) == (first_id, "2026-11-30")
+        assert (normal["exam_profile_id"], normal["plan_date"]) == (default["id"], "2026-11-30")
+        assert (normal["exam_date"], normal["days_remaining"]) == (None, None)
         assert (normal["target_questions"], normal["target_flashcards"], normal["target_focus_minutes"]) == (30, 25, 90)
         assert normal["is_sprint_window"] is False
         assert result(client.get(PLAN)) == normal
@@ -100,7 +108,9 @@ def test_today_profile_defaults_and_non_null_upsert(open_app):
         assert result(client.get(PLAN)) == updated
 
         result(client.put(f"{API}/workspace/state", json={"active_profile_id": None}))
-        assert result(client.get(PLAN))["target_questions"] == 30
+        assert result(client.get(PLAN)) == normal
+        _write(path, "DELETE FROM user_workspace_state")
+        assert result(client.get(PLAN)) == normal
         assert _rows(path, "SELECT exam_profile_id, plan_date FROM daily_study_plans") == [
             (other["id"], "2026-11-30"),
         ]
@@ -134,8 +144,15 @@ def test_today_aggregates_only_valid_activity_and_allocates_targets(open_app):
             _write(path, "UPDATE fsrs_review_logs SET reviewed_at = ? WHERE client_review_id = ?",
                    (_sqlite_stamp(stamp), key))
         _write(path, "UPDATE fsrs_states SET due_at = ? WHERE card_id = ?",
-               (_sqlite_stamp(NOW), card["id"]))
-        _card(client, sid)
+               (_sqlite_stamp(NOW + timedelta(minutes=1)), card["id"]))
+        new = _card(client, sid)
+        _write(path, "UPDATE fsrs_states SET due_at = ? WHERE card_id = ?",
+               (_sqlite_stamp(NOW), new["id"]))
+        boundary = _card(client, sid)
+        _write(path, "UPDATE fsrs_states SET state = 'review', due_at = ? WHERE card_id = ?",
+               (_sqlite_stamp(DAY_START + timedelta(days=1)), boundary["id"]))
+        _write(path, "UPDATE fsrs_states SET due_at = ? WHERE card_id IN "
+               "(SELECT id FROM flashcards WHERE source_question_id = ?)", (_sqlite_stamp(NOW), question["id"]))
 
         _focus(client, "focus-today", subject_id=sid)
         _focus(client, "focus-next", subject_id=sid, completed_at=(DAY_START + timedelta(days=1)).isoformat())
@@ -146,6 +163,9 @@ def test_today_aggregates_only_valid_activity_and_allocates_targets(open_app):
         assert plan["completion_rate"] == pytest.approx((2 / 5 + 1 / 5 + 25 / 15) / 3)
         allocation = next(row for row in plan["allocations"] if row["subject_id"] == sid)
         assert (allocation["wrong_count"], allocation["due_flashcards"]) == (1, 1)
+        assert {row["id"]: row["due_card_count"] for row in result(client.get(f"{API}/subjects"))} == {
+            row["subject_id"]: row["due_flashcards"] for row in plan["allocations"]
+        }
         assert (allocation["completed_questions_today"], allocation["focus_minutes_today"]) == (2, 25)
         assert allocation["recommended_questions"] > 0
         assert sum(row["recommended_questions"] for row in plan["allocations"]) == 5

@@ -44,6 +44,8 @@ def validate_package_file(path: Path) -> list[str]:
         if n.parent_uid and n.parent_uid not in node_uids:
             errors.append(f"节点 {n.uid} 引用未知 parent_uid={n.parent_uid}")
 
+    OFFICIAL_VERIFIED_REF = "河北省教育考试院专升本考试说明对齐"
+
     for q in pkg.questions:
         if q.subject_code not in subject_codes:
             errors.append(f"题目 {q.uid} 引用未知 subject_code={q.subject_code}")
@@ -51,6 +53,12 @@ def validate_package_file(path: Path) -> list[str]:
             errors.append(f"题目 {q.uid} 引用未知 node_uid={q.node_uid}")
         if q.q_type in ("single", "multiple") and not q.options_json:
             errors.append(f"选择题 {q.uid} 缺少 options_json")
+        if q.verification_status == "verified" and (
+            "自编" in (q.source_ref or "") or OFFICIAL_VERIFIED_REF not in (q.source_ref or "")
+        ):
+            errors.append(
+                f"题目 {q.uid} 来源为 '{q.source_ref}'，不得标注 verification_status='verified'"
+            )
 
     for c in pkg.flashcards:
         if c.subject_code not in subject_codes:
@@ -67,6 +75,12 @@ def validate_package_file(path: Path) -> list[str]:
             errors.append(f"整理稿 {note.uid} 引用未知 subject_code={note.subject_code}")
         if note.node_uid and note.node_uid not in node_uids:
             errors.append(f"整理稿 {note.uid} 引用未知 node_uid={note.node_uid}")
+        if note.verification_status == "verified" and (
+            "自编" in (note.source_ref or "") or OFFICIAL_VERIFIED_REF not in (note.source_ref or "")
+        ):
+            errors.append(
+                f"整理稿 {note.uid} 来源为 '{note.source_ref}'，不得标注 verification_status='verified'"
+            )
         text_len = len(note.raw_text_md)
         for ann in note.annotations_json:
             if ann.end > text_len or ann.start >= ann.end:

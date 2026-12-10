@@ -86,8 +86,12 @@ def pattern_result(context: PatternContext, total: int, active: int, due: int, h
     trend = "flat"
     if attempted:
         score = round(min(100, (1 - accuracy) * 65 * min(1, attempted / 3) + min(25, active * 8) + min(10, due * 5)))
-        mastery = "weak" if score >= 55 else "improving" if score >= 25 else "solid"
-        action = "review_due" if due else "drill_new" if mastery == "weak" else "maintain"
+        if attempted < 3:
+            mastery = "weak" if active > 0 or accuracy < 0.6 else "untested"
+            action = "review_due" if due else "drill_new"
+        else:
+            mastery = "weak" if score >= 55 else "improving" if score >= 25 else "solid"
+            action = "review_due" if due else "drill_new" if mastery == "weak" else "maintain"
     if attempted >= 4:
         recent = sum(history[-3:])
         older = attempted - 3

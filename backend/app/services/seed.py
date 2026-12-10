@@ -8,7 +8,8 @@ from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app import database
-from app.models import AdmissionSchool, ExamProfile, MajorMapping, ScoreLineRecord, Subject
+from app.config import settings
+from app.models import AdmissionSchool, ExamProfile, MajorMapping, ScoreLineRecord, Subject, UserWorkspaceState
 from app.schemas.admission import ScoreLineCreateIn
 from app.services.core import begin_write
 from app.services.packages import apply_package, parse_package
@@ -40,6 +41,8 @@ async def seed_if_empty(app: FastAPI) -> None:
                     subject_configs_json=SUBJECT_CONFIGS, is_default=True,
                 ),
             ])
+            await db.flush()
+        await _seed_workspace(db)
         if await db.scalar(select(Subject.id).limit(1)) is None:
             paths = sorted(SEED_DIR.glob("*.zsb.json"))
         else:
@@ -51,6 +54,21 @@ async def seed_if_empty(app: FastAPI) -> None:
             await apply_package(db, source, persist=True)
         await _seed_admission(db, SEED_DIR / "policy_hebei_reference.json")
         await db.commit()
+
+
+async def _seed_workspace(db: AsyncSession) -> None:
+    user_id = settings.default_user_id
+    if await db.scalar(select(UserWorkspaceState.id).where(UserWorkspaceState.user_id == user_id)) is not None:
+        return
+    profile_id = await db.scalar(
+        select(ExamProfile.id).where(ExamProfile.is_default)
+        .order_by(ExamProfile.exam_year.desc(), ExamProfile.id.asc()).limit(1)
+    )
+    if profile_id is not None:
+        db.add(UserWorkspaceState(
+            user_id=user_id, active_profile_id=profile_id,
+            timezone=settings.default_timezone, day_rollover_hour=settings.day_rollover_hour,
+        ))
 
 
 async def _seed_admission(db: AsyncSession, path: Path) -> None:

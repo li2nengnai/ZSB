@@ -7,7 +7,7 @@ import type {
   ImportReport, SyncedImportReport, SyncedImportInboxItem, Provenance, ProvenanceFilters,
   QuestionFull, ScoringPoint, ScoreLineRecordOut, SprintOverviewOut, SyncApplySummary, SyncChangesPayload,
   SyncFlashcardItem, SyncKnowledgeNoteItem, SyncPairClaimOut, SyncPingOut, SyncPullOut, SyncPushOut,
-  SyncQuestionItem, VerificationStatus, WorkspaceState, WrongBookErrorTag, WrongBookItem,
+  SyncQuestionItem, VerificationStatus, WeakPatternOut, WorkspaceState, WrongBookErrorTag, WrongBookItem,
 } from "../../api/types";
 import { APP_VERSION } from "../appVersion";
 import { buildSubjectNoteFlashcards, classifyNodeUid, isLegacyNodeUid, resolveCanonicalNodeUid } from "../syllabusClassifier";
@@ -199,6 +199,10 @@ function dueBefore(card: Flashcard, end: number) {
   return state !== null && state.state !== "new" && Date.parse(state.due_at) < end;
 }
 
+function dueReviewCards(db: OfflineDatabase, cutoff: number) {
+  return db.flashcards.filter((card) => !isWrongCard(card) && dueBefore(card, cutoff));
+}
+
 function dueQueue(db: OfflineDatabase, now: Date, subjectId?: number, limit = Infinity, includeWrongFsrs = false) {
   const { start, end } = dayWindow(db, now);
   const cards = db.flashcards.filter((card) => includeWrongFsrs || !isWrongCard(card));
@@ -327,12 +331,19 @@ function weakPatterns(db: OfflineDatabase, now: Date, params?: SubjectQuery) {
     // Match Python's round on ties.
     const rounded = raw % 2 === 0.5 ? Math.floor(raw) : Math.round(raw);
     const score = attempted ? rounded : 0;
-    const mastery = !attempted ? "untested" : score >= 55 ? "weak" : score >= 25 ? "improving" : "solid";
+    let mastery: WeakPatternOut["mastery_level"] = "untested";
+    let action: WeakPatternOut["recommended_action"] = "drill_new";
+    if (attempted > 0 && attempted < 3) {
+      mastery = active > 0 || accuracy < 0.6 ? "weak" : "untested";
+      action = due ? "review_due" : "drill_new";
+    } else if (attempted >= 3) {
+      mastery = score >= 55 ? "weak" : score >= 25 ? "improving" : "solid";
+      action = due ? "review_due" : mastery === "weak" ? "drill_new" : "maintain";
+    }
     const earlier = attempted - 3;
     const recent = sum(history.slice(-3), Number);
     const delta = 10 * (recent * earlier - 3 * (correct - recent));
     const trend = earlier < 1 ? "flat" : delta >= 3 * earlier ? "up" : delta <= -3 * earlier ? "down" : "flat";
-    const action = !attempted ? "drill_new" : due ? "review_due" : mastery === "weak" ? "drill_new" : "maintain";
     return { ...context, total_questions: total, attempted_count: attempted, wrong_attempts: attempted - correct,
       correct_attempts: correct, accuracy, active_wrong_count: active, due_fsrs_count: due, weak_score: score,
       mastery_level: mastery, recent_trend: trend, recommended_action: action };
@@ -488,7 +499,8 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Omit<Api,
     },
     async getSubjects() {
       const db = load();
-      const due = dueQueue(db, clock());
+      const { end } = dayWindow(db, clock());
+      const due = dueReviewCards(db, end);
       return db.subjects.sort(byOrder).map((subject) => {
         const { questions, attempts, wrong } = activity(db, subject.id);
         return { ...subject, question_count: questions.length,
@@ -2145,7 +2157,8 @@ function activity(db: OfflineDatabase, subjectId?: number) {
 
 function examTiming(db: OfflineDatabase, now: Date) {
   const profile = db.exam_profiles.find((row) => row.id === db.workspace_state.active_profile_id)
-    ?? db.exam_profiles.slice().sort(byId)[0];
+    ?? db.exam_profiles.slice().sort((a, b) =>
+      Number(b.is_default) - Number(a.is_default) || b.exam_year - a.exam_year || byId(a, b))[0];
   const today = localClock(now, db.workspace_state.timezone).date;
   const remaining = profile?.exam_date ? (Date.parse(profile.exam_date) - Date.parse(today)) / DAY_MS : null;
   return { profile, remaining, sprint: remaining !== null && remaining >= 0 && remaining <= 30 };
@@ -2165,8 +2178,9 @@ function planOutput(db: OfflineDatabase, now: Date): DailyPlanOut {
   const completed_questions = todayAttempts.length;
   const completed_flashcards = db.fsrs_review_logs.filter((row) => inDay(row.reviewed_at)).length;
   const completed_focus_minutes = sum(focus, (row) => row.duration_minutes);
+  const dueCards = dueReviewCards(db, end);
   const parts = db.subjects.slice().sort(byOrder).map((subject) => {
-    const due = db.flashcards.filter((row) => row.subject_id === subject.id && dueBefore(row, end)).length;
+    const due = dueCards.filter((row) => row.subject_id === subject.id).length;
     const count = wrong.filter((row) => row.mastery_status !== "mastered"
       && byQuestion.get(row.question_id)?.subject_id === subject.id).length;
     return { weight: questions.some((row) => row.subject_id === subject.id) ? 1 + due + count : 0, allocation: {
@@ -2246,7 +2260,7 @@ function sprintOverview(db: OfflineDatabase, now: Date, subjectId?: number, limi
   const { profile, remaining } = examTiming(db, now);
   const { byQuestion, attempts, wrong } = activity(db, subjectId);
   const active = wrong.filter((row) => row.mastery_status !== "mastered");
-  const due = db.flashcards.filter((row) => matches(row.subject_id, subjectId) && dueBefore(row, now.getTime()));
+  const due = dueReviewCards(db, now.getTime()).filter((row) => matches(row.subject_id, subjectId));
   const names = new Map(db.subjects.map((row) => [row.id, row.name]));
   const high_priority_nodes = db.knowledge_nodes.filter((row) => matches(row.subject_id, subjectId)).flatMap((node) => {
     const count = active.filter((row) => byQuestion.get(row.question_id)?.node_id === node.id).length;

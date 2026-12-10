@@ -61,6 +61,22 @@ def state_output(state: FsrsState) -> FsrsStateOut:
     })
 
 
+async def due_review_counts(
+    db: AsyncSession, by, cutoff: datetime, subject_id: int | None = None,
+) -> dict[int | None, int]:
+    query = (
+        select(by, func.count()).select_from(Flashcard).join(FsrsState, FsrsState.card_id == Flashcard.id)
+        .where(
+            Flashcard.user_id == USER, FsrsState.user_id == USER,
+            ~has_tag(Flashcard.tags_json, WRONG_FSRS_TAG),
+            FsrsState.state != "new", FsrsState.due_at < cutoff,
+        ).group_by(by)
+    )
+    if subject_id is not None:
+        query = query.where(Flashcard.subject_id == subject_id)
+    return dict((await db.execute(query)).all())
+
+
 async def queue(db: AsyncSession, subject_id: int | None = None, limit: int | None = None,
                 *, include_wrong_fsrs: bool = False):
     start, end = await day_window(db, utc_now())

@@ -91,6 +91,25 @@ def test_weak_patterns_scores_trends_and_order(client, clock):
     assert result(client.get(f"{API}/wrong-book/weak-patterns", params={"subject_id": sid, "limit": 1})) == [first]
 
 
+def test_weak_pattern_single_attempt_uses_low_sample_recommendation(client, clock):
+    sid = subject_id(client)
+    wrong = add_question(client, sid, tags_json=["题型:v015-one-wrong"])
+    right = add_question(client, sid, tags_json=["题型:v015-one-right"])
+    submit(client, wrong, "v015-one-wrong", {"selected": "B"})
+    submit(client, right, "v015-one-right", {"selected": "A"})
+
+    for action in ("drill_new", "review_due"):
+        stats = result(client.get(f"{API}/wrong-book/weak-patterns", params={"subject_id": sid}))
+        patterns = {row["pattern"]: row for row in stats}
+        weak = patterns["v015-one-wrong"]
+        assert (weak["attempted_count"], weak["accuracy"]) == (1, 0.0)
+        assert (weak["mastery_level"], weak["recommended_action"]) == ("weak", action)
+        untested = patterns["v015-one-right"]
+        assert (untested["attempted_count"], untested["accuracy"]) == (1, 1.0)
+        assert (untested["mastery_level"], untested["recommended_action"]) == ("untested", "drill_new")
+        clock[0] += timedelta(days=1)
+
+
 def test_review_replay_grading_and_mastery(open_app, clock):
     with open_app() as (client, path):
         sid = subject_id(client)

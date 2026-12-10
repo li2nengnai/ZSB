@@ -248,7 +248,7 @@
       "difficulty": 1,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "重要极限"
       ]
@@ -273,7 +273,7 @@
       "difficulty": 2,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "导数",
         "乘积法则"
@@ -299,7 +299,7 @@
       "difficulty": 1,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "定积分"
       ]
@@ -324,7 +324,7 @@
       "difficulty": 2,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "微分方程",
         "通解"
@@ -350,7 +350,7 @@
       "difficulty": 1,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "向量",
         "数量积"
@@ -380,7 +380,7 @@
       "difficulty": 1,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "重要极限"
       ]
@@ -409,7 +409,7 @@
       "difficulty": 2,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "等价无穷小"
       ]
@@ -438,7 +438,7 @@
       "difficulty": 3,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "分部积分"
       ]
@@ -467,7 +467,7 @@
       "difficulty": 2,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "二重积分",
         "极坐标"
@@ -521,7 +521,7 @@
       "difficulty": 4,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "计算题",
         "等价无穷小"
@@ -575,7 +575,7 @@
       "difficulty": 4,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "计算题",
         "分部积分"
@@ -629,7 +629,7 @@
       "difficulty": 3,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "计算题",
         "微分方程"
@@ -683,7 +683,7 @@
       "difficulty": 4,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "计算题",
         "二重积分"
@@ -711,7 +711,7 @@
       "difficulty": 1,
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified",
+      "verification_status": "unverified",
       "tags": [
         "导数"
       ]
@@ -946,7 +946,7 @@
       ],
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified"
+      "verification_status": "unverified"
     },
     {
       "uid": "note-math1-0002",
@@ -997,7 +997,7 @@
       ],
       "source_ref": "自编样例",
       "license": "CC-BY-4.0",
-      "verification_status": "verified"
+      "verification_status": "unverified"
     }
   ],
   "knowledge_edges": [

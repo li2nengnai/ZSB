@@ -200,7 +200,9 @@ export function WeakPatternRadarPanel({
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {visible.map((item) => {
+            const isLowSample = item.attempted_count > 0 && item.attempted_count < 3;
             const meta = LEVEL_META[item.mastery_level];
+            const badgeLabel = isLowSample ? "样本不足" : meta.label;
             const accPct = Math.round(item.accuracy * 100);
             return (
               <div
@@ -222,7 +224,7 @@ export function WeakPatternRadarPanel({
                     <span
                       className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${meta.badgeClass}`}
                     >
-                      {meta.label}
+                      {badgeLabel}
                     </span>
                   </div>
 
@@ -300,6 +302,8 @@ export function WeakPatternRadarPanel({
                       ? "当前题库暂无本专项可练题目，请先导入或切换其他专项"
                       : item.attempted_count >= item.total_questions && item.active_wrong_count > 0
                       ? "本专项新题已刷完，直接重练错题巩固"
+                      : item.attempted_count > 0 && item.attempted_count < 3
+                      ? "样本太少，先多做几道（至少练满 3 次后再评估掌握度）"
                       : item.recommended_action === "review_due"
                       ? "建议先复测到期错题，再刷同类新题"
                       : item.recommended_action === "drill_new"

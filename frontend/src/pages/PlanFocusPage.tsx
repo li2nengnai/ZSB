@@ -153,7 +153,7 @@ export function PlanFocusPage() {
     const targets = sprintTargetOverview?.targets ?? [];
     const primary = targets[0];
     const score = primary?.target_score ?? primary?.latest_admission_min;
-    return typeof score === "number" && Number.isFinite(score) && score > 0 ? score : 340;
+    return typeof score === "number" && Number.isFinite(score) && score > 0 ? score : 303;
   }, [sprintTargetOverview]);
 
   const examHistoryTrend = useMemo(
@@ -1071,6 +1071,8 @@ export function PlanFocusPage() {
                         </span>
                       )}
                     </>
+                  ) : examHistoryTrend.totalCompletedSessions > 0 ? (
+                    "当前仅有单科/分科测验（未完成四科，不折算 500 分），完成四科全真模考后自动生成 500 分走势。"
                   ) : (
                     "尚未完成全真模考，建议先做一场 500 分摸底或单科限时测绘，自动锁定最弱科目。"
                   )}

@@ -7,8 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import settings
 from app.models import (
     AttemptLog, DailyStudyPlan, ExamProfile, Flashcard, FocusSession, FsrsReviewLog,
-    FsrsState, KnowledgeNode, Question, QuestionVersion, Subject, UserWorkspaceState,
-    WrongBook,
+    KnowledgeNode, Question, QuestionVersion, Subject, UserWorkspaceState, WrongBook,
 )
 from app.models.base import utc_now
 from app.schemas.m3 import (
@@ -19,7 +18,7 @@ from app.schemas.m3 import (
 from app.security import AppError
 from app.services.analytics import attempt_totals, mastery
 from app.services.core import begin_write, commit
-from app.services.fsrs import USER, as_utc, day_window, local_zone
+from app.services.fsrs import USER, as_utc, day_window, due_review_counts, local_zone
 
 DAY = timedelta(days=1)
 OBJECTIVE_TYPES = ("single", "multiple", "judge", "fill")
@@ -231,7 +230,9 @@ async def _active_exam(
         exam = await db.get(ExamProfile, workspace.active_profile_id)
         if exam is not None:
             return exam
-    return await db.scalar(select(ExamProfile).order_by(ExamProfile.id).limit(1))
+    return await db.scalar(select(ExamProfile).order_by(
+        ExamProfile.is_default.desc(), ExamProfile.exam_year.desc(), ExamProfile.id.asc(),
+    ).limit(1))
 
 
 def _days_remaining(exam: ExamProfile | None, today: date) -> int | None:
@@ -395,16 +396,7 @@ def _wrong_questions(*columns):
 async def _due_counts(
     db: AsyncSession, by, cutoff: datetime, subject_id: int | None = None,
 ) -> dict[int | None, int]:
-    query = (
-        select(by, func.count()).select_from(Flashcard).join(FsrsState, FsrsState.card_id == Flashcard.id)
-        .where(
-            Flashcard.user_id == USER, FsrsState.user_id == USER,
-            FsrsState.state != "new", FsrsState.due_at < cutoff,
-        ).group_by(by)
-    )
-    if subject_id is not None:
-        query = query.where(Flashcard.subject_id == subject_id)
-    return dict((await db.execute(query)).all())
+    return await due_review_counts(db, by, cutoff, subject_id)
 
 
 def _rank_nodes(rows, totals, wrong_by_node, due_by_node) -> list[SprintWeakNodeOut]:

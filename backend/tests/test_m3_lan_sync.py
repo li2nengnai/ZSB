@@ -89,7 +89,8 @@ def test_pair_round_trip_all_progress_and_audit(sync_app, monkeypatch):
     question = add_question(client, 1)
     card = _card(client)
     baseline = _pull(peer, headers)
-    assert baseline["total_items"] == 3
+    assert baseline["total_items"] == 4
+    assert baseline["payload"]["workspace_state"] is not None
     assert baseline["payload"]["questions"][0]["uid"] == question["uid"]
     assert baseline["payload"]["flashcards"][0]["uid"] == card["uid"]
     assert baseline["payload"]["fsrs_states"][0]["card_uid"] == card["uid"]

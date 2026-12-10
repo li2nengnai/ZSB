@@ -6,6 +6,7 @@ interface TodayBoostLoopPanelProps {
   dueWrongCount: number;
   dueFlashcardCount: number;
   weakPatterns: WeakPatternOut[];
+  completedQuestionsToday?: number;
   onNavigate: (nodeId: WorkbenchNodeId, route: string) => void;
 }
 
@@ -13,11 +14,18 @@ export function TodayBoostLoopPanel({
   dueWrongCount,
   dueFlashcardCount,
   weakPatterns,
+  completedQuestionsToday = 0,
   onNavigate,
 }: TodayBoostLoopPanelProps) {
-  const topWeak = weakPatterns.slice(0, 2);
+  const actionableWeak = weakPatterns.filter(
+    (item) =>
+      item.active_wrong_count > 0 ||
+      (item.attempted_count >= 3 && item.mastery_level === "weak")
+  );
+  const topWeak = actionableWeak.slice(0, 2);
   const step1Done = dueWrongCount === 0;
-  const step2Done = topWeak.length === 0;
+  const step2Done =
+    actionableWeak.length === 0 || (completedQuestionsToday >= 1 && dueWrongCount === 0);
   const step3Done = dueFlashcardCount === 0;
   const completedSteps = [step1Done, step2Done, step3Done].filter(Boolean).length;
   const progressPct = Math.round((completedSteps / 3) * 100);
@@ -28,7 +36,7 @@ export function TodayBoostLoopPanel({
         nodeId: "wrong" as WorkbenchNodeId,
         route: "/wrong-book?tab=due",
       }
-    : !step2Done
+    : !step2Done && topWeak.length > 0
     ? {
         label: `开始今日提分 · 专项攻克「${topWeak[0].pattern}」`,
         nodeId: "practice" as WorkbenchNodeId,
