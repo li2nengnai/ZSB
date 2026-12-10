@@ -1476,43 +1476,33 @@ export function DashboardPage() {
         )}
       </AnimatePresence>
 
-      {/* 手机端极简 3 键底栏（48px 触控高度 + 充足间距，零遮挡 3D 模型） */}
+      {/* 手机端极简双键浮条（位于 5 槽底栏上方，单行不换行，零遮挡 3D 模型） */}
       <div
-        className="md:hidden pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 w-[calc(100vw-1.5rem)] max-w-[420px]"
-        style={{ bottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
+        className="md:hidden pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 w-[calc(100vw-1.5rem)] max-w-[396px]"
+        style={{ bottom: "calc(68px + env(safe-area-inset-bottom))" }}
       >
-        <div className="zsb-spatial-hud p-1.5 grid grid-cols-12 gap-2">
+        <div className="zsb-spatial-hud p-1.5 grid grid-cols-12 gap-2 rounded-[10px]">
           <button
             type="button"
             onClick={() => diveTo("practice", resumeRoute)}
-            className="col-span-5 min-h-[46px] px-3 zsb-btn-ink text-[13px] font-semibold inline-flex items-center justify-center gap-1.5"
+            className="col-span-7 min-h-[46px] px-3.5 zsb-btn-ink rounded-[8px] text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.98]"
           >
             <span>{state?.last_route && state.last_route !== "/" ? "继续学习" : "开始刷题"}</span>
-            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
 
           <button
             type="button"
             onClick={() => setMobileTodayOpen(true)}
-            className="col-span-4 min-h-[46px] px-2.5 zsb-btn-soft text-[12.5px] font-medium inline-flex items-center justify-center gap-1.5"
+            className="col-span-5 min-h-[46px] px-3 zsb-btn-soft rounded-[8px] text-[13px] font-medium inline-flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.98]"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[var(--zsb-accent)] shrink-0" />
+            <Sparkles className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
             <span>今日任务</span>
             {totalDue + dueWrongReviews.length > 0 && (
-              <span className="font-mono-index text-[10px] px-1.5 py-0.5 rounded-full bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] leading-none">
+              <span className="font-mono-index text-[12px] px-1.5 py-0.5 rounded-full bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] leading-none">
                 {totalDue + dueWrongReviews.length}
               </span>
             )}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setDirectoryOpen(true)}
-            className="col-span-3 min-h-[46px] px-2 zsb-btn-soft text-[12.5px] font-medium inline-flex items-center justify-center gap-1"
-            title="打开全部功能列表（小屏防误触）"
-          >
-            <LayoutGrid className="w-3.5 h-3.5 shrink-0" />
-            <span>全部</span>
           </button>
         </div>
       </div>

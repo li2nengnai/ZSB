@@ -407,8 +407,8 @@ export function KnowledgeStudioPage() {
   return (
     <div className="space-y-4">
       {/* 顶部极简科目胶囊 + 图谱/全文通读切换 + 新建笔记 */}
-      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2 overflow-x-auto pb-0.5 sm:pb-0 sm:flex-wrap text-[12.5px] sm:text-[12px]">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 min-w-0">
+        <div className="zsb-chip-scroll min-w-0 max-w-full flex items-center gap-2 pb-0.5 sm:pb-0 sm:flex-wrap sm:overflow-visible text-[13px] sm:text-[12px]">
           {subjects.map((s) => {
             const active = subjectId === s.id;
             return (
@@ -444,7 +444,7 @@ export function KnowledgeStudioPage() {
                 animate={{ opacity: 1, scale: 1, x: 0 }}
                 exit={{ opacity: 0, scale: 0.9, x: -6 }}
                 transition={{ type: "spring", stiffness: 480, damping: 32 }}
-                className="inline-flex items-center gap-1.5 pl-3 pr-1.5 py-1 rounded-[5px] bg-[var(--zsb-success-soft)] border border-[var(--zsb-success)]/32 text-[var(--zsb-success)] text-[11.5px] font-semibold"
+                className="shrink-0 inline-flex items-center gap-1.5 min-h-[42px] sm:min-h-0 pl-3 pr-2 py-1 rounded-[6px] bg-[var(--zsb-success-soft)] border border-[var(--zsb-success)]/32 text-[var(--zsb-success)] text-[12px] font-semibold"
               >
                 <span
                   className="w-2 h-2 rounded-full"

@@ -43,6 +43,8 @@ import type {
 import { AiSubjectiveGradeBox } from "@/components/AiSubjectiveGradeBox";
 import { AiTutorBox } from "@/components/AiTutorBox";
 import { EditorialRule } from "@/components/ArchitecturalChrome";
+import { BottomSheet, StickyActionDock } from "@/components/mobile";
+import { triggerHaptic } from "@/lib/haptics";
 import { VectorProgressLine } from "@/components/CrystalPolyhedronIcon";
 import { MathFormulaModal } from "@/components/MathFormulaModal";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
@@ -225,6 +227,7 @@ export function MockExamPage() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [remainingSec, setRemainingSec] = useState<number>(0);
   const [sideTab, setSideTab] = useState<"sheet" | "scratchpad">("sheet");
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [formulaOpen, setFormulaOpen] = useState(false);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
   const [draftState, setDraftState] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -708,7 +711,7 @@ export function MockExamPage() {
                       morphology="compass"
                       palette={COMPASS_PALETTE}
                       caption="500分罗盘晶核 · 拖拽旋转"
-                      className="h-36 w-full"
+                      className="h-24 sm:h-36 w-full"
                     />
                   </div>
                   <div className="sm:col-span-7 space-y-2">
@@ -766,7 +769,7 @@ export function MockExamPage() {
                       key={m}
                       type="button"
                       onClick={() => setGenMode(m)}
-                      className={`py-1.5 rounded-[4px] font-medium transition-all ${
+                      className={`min-h-[44px] sm:min-h-0 py-2 sm:py-1.5 rounded-[4px] font-medium transition-all ${
                         genMode === m
                           ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] shadow-xs font-semibold"
                           : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
@@ -787,7 +790,7 @@ export function MockExamPage() {
                           key={sub.code}
                           type="button"
                           onClick={() => setGenSubject(sub.code)}
-                          className={`px-2.5 py-1.5 rounded-[5px] text-[12px] border transition-all ${
+                          className={`min-h-[44px] sm:min-h-0 px-2.5 py-2 sm:py-1.5 rounded-[5px] text-[13px] sm:text-[12px] border transition-all ${
                             active
                               ? "font-semibold bg-[var(--zsb-surface)]"
                               : "bg-transparent border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
@@ -858,9 +861,9 @@ export function MockExamPage() {
                 <EditorialRule label="历年真题套卷 · 真实考场模拟" meta={`共 ${pastPapers.length} 套真题卷 · 交卷自动喂入薄弱题型诊断`} />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {pastPapers.map((paper) => (
+                {pastPapers.map((paper, idx) => (
                   <div
-                    key={paper.paper_key}
+                    key={`${paper.paper_key}-${paper.subject_code}-${paper.source_tag}-${idx}`}
                     className="rounded-[6px] p-3.5 border border-[var(--zsb-border)] hover:border-[var(--zsb-accent)]/60 bg-[var(--zsb-surface)]/85 transition-colors flex flex-col justify-between gap-3"
                   >
                     <div className="space-y-1.5">
@@ -890,7 +893,7 @@ export function MockExamPage() {
                       type="button"
                       disabled={startPastPaperMutation.isPending}
                       onClick={() => startPastPaperMutation.mutate(paper)}
-                      className="cursor-pointer w-full rounded-[5px] bg-[var(--zsb-accent)] px-3 py-1.5 text-[12px] font-medium text-[var(--zsb-on-solid)] inline-flex items-center justify-center gap-1.5 transition hover:opacity-90 disabled:opacity-50"
+                      className="cursor-pointer w-full min-h-[44px] sm:min-h-0 rounded-[6px] sm:rounded-[5px] bg-[var(--zsb-accent)] px-3 py-2 sm:py-1.5 text-[13px] sm:text-[12px] font-medium text-[var(--zsb-on-solid)] inline-flex items-center justify-center gap-1.5 transition hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
                     >
                       <Play className="w-3.5 h-3.5" />
                       <span>{startPastPaperMutation.isPending ? "正在组建真题考场…" : "进入真题考场"}</span>
@@ -1509,7 +1512,8 @@ export function MockExamPage() {
                     上一题
                   </button>
                   <span className="font-mono-index text-[12px] text-[var(--zsb-text-muted)]">
-                    {currentIdx + 1} / {questions.length}（支持 ← / → 键切换）
+                    {currentIdx + 1} / {questions.length}
+                    <span className="hidden sm:inline">（支持 ← / → 键切换）</span>
                   </span>
                   {currentIdx < questions.length - 1 ? (
                     <button
@@ -1534,8 +1538,8 @@ export function MockExamPage() {
                 </div>
               </div>
 
-              {/* 右侧：晶面答题卡 / 演草纸切换 */}
-              <aside className="lg:col-span-4 zsb-facet-panel p-4 space-y-3">
+              {/* 右侧：晶面答题卡 / 演草纸切换（桌面常驻；手机端收纳进拇指底栏 BottomSheet） */}
+              <aside className="hidden lg:block lg:col-span-4 zsb-facet-panel p-4 space-y-3">
                 <div className="grid grid-cols-2 gap-1 p-1 rounded-[1px] bg-transparent border border-[var(--zsb-border)] text-[12px]">
                   <button
                     type="button"
@@ -1611,6 +1615,139 @@ export function MockExamPage() {
                 )}
               </aside>
             </div>
+          )}
+
+          {/* 手机端考场专属拇指操作底座（位于全局底栏上方） */}
+          {activeSectionCode && currentQuestion && (
+            <>
+              <StickyActionDock aboveTabBar>
+                <div className="grid grid-cols-12 gap-2 items-center">
+                  <button
+                    type="button"
+                    disabled={currentIdx <= 0}
+                    onClick={() => {
+                      triggerHaptic("tap");
+                      setCurrentIdx((i) => Math.max(0, i - 1));
+                    }}
+                    className="col-span-3 min-h-[44px] zsb-btn-soft rounded-[8px] text-[13px] font-medium inline-flex items-center justify-center gap-0.5 disabled:opacity-40 active:scale-[0.97]"
+                  >
+                    <ChevronLeft className="w-4 h-4 shrink-0" />
+                    <span>上题</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      triggerHaptic("tap");
+                      setMobileSheetOpen(true);
+                    }}
+                    className="col-span-5 min-h-[44px] zsb-btn-soft rounded-[8px] text-[13px] font-medium inline-flex items-center justify-center gap-1.5 active:scale-[0.97]"
+                  >
+                    <Grid2X2 className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
+                    <span className="font-mono-index">
+                      题卡 {answeredCount}/{questions.length}
+                    </span>
+                  </button>
+
+                  {currentIdx < questions.length - 1 ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic("tap");
+                        setCurrentIdx((i) => Math.min(questions.length - 1, i + 1));
+                      }}
+                      className="col-span-4 min-h-[44px] zsb-btn-ink rounded-[8px] text-[13px] font-semibold inline-flex items-center justify-center gap-0.5 active:scale-[0.97]"
+                    >
+                      <span>下一题</span>
+                      <ChevronRight className="w-4 h-4 shrink-0" />
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        triggerHaptic("select");
+                        setConfirmSubmitOpen(true);
+                      }}
+                      className="col-span-4 min-h-[44px] zsb-btn-ink rounded-[8px] text-[13px] font-semibold inline-flex items-center justify-center gap-1 active:scale-[0.97]"
+                    >
+                      <Send className="w-3.5 h-3.5 shrink-0" />
+                      <span>交卷</span>
+                    </button>
+                  )}
+                </div>
+              </StickyActionDock>
+
+              <BottomSheet
+                open={mobileSheetOpen}
+                onClose={() => setMobileSheetOpen(false)}
+                title="答题卡与演草纸"
+                subtitle={`已答 ${answeredCount} / ${questions.length} 题`}
+              >
+                <div className="space-y-3 pb-2">
+                  <div className="grid grid-cols-2 gap-1.5 p-1 rounded-[8px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]">
+                    <button
+                      type="button"
+                      onClick={() => setSideTab("sheet")}
+                      className={`min-h-[42px] rounded-[6px] inline-flex items-center justify-center gap-1.5 text-[13px] font-medium ${
+                        sideTab === "sheet"
+                          ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+                          : "text-[var(--zsb-text-secondary)]"
+                      }`}
+                    >
+                      <Grid2X2 className="w-4 h-4" />
+                      答题卡
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSideTab("scratchpad")}
+                      className={`min-h-[42px] rounded-[6px] inline-flex items-center justify-center gap-1.5 text-[13px] font-medium ${
+                        sideTab === "scratchpad"
+                          ? "bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-semibold shadow-xs"
+                          : "text-[var(--zsb-text-secondary)]"
+                      }`}
+                    >
+                      <PenTool className="w-4 h-4" />
+                      演草纸
+                    </button>
+                  </div>
+
+                  {sideTab === "sheet" ? (
+                    <div className="grid grid-cols-5 gap-2">
+                      {questions.map((q, idx) => {
+                        const done = isAnswered(answers[String(q.question_id)]);
+                        const isFlag = Boolean(flagged[q.question_id]);
+                        const active = idx === currentIdx;
+                        return (
+                          <button
+                            key={q.question_id}
+                            type="button"
+                            onClick={() => {
+                              triggerHaptic("select");
+                              setCurrentIdx(idx);
+                              setMobileSheetOpen(false);
+                            }}
+                            className={`relative h-11 rounded-[8px] font-mono-index text-[13px] font-semibold border transition-all active:scale-95 ${
+                              active
+                                ? "border-[var(--zsb-accent)] ring-1 ring-[var(--zsb-accent)]/40 bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)]"
+                                : done
+                                ? "bg-[var(--zsb-success-soft)] border-[var(--zsb-success)]/35 text-[var(--zsb-success)]"
+                                : "bg-[var(--zsb-surface)] border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
+                            }`}
+                          >
+                            {q.order}
+                            {isFlag && (
+                              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[var(--zsb-warning)]" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <ScratchpadCanvas />
+                  )}
+                </div>
+              </BottomSheet>
+            </>
           )}
         </div>
       )}
@@ -2217,7 +2354,7 @@ export function MockExamPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setConfirmSubmitOpen(false)}
-            className="fixed inset-0 z-50 bg-black/45 dark:bg-black/70 flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-black/45 dark:bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 8 }}

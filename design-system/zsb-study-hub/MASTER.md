@@ -1,22 +1,32 @@
-# ZSB Studio · Design System Master (Mineral Washi Kinetic Linework)
+# ZSB Studio · Design System Master (Mineral Washi & Cinnabar Seal Editorial)
 
 ## 1. Visual Direction
-- **Identity:** Mineral Washi & Living Irregular Geometric Linework — 100% offline-first, calm editorial study atmosphere.
-- **Forbidden anti-patterns:** No solid black/colored folder fills on selection, no harsh monochrome pitch-black pill blobs, no muddy brown/bronze gradients, no royal-blue SaaS lines, no mecha/HUD cut-corners or rivets, no giant mismatched `rounded-full` buttons beside crisp `6px` cards.
+- **Identity:** Mineral Washi, Pen-Drafted Surveying Linework & Cinnabar Seal (`和纸测绘线稿 + 朱砂印泥 + 3D 矿物晶雕`) — 100% offline-first, calm editorial exam-prep atmosphere.
+- **Mobile Editorial Rule (`<768px`):** Preserve the Washi grain, cinnabar seal accent, and all 3D mineral models, while eliminating desktop box-in-box clutter via open hairline dividers, generous breathing room, and native iOS spring bottom sheets.
+- **Forbidden anti-patterns:** No harsh pitch-black blobs, no generic SaaS blue chrome, no `<12px` interactive mobile copy, no `<44px` primary mobile tap targets, no desktop keyboard shortcut hints (`ESC`/`Ctrl+K`/`Ctrl+V`/`Space`) on touch/narrow viewports.
 
-## 2. Color Tokens
-- **Light (`和纸素白`):**
-  - Canvas `#F2F0EB` / Surface `#FCFBF8` / Soft `#F7F5F0` / Stone `#ECE9E1`
-  - Deep Pine-Slate Ink `#1D2A28` / Secondary `#536360` / Muted `#7F8E8B`
-  - Primary Accent Celadon-Jade `#2A836E` / Primary CTA Deep Mineral Pine `#21423B`
-  - Secondary Warm Accent Sunlit Golden-Apricot `#C28238`
+## 2. Color Tokens (Single Source of Truth — synced with `frontend/src/index.css`)
+- **Light (`宣纸暖白`):**
+  - Canvas `#EBE3D3` / Surface `#F8F3E8` / Soft `#F1EADB` / Clay `#E5DCC9`
+  - Ink `#221C16` / Secondary `#584C3F` / Muted `#786A5B`
+  - Primary Accent Cinnabar Seal `#A63A2D` / Warm `#A86424` / Sage `#4D6D53` / Iris `#6B4E57`
+  - Semantic: Success `#3F6B4E` | Warning `#8A5419` | Danger `#B03A2D`
 - **Dark (`松墨暗夜`):**
-  - Canvas `#101415` / Surface `#161C1E` / Ink `#EDF2EF`
-  - Primary Accent Luminous Jade `#5CD4B6` / Warm Accent `#E8B56C`
+  - Canvas `#151310` / Surface `#201C18` / Soft `#27221D`
+  - Ink `#F3EDE0` / Secondary `#BFB4A3` / Muted `#9A8F7E`
+  - Primary Accent Luminous Cinnabar `#D96B59` / Warm `#E4B26B` / Sage `#98C4A1` / Iris `#C9A7B0`
 - **Subject Mineral Hexes:**
-  - `math1` `#2A836E` | `it_intro` `#367A85` | `politics` `#C95A4B` | `english` `#C28238` | `wrong` `#C44D62` | `fsrs` `#7A65A8`
+  - `math1` `#226655` (`#5ED6B7` dark) | `it_intro` `#2B6E8A` (`#6EC9EA` dark) | `politics` `#A63A2D` (`#D96B59` dark) | `english` `#8F5A2B` (`#E4B26B` dark) | `wrong` `#C93B57` (`#F4607B` dark) | `fsrs` `#665292` (`#BCA8E8` dark)
 
-## 3. Component & Layout Rules
-- **Unified Architectural Radius:** `6px` across cards, inputs, segmented controls, top status bar, and primary/secondary buttons.
-- **Tactile Folder (`TactileFolderCard`):** Keeps physical tab silhouette, 3D cursor tilt, and double staggered paper sheet spring fan-out. Selected state stays light airy vellum (NEVER solid color), illuminated via double irregular wireframe perimeter, kinetic mineral tracers, orbiting crystal icon, and a compact mineral-bordered title tag.
-- **Open Editorial Rhythm:** Replace stacked gray pill bars with open hairline dividers, 3-column horizontal architectural stat strips, and clearly visible living irregular geometric linework (`0.22–0.85` opacity).
+## 3. Mobile Ergonomics & Layout Rules (`<768px`)
+- **Viewport & Overflow:** `min-height: 100dvh`, `overflow-x: clip`, `overscroll-behavior-y: contain`, `env(safe-area-inset-top/bottom)` on all fixed/sticky bars. Zero horizontal overflow at `375px` / `390px`.
+- **4-Step Mobile Type Scale:**
+  - Display / Page Title: `18–22px` (`LXGW WenKai`, bold)
+  - Question Stem / Primary Reading: `15–16px` (`line-height: 1.65`)
+  - UI Controls / Tabs / Options: `13.5–15px`
+  - Supporting Metadata / Badges / Tabular Numbers: `>=12px` (`tabular-nums`)
+- **Touch Targets:** Minimum `44x44px` for all primary buttons, nav tabs, icon buttons, and selectable rows; minimum `8px` gap between adjacent touch targets.
+- **Persistent Mobile Navigation (5-Slot Bottom Tab Bar):**
+  - `星图 (/)` · `刷题 (/practice)` · `模考 (/mock-exam)` · `背卡 (/flashcards)` · `更多 (BottomSheet)`
+  - Auto-yields to dedicated `StickyActionDock` during active practice/mock-exam sessions.
+- **Dual-Platform Isolation:** Windows and iOS update/runtime sections remain strictly separated; mobile defaults to expanding iOS/Web OTA first while collapsing Windows `.exe` details.

@@ -281,7 +281,7 @@ export function SettingsPage() {
         <div
           role="tablist"
           aria-label="设置中心分区"
-          className="inline-flex flex-wrap items-center gap-1 p-1 rounded-[8px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-2)]/70 self-start md:self-center"
+          className="zsb-chip-scroll w-full md:w-auto flex md:inline-flex md:flex-wrap items-center gap-1 p-1 rounded-[8px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-2)]/70 self-start md:self-center"
         >
           {TABS.map((t) => {
             const Icon = t.icon;
@@ -293,7 +293,7 @@ export function SettingsPage() {
                 type="button"
                 aria-selected={active}
                 onClick={() => switchTab(t.id)}
-                className={`relative px-3 py-1.5 rounded-[6px] text-[12.5px] font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                className={`snap-start shrink-0 relative min-h-[42px] md:min-h-0 px-3.5 md:px-3 py-2 md:py-1.5 rounded-[6px] text-[13px] md:text-[12.5px] font-medium transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
                   active ? "text-[var(--zsb-ink)]" : "text-[var(--zsb-text-secondary)] hover:text-[var(--zsb-ink)]"
                 }`}
               >

@@ -1988,7 +1988,7 @@ export function KnowledgeGraph3D({
                     updateSetting("nodeStyle", settings.nodeStyle === "crystal" ? "ceramic" : "crystal")
                   }
                   title="切换节点材质：线框晶雕 / 建筑素瓷"
-                  className="h-9 px-2.5 rounded-full zsb-popover inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[var(--zsb-ink)] shrink-0"
+                  className="h-11 sm:h-9 px-3 sm:px-2.5 rounded-full zsb-popover inline-flex items-center gap-1.5 text-[12px] sm:text-[11.5px] font-medium text-[var(--zsb-ink)] shrink-0"
                 >
                   <Gem className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
                   <span className="hidden xl:inline">
@@ -2420,7 +2420,7 @@ export function KnowledgeGraph3D({
                   type="button"
                   onClick={() => camApiRef.current?.zoomBy(-3.2)}
                   title="放大"
-                  className="h-9 w-9 sm:h-7 sm:w-7 rounded-full hover:bg-white dark:hover:bg-white/10 flex items-center justify-center text-[var(--zsb-ink)] transition-colors"
+                  className="h-11 w-11 sm:h-8 sm:w-8 rounded-full hover:bg-white dark:hover:bg-white/10 flex items-center justify-center text-[var(--zsb-ink)] transition-colors active:scale-95"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -2428,7 +2428,7 @@ export function KnowledgeGraph3D({
                   type="button"
                   onClick={() => camApiRef.current?.zoomBy(3.2)}
                   title="缩小"
-                  className="h-9 w-9 sm:h-7 sm:w-7 rounded-full hover:bg-white dark:hover:bg-white/10 flex items-center justify-center text-[var(--zsb-ink)] transition-colors"
+                  className="h-11 w-11 sm:h-8 sm:w-8 rounded-full hover:bg-white dark:hover:bg-white/10 flex items-center justify-center text-[var(--zsb-ink)] transition-colors active:scale-95"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
@@ -2437,7 +2437,7 @@ export function KnowledgeGraph3D({
                   type="button"
                   onClick={() => camApiRef.current?.reheat(0.85)}
                   title="重新舒展物理力场"
-                  className="h-9 w-9 sm:h-7 sm:w-7 rounded-full hover:bg-white dark:hover:bg-white/10 flex items-center justify-center text-[var(--zsb-ink)] transition-colors"
+                  className="h-11 w-11 sm:h-8 sm:w-8 rounded-full hover:bg-white dark:hover:bg-white/10 flex items-center justify-center text-[var(--zsb-ink)] transition-colors active:scale-95"
                 >
                   <RefreshCw className="w-3.5 h-3.5" />
                 </button>
@@ -2449,7 +2449,7 @@ export function KnowledgeGraph3D({
                     onClearSelection?.();
                   }}
                   title="全景视角"
-                  className="h-9 w-9 sm:h-7 sm:w-7 rounded-full hover:bg-white dark:hover:bg-white/10 flex items-center justify-center text-[var(--zsb-ink)] transition-colors"
+                  className="h-11 w-11 sm:h-8 sm:w-8 rounded-full hover:bg-white dark:hover:bg-white/10 flex items-center justify-center text-[var(--zsb-ink)] transition-colors active:scale-95"
                 >
                   <Crosshair className="w-3.5 h-3.5" />
                 </button>

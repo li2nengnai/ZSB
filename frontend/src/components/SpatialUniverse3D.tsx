@@ -22,6 +22,7 @@ import {
 } from "@/lib/crystalThree";
 import { routeToNodeId, useSpatialStore, type WorkbenchNodeId } from "@/stores/spatial";
 import type { SpatialPaletteKey } from "@/lib/spatialModels";
+import { computePortraitCameraFit, resolveLabelCollisions } from "@/lib/spatialMobileLayout";
 import { useThemeStore } from "@/stores/theme";
 
 interface WorkbenchNodeSpec {
@@ -772,10 +773,11 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     const fog = new THREE.FogExp2(initColors.paper, liveRef.current.isDark ? 0.011 : 0.0075);
     scene.fog = fog;
 
-    const camera = new THREE.PerspectiveCamera(42, initW / initH, 0.1, 220);
+    const initialPortraitFit = computePortraitCameraFit({ width: initW, height: initH }, 22.0, 42);
+    const camera = new THREE.PerspectiveCamera(initialPortraitFit.fovDeg, initW / initH, 0.1, 220);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
     renderer.setSize(initW, initH);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, initialPortraitFit.maxDpr));
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
 
@@ -890,7 +892,11 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         liveRef.current.isDark,
         spec.id === "wrong"
       );
-      const homePos = new THREE.Vector3(...spec.position);
+      const homePos = new THREE.Vector3(
+        spec.position[0] * initialPortraitFit.orbitScaleX,
+        spec.position[1] * initialPortraitFit.orbitScaleY,
+        spec.position[2] * initialPortraitFit.orbitScaleX
+      );
       const basePos = homePos.clone();
       sculpture.root.position.copy(basePos);
       sculpture.root.scale.setScalar(spec.scale);
@@ -1221,14 +1227,17 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
     // 4. 轨道相机与视口自适应焦距控制（兼顾竖屏手机通透视野与桌面宽屏）
     const getAdaptiveRadius = (w: number, h: number) => {
+      const fit = computePortraitCameraFit({ width: w, height: h }, 22.0, 42);
+      if (fit.isPortrait) {
+        return Math.min(44.0, Math.max(28.0, fit.cameraZ));
+      }
       const aspect = Math.max(0.45, w / Math.max(1, h));
       const base = 22.0;
       const factor = aspect < 1.56 ? 1.56 / aspect : 1;
-      const maxR = aspect < 0.78 ? 41.0 : 34.5;
-      return Math.min(maxR, Math.max(21.5, base * Math.pow(factor, 0.72)));
+      return Math.min(34.5, Math.max(21.5, base * Math.pow(factor, 0.72)));
     };
     const getAdaptiveTargetY = (w: number, h: number) =>
-      w / Math.max(1, h) < 0.78 ? -1.15 : 0.25;
+      w / Math.max(1, h) < 0.78 ? -0.65 : 0.25;
     const defaultTarget = new THREE.Vector3(0, getAdaptiveTargetY(initW, initH), 0);
     const defaultTheta = 0.03;
     const defaultPhi = 1.27;
@@ -1947,7 +1956,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       const projectedLabels: ProjectedLabel[] = [];
       const compact = live.isCompactViewport;
       const topBound = compact ? 74 : 62;
-      const bottomPad = compact ? 74 : 58;
+      const bottomPad = compact ? 142 : 58;
 
       for (const rt of nodeRuntimes) {
         const labelEl = labelElsRef.current.get(rt.spec.id);
@@ -1993,46 +2002,42 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         });
       }
 
-      const compactGapX = compact ? 4 : 8;
-      const compactGapY = compact ? 4 : 6;
-      const topLimit = topBound;
-      const bottomMargin = bottomPad;
-      for (let iter = 0; iter < 8; iter++) {
-        let moved = false;
-        for (let i = 0; i < projectedLabels.length; i++) {
-          for (let j = i + 1; j < projectedLabels.length; j++) {
-            const a = projectedLabels[i];
-            const b = projectedLabels[j];
-            const overlapX = (a.w + b.w) * 0.5 + compactGapX - Math.abs(a.x - b.x);
-            const overlapY = (a.h + b.h) * 0.5 + compactGapY - Math.abs((a.y + a.h * 0.5) - (b.y + b.h * 0.5));
-            if (overlapX > 0 && overlapY > 0) {
-              moved = true;
-              const pushY = overlapY * 0.52;
-              const aMaxY = Math.max(topLimit, height - bottomMargin - a.h);
-              const bMaxY = Math.max(topLimit, height - bottomMargin - b.h);
-              // 滞后排序：当两标签纵坐标接近 3px 内时保持上一帧上下关系，杜绝擦边往复抽搐
-              const aAboveB = Math.abs(a.y - b.y) < 3 ? a.rt.lastOrderY <= b.rt.lastOrderY : a.y <= b.y;
-              if (aAboveB) {
-                a.y = Math.max(topLimit, a.y - pushY);
-                b.y = Math.min(bMaxY, b.y + pushY);
-              } else {
-                b.y = Math.max(topLimit, b.y - pushY);
-                a.y = Math.min(aMaxY, a.y + pushY);
-              }
-              if (compact && overlapX < overlapY * 1.4) {
-                const pushX = overlapX * 0.24;
-                if (a.x <= b.x) {
-                  a.x = Math.max(a.w / 2 + 8, a.x - pushX);
-                  b.x = Math.min(width - b.w / 2 - 8, b.x + pushX);
-                } else {
-                  b.x = Math.max(b.w / 2 + 8, b.x - pushX);
-                  a.x = Math.min(width - a.w / 2 - 8, a.x + pushX);
-                }
-              }
-            }
-          }
+      const resolvedBoxes = resolveLabelCollisions(
+        projectedLabels.map((item) => ({
+          id: item.rt.spec.id,
+          x: item.x,
+          y: item.y + item.h * 0.5,
+          width: item.w,
+          height: item.h,
+          priority: item.isHot
+            ? 120
+            : item.rt.spec.kind === "core"
+            ? 100
+            : item.rt.spec.kind === "subject"
+            ? 80
+            : 50,
+          pinned: item.isHot,
+        })),
+        {
+          minX: compact ? 8 : 14,
+          maxX: width - (compact ? 8 : 14),
+          minY: topBound,
+          maxY: Math.max(topBound + 40, height - bottomPad),
+        },
+        {
+          gapPx: compact ? 6 : 8,
+          maxIterations: 14,
         }
-        if (!moved) break;
+      );
+      const resolvedById = new Map(resolvedBoxes.map((b) => [b.id, b]));
+      for (const item of projectedLabels) {
+        const res = resolvedById.get(item.rt.spec.id);
+        if (!res) continue;
+        item.x = res.x;
+        item.y = res.y - item.h * 0.5;
+        if (!res.visible) {
+          item.opacity = 0;
+        }
       }
 
       const isFastOrbit = draggingOrbit || draggingPan || Boolean(draggedNode) || Math.abs(velTheta) > 0.0025 || Math.abs(velPhi) > 0.0025;
@@ -2045,7 +2050,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         Math.abs(velPhi) > 0.00035 ||
         live.autoRotate;
       const pushLerp = Math.min(1, dt * (isFastOrbit ? 8.5 : 12));
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const idleDeadbandPx = compact ? 0.4 : 0.3;
       for (const item of projectedLabels) {
         const targetPushX = item.x - item.rawX;
@@ -2340,13 +2345,13 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         isKnowledgePage ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
-      {/* 持久化 Three.js 真 3D 文物素描线图画布（子页移除实时 blur 滤镜并自动休眠） */}
+      {/* 持久化 Three.js 真 3D 文物素描线图画布（手机端非首页完全淡隐防重影，桌面端保留测绘线图纵深） */}
       <div
         ref={containerRef}
         className={`w-full h-full transition-opacity duration-300 ${
           isHome
             ? "pointer-events-auto opacity-100"
-            : "pointer-events-none opacity-25 dark:opacity-35"
+            : "pointer-events-none opacity-0 md:opacity-25 dark:md:opacity-35"
         }`}
       />
 
@@ -2447,7 +2452,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
               <span
                 className={`relative inline-flex items-center transition-colors duration-200 ${
                   isCompactViewport
-                    ? "gap-1 min-h-[21px] px-1.5 py-0.5"
+                    ? "gap-1 min-h-[28px] px-2 py-1 rounded-[4px]"
                     : "gap-1.5 min-h-[30px] px-2 py-1"
                 } ${
                   isHot
@@ -2490,8 +2495,8 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
                   className={`font-editorial whitespace-nowrap leading-none ${
                     isCompactViewport
                       ? spec.kind === "core"
-                        ? "text-[11px] font-bold"
-                        : "text-[10.5px] font-semibold"
+                        ? "text-[12.5px] font-bold"
+                        : "text-[12px] font-semibold"
                       : spec.kind === "core"
                       ? "text-[13.5px] font-bold"
                       : spec.kind === "subject"

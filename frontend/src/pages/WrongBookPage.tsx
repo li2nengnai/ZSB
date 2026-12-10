@@ -290,11 +290,11 @@ export function WrongBookPage() {
         </div>
 
         {activeTab !== "list" && (
-          <div className="flex flex-wrap items-center gap-1.5 text-[11.5px]">
+          <div className="zsb-chip-scroll flex items-center gap-2 sm:flex-wrap sm:overflow-visible text-[13px] sm:text-[12px] w-full sm:w-auto">
             <button
               type="button"
               onClick={() => setSubjectId(undefined)}
-              className={`cursor-pointer px-2.5 py-1 rounded-[5px] border transition ${
+              className={`snap-start shrink-0 cursor-pointer min-h-[42px] sm:min-h-0 px-3 py-1.5 sm:py-1 rounded-[6px] border whitespace-nowrap transition ${
                 subjectId === undefined
                   ? "bg-[var(--zsb-coral-soft)] border-[var(--zsb-coral)]/55 text-[var(--zsb-ink)] font-semibold"
                   : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
@@ -307,7 +307,7 @@ export function WrongBookPage() {
                 key={s.id}
                 type="button"
                 onClick={() => setSubjectId(s.id)}
-                className={`cursor-pointer px-2.5 py-1 rounded-[5px] border transition ${
+                className={`snap-start shrink-0 cursor-pointer min-h-[42px] sm:min-h-0 px-3 py-1.5 sm:py-1 rounded-[6px] border whitespace-nowrap transition ${
                   subjectId === s.id
                     ? "bg-[var(--zsb-coral-soft)] border-[var(--zsb-coral)]/55 text-[var(--zsb-ink)] font-semibold"
                     : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
@@ -345,11 +345,11 @@ export function WrongBookPage() {
           </div>
 
           <div className="space-y-2">
-            <div className="flex flex-wrap gap-1.5 text-[11.5px]">
+            <div className="zsb-chip-scroll flex items-center gap-2 sm:flex-wrap sm:overflow-visible text-[13px] sm:text-[12px]">
               <button
                 type="button"
                 onClick={() => setSubjectId(undefined)}
-                className={`px-2.5 py-1 rounded-[1px] border transition ${
+                className={`snap-start shrink-0 min-h-[42px] sm:min-h-0 px-3 py-1.5 sm:py-1 rounded-[6px] sm:rounded-[1px] border whitespace-nowrap transition ${
                   subjectId === undefined
                     ? "bg-[var(--zsb-coral-soft)] border-[var(--zsb-coral)]/55 text-[var(--zsb-ink)] font-semibold"
                     : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"
@@ -362,7 +362,7 @@ export function WrongBookPage() {
                   key={s.id}
                   type="button"
                   onClick={() => setSubjectId(s.id)}
-                  className={`px-2.5 py-1 rounded-[1px] border transition ${
+                  className={`snap-start shrink-0 min-h-[42px] sm:min-h-0 px-3 py-1.5 sm:py-1 rounded-[6px] sm:rounded-[1px] border whitespace-nowrap transition ${
                     subjectId === s.id
                       ? "bg-[var(--zsb-coral-soft)] border-[var(--zsb-coral)]/55 text-[var(--zsb-ink)] font-semibold"
                       : "border-[var(--zsb-border)] text-[var(--zsb-text-secondary)]"

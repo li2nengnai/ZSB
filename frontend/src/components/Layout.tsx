@@ -42,6 +42,7 @@ import {
 } from "@/api/client";
 import { api } from "@/api/endpoints";
 import { SpatialUniverse3D } from "@/components/SpatialUniverse3D";
+import { BottomSheet, MobileTabBar, PageSkeleton } from "@/components/mobile";
 import { checkForAppUpdate } from "@/lib/appUpdater";
 import { APP_TAG, APP_VERSION } from "@/lib/appVersion";
 import {
@@ -604,8 +605,10 @@ export function Layout() {
     navigate("/");
   };
 
+  const showMobileTabBar = !location.pathname.startsWith("/practice");
+
   return (
-    <div className="min-h-screen zsb-grain relative overflow-x-clip">
+    <div className="min-h-dvh zsb-grain relative overflow-x-clip">
       {/* 底层持久化 3D 矿物晶雕宇宙（常驻全站，子页自动休眠零耗电） */}
       <SpatialUniverse3D
         subjects={subjects}
@@ -1075,36 +1078,56 @@ export function Layout() {
         </div>
       )}
 
-      {/* 主体内容：首页全屏透传事件给 3D 宇宙；子页紧随吸顶导航流式排版，绝不重叠 */}
+      {/* 主体内容：首页全屏透传事件给 3D 宇宙；子页紧随吸顶导航流式排版，底部预留 5 槽底栏空间 */}
       <main
         className={
           isHome
-            ? "relative z-10 min-h-screen pointer-events-none"
-            : "relative z-10 min-h-screen pt-3 sm:pt-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] px-3 sm:px-4 md:px-7 max-w-[1440px] mx-auto"
+            ? "relative z-10 min-h-dvh pointer-events-none"
+            : `relative z-10 min-h-dvh pt-3 sm:pt-4 px-3 sm:px-4 md:px-7 max-w-[1440px] mx-auto ${
+                showMobileTabBar
+                  ? "pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
+                  : "pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-[calc(2.5rem+env(safe-area-inset-bottom))]"
+              }`
         }
       >
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
-            initial={isHome ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 8 }}
-            animate={isHome ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-            exit={isHome ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 4 }}
-            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+            initial={isHome ? { opacity: 0 } : { opacity: 0, y: 6 }}
+            animate={isHome ? { opacity: 1 } : { opacity: 1, y: 0 }}
+            exit={isHome ? { opacity: 0 } : { opacity: 0, y: 4 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             <RouteErrorBoundary pathname={location.pathname} onGoHome={() => navigate("/")}>
-              <Suspense
-                fallback={
-                  <div role="status" className="py-24 text-center text-[13px] text-[var(--zsb-text-muted)] font-editorial">
-                    载入中…
-                  </div>
-                }
-              >
+              <Suspense fallback={<PageSkeleton />}>
                 <Outlet />
               </Suspense>
             </RouteErrorBoundary>
           </motion.div>
         </AnimatePresence>
       </main>
+
+      {/* 手机端常驻 5 槽底栏：星图 · 刷题 · 模考 · 背卡 · 更多 */}
+      {showMobileTabBar && (
+        <MobileTabBar
+          activePath={location.pathname}
+          dueCardsCount={totalDue}
+          hasMoreAlert={Boolean(
+            availableUpdate || cloudSync.status === "error" || cloudSync.status === "dirty"
+          )}
+          moreActive={mobileMenuOpen}
+          onNavigate={(to) => {
+            setMobileMenuOpen(false);
+            if (to === "/") {
+              returnToUniverse();
+              return;
+            }
+            const mod = MODULE_LINKS.find((m) => m.to === to);
+            navigate(mod ? buildModuleTargetUrl(mod) : to);
+          }}
+          onOpenMore={() => setMobileMenuOpen(true)}
+        />
+      )}
 
       {/* 桌面全局文件拖拽导入遮罩 */}
       <AnimatePresence>
@@ -1131,172 +1154,150 @@ export function Layout() {
         )}
       </AnimatePresence>
 
-      {/* 手机端「更多」底部动作抽屉（收敛低频顶栏按钮，保证 48px 精准触控） */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            data-zsb-overlay="true"
-            role="dialog"
-            aria-modal="true"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
-            onClick={() => setMobileMenuOpen(false)}
-            className="md:hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-[2px] flex items-end"
-          >
-            <motion.div
-              initial={{ y: 36 }}
-              animate={{ y: 0 }}
-              exit={{ y: 36 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full zsb-facet-panel rounded-b-none p-4 space-y-2.5 max-h-[80vh] overflow-y-auto"
-              style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+      {/* 手机端「更多」弹簧手势抽屉：完整 11 模块直达 + 状态快捷操作 */}
+      <BottomSheet
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        title="全部模块与工作台"
+        subtitle={`${getRuntimeModeLabel()} · ${APP_TAG}`}
+      >
+        <div className="space-y-4 pb-2">
+          {/* 全部学习与分析模块格栅（48px 触控热区） */}
+          <div className="grid grid-cols-2 gap-2">
+            {MODULE_LINKS.map((mod) => {
+              const Icon = mod.icon;
+              const active = location.pathname.startsWith(mod.to);
+              return (
+                <button
+                  key={mod.to}
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    navigate(buildModuleTargetUrl(mod));
+                  }}
+                  className={`min-h-[48px] px-3 rounded-[8px] border flex items-center gap-2.5 text-left text-[13.5px] transition active:scale-[0.98] ${
+                    active
+                      ? "border-[var(--zsb-accent)] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] font-semibold"
+                      : "border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-ink)] font-medium"
+                  }`}
+                >
+                  <Icon
+                    className="w-4 h-4 shrink-0"
+                    style={{ color: isDark ? mod.dotDark : mod.dot }}
+                  />
+                  <span className="truncate">{mod.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="border-t border-[var(--zsb-border)] pt-3 grid grid-cols-1 gap-2">
+            {availableUpdate && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  navigate("/settings?tab=update#app-update-panel");
+                }}
+                className="w-full min-h-[48px] px-3.5 rounded-[8px] border border-[var(--zsb-accent)]/50 bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] flex items-center justify-between text-[13.5px] font-semibold"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <ArrowUpCircle className="w-4 h-4 shrink-0" />
+                  {availableUpdate.otaReady
+                    ? `发现新版本 ${availableUpdate.tag} · 一键热更新`
+                    : `发现新版本 ${availableUpdate.tag}`}
+                </span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </button>
+            )}
+
+            {showMiniPomo && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  navigate("/plan?tab=plan");
+                }}
+                className="w-full min-h-[48px] px-3.5 rounded-[8px] border border-[var(--zsb-coral)]/40 bg-[var(--zsb-coral-soft)]/50 text-[var(--zsb-coral)] flex items-center justify-between text-[13.5px] font-medium"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <Timer className="w-4 h-4 shrink-0" />
+                  番茄专注计时中
+                </span>
+                <span className="font-mono-index font-bold">{pomoClock}</span>
+              </button>
+            )}
+
+            {isHome && (
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  toggleBriefing();
+                }}
+                className="w-full min-h-[48px] px-3.5 rounded-[8px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-ink)] flex items-center justify-between text-[13.5px] font-medium"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  <PanelRight className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
+                  {briefingOpen ? "收起今日备考简报" : "打开今日备考简报"}
+                </span>
+                <ArrowRight className="w-4 h-4 text-[var(--zsb-text-muted)] shrink-0" />
+              </button>
+            )}
+
+            {cloudSync.status !== "unconfigured" && (
+              <button
+                type="button"
+                disabled={cloudSync.status === "syncing"}
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleHeaderCloudSync();
+                }}
+                className="w-full min-h-[48px] px-3.5 rounded-[8px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-ink)] flex items-center justify-between text-[13.5px] font-medium disabled:opacity-50"
+              >
+                <span className="inline-flex items-center gap-2.5">
+                  {cloudSync.status === "syncing" ? (
+                    <RefreshCw className="w-4 h-4 animate-spin text-[var(--zsb-accent)] shrink-0" />
+                  ) : cloudSync.status === "error" ? (
+                    <CloudOff className="w-4 h-4 text-[var(--zsb-coral)] shrink-0" />
+                  ) : (
+                    <Cloud className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
+                  )}
+                  {cloudSync.status === "syncing"
+                    ? "云端同步中…"
+                    : cloudSync.status === "dirty"
+                    ? `立即同步（${cloudSync.pendingChanges} 项待传）`
+                    : cloudSync.status === "error"
+                    ? "云同步失败 · 点此重试"
+                    : "云端学习进度已同步"}
+                </span>
+                <ArrowRight className="w-4 h-4 text-[var(--zsb-text-muted)] shrink-0" />
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setThemeMode(isDark ? "light" : "dark");
+                setMobileMenuOpen(false);
+              }}
+              className="w-full min-h-[48px] px-3.5 rounded-[8px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-ink)] flex items-center justify-between text-[13.5px] font-medium"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-[var(--zsb-border)]">
-                <div>
-                  <div className="font-editorial text-[15px] font-bold text-[var(--zsb-ink)]">
-                    工作台快捷菜单
-                  </div>
-                  <div className="font-mono-index text-[10.5px] text-[var(--zsb-text-muted)]">
-                    {getRuntimeModeLabel()} · {APP_TAG}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="关闭菜单"
-                  className="h-10 w-10 rounded-[6px] flex items-center justify-center text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)]"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <div className="grid grid-cols-1 gap-2">
-                {availableUpdate && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      navigate("/settings?tab=update#app-update-panel");
-                    }}
-                    className="w-full min-h-[48px] px-3.5 rounded-[6px] border border-[var(--zsb-accent)]/50 bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] flex items-center justify-between text-[13.5px] font-semibold"
-                  >
-                    <span className="inline-flex items-center gap-2.5">
-                      <ArrowUpCircle className="w-4 h-4 shrink-0" />
-                      {availableUpdate.otaReady
-                        ? `发现新版本 ${availableUpdate.tag} · 一键热更新`
-                        : `发现新版本 ${availableUpdate.tag}`}
-                    </span>
-                    <ArrowRight className="w-4 h-4 shrink-0" />
-                  </button>
+              <span className="inline-flex items-center gap-2.5">
+                {isDark ? (
+                  <Sun className="w-4 h-4 text-[var(--zsb-warm)] shrink-0" />
+                ) : (
+                  <Moon className="w-4 h-4 text-[var(--zsb-iris)] shrink-0" />
                 )}
-
-                {showMiniPomo && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      navigate("/plan?tab=plan");
-                    }}
-                    className="w-full min-h-[48px] px-3.5 rounded-[6px] border border-[var(--zsb-coral)]/40 bg-[var(--zsb-coral-soft)]/50 text-[var(--zsb-coral)] flex items-center justify-between text-[13.5px] font-medium"
-                  >
-                    <span className="inline-flex items-center gap-2.5">
-                      <Timer className="w-4 h-4 shrink-0" />
-                      番茄专注计时中
-                    </span>
-                    <span className="font-mono-index font-bold">{pomoClock}</span>
-                  </button>
-                )}
-
-                {isHome && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      toggleBriefing();
-                    }}
-                    className="w-full min-h-[48px] px-3.5 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-ink)] flex items-center justify-between text-[13.5px] font-medium"
-                  >
-                    <span className="inline-flex items-center gap-2.5">
-                      <PanelRight className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
-                      {briefingOpen ? "收起今日备考简报" : "打开今日备考简报"}
-                    </span>
-                    <ArrowRight className="w-4 h-4 text-[var(--zsb-text-muted)] shrink-0" />
-                  </button>
-                )}
-
-                {cloudSync.status !== "unconfigured" && (
-                  <button
-                    type="button"
-                    disabled={cloudSync.status === "syncing"}
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      handleHeaderCloudSync();
-                    }}
-                    className="w-full min-h-[48px] px-3.5 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-ink)] flex items-center justify-between text-[13.5px] font-medium disabled:opacity-50"
-                  >
-                    <span className="inline-flex items-center gap-2.5">
-                      {cloudSync.status === "syncing" ? (
-                        <RefreshCw className="w-4 h-4 animate-spin text-[var(--zsb-accent)] shrink-0" />
-                      ) : cloudSync.status === "error" ? (
-                        <CloudOff className="w-4 h-4 text-[var(--zsb-coral)] shrink-0" />
-                      ) : (
-                        <Cloud className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
-                      )}
-                      {cloudSync.status === "syncing"
-                        ? "云端同步中…"
-                        : cloudSync.status === "dirty"
-                        ? `立即同步（${cloudSync.pendingChanges} 项待传）`
-                        : cloudSync.status === "error"
-                        ? "云同步失败 · 点此重试"
-                        : "云端学习进度已同步"}
-                    </span>
-                    <ArrowRight className="w-4 h-4 text-[var(--zsb-text-muted)] shrink-0" />
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setThemeMode(isDark ? "light" : "dark");
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full min-h-[48px] px-3.5 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-ink)] flex items-center justify-between text-[13.5px] font-medium"
-                >
-                  <span className="inline-flex items-center gap-2.5">
-                    {isDark ? (
-                      <Sun className="w-4 h-4 text-[var(--zsb-warm)] shrink-0" />
-                    ) : (
-                      <Moon className="w-4 h-4 text-[var(--zsb-iris)] shrink-0" />
-                    )}
-                    {isDark ? "切换为和纸亮色模式" : "切换为松墨暗色模式"}
-                  </span>
-                  <span className="text-[11.5px] text-[var(--zsb-text-muted)]">
-                    {isDark ? "当前暗色" : "当前亮色"}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    navigate("/settings");
-                  }}
-                  className="w-full min-h-[48px] px-3.5 rounded-[6px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-ink)] flex items-center justify-between text-[13.5px] font-medium"
-                >
-                  <span className="inline-flex items-center gap-2.5">
-                    <Settings className="w-4 h-4 text-[var(--zsb-text-secondary)] shrink-0" />
-                    设置中心（更新 · AI 号池 · 同步）
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-[var(--zsb-text-muted)] shrink-0" />
-                </button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                {isDark ? "切换为和纸亮色模式" : "切换为松墨暗色模式"}
+              </span>
+              <span className="text-[12px] text-[var(--zsb-text-muted)]">
+                {isDark ? "当前暗色" : "当前亮色"}
+              </span>
+            </button>
+          </div>
+        </div>
+      </BottomSheet>
 
       {/* Ctrl+K 全局空间检索指令面板 */}
       <AnimatePresence>
@@ -1306,7 +1307,7 @@ export function Layout() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.14 }}
-            className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[4px] flex items-start justify-center pt-[13vh] px-4"
+            className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[4px] flex items-start justify-center pt-[max(1rem,env(safe-area-inset-top))] sm:pt-[13vh] px-3 sm:px-4"
             onClick={() => setCmdOpen(false)}
           >
             <motion.div
@@ -1365,7 +1366,7 @@ export function Layout() {
                         setCmdOpen(false);
                         setCmdQuery("");
                       }}
-                      className={`w-full px-3 py-2 rounded-[6px] flex items-center justify-between text-left transition ${
+                      className={`w-full min-h-[44px] px-3 py-2.5 rounded-[6px] flex items-center justify-between text-left transition ${
                         idx === cmdIndex
                           ? "bg-[var(--zsb-accent-soft)] text-[var(--zsb-ink)]"
                           : "text-[var(--zsb-text-secondary)] hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"

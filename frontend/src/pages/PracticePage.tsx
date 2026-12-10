@@ -121,7 +121,8 @@ export function PracticePage() {
   const [searchParams] = useSearchParams();
   const qc = useQueryClient();
   const triggerPulse = useSpatialStore((s) => s.triggerPulse);
-  const { state, setPracticeCursor } = useWorkspaceStore();
+  const workspaceLoaded = useWorkspaceStore((s) => s.loaded);
+  const setPracticeCursor = useWorkspaceStore((s) => s.setPracticeCursor);
 
   const {
     data: subjects = [],
@@ -354,8 +355,8 @@ export function PracticePage() {
     }
     return list;
   }, [rawQuestions, targetQuestionIds, qTypeFilter, provenanceFilter, yearFilter, originFilter]);
-  const savedCursor = state?.practice_cursors_json?.[String(subjectId)];
   const [currentIndex, setCurrentIndex] = useState(0);
+  const pendingRestoreIndex = useRef<number | null>(null);
   // 本轮答题卡状态记录 + 每道已做题的完整作答与解析缓存（支持跳回任意对/错题查看完整解析）
   const [sessionMarks, setSessionMarks] = useState<Record<number, GradingStatus>>({});
   const [sessionRecords, setSessionRecords] = useState<Record<number, SessionAttemptRecord>>({});
@@ -370,9 +371,11 @@ export function PracticePage() {
     setSessionRecords({});
     setLastSubmittedInfo(null);
     if (questions.length === 0) {
+      pendingRestoreIndex.current = null;
       setCurrentIndex(0);
       return;
     }
+    const savedCursor = useWorkspaceStore.getState().state?.practice_cursors_json?.[String(subjectId)];
     let restoredIdx = -1;
     // 优先按题目 ID 精准恢复（先看服务端/离线游标，再看 sessionStorage 即时快照）
     const candidateQid =
@@ -388,14 +391,12 @@ export function PracticePage() {
     if (candidateQid) {
       restoredIdx = questions.findIndex((q) => q.id === candidateQid);
     }
-    if (restoredIdx >= 0) {
-      setCurrentIndex(restoredIdx);
-    } else if (savedCursor && savedCursor.mode === mode) {
-      setCurrentIndex(Math.min(savedCursor.index, questions.length - 1));
-    } else {
-      setCurrentIndex(0);
+    if (restoredIdx < 0) {
+      restoredIdx = savedCursor?.mode === mode ? Math.min(savedCursor.index, questions.length - 1) : 0;
     }
-  }, [subjectId, mode, nodeId, onlyWrong, questions.length, savedCursor?.index, (savedCursor as { question_id?: number } | undefined)?.question_id]);
+    pendingRestoreIndex.current = restoredIdx === currentIndex ? null : restoredIdx;
+    setCurrentIndex(restoredIdx);
+  }, [subjectId, mode, nodeId, onlyWrong, questions.length, workspaceLoaded]);
 
   const verifyAiMutation = useMutation({
     mutationFn: (qId: number) => api.verifyQuestionAi(qId),
@@ -409,15 +410,18 @@ export function PracticePage() {
 
   const currentQuestion = questions[currentIndex] ?? null;
 
-  // 实时记录当前题 ID 到 sessionStorage，防止快速切换页面时丢失断点
   useEffect(() => {
-    if (!subjectId || !currentQuestion) return;
+    if (!workspaceLoaded || subjectId <= 0 || !currentQuestion) return;
+    // 同一轮的还原尚未提交时，不能把旧题写回两份断点。
+    if (pendingRestoreIndex.current !== null && pendingRestoreIndex.current !== currentIndex) return;
+    pendingRestoreIndex.current = null;
     try {
       window.sessionStorage.setItem(`zsb.practice.qid.${subjectId}.${mode}`, String(currentQuestion.id));
     } catch {
       // ignore storage errors
     }
-  }, [subjectId, mode, currentQuestion?.id]);
+    setPracticeCursor(subjectId, { index: currentIndex, mode, node_id: nodeId });
+  }, [workspaceLoaded, subjectId, currentIndex, mode, nodeId, currentQuestion?.id, setPracticeCursor]);
 
   // 专项攻克防落空兜底：若优先未做返回空题单，自动放宽为重练本专项全部题
   useEffect(() => {
@@ -492,12 +496,6 @@ export function PracticePage() {
     setStartedAt(Date.now());
     setToast("已重置本题，可重新作答");
   };
-
-  useEffect(() => {
-    if (subjectId > 0 && questions.length > 0) {
-      setPracticeCursor(subjectId, { index: currentIndex, mode, node_id: nodeId });
-    }
-  }, [subjectId, currentIndex, mode, nodeId, questions.length, setPracticeCursor]);
 
   const submitMutation = useMutation({
     mutationFn: api.submitPractice,

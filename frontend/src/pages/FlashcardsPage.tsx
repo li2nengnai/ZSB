@@ -31,6 +31,8 @@ import { ScratchpadCanvas } from "@/components/ScratchpadCanvas";
 import type { CrystalPalette } from "@/lib/crystalThree";
 import { inspectFlashcardForWrittenDrill } from "@/lib/subjectPedagogy";
 import { detectHorizontalSwipe } from "@/lib/touchSwipe";
+import { StickyActionDock } from "@/components/mobile";
+import { triggerHaptic } from "@/lib/haptics";
 import { useSpatialStore } from "@/stores/spatial";
 
 const AMETHYST_PALETTE: CrystalPalette = {
@@ -584,7 +586,7 @@ export function FlashcardsPage() {
                     <button
                       type="button"
                       onClick={() => setDrillMode("written")}
-                      className={`cursor-pointer px-2.5 py-1 rounded-[4px] font-semibold transition ${
+                      className={`cursor-pointer min-h-[40px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-[5px] sm:rounded-[4px] font-semibold transition ${
                         drillMode === "written"
                           ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)]"
                           : "text-[var(--zsb-text-secondary)]"
@@ -595,7 +597,7 @@ export function FlashcardsPage() {
                     <button
                       type="button"
                       onClick={() => setDrillMode("quick")}
-                      className={`cursor-pointer px-2.5 py-1 rounded-[4px] font-semibold transition ${
+                      className={`cursor-pointer min-h-[40px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 rounded-[5px] sm:rounded-[4px] font-semibold transition ${
                         drillMode === "quick"
                           ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)]"
                           : "text-[var(--zsb-text-secondary)]"
@@ -790,22 +792,24 @@ export function FlashcardsPage() {
                         <button
                           type="button"
                           onClick={openEditCurrent}
-                          className="p-1.5 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+                          aria-label="编辑此卡"
+                          className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-2 sm:p-1.5 rounded-[6px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
                           title="编辑此卡"
                         >
-                          <Pencil className="w-3.5 h-3.5" />
+                          <Pencil className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                         </button>
                         <button
                           type="button"
+                          aria-label="删除此卡"
                           onClick={() => {
                             if (window.confirm("确定删除这张背卡吗？")) {
                               deleteMutation.mutate(currentCard.id);
                             }
                           }}
-                          className="p-1.5 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-coral)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
+                          className="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 flex items-center justify-center p-2 sm:p-1.5 rounded-[6px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-coral)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
                           title="删除此卡"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4 sm:w-3.5 sm:h-3.5" />
                         </button>
                       </div>
                     </div>
@@ -842,12 +846,15 @@ export function FlashcardsPage() {
 
                       <button
                         type="button"
-                        onClick={flipCard}
-                        className="w-full py-3.5 text-[13px] zsb-btn-ink flex items-center justify-center gap-2.5"
+                        onClick={() => {
+                          triggerHaptic("tap");
+                          flipCard();
+                        }}
+                        className="hidden md:flex w-full min-h-[48px] py-3.5 text-[14px] sm:text-[13px] zsb-btn-ink items-center justify-center gap-2.5 active:scale-[0.98]"
                       >
                         <Eye className="w-4 h-4" />
-                        <span>3D 翻转晶卡查看答案与解析</span>
-                        <kbd className="px-1.5 py-0.5 rounded bg-white/15 dark:bg-black/20 text-[10px] font-mono">
+                        <span>翻转晶卡查看答案与解析</span>
+                        <kbd className="zsb-keycap hidden md:inline-flex">
                           Space
                         </kbd>
                       </button>
@@ -881,8 +888,9 @@ export function FlashcardsPage() {
                       )}
                     </div>
 
-                    <div className="text-[11px] text-[var(--zsb-text-muted)] text-center pt-2 font-mono-index">
-                      选择回忆流畅度 · 快捷键 1 / 2 / 3 / 4
+                    <div className="text-[12px] text-[var(--zsb-text-muted)] text-center pt-2 font-mono-index">
+                      <span className="hidden md:inline">选择回忆流畅度 · 快捷键 1 / 2 / 3 / 4</span>
+                      <span className="md:hidden">左滑重来 · 右滑良好 · 或点下方评分</span>
                     </div>
                   </div>
                 </div>
@@ -1073,6 +1081,60 @@ export function FlashcardsPage() {
           )}
         </section>
       </div>
+
+      {/* 手机端背卡拇指停靠栏：未翻面一键翻牌，翻面后 4 档 FSRS 拇指盲操 */}
+      {currentCard && (
+        <StickyActionDock aboveTabBar>
+          {!revealed ? (
+            <button
+              type="button"
+              onClick={() => {
+                triggerHaptic("tap");
+                flipCard();
+              }}
+              className="w-full min-h-[46px] rounded-[8px] zsb-btn-ink text-[14px] font-semibold inline-flex items-center justify-center gap-2 active:scale-[0.98]"
+            >
+              <Eye className="w-4 h-4" />
+              <span>翻转查看答案</span>
+            </button>
+          ) : (
+            <div className="grid grid-cols-4 gap-1.5">
+              {(
+                [
+                  [1, "重来", "#C93B57"],
+                  [2, "困难", "#C27A1E"],
+                  [3, "良好", "#226655"],
+                  [4, "简单", "#665292"],
+                ] as const
+              ).map(([rating, title, accent]) => {
+                const nextHint =
+                  currentCard.interval_preview?.[String(rating) as "1" | "2" | "3" | "4"] ?? "";
+                return (
+                  <button
+                    key={rating}
+                    type="button"
+                    disabled={reviewMutation.isPending}
+                    onClick={() => {
+                      triggerHaptic(rating >= 3 ? "success" : "select");
+                      reviewMutation.mutate({ cardId: currentCard.id, rating });
+                    }}
+                    className="min-h-[46px] px-1.5 py-1 rounded-[8px] border border-[var(--zsb-border-strong)] bg-[var(--zsb-surface)] flex flex-col items-center justify-center leading-tight active:scale-95 disabled:opacity-50"
+                  >
+                    <span className="text-[13px] font-bold" style={{ color: accent }}>
+                      {title}
+                    </span>
+                    {nextHint && (
+                      <span className="font-mono-index text-[11px] text-[var(--zsb-text-muted)] truncate max-w-full">
+                        {nextHint}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </StickyActionDock>
+      )}
     </div>
   );
 }

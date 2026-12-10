@@ -349,7 +349,7 @@ export function PolicyAdmissionPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div className="zsb-chip-scroll flex items-center gap-2 sm:flex-wrap sm:overflow-visible -mx-1 px-1 py-0.5">
             {(
               [
                 { id: "targets", label: "志愿目标与差距", icon: Target },
@@ -365,11 +365,11 @@ export function PolicyAdmissionPage() {
                   key={tab.id}
                   type="button"
                   onClick={() => switchTab(tab.id)}
-                  className={`px-3 py-1.5 text-[12px] inline-flex items-center gap-1.5 transition cursor-pointer ${
+                  className={`snap-start shrink-0 min-h-[44px] sm:min-h-0 px-3.5 sm:px-3 py-2 sm:py-1.5 text-[13px] sm:text-[12px] whitespace-nowrap inline-flex items-center gap-1.5 transition cursor-pointer ${
                     active ? "zsb-btn-ink" : "zsb-btn-soft"
                   }`}
                 >
-                  <Icon className="w-3.5 h-3.5" />
+                  <Icon className="w-3.5 h-3.5 shrink-0" />
                   <span>{tab.label}</span>
                 </button>
               );

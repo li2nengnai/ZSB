@@ -1759,22 +1759,23 @@ export function AiToolsPage() {
               ) : (
                 <div className="py-6 space-y-2 text-[var(--zsb-text-secondary)]">
                   <ClipboardPaste className="w-8 h-8 mx-auto text-[var(--zsb-accent)]" />
-                  <div className="text-[13px] font-semibold text-[var(--zsb-ink)]">
-                    按 Ctrl+V 粘贴截图，或点击 / 拖拽上传
+                  <div className="text-[14px] sm:text-[13px] font-semibold text-[var(--zsb-ink)]">
+                    <span className="sm:hidden">点击拍照或从相册选择题目图片</span>
+                    <span className="hidden sm:inline">按 Ctrl+V 粘贴截图，或点击 / 拖拽上传</span>
                   </div>
-                  <div className="text-[11.5px] text-[var(--zsb-text-muted)]">
+                  <div className="text-[12px] text-[var(--zsb-text-muted)]">
                     支持 PNG / JPG / WebP，单图上限 8MB
                   </div>
                 </div>
               )}
             </div>
 
-            <label className="flex items-start gap-2 text-[12px] text-[var(--zsb-text-secondary)] p-2.5 rounded-[5px] bg-[var(--zsb-warning-soft)]/70 border border-[var(--zsb-warning)]/30">
+            <label className="cursor-pointer min-h-[44px] flex items-start gap-2.5 text-[12.5px] sm:text-[12px] text-[var(--zsb-text-secondary)] p-3 sm:p-2.5 rounded-[6px] bg-[var(--zsb-warning-soft)]/70 border border-[var(--zsb-warning)]/30">
               <input
                 type="checkbox"
                 checked={ocrQConfirmRemote}
                 onChange={(e) => setOcrQConfirmRemote(e.target.checked)}
-                className="mt-0.5 accent-[var(--zsb-warning)]"
+                className="mt-0.5 w-5 h-5 sm:w-4 sm:h-4 shrink-0 accent-[var(--zsb-warning)]"
               />
               <span>
                 本次允许将截图发送至已授权的远程视觉模型（未勾选时仅使用本机 Ollama，绝不自动外传）
