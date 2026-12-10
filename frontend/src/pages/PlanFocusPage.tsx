@@ -29,6 +29,10 @@ import { renderCheckinCardDataUrl } from "@/lib/checkinCard";
 import { summarizeExamHistory } from "@/lib/examRemediation";
 import { getBenchmarkStatus, getBlueprintSubject } from "@/lib/hebeiExamBlueprint";
 import { usePomodoroStore } from "@/stores/pomodoro";
+import { motion } from "framer-motion";
+import { InkPressable, InkProgress, SealStamp } from "@/components/ink";
+import { FocusHeatmap } from "@/components/plan/FocusHeatmap";
+import { STAGGER, t } from "@/lib/motion";
 
 type ActiveTab = "plan" | "stats" | "sprint";
 
@@ -125,6 +129,13 @@ export function PlanFocusPage() {
   const { data: focusStats, error: statsError } = useQuery({
     queryKey: ["focus-stats", statsDays],
     queryFn: () => api.getFocusStats(statsDays),
+    retry: false,
+  });
+
+  const { data: heatmapStats } = useQuery({
+    queryKey: ["focus-stats", 84],
+    queryFn: () => api.getFocusStats(84),
+    staleTime: 60_000,
     retry: false,
   });
 
@@ -328,9 +339,6 @@ export function PlanFocusPage() {
   };
 
   const elapsedSec = Math.max(0, totalSec - remainingSec);
-  const dialProgress = totalSec > 0 ? Math.min(1, Math.max(0, elapsedSec / totalSec)) : 0;
-  const dialCircumference = 2 * Math.PI * 84;
-  const dialDashOffset = dialCircumference * (1 - dialProgress);
 
   const localTodayMin = localFallbackSessions.reduce((acc, s) => acc + s.duration_minutes, 0);
   const displayTodayMinutes = (focusStats?.today_minutes ?? plan?.completed_focus_minutes ?? 0) + localTodayMin;
@@ -522,52 +530,31 @@ export function PlanFocusPage() {
               </label>
             )}
 
-            {/* 极简制图表盘 */}
+            {/* 极简制图表盘（InkProgress 200px 计时环） */}
             <div className="flex flex-col items-center py-2">
-              <div className="relative w-52 h-52 grid place-items-center">
-                <svg viewBox="0 0 200 200" className="w-full h-full -rotate-90" aria-hidden="true">
-                  <circle
-                    cx="100"
-                    cy="100"
-                    r="92"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="0.75"
-                    strokeDasharray="2 6"
-                    className="text-[var(--zsb-border-strong)]"
-                  />
-                  <circle
-                    cx="100"
-                    cy="100"
-                    r="84"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="4"
-                    className="text-[var(--zsb-clay)]"
-                  />
-                  <circle
-                    cx="100"
-                    cy="100"
-                    r="84"
-                    fill="none"
-                    stroke="var(--zsb-accent)"
-                    strokeWidth="4.5"
-                    strokeLinecap="butt"
-                    strokeDasharray={dialCircumference}
-                    strokeDashoffset={dialDashOffset}
-                    className="transition-[stroke-dashoffset] duration-300"
-                  />
-                </svg>
-
-                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                  <span className="font-mono-index text-[38px] font-bold tracking-tight text-[var(--zsb-ink)]">
-                    {formatClock(remainingSec)}
-                  </span>
-                  <span className="text-[11px] font-mono-index text-[var(--zsb-text-muted)] mt-0.5">
-                    {running ? "专注计时中 · 切屏不漂移" : elapsedSec > 0 ? "已暂停" : "准备就绪"}
-                  </span>
+              <InkProgress
+                variant="ring"
+                size={200}
+                strokeWidth={5}
+                value={Math.max(0, Math.min(1, 1 - remainingSec / Math.max(1, totalSec)))}
+                tone="accent"
+                label="专注倒计时进度"
+              >
+                <div className="flex flex-col items-center justify-center text-center">
+                  {remainingSec === 0 && elapsedSec > 0 ? (
+                    <SealStamp text="专注" tone="sage" size={56} play />
+                  ) : (
+                    <>
+                      <span className="font-mono-index text-[38px] font-bold tracking-tight text-[var(--zsb-ink)]">
+                        {formatClock(remainingSec)}
+                      </span>
+                      <span className="zsb-t-meta text-[var(--zsb-text-muted)] mt-0.5">
+                        {running ? "专注计时中 · 切屏不漂移" : elapsedSec > 0 ? "已暂停" : "准备就绪"}
+                      </span>
+                    </>
+                  )}
                 </div>
-              </div>
+              </InkProgress>
             </div>
 
             {/* 绑定科目与备忘 */}
@@ -597,14 +584,16 @@ export function PlanFocusPage() {
 
             {/* 控制按钮 */}
             <div className="flex flex-wrap items-center gap-2 pt-1">
-              <button
-                type="button"
+              <InkPressable
+                variant="ink"
+                size="lg"
+                haptic="select"
                 onClick={toggleTimer}
-                className="flex-1 py-2 px-4 zsb-btn-ink inline-flex items-center justify-center gap-1.5 text-[13px]"
+                className="flex-1"
               >
                 {running ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                 {running ? "暂停专注" : elapsedSec > 0 ? "继续专注" : "开始专注"}
-              </button>
+              </InkPressable>
               <button
                 type="button"
                 onClick={resetTimer}
@@ -774,7 +763,7 @@ export function PlanFocusPage() {
               </div>
 
               {planLoading ? (
-                <div className="h-32 animate-pulse bg-[var(--zsb-clay)]/40 rounded-[4px]" />
+                <div className="h-32 zsb-skeleton rounded-[4px]" />
               ) : plan?.allocations && plan.allocations.length > 0 ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {plan.allocations.map((alloc) => (
@@ -877,6 +866,8 @@ export function PlanFocusPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* 每日专注趋势纯 SVG 柱图 + 科目分布 */}
             <div className="lg:col-span-7 space-y-5">
+              <FocusHeatmap dailyTrend={heatmapStats?.daily_trend ?? []} />
+
               <section className="zsb-facet-panel p-5 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-editorial font-bold text-[16px] text-[var(--zsb-ink)]">
@@ -917,13 +908,17 @@ export function PlanFocusPage() {
                             <title>
                               {`${day.study_date}: 专注 ${day.total_minutes} 分钟 · 刷题 ${day.questions_done} · 背卡 ${day.flashcards_done}`}
                             </title>
-                            <rect
+                            <motion.rect
                               x={x}
                               y={y}
                               width="24"
                               height={barH}
                               rx="1"
                               fill={day.total_minutes > 0 ? "var(--zsb-accent)" : "var(--zsb-clay)"}
+                              style={{ transformOrigin: `${x + 12}px 132px` }}
+                              initial={{ scaleY: 0 }}
+                              animate={{ scaleY: 1 }}
+                              transition={{ ...t.base, delay: Math.min(idx, STAGGER.maxItems) * STAGGER.step }}
                             />
                             {day.total_minutes > 0 && (
                               <text
@@ -1185,7 +1180,7 @@ export function PlanFocusPage() {
           </section>
 
           {sprintLoading ? (
-            <div className="h-40 zsb-facet-panel animate-pulse" />
+            <div className="h-40 zsb-skeleton" />
           ) : sprintOverview ? (
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
               {/* 高权重薄弱考点 Top 榜 */}

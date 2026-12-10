@@ -26,6 +26,10 @@ import type { CrystalPalette } from "@/lib/crystalThree";
 import { exportOfflinePackageJson } from "@/lib/offlineEngine";
 import { parseRawPastPaperText } from "@/lib/pastPaperIndex";
 import { useSpatialStore } from "@/stores/spatial";
+import { useToast } from "@/stores/toast";
+import { InkProgress, TickerNumber } from "@/components/ink";
+import { motion } from "framer-motion";
+import { t } from "@/lib/motion";
 
 type SharePageTab = "wechat" | "capsule" | "sync";
 
@@ -80,6 +84,8 @@ export function ImportExportPage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
+  const dragDepthRef = useRef(0);
+  const pushToast = useToast((s) => s.push);
   const [importMode, setImportMode] = useState<"package" | "template" | "ai_doc">("package");
   const isPackageMode = importMode === "package";
   const [importSubjectCode, setImportSubjectCode] = useState<string>("");
@@ -227,6 +233,12 @@ export function ImportExportPage() {
       setErrorMsg(null);
       setPulseTick((n) => n + 1);
       triggerPulse("import");
+      const insertedTotal = Object.values(data.inserted ?? {}).reduce((a, b) => a + Number(b || 0), 0);
+      const skippedTotal = Object.values(data.skipped ?? {}).reduce((a, b) => a + Number(b || 0), 0);
+      pushToast({
+        tone: "ok",
+        text: `导入完成：新增 ${insertedTotal} 条 / 跳过 ${skippedTotal} 条`,
+      });
       void qc.invalidateQueries({ queryKey: ["subjects"] });
       void qc.invalidateQueries({ queryKey: ["knowledge-graph"] });
       void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
@@ -417,34 +429,49 @@ export function ImportExportPage() {
             className="hidden"
           />
 
-          {/* 光学扫描拖放投递区 */}
+          {/* 光学扫描拖放投递区（dragenter 计数防闪烁） */}
           <div
             onClick={() => fileInputRef.current?.click()}
-            onDragOver={(e) => {
+            onDragEnter={(e) => {
               e.preventDefault();
+              dragDepthRef.current += 1;
               setDragActive(true);
             }}
-            onDragLeave={() => setDragActive(false)}
+            onDragOver={(e) => {
+              e.preventDefault();
+            }}
+            onDragLeave={() => {
+              dragDepthRef.current = Math.max(0, dragDepthRef.current - 1);
+              if (dragDepthRef.current === 0) setDragActive(false);
+            }}
             onDrop={(e) => {
               e.preventDefault();
+              dragDepthRef.current = 0;
               setDragActive(false);
               acceptFile(e.dataTransfer.files?.[0] ?? null);
             }}
-            className={`relative zsb-crystal-stage p-7 text-center cursor-pointer overflow-hidden transition ${
-              dragActive ? "border-[var(--zsb-accent)] ring-2 ring-[var(--zsb-accent)]/25" : ""
+            className={`relative rounded-[var(--zsb-radius-md)] border-2 border-dashed p-7 text-center cursor-pointer overflow-hidden transition-colors ${
+              dragActive
+                ? "border-[var(--zsb-accent)] bg-[var(--zsb-accent-soft)]"
+                : "border-[var(--zsb-border-strong)] bg-[var(--zsb-surface)] hover:border-[var(--zsb-accent)]/60"
             }`}
           >
             {isScanning && (
-              <div
-                className="pointer-events-none absolute inset-x-0 top-0 h-16 zsb-scan-beam"
-                style={{
-                  background: "linear-gradient(180deg, transparent, rgba(42,131,110,0.22), transparent)",
-                }}
+              <InkProgress
+                variant="line"
+                value={0.72}
+                tone="accent"
+                label="导入解析进度"
+                className="absolute inset-x-0 top-0"
               />
             )}
-            <div className="w-11 h-11 mx-auto rounded-[1px] border border-[var(--zsb-accent)]/45 bg-[var(--zsb-accent-soft)] flex items-center justify-center text-[var(--zsb-accent)]">
+            <motion.div
+              animate={{ scale: dragActive ? 1.06 : 1 }}
+              transition={t.quick}
+              className="w-11 h-11 mx-auto rounded-[var(--zsb-radius-sm)] border border-[var(--zsb-accent)]/45 bg-[var(--zsb-accent-soft)] flex items-center justify-center text-[var(--zsb-accent)]"
+            >
               <FileUp className="w-5 h-5" />
-            </div>
+            </motion.div>
             <div className="mt-3 text-[13.5px] font-semibold text-[var(--zsb-ink)]">
               {selectedFile ? selectedFile.name : "点击选择或直接拖拽文件到此光学舱"}
             </div>
@@ -620,8 +647,23 @@ export function ImportExportPage() {
               <div className="font-bold text-[var(--zsb-accent)] flex items-center gap-1.5">
                 <CheckCircle2 className="w-4 h-4" /> 晶体胶囊拆封完成，已写入本地题库
               </div>
-              <div className="font-mono-index text-[11px] text-[var(--zsb-text-secondary)]">
-                新增：{JSON.stringify(confirmRes.inserted)} · 跳过：{JSON.stringify(confirmRes.skipped)}
+              <div className="font-mono-index text-[11.5px] text-[var(--zsb-text-secondary)] flex flex-wrap items-center gap-3">
+                <span>
+                  新增{" "}
+                  <TickerNumber
+                    value={Object.values(confirmRes.inserted ?? {}).reduce((a, b) => a + Number(b || 0), 0)}
+                    className="font-bold text-[var(--zsb-accent)]"
+                  />{" "}
+                  项
+                </span>
+                <span>
+                  跳过{" "}
+                  <TickerNumber
+                    value={Object.values(confirmRes.skipped ?? {}).reduce((a, b) => a + Number(b || 0), 0)}
+                    className="font-bold text-[var(--zsb-ink)]"
+                  />{" "}
+                  项
+                </span>
               </div>
               <div className="flex flex-wrap gap-2 pt-1">
                 <button type="button" onClick={() => navigate("/practice")} className="px-3 py-1.5 zsb-btn-ink text-[11.5px] inline-flex items-center gap-1">

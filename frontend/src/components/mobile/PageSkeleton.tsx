@@ -1,9 +1,40 @@
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { t } from "@/lib/motion";
+
+/**
+ * Delays showing a skeleton/loader until `delayMs` has elapsed so fast transitions never flash.
+ */
+export function useDeferredShow(delayMs = 120): boolean {
+  const [visible, setVisible] = useState(delayMs <= 0);
+  useEffect(() => {
+    if (delayMs <= 0) {
+      setVisible(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setVisible(true), delayMs);
+    return () => window.clearTimeout(timer);
+  }, [delayMs]);
+  return visible;
+}
+
 /**
  * Editorial Washi skeleton loader shown during route lazy-loading instead of plain text.
  */
-export function PageSkeleton() {
+export function PageSkeleton({ delayMs = 120 }: { delayMs?: number } = {}) {
+  const visible = useDeferredShow(delayMs);
+  if (!visible) return null;
+
   return (
-    <div role="status" aria-label="页面载入中" className="space-y-4 py-2">
+    <motion.div
+      role="status"
+      aria-label="页面载入中"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={t.quick}
+      className="space-y-4 py-2"
+    >
       <div className="flex items-center justify-between gap-3">
         <div className="space-y-2 flex-1">
           <div className="zsb-skeleton h-6 w-40" />
@@ -28,6 +59,6 @@ export function PageSkeleton() {
 
       <div className="zsb-skeleton h-52 w-full" />
       <div className="zsb-skeleton h-32 w-full" />
-    </div>
+    </motion.div>
   );
 }

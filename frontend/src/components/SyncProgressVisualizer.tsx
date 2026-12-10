@@ -199,12 +199,12 @@ export function SyncProgressVisualizer({
           <div className="flex items-center gap-1 px-1.5 text-[11px] font-mono-index shrink-0">
             {progress.stage === "pushing" ? (
               <span className="inline-flex items-center gap-1 text-[var(--zsb-accent)] font-semibold">
-                <ArrowUpRight className="w-3.5 h-3.5 motion-safe:animate-pulse" />
+                <ArrowUpRight className="w-3.5 h-3.5" />
                 推送
               </span>
             ) : progress.stage === "pulling" || progress.stage === "merging" ? (
               <span className="inline-flex items-center gap-1 text-[var(--zsb-sage)] font-semibold">
-                <ArrowDownLeft className="w-3.5 h-3.5 motion-safe:animate-pulse" />
+                <ArrowDownLeft className="w-3.5 h-3.5" />
                 拉取
               </span>
             ) : isError ? (
@@ -212,7 +212,7 @@ export function SyncProgressVisualizer({
             ) : isDone ? (
               <CheckCircle2 className="w-3.5 h-3.5 text-[var(--zsb-sage)]" />
             ) : (
-              <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--zsb-accent)] motion-safe:animate-pulse" />
+              <ArrowLeftRight className="w-3.5 h-3.5 text-[var(--zsb-accent)]" />
             )}
           </div>
 

@@ -1,19 +1,29 @@
 import { create } from "zustand";
 
-type ThemeMode = "light" | "dark";
+export type ThemeMode = "light" | "dark";
+export type ThemePreference = "light" | "dark" | "system";
 
 const KEY = "zsb_theme_mode_v1";
+
+function resolveSystemMode(): ThemeMode {
+  if (typeof window === "undefined") return "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+function resolveMode(pref: ThemePreference): ThemeMode {
+  return pref === "system" ? resolveSystemMode() : pref;
+}
 
 function applyThemeClass(mode: ThemeMode) {
   if (typeof document === "undefined") return;
   document.documentElement.classList.toggle("dark", mode === "dark");
 }
 
-function loadInitialTheme(): ThemeMode {
+function loadInitialPreference(): ThemePreference {
   try {
     const saved = localStorage.getItem(KEY);
-    if (saved === "dark" || saved === "light") {
-      applyThemeClass(saved);
+    if (saved === "dark" || saved === "light" || saved === "system") {
+      applyThemeClass(resolveMode(saved));
       return saved;
     }
   } catch {
@@ -25,12 +35,17 @@ function loadInitialTheme(): ThemeMode {
 
 interface ThemeStore {
   mode: ThemeMode;
+  preference: ThemePreference;
   toggle: () => void;
   setMode: (mode: ThemeMode) => void;
+  setPreference: (pref: ThemePreference) => void;
 }
 
+const initialPref = loadInitialPreference();
+
 export const useThemeStore = create<ThemeStore>((set) => ({
-  mode: loadInitialTheme(),
+  mode: resolveMode(initialPref),
+  preference: initialPref,
   toggle: () =>
     set((s) => {
       const next: ThemeMode = s.mode === "light" ? "dark" : "light";
@@ -40,7 +55,7 @@ export const useThemeStore = create<ThemeStore>((set) => ({
         // ignore
       }
       applyThemeClass(next);
-      return { mode: next };
+      return { mode: next, preference: next };
     }),
   setMode: (mode) => {
     try {
@@ -49,6 +64,28 @@ export const useThemeStore = create<ThemeStore>((set) => ({
       // ignore
     }
     applyThemeClass(mode);
-    set({ mode });
+    set({ mode, preference: mode });
+  },
+  setPreference: (pref) => {
+    const nextMode = resolveMode(pref);
+    try {
+      localStorage.setItem(KEY, pref);
+    } catch {
+      // ignore
+    }
+    applyThemeClass(nextMode);
+    set({ mode: nextMode, preference: pref });
   },
 }));
+
+if (typeof window !== "undefined") {
+  const mql = window.matchMedia("(prefers-color-scheme: dark)");
+  mql.addEventListener?.("change", () => {
+    const { preference } = useThemeStore.getState();
+    if (preference === "system") {
+      const nextMode = resolveSystemMode();
+      applyThemeClass(nextMode);
+      useThemeStore.setState({ mode: nextMode });
+    }
+  });
+}

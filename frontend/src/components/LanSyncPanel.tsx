@@ -548,7 +548,7 @@ export function LanSyncPanel() {
                   实时双向同步流水
                 </span>
                 <span className="font-mono-index text-[10px] text-[var(--zsb-sage)] inline-flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--zsb-sage)] motion-safe:animate-pulse" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--zsb-sage)]" />
                   3s 自动监听
                 </span>
               </div>

@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { motion } from "framer-motion";
+import { t } from "@/lib/motion";
 import { useQueryClient } from "@tanstack/react-query";
 import { Brain, Check, Loader2, Sparkles, Wand2 } from "lucide-react";
 import { api } from "@/api/endpoints";
@@ -164,8 +166,21 @@ export function AiTutorBox({
         </div>
       )}
 
+      {(explaining || drilling) && (
+        <div className="zsb-paper px-3.5 py-2.5 text-[12.5px] text-[var(--zsb-text-secondary)]">
+          <span className="zsb-ai-caret">
+            {explaining ? "AI 助教正在提炼考点与秒杀思路" : "正在生成同源变式题与闪卡"}
+          </span>
+        </div>
+      )}
+
       {explainData && (
-        <div className="rounded-[2px] border border-[var(--zsb-accent)]/35 bg-[var(--zsb-surface-soft)]/55 p-3.5 space-y-2.5 text-[12.5px]">
+        <motion.div
+          initial={{ opacity: 0.85 }}
+          animate={{ opacity: 1 }}
+          transition={t.base}
+          className="rounded-[2px] border border-[var(--zsb-accent)]/35 bg-[var(--zsb-surface-soft)]/55 p-3.5 space-y-2.5 text-[12.5px]"
+        >
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold text-[var(--zsb-accent)] inline-flex items-center gap-1.5">
               <Sparkles className="w-3.5 h-3.5" />
@@ -200,11 +215,16 @@ export function AiTutorBox({
             </div>
           )}
           <SafeMarkdown content={explainData.markdown} className="text-[12.5px]" />
-        </div>
+        </motion.div>
       )}
 
       {variantData && (
-        <div className="rounded-[2px] border border-[var(--zsb-iris)]/35 bg-[var(--zsb-surface-soft)]/55 p-3.5 space-y-2.5 text-[12.5px]">
+        <motion.div
+          initial={{ opacity: 0.85 }}
+          animate={{ opacity: 1 }}
+          transition={t.base}
+          className="rounded-[2px] border border-[var(--zsb-iris)]/35 bg-[var(--zsb-surface-soft)]/55 p-3.5 space-y-2.5 text-[12.5px]"
+        >
           <div className="flex items-center justify-between gap-2">
             <span className="font-semibold text-[var(--zsb-iris)] inline-flex items-center gap-1.5">
               <Wand2 className="w-3.5 h-3.5" />
@@ -253,7 +273,7 @@ export function AiTutorBox({
               )}
             </div>
           )}
-        </div>
+        </motion.div>
       )}
     </div>
   );

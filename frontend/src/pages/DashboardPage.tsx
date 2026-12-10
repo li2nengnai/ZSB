@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -40,7 +40,12 @@ import type { SpatialPaletteKey } from "@/lib/spatialModels";
 import { getSubjectPigment } from "@/lib/subjectPalette";
 import { getSpineSubject } from "@/lib/subjectPedagogy";
 import { TodayBoostLoopPanel } from "@/components/TodayBoostLoopPanel";
+import { DailyFolio, appendFlowQuery } from "@/components/flow/DailyFolio";
+import { summarizeExamHistory } from "@/lib/examRemediation";
+import { rankNextActions, type NextAction } from "@/lib/flow/nextBestAction";
+import { t } from "@/lib/motion";
 import { useSpatialStore, type WorkbenchNodeId } from "@/stores/spatial";
+import { useStudyFlow } from "@/stores/studyFlow";
 import { useThemeStore } from "@/stores/theme";
 import { useWorkspaceStore } from "@/stores/workspace";
 
@@ -228,6 +233,110 @@ export function DashboardPage() {
     retry: false,
   });
 
+  const { data: examSessions = [] } = useQuery({
+    queryKey: ["exam-sessions"],
+    queryFn: api.listExamSessions,
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const { data: dueFlashcardsList = [] } = useQuery({
+    queryKey: ["dashboard-due-flashcards"],
+    queryFn: () => api.getDueFlashcards(),
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const studyFlow = useStudyFlow((s) => s.flow);
+  const [flowFlagEnabled, setFlowFlagEnabled] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("zsb.flags.flow") !== "off";
+    } catch {
+      return true;
+    }
+  });
+  useEffect(() => {
+    const syncFlag = () => {
+      try {
+        setFlowFlagEnabled(window.localStorage.getItem("zsb.flags.flow") !== "off");
+      } catch {
+        setFlowFlagEnabled(true);
+      }
+    };
+    window.addEventListener("zsb:flags-changed", syncFlag);
+    return () => window.removeEventListener("zsb:flags-changed", syncFlag);
+  }, []);
+
+  const nbaActions = useMemo(() => {
+    const examSummary = summarizeExamHistory(examSessions, 303);
+    const fullSubmitted = examSessions
+      .filter((s) => s.mode === "full_4_subjects" && s.sections.length >= 4 && s.sections.every((sec) => sec.status === "submitted"))
+      .map((s) => Date.parse(s.submitted_at ?? s.created_at))
+      .filter((ts) => Number.isFinite(ts));
+    const latestTs = fullSubmitted.length > 0 ? Math.max(...fullSubmitted) : null;
+    const daysSinceLastFullMock =
+      latestTs !== null ? Math.max(0, Math.floor((Date.now() - latestTs) / 86_400_000)) : null;
+    const newCardAvailable = dueFlashcardsList.filter(
+      (c) => !c.fsrs_state || c.fsrs_state.state === "new",
+    ).length;
+
+    return rankNextActions(
+      {
+        dueWrongCount: dueWrongReviews.length,
+        weakPatterns,
+        dueCardCount: totalDue,
+        newCardAvailable,
+        daysRemaining: countdownDays,
+        daysSinceLastFullMock,
+        weakestSubjectCode: examSummary.weakestSubjectCode,
+        completedQuestionsToday: todayPlan?.completed_questions ?? 0,
+      },
+      5,
+    );
+  }, [countdownDays, dueFlashcardsList, dueWrongReviews.length, examSessions, todayPlan?.completed_questions, totalDue, weakPatterns]);
+
+  const handleStartOrResumeFlow = () => {
+    setMobileTodayOpen(false);
+    setBriefingOpen(false);
+    if (studyFlow.status === "running") {
+      const step = studyFlow.steps[studyFlow.index];
+      if (step) {
+        navigate(appendFlowQuery(step.route));
+        return;
+      }
+    }
+    const firstStep = useStudyFlow.getState().start(nbaActions);
+    if (firstStep) {
+      navigate(appendFlowQuery(firstStep.route));
+      return;
+    }
+    navigate(nbaActions[0]?.route ?? "/practice");
+  };
+
+  const handleSelectFolioAction = (action: NextAction) => {
+    setMobileTodayOpen(false);
+    setBriefingOpen(false);
+    const nodeId: WorkbenchNodeId =
+      action.kind === "due_cards" || action.kind === "new_cards"
+        ? "flashcards"
+        : action.kind === "due_wrong"
+          ? "wrong"
+          : action.kind === "mock"
+            ? "mock"
+            : "practice";
+    diveTo(nodeId, action.route);
+  };
+
+  useEffect(() => {
+    if (searchParams.get("autostartFlow") === "1") {
+      const next = new URLSearchParams(searchParams);
+      next.delete("autostartFlow");
+      setSearchParams(next, { replace: true });
+      handleStartOrResumeFlow();
+    }
+  }, [searchParams]);
+
   const resumeRoute = state?.last_route && state.last_route !== "/" ? state.last_route : "/practice";
 
   const focusedSubject = useMemo(() => {
@@ -266,7 +375,7 @@ export function DashboardPage() {
   };
 
   return (
-    <div className="relative min-h-screen w-full pointer-events-none select-none">
+    <div className="relative min-h-dvh w-full pointer-events-none select-none">
       {/* 点击首页 3D 学科/主核节点后，右侧滑出「节点下级导览面板」（清晰展示直达入口与考纲下级章节/考点） */}
       <AnimatePresence>
         {showNodeInspector && (
@@ -665,14 +774,28 @@ export function DashboardPage() {
                 </section>
               )}
 
-              {/* v0.17 每日提分闭环（FSRS 错题 + 薄弱题型 + 遗忘曲线背卡） */}
-              <TodayBoostLoopPanel
-                dueWrongCount={dueWrongReviews.length}
-                dueFlashcardCount={totalDue}
-                weakPatterns={weakPatterns}
-                completedQuestionsToday={todayPlan?.completed_questions ?? 0}
-                onNavigate={diveTo}
-              />
+              {/* v0.21 今日一页 DailyFolio（关闭实验开关时回退 TodayBoostLoopPanel） */}
+              {flowFlagEnabled ? (
+                <DailyFolio
+                  actions={nbaActions}
+                  daysRemaining={countdownDays}
+                  showSetDateCta={Boolean(activeProfile && activeProfile.policy_status !== "historical")}
+                  completedQuestions={todayPlan?.completed_questions ?? 0}
+                  completedFlashcards={todayPlan?.completed_flashcards ?? 0}
+                  completedMinutes={todayPlan?.completed_focus_minutes ?? 0}
+                  onSetExamDate={() => setBriefingOpen(true)}
+                  onStartFlow={handleStartOrResumeFlow}
+                  onSelectAction={handleSelectFolioAction}
+                />
+              ) : (
+                <TodayBoostLoopPanel
+                  dueWrongCount={dueWrongReviews.length}
+                  dueFlashcardCount={totalDue}
+                  weakPatterns={weakPatterns}
+                  completedQuestionsToday={todayPlan?.completed_questions ?? 0}
+                  onNavigate={diveTo}
+                />
+              )}
 
               {/* 各科进度 */}
               <section className="space-y-2 border-t border-[var(--zsb-border)] pt-3.5">
@@ -1097,32 +1220,16 @@ export function DashboardPage() {
               initial={{ opacity: 0, y: 12, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
-              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              transition={t.base}
               title="按住空白处可自由拖动位置"
-              className="zsb-spatial-hud w-[272px] sm:w-[288px] max-w-[calc(100vw-1.5rem)] p-2.5 space-y-2 cursor-grab active:cursor-grabbing"
+              className="zsb-spatial-hud w-[296px] sm:w-[316px] max-w-[calc(100vw-1.5rem)] p-2.5 space-y-2 cursor-grab active:cursor-grabbing"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 min-w-0">
                   <Sparkles className="w-3.5 h-3.5 text-[var(--zsb-accent)] shrink-0" />
                   <span className="text-[12px] font-semibold text-[var(--zsb-ink)] truncate">
-                    今日提分主线
+                    {flowFlagEnabled ? "今日一页" : "今日提分主线"}
                   </span>
-                  {countdownDays !== null ? (
-                    <span className="font-mono-index text-[9.5px] px-1.5 py-0.5 rounded-[2px] bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] shrink-0">
-                      距考 {Math.max(0, countdownDays)} 天
-                    </span>
-                  ) : activeProfile && activeProfile.policy_status !== "historical" ? (
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setBriefingOpen(true);
-                      }}
-                      className="cursor-pointer font-mono-index text-[9.5px] px-1.5 py-0.5 rounded-[2px] border border-[var(--zsb-accent)]/40 bg-[var(--zsb-accent-soft)] text-[var(--zsb-accent)] hover:opacity-85 shrink-0"
-                    >
-                      设置考试日期
-                    </button>
-                  ) : null}
                 </div>
                 <button
                   type="button"
@@ -1134,6 +1241,22 @@ export function DashboardPage() {
                 </button>
               </div>
 
+              {flowFlagEnabled ? (
+                <DailyFolio
+                  compact
+                  actions={nbaActions}
+                  daysRemaining={countdownDays}
+                  showSetDateCta={Boolean(activeProfile && activeProfile.policy_status !== "historical")}
+                  completedQuestions={todayPlan?.completed_questions ?? 0}
+                  completedFlashcards={todayPlan?.completed_flashcards ?? 0}
+                  completedMinutes={todayPlan?.completed_focus_minutes ?? 0}
+                  subjects={subjects}
+                  onSetExamDate={() => setBriefingOpen(true)}
+                  onStartFlow={handleStartOrResumeFlow}
+                  onSelectAction={handleSelectFolioAction}
+                />
+              ) : (
+              <>
               {todayPlan && (
                 <div className="grid grid-cols-3 gap-1.5 text-center">
                   {[
@@ -1255,6 +1378,8 @@ export function DashboardPage() {
                   );
                 })()}
               </div>
+              </>
+              )}
             </motion.section>
           ) : (
             <motion.button
@@ -1334,7 +1459,25 @@ export function DashboardPage() {
                 </button>
               </div>
 
-              {todayPlan && (
+              {flowFlagEnabled && (
+                <DailyFolio
+                  actions={nbaActions}
+                  daysRemaining={countdownDays}
+                  showSetDateCta={Boolean(activeProfile && activeProfile.policy_status !== "historical")}
+                  completedQuestions={todayPlan?.completed_questions ?? 0}
+                  completedFlashcards={todayPlan?.completed_flashcards ?? 0}
+                  completedMinutes={todayPlan?.completed_focus_minutes ?? 0}
+                  subjects={subjects}
+                  onSetExamDate={() => {
+                    setMobileTodayOpen(false);
+                    setBriefingOpen(true);
+                  }}
+                  onStartFlow={handleStartOrResumeFlow}
+                  onSelectAction={handleSelectFolioAction}
+                />
+              )}
+
+              {!flowFlagEnabled && todayPlan && (
                 <div className="grid grid-cols-3 gap-2 text-center">
                   {[
                     {
@@ -1521,10 +1664,20 @@ export function DashboardPage() {
         <div className="zsb-spatial-hud p-1.5 grid grid-cols-12 gap-2 rounded-[10px]">
           <button
             type="button"
-            onClick={() => diveTo("practice", resumeRoute)}
+            onClick={() =>
+              flowFlagEnabled ? handleStartOrResumeFlow() : diveTo("practice", resumeRoute)
+            }
             className="col-span-7 min-h-[46px] px-3.5 zsb-btn-ink rounded-[8px] text-[13.5px] font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap active:scale-[0.98]"
           >
-            <span>{state?.last_route && state.last_route !== "/" ? "继续学习" : "开始刷题"}</span>
+            <span>
+              {flowFlagEnabled
+                ? studyFlow.status === "running"
+                  ? "继续连学"
+                  : "一键连学"
+                : state?.last_route && state.last_route !== "/"
+                  ? "继续学习"
+                  : "开始刷题"}
+            </span>
             <ArrowRight className="w-4 h-4 shrink-0" />
           </button>
 

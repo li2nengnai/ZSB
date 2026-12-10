@@ -70,3 +70,38 @@ export function previewFsrsIntervals(state: FsrsState | null, now = new Date()):
   };
   return { "1": preview(1), "2": preview(2), "3": preview(3), "4": preview(4) };
 }
+
+export interface FsrsStateLike {
+  state?: string;
+  stability?: number;
+  difficulty?: number;
+  reps?: number;
+  lapses?: number;
+  last_review?: string | null;
+  last_review_at?: string | null;
+  due_at?: string | null;
+}
+
+export function previewIntervals(
+  state: FsrsStateLike | null | undefined, now: Date,
+): Record<1 | 2 | 3 | 4, number> {
+  const current = newFsrsState(now);
+  if (state?.state === "learning" || state?.state === "review" || state?.state === "relearning") {
+    Object.assign(current, {
+      state: state.state,
+      stability: state.stability || weights[0],
+      difficulty: state.difficulty ?? weights[4],
+      reps: state.reps ?? 0,
+      lapses: state.lapses ?? 0,
+      last_review_at: state.last_review_at ?? state.last_review ?? null,
+      due_at: state.due_at ?? current.due_at,
+    });
+  }
+
+  const preview = (rating: 1 | 2 | 3 | 4) => {
+    const next = scheduleFsrs5(current, rating, now);
+    // Short steps store zero scheduled days and encode their delay in due_at.
+    return next.scheduled_days || (Date.parse(next.due_at) - now.getTime()) / DAY_MS;
+  };
+  return { 1: preview(1), 2: preview(2), 3: preview(3), 4: preview(4) };
+}

@@ -1243,7 +1243,7 @@ export function AiToolsPage() {
                                   onClick={() => void handleProbePoolNode(node)}
                                   className="px-2.5 py-1 text-[11.5px] zsb-btn-soft inline-flex items-center gap-1"
                                 >
-                                  <Wifi className={`w-3 h-3 ${poolTestingId === node.id ? "animate-pulse" : ""}`} />
+                                  <Wifi className="w-3 h-3" />
                                   {poolTestingId === node.id ? "探测中" : "探测"}
                                 </button>
                                 <button

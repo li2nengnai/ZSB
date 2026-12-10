@@ -44,6 +44,11 @@ import { AiSubjectiveGradeBox } from "@/components/AiSubjectiveGradeBox";
 import { AiTutorBox } from "@/components/AiTutorBox";
 import { EditorialRule } from "@/components/ArchitecturalChrome";
 import { BottomSheet, StickyActionDock } from "@/components/mobile";
+import { EmptyState } from "@/components/ink";
+import { ExamCeremony } from "@/components/exam/ExamCeremony";
+import { ExamTimerInk } from "@/components/exam/ExamTimerInk";
+import { ScoreReveal } from "@/components/exam/ScoreReveal";
+import { useToast } from "@/stores/toast";
 import { triggerHaptic } from "@/lib/haptics";
 import { VectorProgressLine } from "@/components/CrystalPolyhedronIcon";
 import { MathFormulaModal } from "@/components/MathFormulaModal";
@@ -203,7 +208,9 @@ export function MockExamPage() {
   const qc = useQueryClient();
 
   const [view, setView] = useState<PageView>("lobby");
-  const [notice, setNotice] = useState<{ type: "ok" | "warn" | "err"; text: string } | null>(null);
+  const [ceremonyOpen, setCeremonyOpen] = useState(false);
+  const ceremonySeenRef = useRef<Set<number>>(new Set());
+  const pushToast = useToast((s) => s.push);
 
   // 组卷配置（支持从冲刺页带参预选）
   const [genMode, setGenMode] = useState<ExamMode>(() =>
@@ -299,9 +306,12 @@ export function MockExamPage() {
     return err instanceof ApiClientError && (err.status === 501 || err.code === "ERR_M2_NOT_IMPLEMENTED");
   }, [papersQuery.error, sessionsQuery.error]);
 
-  const showToast = useCallback((type: "ok" | "warn" | "err", text: string) => {
-    setNotice({ type, text });
-  }, []);
+  const showToast = useCallback(
+    (type: "ok" | "warn" | "err", text: string) => {
+      pushToast({ tone: type, text });
+    },
+    [pushToast],
+  );
 
   const batchWrongMutation = useMutation({
     mutationFn: (questionIds: number[]) => api.batchAddWrongBook({ question_ids: questionIds }),
@@ -446,6 +456,10 @@ export function MockExamPage() {
       setRemainingSec(data.remaining_sec);
       setSubmitClientId(newClientId());
       setDraftState("idle");
+      if (!ceremonySeenRef.current.has(data.session_id)) {
+        ceremonySeenRef.current.add(data.session_id);
+        setCeremonyOpen(true);
+      }
       void qc.invalidateQueries({ queryKey: ["exam-session", data.session_id] });
       showToast("ok", `科目已开考，剩余 ${formatClock(data.remaining_sec)}，答案将自动保存`);
     },
@@ -656,39 +670,11 @@ export function MockExamPage() {
 
   return (
     <div className="space-y-4">
-      {/* 顶部全局提示条 */}
-      <AnimatePresence>
-        {notice && (
-          <motion.div
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            className={`px-4 py-2.5 rounded-[1px] border text-[12.5px] flex items-center justify-between gap-3 ${
-              notice.type === "ok"
-                ? "bg-[var(--zsb-success-soft)] border-[var(--zsb-success)]/35 text-[var(--zsb-success-strong)]"
-                : notice.type === "warn"
-                ? "bg-[var(--zsb-warning-soft)] border-[var(--zsb-warning)]/35 text-[var(--zsb-warning-strong)]"
-                : "bg-[var(--zsb-danger-soft)] border-[var(--zsb-danger)]/35 text-[var(--zsb-danger-strong)]"
-            }`}
-          >
-            <span className="flex items-center gap-2">
-              {notice.type === "ok" ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0" />
-              ) : (
-                <AlertTriangle className="w-4 h-4 shrink-0" />
-              )}
-              <span>{notice.text}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setNotice(null)}
-              className="text-xs opacity-70 hover:opacity-100"
-            >
-              关闭
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <ExamCeremony
+        open={ceremonyOpen}
+        title={activeSession?.paper_title ?? "河北专升本全真模考"}
+        onComplete={() => setCeremonyOpen(false)}
+      />
 
       {/* 后端 501 温和提示 */}
       {backendNotReady && view === "lobby" && (
@@ -912,22 +898,16 @@ export function MockExamPage() {
                 ))}
               </div>
             ) : (
-              <div className="rounded-[6px] border border-dashed border-[var(--zsb-border-strong)] bg-[var(--zsb-surface)]/65 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="space-y-1">
-                  <div className="text-[13px] font-medium text-[var(--zsb-ink)]">
-                    内置没有真题卷，需要导入带 <code className="font-mono-index px-1 py-0.5 rounded bg-[var(--zsb-surface-soft)] text-[var(--zsb-accent)]">真题:</code> 标签的题
-                  </div>
-                  <p className="text-[12px] text-[var(--zsb-text-secondary)]">
-                    导入包含 <code className="font-mono-index">真题:2025高数</code> 等标签的题包后，系统会自动按年份与科目归集为历年真题考场卷。
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => navigate("/import-export")}
-                  className="cursor-pointer shrink-0 min-h-[44px] sm:min-h-0 px-3.5 py-2 sm:py-1.5 zsb-btn-soft text-[12.5px] font-medium"
-                >
-                  去导入真题包 →
-                </button>
+              <div className="zsb-paper">
+                <EmptyState
+                  glyph="scroll"
+                  title="内置没有真题卷，需要导入带 真题: 标签的题"
+                  hint="导入包含 真题:2025高数 等标签的题包后，系统会自动按年份与科目归集为历年真题考场卷。"
+                  action={{
+                    label: "去导入真题包",
+                    onClick: () => navigate("/import-export"),
+                  }}
+                />
               </div>
             )}
           </section>
@@ -1288,6 +1268,16 @@ export function MockExamPage() {
       {/* ==================== VIEW 2: 沉浸考场 EXAM ROOM ==================== */}
       {view === "exam" && (
         <div className="space-y-3.5">
+          {sectionStartData && (
+            <ExamTimerInk
+              remainingSec={remainingSec}
+              totalSec={Math.max(
+                remainingSec,
+                ((activeSession?.sections.find((s) => s.section_code === activeSectionCode)?.duration_min ?? 60) * 60),
+              )}
+              className="zsb-paper px-3.5 py-2.5"
+            />
+          )}
           {/* 顶部考场控制台 */}
           <div className="zsb-card p-3.5 flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
@@ -1828,6 +1818,26 @@ export function MockExamPage() {
             </div>
           ) : report ? (
             <>
+              <ScoreReveal
+                subjectRows={report.sections.map((sec) => ({
+                  code: sec.section_code,
+                  name: sec.subject_name,
+                  score: sec.auto_graded_score,
+                  fullScore: sec.max_score,
+                  accuracyPct:
+                    sec.max_score > 0
+                      ? Math.round((sec.auto_graded_score / sec.max_score) * 100)
+                      : 0,
+                }))}
+                isCompleteFourSubjects={
+                  reportDiagnosis !== null && reportDiagnosis.projectedScore500 !== null
+                }
+                projectedScore500={reportDiagnosis?.projectedScore500 ?? null}
+                targetScore={targetScore}
+                totalScore={report.auto_graded_score}
+                totalFullScore={report.total_max_score}
+              />
+
               {/* 总分成绩单头（晶面评估报告与跨页补弱快捷入口） */}
               <section className="zsb-facet-panel p-5">
                 <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">

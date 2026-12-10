@@ -40,7 +40,11 @@ import {
 import { AI_POOL_PRESETS, type AiPoolPreset } from "@/lib/aiPoolPresets";
 import type { CrystalPalette } from "@/lib/crystalThree";
 import { exportOfflinePackageJson } from "@/lib/offlineEngine";
+import { SPRING, t } from "@/lib/motion";
+import { runWithThemeReveal } from "@/lib/themeReveal";
+import { triggerHaptic } from "@/lib/haptics";
 import { useSpatialStore } from "@/stores/spatial";
+import { useThemeStore, type ThemePreference } from "@/stores/theme";
 
 type SettingsTab = "update" | "ai_pool" | "sync" | "backup";
 
@@ -251,8 +255,113 @@ export function SettingsPage() {
     triggerPulse("export");
   };
 
+  const { preference: themePref, setPreference: setThemePref } = useThemeStore();
+  const [flowEnabled, setFlowEnabled] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("zsb.flags.flow") !== "off";
+    } catch {
+      return true;
+    }
+  });
+  const toggleFlowFlag = () => {
+    const next = !flowEnabled;
+    setFlowEnabled(next);
+    triggerHaptic("select");
+    try {
+      window.localStorage.setItem("zsb.flags.flow", next ? "on" : "off");
+      window.dispatchEvent(new Event("zsb:flags-changed"));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleSelectTheme = (pref: ThemePreference, e: React.MouseEvent<HTMLButtonElement>) => {
+    triggerHaptic("select");
+    runWithThemeReveal(() => setThemePref(pref), e);
+  };
+
   return (
     <div className="space-y-5 pb-12">
+      {/* 外观与体验分组（iOS 纸面风格：主题三段控件 + 墨晕揭幕 + 实验开关） */}
+      <section className="space-y-1.5">
+        <div className="px-1 zsb-t-meta uppercase tracking-[0.06em] text-[var(--zsb-text-muted)]">
+          外观与学习体验
+        </div>
+        <div className="zsb-paper overflow-hidden">
+          <div className="min-h-[56px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="zsb-t-ui text-[var(--zsb-ink)]">纸面主题</div>
+              <div className="zsb-t-meta text-[var(--zsb-text-muted)]">
+                支持宣纸亮色、松墨暗色与跟随系统
+              </div>
+            </div>
+            <div
+              role="radiogroup"
+              aria-label="主题模式"
+              className="inline-flex items-center p-1 rounded-[var(--zsb-radius-sm)] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)] gap-1"
+            >
+              {(
+                [
+                  { id: "light", label: "浅色" },
+                  { id: "dark", label: "深色" },
+                  { id: "system", label: "跟随系统" },
+                ] as const
+              ).map((opt) => {
+                const active = themePref === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={(e) => handleSelectTheme(opt.id, e)}
+                    className={`relative min-h-[36px] px-3 rounded-[5px] zsb-t-ui cursor-pointer transition-colors ${
+                      active ? "text-[var(--zsb-ink)] font-semibold" : "text-[var(--zsb-text-secondary)]"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="zsb-theme-seg"
+                        transition={SPRING.layout}
+                        className="absolute inset-0 rounded-[5px] bg-[var(--zsb-surface)] border border-[var(--zsb-border-strong)] shadow-[var(--zsb-shadow-1)]"
+                      />
+                    )}
+                    <span className="relative z-10">{opt.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="zsb-hairline min-h-[56px] px-4 py-2.5 flex items-center justify-between gap-3">
+            <div>
+              <div className="zsb-t-ui text-[var(--zsb-ink)]">今日一页与三段连学流</div>
+              <div className="zsb-t-meta text-[var(--zsb-text-muted)]">
+                实验功能开关：关闭后首页恢复传统入口
+              </div>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={flowEnabled}
+              aria-label="开关今日一页与三段连学流"
+              onClick={toggleFlowFlag}
+              className={`relative inline-flex items-center w-12 h-7 rounded-full p-1 transition-colors cursor-pointer shrink-0 ${
+                flowEnabled ? "bg-[var(--zsb-accent)]" : "bg-[var(--zsb-clay)]"
+              }`}
+            >
+              <motion.span
+                layout
+                transition={SPRING.layout}
+                className={`block w-5 h-5 rounded-full bg-[var(--zsb-surface)] shadow-sm ${
+                  flowEnabled ? "ml-auto" : "mr-auto"
+                }`}
+              />
+            </button>
+          </div>
+        </div>
+      </section>
+
       {/* 顶部标题区 + 3D 精密规矩仪核标本 */}
       <section className="zsb-facet-panel p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4 min-w-0">
@@ -300,7 +409,7 @@ export function SettingsPage() {
                 {active && (
                   <motion.span
                     layoutId="settings-tab-pill"
-                    transition={{ type: "spring", stiffness: 420, damping: 32 }}
+                    transition={SPRING.layout}
                     className="absolute inset-0 rounded-[6px] bg-[var(--zsb-surface)] border border-[var(--zsb-accent)]/40 shadow-sm -z-0"
                   />
                 )}
@@ -318,7 +427,7 @@ export function SettingsPage() {
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          transition={t.base}
         >
           {activeTab === "update" && <UpdateCheckerPanel />}
 

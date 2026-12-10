@@ -138,16 +138,17 @@ def upsert_wrong_fsrs_card(question: Question, card: Flashcard | None = None) ->
     return card
 
 
-async def mark_wrong(db: AsyncSession, question_id: int, at: datetime | None = None) -> None:
+async def mark_wrong(db: AsyncSession, question_id: int, at: datetime | None = None) -> int:
     at = at or utc_now()
     statement = insert(WrongBook).values(
         user_id=settings.default_user_id, question_id=question_id, wrong_count=1, last_wrong_at=at, updated_at=at,
     )
-    await db.execute(statement.on_conflict_do_update(
+    result = await db.execute(statement.on_conflict_do_update(
         index_elements=[WrongBook.user_id, WrongBook.question_id],
         set_={"wrong_count": WrongBook.wrong_count + 1, "last_wrong_at": at, "updated_at": at,
               "mastery_status": "unmastered"},
-    ))
+    ).returning(WrongBook.id))
+    wrong_book_id = result.scalar_one()
     question = await require(db, Question, question_id)
     card = await db.scalar(select(Flashcard).where(
         Flashcard.uid == WRONG_FSRS_PREFIX + question.uid, Flashcard.user_id == USER,
@@ -169,3 +170,4 @@ async def mark_wrong(db: AsyncSession, question_id: int, at: datetime | None = N
         state.due_at = at + timedelta(hours=12)
         state.lapses += 1
         state.updated_at = at
+    return wrong_book_id

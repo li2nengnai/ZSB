@@ -1,5 +1,9 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { motion, useReducedMotion } from "framer-motion";
+import { SealStamp } from "@/components/ink";
+import { triggerHaptic } from "@/lib/haptics";
+import { t } from "@/lib/motion";
 import {
   ArrowLeftRight,
   Binary,
@@ -37,7 +41,9 @@ const TOPICS: Array<{ id: ItLabTopic; label: string; subtitle: string; icon: typ
 const RADIX_BASES: RadixBase[] = [2, 8, 10, 16];
 
 function BitRow({ label, bits, accent }: { label: string; bits: string | null; accent?: boolean }) {
+  const reduced = useReducedMotion();
   const clean = bits ? bits.replace(/\s+/g, "") : "";
+  const [flippedMask, setFlippedMask] = useState<Record<number, boolean>>({});
   return (
     <div className="space-y-1">
       <div className="flex items-center justify-between text-[11px] font-mono-index">
@@ -47,22 +53,33 @@ function BitRow({ label, bits, accent }: { label: string; bits: string | null; a
         <span className="text-[var(--zsb-text-muted)]">{bits ?? "无（特殊边界）"}</span>
       </div>
       {clean.length === 8 ? (
-        <div className="grid grid-cols-8 gap-1">
-          {clean.split("").map((ch, idx) => (
-            <div
-              key={`${label}-${idx}`}
-              className={`py-1.5 text-center font-mono-index text-[13px] font-bold border rounded-[2px] ${
-                idx === 0
-                  ? "bg-[var(--zsb-coral-soft)] border-[var(--zsb-coral)]/50 text-[var(--zsb-coral)]"
-                  : accent
-                  ? "bg-[var(--zsb-accent-soft)] border-[var(--zsb-accent)]/45 text-[var(--zsb-ink)]"
-                  : "bg-[var(--zsb-surface)] border-[var(--zsb-border)] text-[var(--zsb-ink)]"
-              }`}
-              title={idx === 0 ? "符号位 b7" : `数值位 b${7 - idx}`}
-            >
-              {ch}
-            </div>
-          ))}
+        <div className="grid grid-cols-8 gap-1" style={{ perspective: 600 }}>
+          {clean.split("").map((ch, idx) => {
+            const display = flippedMask[idx] ? (ch === "0" ? "1" : "0") : ch;
+            return (
+              <motion.button
+                key={`${label}-${idx}-${display}`}
+                type="button"
+                onClick={() => {
+                  triggerHaptic("select");
+                  setFlippedMask((prev) => ({ ...prev, [idx]: !prev[idx] }));
+                }}
+                initial={reduced ? false : { rotateX: -90, opacity: 0.6 }}
+                animate={{ rotateX: 0, opacity: 1 }}
+                transition={t.quick}
+                className={`py-1.5 text-center font-mono-index text-[13px] font-bold border rounded-[2px] cursor-pointer ${
+                  idx === 0
+                    ? "bg-[var(--zsb-coral-soft)] border-[var(--zsb-coral)]/50 text-[var(--zsb-coral)]"
+                    : accent
+                    ? "bg-[var(--zsb-accent-soft)] border-[var(--zsb-accent)]/45 text-[var(--zsb-ink)]"
+                    : "bg-[var(--zsb-surface)] border-[var(--zsb-border)] text-[var(--zsb-ink)]"
+                }`}
+                title={idx === 0 ? "符号位 b7（点击翻牌试算）" : `数值位 b${7 - idx}（点击翻牌试算）`}
+              >
+                {display}
+              </motion.button>
+            );
+          })}
         </div>
       ) : (
         <div className="py-2 px-3 text-[11.5px] font-mono-index text-[var(--zsb-text-muted)] border border-dashed border-[var(--zsb-border)] rounded-[2px]">
@@ -707,19 +724,51 @@ export function ItLabPage() {
                   : "border-[var(--zsb-coral)]/55 bg-[var(--zsb-coral-soft)]"
               }`}
             >
-              <div className="flex items-start gap-2">
-                {gradeResult.correct ? (
-                  <CheckCircle2 className="w-4 h-4 text-[var(--zsb-sage)] shrink-0 mt-0.5" />
-                ) : (
-                  <XCircle className="w-4 h-4 text-[var(--zsb-coral)] shrink-0 mt-0.5" />
-                )}
-                <div className="space-y-1 text-[12.5px]">
-                  <div className="font-semibold text-[var(--zsb-ink)]">{gradeResult.feedback}</div>
-                  <div className="font-mono-index text-[11.5px] text-[var(--zsb-text-secondary)]">
-                    你的作答：{gradeResult.normalizedUser || "（空）"} · 标准答案：
-                    <strong className="text-[var(--zsb-ink)]">{gradeResult.expectedDisplay}</strong>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2 min-w-0">
+                  {gradeResult.correct ? (
+                    <CheckCircle2 className="w-4 h-4 text-[var(--zsb-sage)] shrink-0 mt-0.5" />
+                  ) : (
+                    <XCircle className="w-4 h-4 text-[var(--zsb-coral)] shrink-0 mt-0.5" />
+                  )}
+                  <div className="space-y-1 text-[12.5px] min-w-0">
+                    <div className="font-semibold text-[var(--zsb-ink)]">{gradeResult.feedback}</div>
+                    <div className="font-mono-index text-[12px] text-[var(--zsb-text-secondary)] space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-0.5">
+                        <span className="mr-1">你的作答：</span>
+                        {(gradeResult.normalizedUser || "（空）").split("").map((ch, i) => {
+                          const expCh = gradeResult.expectedDisplay[i];
+                          const mismatch = !gradeResult.correct && expCh !== undefined && ch.toUpperCase() !== expCh.toUpperCase();
+                          return (
+                            <span
+                              key={`u-${i}`}
+                              className={
+                                mismatch
+                                  ? "px-0.5 text-[var(--zsb-danger)] font-bold zsb-ink-underline zsb-ink-underline-active"
+                                  : "text-[var(--zsb-ink)]"
+                              }
+                            >
+                              {ch}
+                            </span>
+                          );
+                        })}
+                      </div>
+                      <div>
+                        标准答案：<strong className="text-[var(--zsb-ink)]">{gradeResult.expectedDisplay}</strong>
+                      </div>
+                    </div>
                   </div>
                 </div>
+                {gradeResult.correct && (
+                  <SealStamp
+                    text="正"
+                    tone="sage"
+                    size={40}
+                    play
+                    onImpact={() => triggerHaptic("success")}
+                    className="shrink-0"
+                  />
+                )}
               </div>
 
               <div className="pt-2 border-t border-[var(--zsb-border)] space-y-1">

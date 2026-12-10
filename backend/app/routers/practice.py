@@ -54,6 +54,7 @@ async def practice_session(payload: PracticeSessionIn, db: DB):
 
 def submission_result(
     attempt: AttemptLog, snapshot: dict, *, duplicate: bool = False, wrong_book_updated: bool | None = None,
+    wrong_book_id: int | None = None,
 ) -> PracticeSubmitOut:
     status = attempt.grading_status
     score = attempt.score_obtained
@@ -68,6 +69,7 @@ def submission_result(
         analysis_md=snapshot["analysis_md"],
         scoring_points=snapshot["scoring_points_json"] or answer.get("scoring_points", []),
         wrong_book_updated=status in WRONG_BOOK_GRADES if wrong_book_updated is None else wrong_book_updated,
+        wrong_book_id=wrong_book_id,
     )
 
 
@@ -80,7 +82,12 @@ async def submit_practice(payload: PracticeSubmitIn, db: DB):
     ))
     if existing is not None:
         version = await load_snapshot(db, existing.question_id, existing.question_version)
-        return submission_result(existing, version, duplicate=True)
+        wrong_book_id = None
+        if existing.grading_status in WRONG_BOOK_GRADES and version["q_type"] not in ("essay", "calc"):
+            wrong_book_id = await db.scalar(select(WrongBook.id).where(
+                WrongBook.user_id == settings.default_user_id, WrongBook.question_id == existing.question_id,
+            ))
+        return submission_result(existing, version, duplicate=True, wrong_book_id=wrong_book_id)
     if payload.mode in ("memorize", "exam"):
         raise AppError(400, "ERR_INVALID_PRACTICE_MODE", "此模式不支持单题提交")
     version = await load_snapshot(db, payload.question_id, payload.question_version)
@@ -92,10 +99,9 @@ async def submit_practice(payload: PracticeSubmitIn, db: DB):
         grading_status=status, score_obtained=score, max_score=max_score,
     )
     db.add(attempt)
-    if status in WRONG_BOOK_GRADES:
-        await mark_wrong(db, payload.question_id)
+    wrong_book_id = await mark_wrong(db, payload.question_id) if status in WRONG_BOOK_GRADES else None
     await commit(db)
-    return submission_result(attempt, version)
+    return submission_result(attempt, version, wrong_book_id=wrong_book_id)
 
 
 @router.post("/attempts/{attempt_id}/self-grade", response_model=PracticeSubmitOut)
@@ -122,12 +128,11 @@ async def self_grade(attempt_id: int, payload: SelfGradeIn, db: DB):
         raise AppError(400, "ERR_INVALID_SCORE", "分数须与自评结果及满分相符")
     attempt.grading_status = status
     attempt.score_obtained = score
-    if status == "wrong":
-        await mark_wrong(db, attempt.question_id)
+    wrong_book_id = await mark_wrong(db, attempt.question_id) if status == "wrong" else None
     if attempt.exam_session_id is not None:
         session = await db.get(ExamSession, attempt.exam_session_id)
         if session is not None:
             await db.flush()
             await recompute_session_scores(db, session)
     await commit(db)
-    return submission_result(attempt, version, wrong_book_updated=status == "wrong")
+    return submission_result(attempt, version, wrong_book_updated=status == "wrong", wrong_book_id=wrong_book_id)

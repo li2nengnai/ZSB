@@ -45,6 +45,24 @@
   --zsb-danger-strong: #852a20;
   --zsb-danger-soft: rgba(176, 58, 45, 0.11);
   --zsb-on-solid: #fbf7ee;
+  /* v0.21 墨韵动效与纸张层级令牌 */
+  --zsb-dur-instant: 90ms;
+  --zsb-dur-quick: 160ms;
+  --zsb-dur-base: 220ms;
+  --zsb-dur-slow: 320ms;
+  --zsb-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --zsb-ease-in: cubic-bezier(0.55, 0, 0.75, 0.06);
+  --zsb-ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+  --zsb-shadow-1: 0 1px 0 rgba(42, 34, 24, 0.06), 0 1px 2px rgba(42, 34, 24, 0.06);
+  --zsb-shadow-2: 0 1px 0 rgba(42, 34, 24, 0.05), 0 6px 16px -6px rgba(42, 34, 24, 0.18);
+  --zsb-shadow-3: 0 2px 0 rgba(42, 34, 24, 0.04), 0 18px 40px -12px rgba(42, 34, 24, 0.28);
+  --zsb-radius-xs: 2px;
+  --zsb-radius-sm: 6px;
+  --zsb-radius-md: 10px;
+  --zsb-radius-lg: 16px;
+  --zsb-line-hair: 1px;
+  --zsb-line-ink: 1.5px;
+  --zsb-line-brush: 2.25px;
 }
 
 .dark {
@@ -80,6 +98,9 @@
   --zsb-danger-strong: #f2a597;
   --zsb-danger-soft: rgba(232, 128, 111, 0.15);
   --zsb-on-solid: #17130f;
+  --zsb-shadow-1: 0 1px 0 rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.30);
+  --zsb-shadow-2: 0 1px 0 rgba(0, 0, 0, 0.30), 0 8px 18px -6px rgba(0, 0, 0, 0.55);
+  --zsb-shadow-3: 0 2px 0 rgba(0, 0, 0, 0.25), 0 22px 44px -12px rgba(0, 0, 0, 0.70);
 }
 
 @layer base {
@@ -101,7 +122,6 @@
     font-family: "LXGW WenKai", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
     background-color: var(--zsb-canvas);
     color: var(--zsb-ink);
-    min-height: 100vh;
     min-height: 100dvh;
     max-width: 100%;
     overflow-x: clip;
@@ -992,9 +1012,112 @@
   display: none;
 }
 
+/* ===== v0.21 排版刻度、纸张语义层级与主题揭幕 ===== */
+.zsb-t-display {
+  font-family: "LXGW WenKai", serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.zsb-t-title {
+  font-family: "LXGW WenKai", serif;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.zsb-t-reading {
+  font-family: "LXGW WenKai", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.7;
+}
+.zsb-t-ui {
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.zsb-t-meta {
+  font-family: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (min-width: 768px) {
+  .zsb-t-display { font-size: 28px; line-height: 1.25; }
+  .zsb-t-title { font-size: 18px; line-height: 1.4; }
+  .zsb-t-reading { font-size: 15.5px; line-height: 1.75; }
+  .zsb-t-ui { font-size: 13px; line-height: 1.45; }
+  .zsb-t-meta { font-size: 11.5px; line-height: 1.4; }
+}
+
+.zsb-paper {
+  background: var(--zsb-surface);
+  border: 1px solid var(--zsb-border);
+  border-radius: var(--zsb-radius-md);
+  box-shadow: var(--zsb-shadow-1);
+}
+
+.zsb-paper-float {
+  background: var(--zsb-surface);
+  border: 1px solid var(--zsb-border-strong);
+  border-radius: var(--zsb-radius-md);
+  box-shadow: var(--zsb-shadow-2);
+}
+
+.zsb-hairline {
+  border-top: 1px dashed var(--zsb-border);
+}
+
+.zsb-ink-underline {
+  background-image: linear-gradient(var(--zsb-accent), var(--zsb-accent));
+  background-size: 0% 1.5px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size var(--zsb-dur-base) var(--zsb-ease-out);
+}
+.zsb-ink-underline:hover,
+.zsb-ink-underline[aria-current="page"],
+.zsb-ink-underline-active {
+  background-size: 100% 1.5px;
+}
+
+@keyframes zsbCaret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.zsb-ai-caret::after {
+  content: "▍";
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--zsb-accent);
+  animation: zsbCaret 1s steps(2) infinite;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 
   .zsb-card,

@@ -10,6 +10,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { api } from "@/api/endpoints";
+import { useStudyFlow } from "@/stores/studyFlow";
 import type { WrongFsrsDueItemOut, WrongFsrsSubmitOut } from "@/api/types";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 
@@ -92,8 +93,10 @@ export function WrongFsrsReviewPanel({ subjectId }: WrongFsrsReviewPanelProps) {
     },
     onSuccess: (data) => {
       setResult(data);
+      useStudyFlow.getState().progress("due_wrong", 1, data.grading_status === "correct");
       void qc.invalidateQueries({ queryKey: ["weak-patterns"] });
       void qc.invalidateQueries({ queryKey: ["wrong-book"] });
+      void qc.invalidateQueries({ queryKey: ["layout-due-wrong-reviews"] });
     },
   });
 

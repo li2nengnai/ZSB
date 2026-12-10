@@ -60,7 +60,15 @@ import {
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { ScratchpadCanvas } from "@/components/ScratchpadCanvas";
 import { InkVerdictStamp } from "@/components/SketchCraft";
+import { InkProgress, PageTurn, ScrollHeader, SealStamp } from "@/components/ink";
+import { ErrorCauseChips } from "@/components/practice/ErrorCauseChips";
+import { OptionRow } from "@/components/practice/OptionRow";
+import { triggerHaptic } from "@/lib/haptics";
+import { DUR, EASE, SPRING } from "@/lib/motion";
+import { useEliminations } from "@/lib/useEliminations";
 import { useSpatialStore } from "@/stores/spatial";
+import { useStudyFlow } from "@/stores/studyFlow";
+import { useToast } from "@/stores/toast";
 import { useWorkspaceStore } from "@/stores/workspace";
 
 interface SessionAttemptRecord {
@@ -520,6 +528,14 @@ export function PracticePage() {
         status: data.grading_status,
       });
       triggerPulse(data.grading_status === "wrong" ? "wrong" : "correct");
+      if (data.grading_status === "wrong") {
+        triggerHaptic("error");
+      }
+      if (searchParams.get("pattern")) {
+        useStudyFlow
+          .getState()
+          .progress("weak_drill", 1, data.grading_status === "correct");
+      }
       markCloudSyncDirty(1);
       void qc.invalidateQueries({ queryKey: ["subjects"] });
       void qc.invalidateQueries({ queryKey: ["wrong-book"] });
@@ -789,14 +805,61 @@ export function PracticePage() {
   const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : null;
   const elapsedClock = `${String(Math.floor(elapsedSec / 60)).padStart(2, "0")}:${String(elapsedSec % 60).padStart(2, "0")}`;
 
+  const { isEliminated, toggleElimination } = useEliminations();
+  const pushToast = useToast((s) => s.push);
+  const eliminatedTipShownRef = useRef(false);
+  const [showEliminateHint, setShowEliminateHint] = useState<boolean>(() => {
+    try {
+      return window.localStorage.getItem("zsb.hint.eliminate.v1") !== "dismissed";
+    } catch {
+      return true;
+    }
+  });
+  const dismissEliminateHint = () => {
+    setShowEliminateHint(false);
+    try {
+      window.localStorage.setItem("zsb.hint.eliminate.v1", "dismissed");
+    } catch {
+      // ignore
+    }
+  };
+  const handleEliminatedOptionTap = () => {
+    if (eliminatedTipShownRef.current) return;
+    eliminatedTipShownRef.current = true;
+    pushToast({ tone: "info", text: "长按可恢复已排除选项" });
+  };
+
+  const prevIndexRef = useRef(currentIndex);
+  const turnDirRef = useRef<1 | -1>(1);
+  if (prevIndexRef.current !== currentIndex) {
+    turnDirRef.current = currentIndex > prevIndexRef.current ? 1 : -1;
+    prevIndexRef.current = currentIndex;
+  }
+
   const swipeStartRef = useRef<{ x: number; y: number; ts: number } | null>(null);
+  const [swipeOffsetX, setSwipeOffsetX] = useState(0);
 
   const handleQuestionTouchStart = (e: React.TouchEvent<HTMLElement>) => {
     const t = e.touches[0];
-    if (t) swipeStartRef.current = { x: t.clientX, y: t.clientY, ts: Date.now() };
+    if (t) {
+      swipeStartRef.current = { x: t.clientX, y: t.clientY, ts: Date.now() };
+      setSwipeOffsetX(0);
+    }
+  };
+
+  const handleQuestionTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    if (!swipeStartRef.current) return;
+    const t = e.touches[0];
+    if (!t) return;
+    const dx = t.clientX - swipeStartRef.current.x;
+    const dy = t.clientY - swipeStartRef.current.y;
+    if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+      setSwipeOffsetX(Math.max(-64, Math.min(64, dx * 0.35)));
+    }
   };
 
   const handleQuestionTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+    setSwipeOffsetX(0);
     if (!swipeStartRef.current) return;
     const t = e.changedTouches[0];
     const start = swipeStartRef.current;
@@ -816,8 +879,19 @@ export function PracticePage() {
     }
   };
 
+  const activeSubjectTitle =
+    subjects.find((s) => s.id === subjectId)?.name ?? "刷题工作台";
+
   return (
-    <div className="space-y-3.5 pb-24 lg:pb-0">
+    <div className="space-y-3.5 pb-32 lg:pb-0">
+      <ScrollHeader
+        title={activeSubjectTitle}
+        subtitle={
+          questions.length > 0
+            ? `${currentIndex + 1}/${questions.length} · ${elapsedClock}`
+            : undefined
+        }
+      />
       {/* 顶部进度轨 + 单题计时 */}
       {questions.length > 0 && (
         <div className="flex items-center gap-3 px-0.5">
@@ -1198,7 +1272,7 @@ export function PracticePage() {
         {/* 左侧：展开的实体考卷手稿本（含装订孔、红蓝装订密封线、红笔评卷印章） */}
         <div className={dockFolded ? "lg:col-span-11" : "lg:col-span-8"}>
           {isLoading ? (
-            <div className="h-[460px] zsb-exam-sheet animate-pulse" />
+            <div className="h-[460px] zsb-skeleton" />
           ) : !currentQuestion ? (
             <div className="zsb-exam-sheet p-10 sm:p-14 text-center space-y-4">
               {activeQueryError && !isStandaloneOfflineMode() ? (
@@ -1294,14 +1368,20 @@ export function PracticePage() {
               )}
             </div>
           ) : (
-            <AnimatePresence mode="wait">
+            <PageTurn pageKey={currentQuestion.id} dir={turnDirRef.current}>
               <motion.article
-                key={currentQuestion.id}
-                initial={{ opacity: 0, x: 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
-                transition={{ duration: 0.18 }}
+                animate={
+                  result?.grading_status === "wrong"
+                    ? { x: [0, -3, 3, -2, 0] }
+                    : { x: swipeOffsetX }
+                }
+                transition={
+                  result?.grading_status === "wrong"
+                    ? { duration: DUR.base, ease: EASE.out }
+                    : SPRING.card
+                }
                 onTouchStart={handleQuestionTouchStart}
+                onTouchMove={handleQuestionTouchMove}
                 onTouchEnd={handleQuestionTouchEnd}
                 className="zsb-exam-sheet overflow-hidden flex"
               >
@@ -1459,42 +1539,42 @@ export function PracticePage() {
                           <div className="space-y-2.5">
                             {optionEntries.map(([key, text]) => {
                               const selected = singleVal === key;
-                              const isCorrectOpt = result && correctOptionSet.has(key);
-                              const isWrongPick = result && selected && !isCorrectOpt;
+                              const isCorrectOpt = Boolean(result && correctOptionSet.has(key));
+                              const isWrongPick = Boolean(result && selected && !isCorrectOpt);
+                              const verdict = isCorrectOpt
+                                ? "correct"
+                                : isWrongPick
+                                  ? "wrong"
+                                  : "idle";
                               return (
-                                <motion.button
+                                <OptionRow
                                   key={key}
-                                  type="button"
-                                  whileTap={result ? undefined : { scale: 0.99 }}
+                                  optionKey={key}
+                                  selected={selected}
+                                  eliminated={isEliminated(currentQuestion.id, key)}
+                                  verdict={verdict}
                                   disabled={Boolean(result)}
-                                  onClick={() => handlePickSingle(key)}
-                                  className={`w-full text-left px-4 py-3.5 rounded-[1px] border transition-all flex items-start gap-3.5 ${
-                                    isCorrectOpt
-                                      ? "border-[var(--zsb-success)] bg-[var(--zsb-success-soft)]"
-                                      : isWrongPick
-                                      ? "border-[var(--zsb-danger)] bg-[var(--zsb-danger-soft)]"
-                                      : selected
-                                      ? "border-[var(--zsb-success)] bg-[var(--zsb-surface)] shadow-[2px_3px_0_rgba(34,102,85,0.18)]"
-                                      : "border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 hover:bg-[var(--zsb-surface)] hover:border-[var(--zsb-accent)]/55"
-                                  }`}
+                                  onSelect={() => handlePickSingle(key)}
+                                  onToggleEliminate={() => toggleElimination(currentQuestion.id, key)}
+                                  onEliminatedTap={handleEliminatedOptionTap}
                                 >
-                                  <span
-                                    className={`mt-0.5 h-6 w-6 rounded-full font-mono-index text-xs font-bold flex items-center justify-center shrink-0 transition-transform ${
-                                      isCorrectOpt
-                                        ? "bg-[var(--zsb-success)] text-[var(--zsb-on-solid)]"
-                                        : isWrongPick
-                                        ? "bg-[var(--zsb-danger)] text-[var(--zsb-on-solid)]"
-                                        : selected
-                                        ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)] scale-105 ring-2 ring-[var(--zsb-success)]/25"
-                                        : "bg-[var(--zsb-surface)] border border-[var(--zsb-border-strong)] text-[var(--zsb-text-secondary)]"
-                                    }`}
-                                  >
-                                    {isCorrectOpt ? "✓" : isWrongPick ? "×" : key}
-                                  </span>
                                   <SafeMarkdown content={text} inline className="text-sm md:text-[15px]" />
-                                </motion.button>
+                                </OptionRow>
                               );
                             })}
+                            {showEliminateHint && !result && (
+                              <div className="flex items-center justify-between gap-2 pt-0.5 zsb-t-meta text-[var(--zsb-text-muted)]">
+                                <span>小技巧：长按选项可用排除法划掉（桌面端右键或 Alt+点击）</span>
+                                <button
+                                  type="button"
+                                  aria-label="关闭排除法提示"
+                                  onClick={dismissEliminateHint}
+                                  className="px-1.5 py-0.5 hover:text-[var(--zsb-ink)] cursor-pointer"
+                                >
+                                  ×
+                                </button>
+                              </div>
+                            )}
                           </div>
                         )}
 
@@ -1502,44 +1582,33 @@ export function PracticePage() {
                           <div className="space-y-2.5">
                             {optionEntries.map(([key, text]) => {
                               const checked = multiVal.includes(key);
-                              const isCorrectOpt = result && correctOptionSet.has(key);
-                              const isWrongPick = result && checked && !isCorrectOpt;
+                              const isCorrectOpt = Boolean(result && correctOptionSet.has(key));
+                              const isWrongPick = Boolean(result && checked && !isCorrectOpt);
+                              const verdict = isCorrectOpt
+                                ? checked
+                                  ? "correct"
+                                  : "missed"
+                                : isWrongPick
+                                  ? "wrong"
+                                  : "idle";
                               return (
-                                <motion.button
+                                <OptionRow
                                   key={key}
-                                  type="button"
-                                  whileTap={result ? undefined : { scale: 0.99 }}
+                                  optionKey={key}
+                                  selected={checked}
+                                  eliminated={isEliminated(currentQuestion.id, key)}
+                                  verdict={verdict}
                                   disabled={Boolean(result)}
-                                  onClick={() =>
+                                  onSelect={() =>
                                     setMultiVal((prev) =>
                                       checked ? prev.filter((k) => k !== key) : [...prev, key]
                                     )
                                   }
-                                  className={`w-full text-left px-4 py-3.5 rounded-[1px] border transition-all flex items-start gap-3.5 ${
-                                    isCorrectOpt
-                                      ? "border-[var(--zsb-success)] bg-[var(--zsb-success-soft)]"
-                                      : isWrongPick
-                                      ? "border-[var(--zsb-danger)] bg-[var(--zsb-danger-soft)]"
-                                      : checked
-                                      ? "border-[var(--zsb-success)] bg-[var(--zsb-surface)] shadow-[2px_3px_0_rgba(34,102,85,0.18)]"
-                                      : "border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]/70 hover:bg-[var(--zsb-surface)] hover:border-[var(--zsb-accent)]/55"
-                                  }`}
+                                  onToggleEliminate={() => toggleElimination(currentQuestion.id, key)}
+                                  onEliminatedTap={handleEliminatedOptionTap}
                                 >
-                                  <span
-                                    className={`mt-0.5 h-6 w-6 rounded-[5px] font-mono-index text-xs font-bold flex items-center justify-center shrink-0 ${
-                                      isCorrectOpt
-                                        ? "bg-[var(--zsb-success)] text-[var(--zsb-on-solid)]"
-                                        : isWrongPick
-                                        ? "bg-[var(--zsb-danger)] text-[var(--zsb-on-solid)]"
-                                        : checked
-                                        ? "bg-[var(--zsb-ink)] text-[var(--zsb-on-solid)]"
-                                        : "bg-[var(--zsb-surface)] border border-[var(--zsb-border-strong)] text-[var(--zsb-text-secondary)]"
-                                    }`}
-                                  >
-                                    {checked || isCorrectOpt ? "✓" : key}
-                                  </span>
                                   <SafeMarkdown content={text} inline className="text-sm md:text-[15px]" />
-                                </motion.button>
+                                </OptionRow>
                               );
                             })}
                           </div>
@@ -1648,30 +1717,40 @@ export function PracticePage() {
                         }}
                       >
                         {/* 盖章落印动效 */}
-                        <motion.div
-                          initial={{ scale: 1.85, opacity: 0, rotate: -24 }}
-                          animate={{ scale: 1, opacity: 1, rotate: -10 }}
-                          transition={{ type: "spring", stiffness: 420, damping: 22 }}
-                          className="absolute top-3.5 right-4 pointer-events-none"
-                        >
-                          <InkVerdictStamp
-                            label={
-                              result.grading_status === "correct"
-                                ? "全 对"
-                                : result.grading_status === "wrong"
-                                ? "待 订 正"
-                                : result.grading_status === "partial"
-                                ? "部 分"
-                                : "待 自 评"
-                            }
-                            sublabel={`${result.score_obtained}/${result.max_score} 分`}
-                            tone={
-                              result.grading_status === "pending_review"
-                                ? "pending"
-                                : result.grading_status
-                            }
-                          />
-                        </motion.div>
+                        {result.grading_status === "correct" ? (
+                          <div className="absolute top-3.5 right-4 pointer-events-none">
+                            <SealStamp
+                              text="正"
+                              tone="sage"
+                              size={56}
+                              play
+                              onImpact={() => triggerHaptic("success")}
+                            />
+                          </div>
+                        ) : (
+                          <motion.div
+                            initial={{ scale: 1.85, opacity: 0, rotate: -24 }}
+                            animate={{ scale: 1, opacity: 1, rotate: -10 }}
+                            transition={SPRING.seal}
+                            className="absolute top-3.5 right-4 pointer-events-none"
+                          >
+                            <InkVerdictStamp
+                              label={
+                                result.grading_status === "wrong"
+                                  ? "待 订 正"
+                                  : result.grading_status === "partial"
+                                  ? "部 分"
+                                  : "待 自 评"
+                              }
+                              sublabel={`${result.score_obtained}/${result.max_score} 分`}
+                              tone={
+                                result.grading_status === "pending_review"
+                                  ? "pending"
+                                  : result.grading_status
+                              }
+                            />
+                          </motion.div>
+                        )}
 
                         <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-sm pr-24">
                           <div className="flex items-center gap-2">
@@ -1820,6 +1899,19 @@ export function PracticePage() {
                             </button>
                           </div>
                         </div>
+
+                        {(result.grading_status === "wrong" || result.grading_status === "partial") && (
+                          <ErrorCauseChips wrongBookId={result.wrong_book_id} />
+                        )}
+
+                        {autoAdvancing && (
+                          <InkProgress
+                            variant="line"
+                            value={1}
+                            tone="accent"
+                            label="速刷自动跳题倒计时"
+                          />
+                        )}
                       </motion.div>
                     )}
 
@@ -1869,7 +1961,7 @@ export function PracticePage() {
                   </div>
                 </div>
               </motion.article>
-            </AnimatePresence>
+            </PageTurn>
           )}
         </div>
 

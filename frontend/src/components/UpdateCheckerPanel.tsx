@@ -690,7 +690,7 @@ export function UpdateCheckerPanel() {
                   disabled={retryingBackend}
                   className="zsb-btn-soft px-2.5 py-1.5 text-[11.5px] inline-flex items-center gap-1.5"
                 >
-                  <Wifi className={`w-3.5 h-3.5 ${retryingBackend ? "animate-pulse" : ""}`} />
+                  <Wifi className="w-3.5 h-3.5" />
                   {retryingBackend ? "正在探测后端..." : "重试连接本地后端"}
                 </button>
               )}

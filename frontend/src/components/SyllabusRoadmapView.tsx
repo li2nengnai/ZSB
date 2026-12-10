@@ -1,4 +1,6 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -13,6 +15,9 @@ import {
   Target,
 } from "lucide-react";
 import type { GraphNode } from "@/api/types";
+import { BottomSheet } from "@/components/mobile";
+import { InkPressable } from "@/components/ink";
+import { DUR, EASE } from "@/lib/motion";
 import {
   getPedagogyModeMeta,
   getSpineSubject,
@@ -51,15 +56,21 @@ const STAGE_META: Record<
 };
 
 export function SyllabusRoadmapView({
+  subjectId,
   subjectCode,
   nodes,
   selectedNodeId,
   onOpenSectionStudy,
   onJumpPractice,
 }: SyllabusRoadmapViewProps) {
+  const navigate = useNavigate();
+  const reduced = useReducedMotion();
+  const routeRef = useRef<HTMLDivElement | null>(null);
+  const routeInView = useInView(routeRef, { once: true, amount: 0.1 });
   const spine = getSpineSubject(subjectCode);
   const [stageFilter, setStageFilter] = useState<"all" | SpineChapter["stage"]>("all");
   const [query, setQuery] = useState("");
+  const [sheetSection, setSheetSection] = useState<{ sec: SpineSection; dbNode: GraphNode | null } | null>(null);
 
   const nodeByUid = useMemo(() => {
     const map = new Map<string, GraphNode>();
@@ -222,22 +233,28 @@ export function SyllabusRoadmapView({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <button
-              type="button"
+            <InkPressable
+              variant="soft"
+              size="sm"
               onClick={() => onJumpPractice(dbNode?.id ?? null)}
-              className="cursor-pointer px-2.5 py-1.5 rounded-[5px] zsb-btn-soft text-[11.5px] inline-flex items-center gap-1"
             >
               刷本节题
               <ArrowUpRight className="w-3 h-3 opacity-75" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenSectionStudy(dbNode, sec.uid)}
-              className="cursor-pointer px-3 py-1.5 rounded-[5px] zsb-btn-ink text-[11.5px] inline-flex items-center gap-1"
+            </InkPressable>
+            <InkPressable
+              variant="ink"
+              size="sm"
+              onClick={() => {
+                if (typeof window !== "undefined" && window.innerWidth < 768) {
+                  setSheetSection({ sec, dbNode });
+                  return;
+                }
+                onOpenSectionStudy(dbNode, sec.uid);
+              }}
             >
               笔试研习
               <ArrowRight className="w-3 h-3" />
-            </button>
+            </InkPressable>
           </div>
         </div>
       </div>
@@ -349,45 +366,170 @@ export function SyllabusRoadmapView({
         </div>
       </section>
 
-      {/* 按先修顺序排列的章节与考点卡片 */}
-      <div className="space-y-4">
+      {/* 按先修顺序排列的章节与考点卡片（带 SVG 测绘路线连线） */}
+      <div ref={routeRef} className="space-y-4">
         {filteredChapters.length === 0 ? (
           <div className="zsb-facet-panel p-10 text-center text-[13px] text-[var(--zsb-text-secondary)]">
             未找到匹配「{query}」的考纲章节，请尝试更换关键词或切换阶段。
           </div>
         ) : (
-          filteredChapters.map((ch) => {
+          filteredChapters.map((ch, chIdx) => {
             const stMeta = STAGE_META[ch.stage];
-            return (
-              <section
-                key={ch.uid}
-                className={`zsb-facet-panel p-5 space-y-3.5 border-l-[3px] ${stMeta.accentBorder}`}
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2 pb-2.5 border-b border-[var(--zsb-border)]">
-                  <div className="space-y-1">
-                    <div className="flex flex-wrap items-center gap-2 text-[11px]">
-                      <span className={`px-2 py-0.5 rounded-[4px] border font-semibold ${stMeta.pill}`}>
-                        {ch.stage_label}
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-mono-index text-[var(--zsb-text-muted)]">
-                        <Layers className="w-3 h-3" />第 {ch.chapter_order} 章 · {ch.score_label}
-                      </span>
-                    </div>
-                    <h3 className="font-editorial text-[17px] font-bold text-[var(--zsb-ink)]">
-                      {ch.title}
-                    </h3>
-                    <p className="text-[12.5px] text-[var(--zsb-text-secondary)]">{ch.summary_md}</p>
-                  </div>
-                </div>
+            const masteredInCh = ch.sections.filter((s) => {
+              const gn = nodeByUid.get(s.uid);
+              return gn && gn.mastery_status === "ok" && (gn.mastery_rate ?? 0) >= 0.75;
+            }).length;
+            const chState: "mastered" | "active" | "unstudied" =
+              masteredInCh === ch.sections.length && ch.sections.length > 0
+                ? "mastered"
+                : masteredInCh > 0 || chIdx === 0
+                  ? "active"
+                  : "unstudied";
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  {ch.sections.map(renderSectionCard)}
-                </div>
-              </section>
+            return (
+              <div key={ch.uid} className="space-y-2">
+                {chIdx > 0 && (
+                  <div className="pl-6 h-5 flex items-center" aria-hidden="true">
+                    <svg width="24" height="20" viewBox="0 0 24 20" className="overflow-visible">
+                      {chState === "mastered" ? (
+                        <line
+                          x1="12"
+                          y1="0"
+                          x2="12"
+                          y2="20"
+                          stroke="var(--zsb-accent)"
+                          strokeWidth={2.25}
+                          strokeLinecap="round"
+                        />
+                      ) : chState === "active" ? (
+                        <motion.path
+                          d="M12 0 L12 20"
+                          stroke="var(--zsb-accent)"
+                          strokeWidth={2.25}
+                          strokeLinecap="round"
+                          initial={reduced ? { pathLength: 1 } : { pathLength: 0 }}
+                          animate={routeInView ? { pathLength: 1 } : undefined}
+                          transition={
+                            reduced
+                              ? { duration: 0 }
+                              : { duration: DUR.scene, ease: EASE.brush }
+                          }
+                        />
+                      ) : (
+                        <line
+                          x1="12"
+                          y1="0"
+                          x2="12"
+                          y2="20"
+                          stroke="var(--zsb-border-strong)"
+                          strokeWidth={1}
+                          strokeDasharray="4 4"
+                        />
+                      )}
+                    </svg>
+                  </div>
+                )}
+                <section
+                  className={`zsb-facet-panel p-5 space-y-3.5 border-l-[3px] ${stMeta.accentBorder}`}
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2 pb-2.5 border-b border-[var(--zsb-border)]">
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                        <span className={`px-2 py-0.5 rounded-[4px] border font-semibold ${stMeta.pill}`}>
+                          {ch.stage_label}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-mono-index text-[var(--zsb-text-muted)]">
+                          <Layers className="w-3 h-3" />第 {ch.chapter_order} 章 · {ch.score_label}
+                        </span>
+                      </div>
+                      <h3 className="font-editorial text-[17px] font-bold text-[var(--zsb-ink)]">
+                        {ch.title}
+                      </h3>
+                      <p className="text-[12.5px] text-[var(--zsb-text-secondary)]">{ch.summary_md}</p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {ch.sections.map(renderSectionCard)}
+                  </div>
+                </section>
+              </div>
             );
           })
         )}
       </div>
+
+      {/* 手机端节点快捷抽屉（两档吸附 [0.5, 0.92]） */}
+      <BottomSheet
+        open={Boolean(sheetSection)}
+        onClose={() => setSheetSection(null)}
+        title={sheetSection?.sec.title}
+        subtitle={sheetSection?.sec.score_label}
+        snapPoints={[0.5, 0.92]}
+      >
+        {sheetSection && (
+          <div className="space-y-4">
+            <p className="zsb-t-reading text-[var(--zsb-text-secondary)]">
+              {sheetSection.sec.exam_focus}
+            </p>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <div className="zsb-paper p-2.5">
+                <div className="zsb-t-meta text-[var(--zsb-text-muted)]">题数</div>
+                <div className="font-mono-index text-[16px] font-bold text-[var(--zsb-ink)]">
+                  {sheetSection.dbNode?.question_count ?? 0}
+                </div>
+              </div>
+              <div className="zsb-paper p-2.5">
+                <div className="zsb-t-meta text-[var(--zsb-text-muted)]">笔记</div>
+                <div className="font-mono-index text-[16px] font-bold text-[var(--zsb-ink)]">
+                  {sheetSection.dbNode?.note_count ?? 0}
+                </div>
+              </div>
+              <div className="zsb-paper p-2.5">
+                <div className="zsb-t-meta text-[var(--zsb-text-muted)]">到期卡</div>
+                <div className="font-mono-index text-[16px] font-bold text-[var(--zsb-accent)]">
+                  {sheetSection.dbNode?.due_card_count ?? 0}
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2">
+              <InkPressable
+                variant="seal"
+                size="md"
+                onClick={() => {
+                  const nodeId = sheetSection.dbNode?.id ?? null;
+                  setSheetSection(null);
+                  onJumpPractice(nodeId);
+                }}
+              >
+                刷本节
+              </InkPressable>
+              <InkPressable
+                variant="soft"
+                size="md"
+                onClick={() => {
+                  setSheetSection(null);
+                  navigate(`/flashcards?subject=${subjectId}`);
+                }}
+              >
+                背本节
+              </InkPressable>
+              <InkPressable
+                variant="ink"
+                size="md"
+                onClick={() => {
+                  const target = sheetSection;
+                  setSheetSection(null);
+                  onOpenSectionStudy(target.dbNode, target.sec.uid);
+                }}
+              >
+                看笔记
+              </InkPressable>
+            </div>
+          </div>
+        )}
+      </BottomSheet>
     </div>
   );
 }

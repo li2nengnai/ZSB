@@ -28,6 +28,9 @@ import type {
   TargetPriorityTier,
   TargetRiskLevel,
 } from "@/api/types";
+import { TickerNumber } from "@/components/ink";
+import { ScoreRuler } from "@/components/policy/ScoreRuler";
+import { summarizeExamHistory } from "@/lib/examRemediation";
 
 type PolicyTab = "targets" | "schools" | "lines" | "majors";
 
@@ -170,6 +173,24 @@ export function PolicyAdmissionPage() {
     queryFn: api.getAdmissionTargets,
     retry: false,
   });
+
+  const { data: examSessions = [] } = useQuery({
+    queryKey: ["exam-sessions"],
+    queryFn: api.listExamSessions,
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const primaryTargetScore = useMemo(() => {
+    const first = targetOverview?.targets?.[0];
+    const v = first?.target_score ?? Number(targetScore);
+    return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : 303;
+  }, [targetOverview, targetScore]);
+
+  const latestFullMockScore = useMemo(
+    () => summarizeExamHistory(examSessions, primaryTargetScore).latestProjected500,
+    [examSessions, primaryTargetScore],
+  );
 
   const { data: allSchools = [], error: allSchoolsError } = useQuery({
     queryKey: ["admission-schools-all"],
@@ -447,6 +468,12 @@ export function PolicyAdmissionPage() {
             </div>
           </div>
 
+          <ScoreRuler
+            provincialLine={303}
+            targetScore={primaryTargetScore}
+            latestFullMockScore={latestFullMockScore}
+          />
+
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             {/* 左侧：目标清单与差距卡 */}
             <section className="lg:col-span-7 space-y-3">
@@ -455,7 +482,7 @@ export function PolicyAdmissionPage() {
               </h2>
 
               {targetLoading ? (
-                <div className="h-36 zsb-facet-panel animate-pulse" />
+                <div className="h-36 zsb-skeleton" />
               ) : !targetOverview || targetOverview.targets.length === 0 ? (
                 <div className="zsb-facet-panel p-8 text-center space-y-2.5">
                   <div className="text-[13px] text-[var(--zsb-text-secondary)]">
@@ -475,7 +502,10 @@ export function PolicyAdmissionPage() {
                     const tier = TIER_META[t.priority_tier] ?? TIER_META.stable;
                     const risk = RISK_META[t.risk_level] ?? RISK_META.no_score;
                     return (
-                      <article key={t.id} className="zsb-facet-panel p-4 space-y-3">
+                      <article
+                        key={t.id}
+                        className="zsb-paper p-4 space-y-3 transition-shadow hover:shadow-[var(--zsb-shadow-2)]"
+                      >
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="space-y-0.5">
                             <div className="flex flex-wrap items-center gap-2">
@@ -513,7 +543,9 @@ export function PolicyAdmissionPage() {
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11.5px] font-mono-index">
                           <div className="p-2 rounded-[3px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]">
                             <div className="text-[10.5px] text-[var(--zsb-text-muted)]">我的目标分</div>
-                            <div className="font-bold text-[14px] text-[var(--zsb-ink)]">{t.target_score}</div>
+                            <div className="font-bold text-[14px] text-[var(--zsb-ink)]">
+                              <TickerNumber value={t.target_score} />
+                            </div>
                           </div>
                           <div className="p-2 rounded-[3px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]">
                             <div className="text-[10.5px] text-[var(--zsb-text-muted)]">距目标分差</div>
@@ -524,7 +556,15 @@ export function PolicyAdmissionPage() {
                                   : "text-[var(--zsb-coral)]"
                               }`}
                             >
-                              {formatGap(t.gap_to_target)}
+                              {t.gap_to_target === null ? (
+                                formatGap(t.gap_to_target)
+                              ) : (
+                                <TickerNumber
+                                  value={Math.abs(t.gap_to_target)}
+                                  decimals={1}
+                                  prefix={t.gap_to_target >= 0 ? "+" : "−"}
+                                />
+                              )}
                             </div>
                           </div>
                           <div className="p-2 rounded-[3px] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)]">
@@ -761,7 +801,7 @@ export function PolicyAdmissionPage() {
           </section>
 
           {schoolsLoading ? (
-            <div className="h-44 zsb-facet-panel animate-pulse" />
+            <div className="h-44 zsb-skeleton" />
           ) : schools.length === 0 ? (
             <div className="zsb-facet-panel p-10 text-center text-[12.5px] text-[var(--zsb-text-muted)]">
               当前筛选条件下暂无匹配院校。
@@ -1219,7 +1259,7 @@ export function PolicyAdmissionPage() {
           {/* 分数线明细表 */}
           <section className="zsb-facet-panel overflow-hidden">
             {linesLoading ? (
-              <div className="h-44 animate-pulse" />
+              <div className="h-44 zsb-skeleton" />
             ) : scoreLines.length === 0 ? (
               <div className="p-10 text-center text-[12.5px] text-[var(--zsb-text-muted)]">
                 当前筛选下暂无分数线记录，可调整筛选或点击右上角「录入官方核验线」。
@@ -1329,7 +1369,7 @@ export function PolicyAdmissionPage() {
           </section>
 
           {majorsLoading ? (
-            <div className="h-44 zsb-facet-panel animate-pulse" />
+            <div className="h-44 zsb-skeleton" />
           ) : majors.length === 0 ? (
             <div className="zsb-facet-panel p-10 text-center text-[12.5px] text-[var(--zsb-text-muted)]">
               未找到匹配的专业对照记录，请更换关键词或切换联考组。

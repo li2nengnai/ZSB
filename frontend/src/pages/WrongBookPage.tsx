@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import {
   Brain,
   CheckSquare,
@@ -31,7 +32,25 @@ import { WrongBookPrintSheet, formatAnswerBrief } from "@/components/WrongBookPr
 import { WeakPatternRadarPanel } from "@/components/WeakPatternRadarPanel";
 import { WrongFsrsReviewPanel } from "@/components/WrongFsrsReviewPanel";
 import type { CrystalPalette } from "@/lib/crystalThree";
+import { EmptyState, InkProgress, ScrollHeader, TickerNumber } from "@/components/ink";
+import { getStudyDayStart } from "@/lib/flow/fsrsForecast";
+import { triggerHaptic } from "@/lib/haptics";
+import { listItem, SPRING, t } from "@/lib/motion";
 import { useSpatialStore } from "@/stores/spatial";
+import { useToast } from "@/stores/toast";
+
+function classifyStudyTimelineBucket(iso: string | null | undefined, now: Date): "今天" | "昨天" | "本周" | "更早" {
+  if (!iso) return "更早";
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return "更早";
+  const todayStart = getStudyDayStart(now, 4).getTime();
+  const yesterdayStart = todayStart - 86_400_000;
+  const weekStart = todayStart - 6 * 86_400_000;
+  if (ts >= todayStart) return "今天";
+  if (ts >= yesterdayStart) return "昨天";
+  if (ts >= weekStart) return "本周";
+  return "更早";
+}
 
 const ERROR_TAG_OPTIONS: Array<{ value: WrongBookErrorTag; label: string }> = [
   { value: "concept", label: "概念不清" },
@@ -133,12 +152,12 @@ export function WrongBookPage() {
     return "weak";
   });
   const [statusFilter, setStatusFilter] = useState<MasteryStatus | "">("");
-  const [errorTagFilter, setErrorTagFilter] = useState<WrongBookErrorTag | "">("");
+  const [errorTagFilter, setErrorTagFilter] = useState<WrongBookErrorTag | "untagged" | "">("");
   const [provenanceFilter, setProvenanceFilter] = useState<ProvenanceFilterValue>("all");
   const [sortBy, setSortBy] = useState<WrongBookSort>("last_wrong_at");
   const [showMobileHeatmap, setShowMobileHeatmap] = useState(false);
   const [noteDrafts, setNoteDrafts] = useState<Record<number, string>>({});
-  const [toast, setToast] = useState<string | null>(null);
+  const pushToast = useToast((s) => s.push);
   const [pulseTick, setPulseTick] = useState(0);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [printOpen, setPrintOpen] = useState(false);
@@ -165,23 +184,65 @@ export function WrongBookPage() {
   });
 
   const { data: rawItems = [], isLoading } = useQuery({
-    queryKey: ["wrong-book", subjectId, statusFilter, errorTagFilter, sortBy],
+    queryKey: ["wrong-book", subjectId, statusFilter, sortBy],
     queryFn: () =>
       api.getWrongBook({
         subject_id: subjectId,
         mastery_status: statusFilter || undefined,
-        error_tag: errorTagFilter || undefined,
         sort_by: sortBy,
       }),
   });
 
+  const { data: dueWrongReviews = [] } = useQuery({
+    queryKey: ["wrong-due-reviews-summary", subjectId],
+    queryFn: () => api.getDueWrongReviews({ subject_id: subjectId, limit: 200 }),
+    staleTime: 30_000,
+    retry: false,
+  });
+
+  const tagCounts = useMemo(() => {
+    const counts: Record<string, number> = {
+      all: rawItems.length,
+      concept: 0,
+      calculation: 0,
+      reading: 0,
+      careless: 0,
+      untagged: 0,
+    };
+    for (const item of rawItems) {
+      if (!item.error_tag) counts.untagged += 1;
+      else if (item.error_tag in counts) counts[item.error_tag] += 1;
+    }
+    return counts;
+  }, [rawItems]);
+
   const items = useMemo(
     () =>
-      provenanceFilter === "all"
-        ? rawItems
-        : rawItems.filter((item) => matchesProvenanceFilter(item.question, provenanceFilter)),
-    [rawItems, provenanceFilter]
+      rawItems.filter((item) => {
+        if (provenanceFilter !== "all" && !matchesProvenanceFilter(item.question, provenanceFilter)) {
+          return false;
+        }
+        if (errorTagFilter === "untagged") return !item.error_tag;
+        if (errorTagFilter) return item.error_tag === errorTagFilter;
+        return true;
+      }),
+    [rawItems, provenanceFilter, errorTagFilter]
   );
+
+  const groupedTimeline = useMemo(() => {
+    const now = new Date();
+    const order: Array<"今天" | "昨天" | "本周" | "更早"> = ["今天", "昨天", "本周", "更早"];
+    const map = new Map<"今天" | "昨天" | "本周" | "更早", typeof items>(
+      order.map((k) => [k, []]),
+    );
+    for (const item of items) {
+      const bucket = classifyStudyTimelineBucket(item.last_wrong_at, now);
+      map.get(bucket)?.push(item);
+    }
+    return order
+      .map((label) => ({ label, list: map.get(label) ?? [] }))
+      .filter((g) => g.list.length > 0);
+  }, [items]);
 
   const verifyAiMutation = useMutation({
     mutationFn: (qId: number) => api.verifyQuestionAi(qId),
@@ -236,11 +297,31 @@ export function WrongBookPage() {
     onSuccess: (_res, vars) => {
       setPulseTick((n) => n + 1);
       triggerPulse(vars.body.mastery_status === "mastered" ? "correct" : "wrong");
-      setToast("错题状态与避坑笔记已保存");
+      if (vars.body.mastery_status !== "mastered") {
+        pushToast({ tone: "ok", text: "错题状态与避坑笔记已保存" });
+      }
       void qc.invalidateQueries({ queryKey: ["wrong-book"] });
+      void qc.invalidateQueries({ queryKey: ["wrong-due-reviews-summary"] });
+      void qc.invalidateQueries({ queryKey: ["layout-due-wrong-reviews"] });
       void qc.invalidateQueries({ queryKey: ["subjects"] });
     },
   });
+
+  const markMasteredWithUndo = (id: number, prevStatus: MasteryStatus) => {
+    if (prevStatus === "mastered") return;
+    triggerHaptic("success");
+    patchMutation.mutate({ id, body: { mastery_status: "mastered" } });
+    pushToast({
+      tone: "ok",
+      text: "已标记为已掌握",
+      action: {
+        label: "撤销",
+        onClick: () => {
+          patchMutation.mutate({ id, body: { mastery_status: prevStatus } });
+        },
+      },
+    });
+  };
 
   const toCardMutation = useMutation({
     mutationFn: (item: (typeof items)[number]) =>
@@ -256,14 +337,56 @@ export function WrongBookPage() {
     onSuccess: () => {
       setPulseTick((n) => n + 1);
       triggerPulse("flip");
-      setToast("已铸造为 FSRS 3D 记忆晶卡，可随时切至背卡复习");
+      pushToast({ tone: "ok", text: "已铸造为 FSRS 3D 记忆晶卡，可随时切至背卡复习" });
       void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
       void qc.invalidateQueries({ queryKey: ["subjects"] });
     },
   });
 
+  const clearZeroRatio = useMemo(() => {
+    const total = Math.max(rawItems.length, dueWrongReviews.length);
+    if (total === 0) return 1;
+    return Math.max(0, Math.min(1, 1 - dueWrongReviews.length / total));
+  }, [rawItems.length, dueWrongReviews.length]);
+
   return (
     <div className="space-y-4">
+      <ScrollHeader title="错题本" subtitle={`今日待重测 ${dueWrongReviews.length} 道`} />
+
+      {/* 顶部「重测清零」环 + 模式切换 */}
+      <div className="zsb-paper px-4 py-3 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <InkProgress
+            variant="ring"
+            size={56}
+            value={clearZeroRatio}
+            tone={dueWrongReviews.length === 0 ? "sage" : "accent"}
+            label="错题重测清零进度"
+          >
+            <span className="font-mono-index text-[12px] font-bold text-[var(--zsb-ink)]">
+              <TickerNumber value={Math.round(clearZeroRatio * 100)} suffix="%" />
+            </span>
+          </InkProgress>
+          <div className="min-w-0">
+            <div className="zsb-t-title text-[var(--zsb-ink)]">
+              今日待重测 <TickerNumber value={dueWrongReviews.length} className="text-[var(--zsb-accent)]" /> 道
+            </div>
+            <div className="zsb-t-meta text-[var(--zsb-text-muted)]">
+              总收录 {rawItems.length} 题 · 手机端左滑错题卡可快速标记「已掌握」
+            </div>
+          </div>
+        </div>
+        {dueWrongReviews.length > 0 && activeTab !== "due" && (
+          <button
+            type="button"
+            onClick={() => setActiveTab("due")}
+            className="shrink-0 min-h-[44px] md:min-h-[36px] px-3.5 rounded-[var(--zsb-radius-sm)] zsb-btn-ink text-[13px] font-semibold cursor-pointer"
+          >
+            立即清零
+          </button>
+        )}
+      </div>
+
       {/* 顶部模式切换：薄弱题型雷达 / 今日到期错题 (FSRS) / 全部错题本 */}
       <div className="zsb-facet-panel px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -491,11 +614,39 @@ export function WrongBookPage() {
         </section>
       </div>
 
-      {toast && (
-        <div className="zsb-facet-panel px-4 py-2.5 border-l-2 border-l-[var(--zsb-accent)] text-[var(--zsb-accent)] text-[12px] font-medium">
-          {toast}
-        </div>
-      )}
+      {/* 按错因快捷筛选芯片（带实时数量） */}
+      <div className="zsb-chip-scroll flex items-center gap-2 pb-0.5">
+        {(
+          [
+            { key: "", label: "全部错因", count: tagCounts.all },
+            { key: "concept", label: "概念不清", count: tagCounts.concept },
+            { key: "calculation", label: "计算失误", count: tagCounts.calculation },
+            { key: "reading", label: "审题偏差", count: tagCounts.reading },
+            { key: "careless", label: "粗心", count: tagCounts.careless },
+            { key: "untagged", label: "未归因", count: tagCounts.untagged },
+          ] as const
+        ).map((chip) => {
+          const active = errorTagFilter === chip.key;
+          return (
+            <button
+              key={chip.key || "all"}
+              type="button"
+              onClick={() => {
+                triggerHaptic("select");
+                setErrorTagFilter(chip.key);
+              }}
+              className={`shrink-0 min-h-[44px] md:min-h-[34px] px-3 rounded-[var(--zsb-radius-sm)] border zsb-t-ui inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                active
+                  ? "bg-[var(--zsb-accent)] text-[var(--zsb-on-solid)] border-[var(--zsb-accent)] font-semibold"
+                  : "bg-[var(--zsb-surface)] text-[var(--zsb-ink-soft)] border-[var(--zsb-border)] hover:border-[var(--zsb-border-strong)]"
+              }`}
+            >
+              <span>{chip.label}</span>
+              <span className="font-mono-index text-[11px] opacity-80">{chip.count}</span>
+            </button>
+          );
+        })}
+      </div>
 
       {/* 下方：错题精密晶面剖解台 */}
       <section className="space-y-3.5">
@@ -544,29 +695,66 @@ export function WrongBookPage() {
         </div>
 
         {isLoading ? (
-          <div className="h-40 zsb-facet-panel animate-pulse" />
+          <div className="h-40 zsb-skeleton" />
         ) : items.length === 0 ? (
-          <div className="zsb-facet-panel p-12 text-center space-y-3">
-            <div className="text-[13.5px] text-[var(--zsb-text-secondary)]">
-              当前筛选条件下暂无错题。刷题判错或手动点「入错题」的题目会自动聚合至此。
-            </div>
-            <button
-              type="button"
-              onClick={() => navigate(activeHeatmapSubject ? `/practice?subject=${activeHeatmapSubject}` : "/practice")}
-              className="px-4 py-2 zsb-btn-ink text-[12px]"
-            >
-              前往考场晶面测绘台刷题
-            </button>
+          <div className="zsb-paper p-6">
+            <EmptyState
+              glyph="seal"
+              title="错题已清零"
+              hint="当前筛选条件下暂无错题。刷题判错或手动点「入错题」的题目会自动聚合至此。"
+              action={{
+                label: "前往刷题巩固",
+                onClick: () =>
+                  navigate(activeHeatmapSubject ? `/practice?subject=${activeHeatmapSubject}` : "/practice"),
+              }}
+            />
           </div>
         ) : (
-          <div className="space-y-4">
-            {items.map((item) => {
-              const draft = noteDrafts[item.id] ?? item.user_note_md;
-              return (
-                <article
-                  key={item.id}
-                  className="zsb-facet-panel p-5 space-y-3.5 relative overflow-hidden"
-                >
+          <div className="space-y-5">
+            {groupedTimeline.map((group) => (
+              <div key={group.label} className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <span className="zsb-t-meta font-semibold text-[var(--zsb-text-secondary)]">
+                    {group.label}
+                  </span>
+                  <span className="zsb-t-meta text-[var(--zsb-text-muted)]">
+                    ({group.list.length})
+                  </span>
+                  <span className="flex-1 zsb-hairline" />
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {group.list.map((item, idx) => {
+                    const draft = noteDrafts[item.id] ?? item.user_note_md;
+                    const handleSwipeEnd = (
+                      _: MouseEvent | TouchEvent | PointerEvent,
+                      info: PanInfo,
+                    ) => {
+                      if (info.offset.x < -80) {
+                        markMasteredWithUndo(item.id, item.mastery_status);
+                      }
+                    };
+                    return (
+                      <motion.article
+                        key={item.id}
+                        layout
+                        custom={idx}
+                        variants={listItem}
+                        initial="hidden"
+                        animate="show"
+                        exit={{ opacity: 0, x: -24, transition: t.exit }}
+                        transition={SPRING.layout}
+                        drag="x"
+                        dragConstraints={{ left: -110, right: 0 }}
+                        dragElastic={{ left: 0.25, right: 0.04 }}
+                        onDragEnd={handleSwipeEnd}
+                        style={
+                          items.length > 100
+                            ? { contentVisibility: "auto", containIntrinsicSize: "0 72px" }
+                            : undefined
+                        }
+                        className="zsb-facet-panel p-5 space-y-3.5 relative overflow-hidden"
+                      >
                   <span
                     className="absolute inset-y-0 left-0 w-[3px] bg-[var(--zsb-coral)]"
                     aria-hidden="true"
@@ -701,9 +889,12 @@ export function WrongBookPage() {
                       保存标注
                     </button>
                   </div>
-                </article>
-              );
-            })}
+                </motion.article>
+                    );
+                  })}
+                </AnimatePresence>
+              </div>
+            ))}
           </div>
         )}
       </section>

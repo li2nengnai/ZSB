@@ -64,6 +64,13 @@ import { useSpatialStore } from "@/stores/spatial";
 import { useThemeStore } from "@/stores/theme";
 import { useWechatInboxStore } from "@/stores/wechatInbox";
 import { useWorkspaceStore } from "@/stores/workspace";
+import { CommandPalette, recordRecentRoute } from "@/components/CommandPalette";
+import { FlowRibbon } from "@/components/flow/FlowRibbon";
+import { SessionRecapSheet } from "@/components/flow/SessionRecapSheet";
+import { InkToastHost } from "@/components/ink";
+import { routeVariants, t } from "@/lib/motion";
+import { runWithThemeReveal } from "@/lib/themeReveal";
+import { useRouteMotion } from "@/lib/useRouteMotion";
 
 const DROP_ALLOWED_EXTS = new Set([
   "zip", "xml", "pdf", "docx", "doc", "pptx", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg", "webp", "heic",
@@ -200,8 +207,12 @@ class RouteErrorBoundary extends Component<
 export function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
+  const routeKind = useRouteMotion();
   const { mode: themeMode, setMode: setThemeMode } = useThemeStore();
   const isDark = themeMode === "dark";
+  const handleToggleTheme = (e?: React.MouseEvent<HTMLElement>) => {
+    runWithThemeReveal(() => setThemeMode(isDark ? "light" : "dark"), e);
+  };
   const { state, loaded, backendOnline, loadWorkspace, setLastRoute } = useWorkspaceStore();
   const { briefingOpen, toggleBriefing, setBriefingOpen, setFocusedNodeId } = useSpatialStore();
   const enqueueWechatFiles = useWechatInboxStore((s) => s.enqueueFiles);
@@ -304,8 +315,6 @@ export function Layout() {
   }, [enqueueWechatErrors, enqueueWechatFiles, navigate]);
 
   const [cmdOpen, setCmdOpen] = useState(false);
-  const [cmdQuery, setCmdQuery] = useState("");
-  const [cmdIndex, setCmdIndex] = useState(0);
   const [dragOverlayActive, setDragOverlayActive] = useState(false);
   const [, setRuntimeTick] = useState(0);
   const [workflowRoutes, setWorkflowRoutes] = useState<string[]>(loadWorkflowRoutes);
@@ -455,7 +464,6 @@ export function Layout() {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         setCmdOpen((v) => !v);
-        setCmdIndex(0);
         return;
       }
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === "v") {
@@ -552,6 +560,13 @@ export function Layout() {
     retry: false,
   });
 
+  const { data: dueWrongReviews = [] } = useQuery({
+    queryKey: ["layout-due-wrong-reviews"],
+    queryFn: () => api.getDueWrongReviews({ limit: 100 }),
+    staleTime: 60_000,
+    retry: false,
+  });
+
   const activeProfile = useMemo(() => {
     if (!profiles.length) return null;
     if (state?.active_profile_id) {
@@ -572,33 +587,18 @@ export function Layout() {
 
   const totalDue = useMemo(() => subjects.reduce((acc, s) => acc + s.due_card_count, 0), [subjects]);
 
-  const quickActions = useMemo(() => {
-    const base = [
-      { id: "nav-home", title: "3D 万物工作台", subtitle: "星图总览", to: "/" },
-      { id: "nav-wechat-import", title: "微信资料导入", subtitle: "Ctrl+Shift+V", to: "/import-export?tab=wechat" },
-      ...MODULE_LINKS.map((item) => ({
-        id: `nav-${item.to}`,
-        title: item.label,
-        subtitle: "功能模块",
-        to: item.to,
-      })),
-    ];
-    const subjectActions = subjects.flatMap((s) => [
-      { id: `p-${s.id}`, title: `刷题 · ${s.name}`, subtitle: `${s.question_count} 题`, to: `/practice?subject=${s.id}` },
-      { id: `k-${s.id}`, title: `3D 图谱 · ${s.name}`, subtitle: "考纲晶簇", to: `/knowledge?subject=${s.id}` },
-      { id: `f-${s.id}`, title: `FSRS 背卡 · ${s.name}`, subtitle: `待背 ${s.due_card_count}`, to: `/flashcards?subject=${s.id}` },
-      { id: `w-${s.id}`, title: `错题攻克 · ${s.name}`, subtitle: `错题 ${s.wrong_count}`, to: `/wrong-book?subject=${s.id}` },
-    ]);
-    const all = [...base, ...subjectActions];
-    if (!cmdQuery.trim()) return all.slice(0, 12);
-    const q = cmdQuery.trim().toLowerCase();
-    return all.filter((a) => a.title.toLowerCase().includes(q) || a.subtitle.toLowerCase().includes(q));
-  }, [subjects, cmdQuery]);
-
   const activeModule = useMemo(
     () => MODULE_LINKS.find((m) => location.pathname.startsWith(m.to)) ?? null,
     [location.pathname]
   );
+
+  useEffect(() => {
+    if (!location.pathname || location.pathname === "/") return;
+    const mod = MODULE_LINKS.find((m) => location.pathname.startsWith(m.to));
+    if (mod) {
+      recordRecentRoute(location.pathname + location.search, mod.label);
+    }
+  }, [location.pathname, location.search]);
 
   const returnToUniverse = () => {
     setFocusedNodeId(null);
@@ -651,7 +651,7 @@ export function Layout() {
                 className="hidden md:flex zsb-spatial-hud h-[36px] px-2.5 items-center gap-1.5 text-[11.5px] font-mono-index text-[var(--zsb-accent)] border-[var(--zsb-accent)]/55 hover:border-[var(--zsb-accent)] shrink-0"
                 title={`发现新版本 ${availableUpdate.tag}，点击前往${availableUpdate.otaReady ? "一键热更新" : "更新详情"}`}
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-[var(--zsb-accent)] animate-pulse shrink-0" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[var(--zsb-accent)] shrink-0" />
                 <ArrowUpCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {availableUpdate.otaReady ? `${availableUpdate.tag} 热更` : availableUpdate.tag}
@@ -686,10 +686,7 @@ export function Layout() {
 
             <button
               type="button"
-              onClick={() => {
-                setCmdOpen(true);
-                setCmdIndex(0);
-              }}
+              onClick={() => setCmdOpen(true)}
               className="zsb-spatial-hud h-[44px] min-w-[44px] md:h-[36px] md:min-w-0 px-3 flex items-center justify-center gap-1.5 text-[12px] text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
               title={`${getRuntimeModeLabel()} · ${APP_TAG} · 全局切换与检索`}
             >
@@ -751,7 +748,7 @@ export function Layout() {
 
             <button
               type="button"
-              onClick={() => setThemeMode(isDark ? "light" : "dark")}
+              onClick={handleToggleTheme}
               title={isDark ? "切换和纸亮色" : "切换松墨暗色"}
               className="hidden md:flex zsb-spatial-hud h-[36px] w-[36px] items-center justify-center text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)] shrink-0"
             >
@@ -956,7 +953,7 @@ export function Layout() {
                   className="hidden md:inline-flex zsb-spatial-hud h-[36px] px-2.5 items-center gap-1.5 text-[11.5px] font-mono-index text-[var(--zsb-accent)] border-[var(--zsb-accent)]/55 hover:border-[var(--zsb-accent)] shrink-0"
                   title={`发现新版本 ${availableUpdate.tag}，点击前往${availableUpdate.otaReady ? "一键热更新" : "更新详情"}`}
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--zsb-accent)] animate-pulse shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[var(--zsb-accent)] shrink-0" />
                   <ArrowUpCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>
                     {availableUpdate.otaReady ? `${availableUpdate.tag} 热更` : availableUpdate.tag}
@@ -986,10 +983,7 @@ export function Layout() {
 
               <button
                 type="button"
-                onClick={() => {
-                  setCmdOpen(true);
-                  setCmdIndex(0);
-                }}
+                onClick={() => setCmdOpen(true)}
                 className="zsb-spatial-hud h-[44px] min-w-[44px] md:h-[36px] md:min-w-0 px-3 flex items-center justify-center gap-1.5 text-[12px] text-[var(--zsb-ink-soft)] hover:text-[var(--zsb-ink)]"
                 title="切换模块或全局检索（Ctrl+K）"
               >
@@ -1055,7 +1049,7 @@ export function Layout() {
 
               <button
                 type="button"
-                onClick={() => setThemeMode(isDark ? "light" : "dark")}
+                onClick={handleToggleTheme}
                 title={isDark ? "切换和纸亮色" : "切换松墨暗色"}
                 className="hidden md:flex zsb-spatial-hud h-[36px] w-[36px] items-center justify-center text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)] shrink-0"
               >
@@ -1090,13 +1084,15 @@ export function Layout() {
               }`
         }
       >
-        <AnimatePresence mode="wait">
+        {!isHome && <FlowRibbon />}
+        <AnimatePresence mode="wait" custom={routeKind}>
           <motion.div
             key={location.pathname}
-            initial={isHome ? { opacity: 0 } : { opacity: 0, y: 6 }}
-            animate={isHome ? { opacity: 1 } : { opacity: 1, y: 0 }}
-            exit={isHome ? { opacity: 0 } : { opacity: 0, y: 4 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            custom={routeKind}
+            variants={routeVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
           >
             <RouteErrorBoundary pathname={location.pathname} onGoHome={() => navigate("/")}>
               <Suspense fallback={<PageSkeleton />}>
@@ -1112,6 +1108,7 @@ export function Layout() {
         <MobileTabBar
           activePath={location.pathname}
           dueCardsCount={totalDue}
+          dueWrongCount={dueWrongReviews.length}
           hasMoreAlert={Boolean(
             availableUpdate || cloudSync.status === "error" || cloudSync.status === "dirty"
           )}
@@ -1136,7 +1133,7 @@ export function Layout() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
+            transition={t.quick}
             className="fixed inset-0 z-50 bg-[var(--zsb-canvas)]/80 backdrop-blur-[6px] flex items-center justify-center p-6 pointer-events-none"
           >
             <div className="zsb-facet-panel max-w-md w-full p-8 text-center space-y-3 border-2 border-dashed border-[var(--zsb-accent)]">
@@ -1162,6 +1159,19 @@ export function Layout() {
         subtitle={`${getRuntimeModeLabel()} · ${APP_TAG}`}
       >
         <div className="space-y-4 pb-2">
+          {/* 手机端快速搜索入口（打开命令面板，不显示快捷键提示） */}
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setCmdOpen(true);
+            }}
+            className="w-full min-h-[44px] px-3.5 rounded-[var(--zsb-radius-sm)] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)] text-[var(--zsb-text-muted)] flex items-center gap-2.5 text-[14px]"
+          >
+            <Search className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
+            <span>搜索动作、最近访问或科目…</span>
+          </button>
+
           {/* 全部学习与分析模块格栅（48px 触控热区） */}
           <div className="grid grid-cols-2 gap-2">
             {MODULE_LINKS.map((mod) => {
@@ -1277,9 +1287,9 @@ export function Layout() {
 
             <button
               type="button"
-              onClick={() => {
-                setThemeMode(isDark ? "light" : "dark");
+              onClick={(e) => {
                 setMobileMenuOpen(false);
+                handleToggleTheme(e);
               }}
               className="w-full min-h-[48px] px-3.5 rounded-[8px] border border-[var(--zsb-border)] bg-[var(--zsb-surface)] text-[var(--zsb-ink)] flex items-center justify-between text-[13.5px] font-medium"
             >
@@ -1299,92 +1309,19 @@ export function Layout() {
         </div>
       </BottomSheet>
 
-      {/* Ctrl+K 全局空间检索指令面板 */}
-      <AnimatePresence>
-        {cmdOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.14 }}
-            className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[4px] flex items-start justify-center pt-[max(1rem,env(safe-area-inset-top))] sm:pt-[13vh] px-3 sm:px-4"
-            onClick={() => setCmdOpen(false)}
-          >
-            <motion.div
-              initial={{ opacity: 0, y: -12, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -8, scale: 0.97 }}
-              transition={{ duration: 0.16 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-lg zsb-facet-panel overflow-hidden"
-            >
-              <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[var(--zsb-border)]">
-                <Search className="w-4 h-4 text-[var(--zsb-accent)] shrink-0" />
-                <input
-                  autoFocus
-                  value={cmdQuery}
-                  onChange={(e) => {
-                    setCmdQuery(e.target.value);
-                    setCmdIndex(0);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "ArrowDown") {
-                      e.preventDefault();
-                      setCmdIndex((i) => Math.min(quickActions.length - 1, i + 1));
-                    } else if (e.key === "ArrowUp") {
-                      e.preventDefault();
-                      setCmdIndex((i) => Math.max(0, i - 1));
-                    } else if (e.key === "Enter" && quickActions[cmdIndex]) {
-                      e.preventDefault();
-                      navigate(quickActions[cmdIndex].to);
-                      setCmdOpen(false);
-                      setCmdQuery("");
-                    }
-                  }}
-                  placeholder="直达 3D 节点、学科刷题、知识图谱、错题或背卡..."
-                  className="flex-1 bg-transparent text-[13.5px] text-[var(--zsb-ink)] placeholder:text-[var(--zsb-text-muted)] focus:outline-none"
-                />
-                <button
-                  type="button"
-                  onClick={() => setCmdOpen(false)}
-                  className="p-1 rounded text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)]"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-              <div className="max-h-72 overflow-y-auto p-1.5">
-                {quickActions.length === 0 ? (
-                  <div className="py-8 text-center text-[12.5px] text-[var(--zsb-text-muted)]">无匹配节点</div>
-                ) : (
-                  quickActions.map((act, idx) => (
-                    <button
-                      key={act.id}
-                      type="button"
-                      onMouseEnter={() => setCmdIndex(idx)}
-                      onClick={() => {
-                        navigate(act.to);
-                        setCmdOpen(false);
-                        setCmdQuery("");
-                      }}
-                      className={`w-full min-h-[44px] px-3 py-2.5 rounded-[6px] flex items-center justify-between text-left transition ${
-                        idx === cmdIndex
-                          ? "bg-[var(--zsb-accent-soft)] text-[var(--zsb-ink)]"
-                          : "text-[var(--zsb-text-secondary)] hover:bg-black/[0.03] dark:hover:bg-white/[0.04]"
-                      }`}
-                    >
-                      <span className="text-[13px] font-medium">{act.title}</span>
-                      <span className="inline-flex items-center gap-1.5 font-mono-index text-[11px] text-[var(--zsb-text-muted)]">
-                        {act.subtitle}
-                        <ArrowRight className="w-3 h-3 opacity-60" />
-                      </span>
-                    </button>
-                  ))
-                )}
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* 统一墨签全局提示与今日复盘手札 */}
+      <InkToastHost />
+      <SessionRecapSheet />
+
+      {/* 全局指令检索面板（桌面 Ctrl+K / 手机「更多」顶部入口） */}
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        modules={MODULE_LINKS}
+        subjects={subjects}
+        onNavigate={(to) => navigate(to)}
+        onToggleTheme={() => handleToggleTheme()}
+      />
     </div>
   );
 }

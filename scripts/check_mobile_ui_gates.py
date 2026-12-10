@@ -31,7 +31,9 @@ def scan_file(path: Path) -> dict[str, int]:
         "legacy_vh": 0,
         "desktop_shortcuts": 0,
         "small_tap_height": 0,
+        "ink_small_touch": 0,
     }
+    is_ink_component = "components/ink/" in path.as_posix()
     in_print = False
     for line in text.splitlines():
         stripped = line.strip()
@@ -50,6 +52,14 @@ def scan_file(path: Path) -> dict[str, int]:
                 counts["desktop_shortcuts"] += 1
         if RE_SMALL_HEIGHT.search(line) and ("<button" in line or "button" in line.lower() or "onClick" in line):
             counts["small_tap_height"] += 1
+        if (
+            is_ink_component
+            and 'size="sm"' in line
+            and "gate-ignore: touch" not in line
+            and "min-h-[44px]" not in line
+            and "md:" not in line
+        ):
+            counts["ink_small_touch"] += 1
     return counts
 
 
@@ -60,6 +70,7 @@ def run_scan() -> dict:
         "legacy_vh": 0,
         "desktop_shortcuts": 0,
         "small_tap_height": 0,
+        "ink_small_touch": 0,
     }
     for path in sorted(SRC_DIR.rglob("*")):
         if path.suffix not in {".tsx", ".css"}:
@@ -87,7 +98,8 @@ def main(argv: list[str] | None = None) -> int:
         t = report["totals"]
         print(
             f"Mobile UI Gates | tiny_text={t['tiny_text']} | legacy_vh={t['legacy_vh']} | "
-            f"desktop_shortcuts={t['desktop_shortcuts']} | small_tap_height={t['small_tap_height']}"
+            f"desktop_shortcuts={t['desktop_shortcuts']} | small_tap_height={t['small_tap_height']} | "
+            f"ink_small_touch={t['ink_small_touch']}"
         )
         ranked = sorted(
             report["files"].items(),
@@ -97,10 +109,10 @@ def main(argv: list[str] | None = None) -> int:
         for rel, c in ranked:
             print(
                 f"  {rel:<52} tiny={c['tiny_text']:>2} vh={c['legacy_vh']:>2} "
-                f"kbd={c['desktop_shortcuts']:>2} tap={c['small_tap_height']:>2}"
+                f"kbd={c['desktop_shortcuts']:>2} tap={c['small_tap_height']:>2} ink={c['ink_small_touch']:>2}"
             )
 
-    if args.strict and report["totals"]["legacy_vh"] > 0:
+    if args.strict and (report["totals"]["legacy_vh"] > 0 or report["totals"]["ink_small_touch"] > 0):
         return 1
     return 0
 

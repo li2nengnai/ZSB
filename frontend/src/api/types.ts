@@ -140,6 +140,7 @@ export interface PracticeSubmitResponse {
   analysis_md: string;
   scoring_points: ScoringPoint[];
   wrong_book_updated: boolean;
+  wrong_book_id?: number | null;
 }
 
 export interface WrongBookItem {

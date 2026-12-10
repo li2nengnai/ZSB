@@ -1,14 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { motion } from "framer-motion";
 import {
-  BookOpen,
-  Brain,
   Calculator,
   CheckCircle2,
   Eye,
   Lightbulb,
-  Network,
   Pencil,
   PenLine,
   Plus,
@@ -32,8 +30,23 @@ import type { CrystalPalette } from "@/lib/crystalThree";
 import { inspectFlashcardForWrittenDrill } from "@/lib/subjectPedagogy";
 import { detectHorizontalSwipe } from "@/lib/touchSwipe";
 import { StickyActionDock } from "@/components/mobile";
+import { EmptyState, ForecastBars, ScrollHeader } from "@/components/ink";
+import { forecastDue } from "@/lib/flow/fsrsForecast";
+import { previewIntervals } from "@/lib/offlineEngine/fsrs5";
+import { SPRING } from "@/lib/motion";
 import { triggerHaptic } from "@/lib/haptics";
 import { useSpatialStore } from "@/stores/spatial";
+import { useStudyFlow } from "@/stores/studyFlow";
+
+function formatIntervalDays(days: number): string {
+  if (!Number.isFinite(days) || days < 1) {
+    return `${Math.max(1, Math.round(Math.max(0, days) * 1440))}分钟`;
+  }
+  if (days < 30) {
+    return `${Math.round(days)}天`;
+  }
+  return `${Math.max(1, Math.round(days / 30))}月`;
+}
 
 const AMETHYST_PALETTE: CrystalPalette = {
   shellLight: 0xe2dcf0,
@@ -200,11 +213,13 @@ export function FlashcardsPage() {
       setPulseTick((n) => n + 1);
       setSessionReviewedCount((n) => n + 1);
       triggerPulse("flip");
+      useStudyFlow.getState().progress("due_cards", 1);
       markCloudSyncDirty(1);
       setLastFeedback(
         `已记录 FSRS 评分：下次复习间隔 ${res.fsrs_state.scheduled_days} 天（当前状态：${res.fsrs_state.state}）`
       );
       void qc.invalidateQueries({ queryKey: ["due-flashcards"] });
+      void qc.invalidateQueries({ queryKey: ["all-flashcards-forecast"] });
       void qc.invalidateQueries({ queryKey: ["subjects"] });
     },
   });
@@ -236,17 +251,73 @@ export function FlashcardsPage() {
     setEditingCard(true);
   };
 
+  const { data: allCardsForForecast = [] } = useQuery({
+    queryKey: ["all-flashcards-forecast", subjectId],
+    queryFn: () => api.listFlashcards({ subject_id: subjectId }),
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const forecastBuckets = useMemo(
+    () => forecastDue(allCardsForForecast, new Date(), 4),
+    [allCardsForForecast],
+  );
+
+  const previewMap = useMemo(() => {
+    if (!currentCard) return null;
+    const raw = previewIntervals(currentCard.fsrs_state ?? null, new Date());
+    return {
+      1: formatIntervalDays(raw[1]),
+      2: formatIntervalDays(raw[2]),
+      3: formatIntervalDays(raw[3]),
+      4: formatIntervalDays(raw[4]),
+    } as Record<1 | 2 | 3 | 4, string>;
+  }, [currentCard]);
+
+  const [swipeDragX, setSwipeDragX] = useState(0);
+
   const handleCardTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
     const t = e.touches[0];
-    if (t) touchStartRef.current = { x: t.clientX, y: t.clientY, ts: Date.now() };
+    if (t) {
+      touchStartRef.current = { x: t.clientX, y: t.clientY, ts: Date.now() };
+      setSwipeDragX(0);
+    }
+  };
+
+  const handleCardTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (!touchStartRef.current || !revealed || reviewMutation.isPending) return;
+    const t = e.touches[0];
+    if (!t) return;
+    const dx = t.clientX - touchStartRef.current.x;
+    const dy = t.clientY - touchStartRef.current.y;
+    if (Math.abs(dx) > Math.abs(dy) * 1.15) {
+      setSwipeDragX(Math.max(-160, Math.min(160, dx)));
+    }
   };
 
   const handleCardTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const currentDrag = swipeDragX;
+    setSwipeDragX(0);
     if (!touchStartRef.current || !currentCard || reviewMutation.isPending) return;
     const t = e.changedTouches[0];
     const start = touchStartRef.current;
     touchStartRef.current = null;
     if (!t) return;
+
+    const rawDx = t.clientX - start.x;
+    if (revealed && Math.abs(rawDx) > 96) {
+      if (rawDx > 0) {
+        triggerHaptic("success");
+        reviewMutation.mutate({ cardId: currentCard.id, rating: 3 });
+      } else {
+        triggerHaptic("error");
+        reviewMutation.mutate({ cardId: currentCard.id, rating: 1 });
+      }
+      return;
+    }
+
+    if (Math.abs(currentDrag) > 20) return;
+
     const dir = detectHorizontalSwipe({
       startX: start.x,
       startY: start.y,
@@ -258,8 +329,10 @@ export function FlashcardsPage() {
     if (!revealed) {
       flipCard();
     } else if (dir === "left") {
+      triggerHaptic("error");
       reviewMutation.mutate({ cardId: currentCard.id, rating: 1 });
     } else {
+      triggerHaptic("success");
       reviewMutation.mutate({ cardId: currentCard.id, rating: 3 });
     }
   };
@@ -551,33 +624,22 @@ export function FlashcardsPage() {
             </div>
           )}
 
+          <ScrollHeader title="背卡" subtitle={`今日待背 ${dueCards.length} 张`} />
+          <ForecastBars buckets={forecastBuckets} />
+
           {isLoading ? (
-            <div className="h-[380px] zsb-facet-panel animate-pulse" />
+            <div className="h-[380px] zsb-skeleton" />
           ) : !currentCard ? (
-            <div className="zsb-facet-panel p-12 text-center space-y-4">
-              <div className="h-12 w-12 rounded-[10px] bg-[var(--zsb-iris)]/14 text-[var(--zsb-iris)] flex items-center justify-center mx-auto border border-[var(--zsb-iris)]/35">
-                <Brain className="w-6 h-6" />
-              </div>
-              <h2 className="font-editorial text-[19px] font-bold text-[var(--zsb-ink)]">今日 FSRS 记忆晶卡已全部清空</h2>
-              <p className="text-[12.5px] text-[var(--zsb-text-secondary)]">
-                到期记忆节点已全部完成间隔调度，可跃迁至刷题或 3D 图谱继续强化。
-              </p>
-              <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={() => navigate(activeSubId ? `/practice?subject=${activeSubId}` : "/practice")}
-                  className="px-4 py-2 zsb-btn-ink text-[12px] inline-flex items-center gap-1.5"
-                >
-                  <BookOpen className="w-3.5 h-3.5" /> 去刷题巩固
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate(activeSubId ? `/knowledge?subject=${activeSubId}` : "/knowledge")}
-                  className="px-4 py-2 zsb-btn-soft text-[12px] inline-flex items-center gap-1.5"
-                >
-                  <Network className="w-3.5 h-3.5" /> 3D 图谱生成新卡
-                </button>
-              </div>
+            <div className="zsb-paper p-6">
+              <EmptyState
+                glyph="seal"
+                title="今日 FSRS 记忆晶卡已全部清空"
+                hint="到期记忆节点已全部完成间隔调度，可跃迁至刷题或 3D 图谱继续强化。"
+                action={{
+                  label: "去刷题巩固",
+                  onClick: () => navigate(activeSubId ? `/practice?subject=${activeSubId}` : "/practice"),
+                }}
+              />
             </div>
           ) : (
             <div className="space-y-4">
@@ -757,8 +819,41 @@ export function FlashcardsPage() {
                 onPointerMove={handleCardPointerMove}
                 onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
                 onTouchStart={handleCardTouchStart}
+                onTouchMove={handleCardTouchMove}
                 onTouchEnd={handleCardTouchEnd}
               >
+                {/* 手机滑动评分色罩与角标反馈 */}
+                {revealed && Math.abs(swipeDragX) > 20 && (
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-2 z-20 rounded-[12px] flex items-start justify-between p-4"
+                    style={{
+                      backgroundColor:
+                        swipeDragX > 0
+                          ? "color-mix(in srgb, var(--zsb-success) 12%, transparent)"
+                          : "color-mix(in srgb, var(--zsb-danger) 12%, transparent)",
+                    }}
+                  >
+                    <span
+                      className={`px-2.5 py-1 rounded-[6px] border font-editorial font-bold text-[14px] ${
+                        swipeDragX > 0
+                          ? "border-[var(--zsb-success)] text-[var(--zsb-success)] bg-[var(--zsb-surface)]/90"
+                          : "opacity-0"
+                      }`}
+                    >
+                      记得
+                    </span>
+                    <span
+                      className={`px-2.5 py-1 rounded-[6px] border font-editorial font-bold text-[14px] ${
+                        swipeDragX < 0
+                          ? "border-[var(--zsb-danger)] text-[var(--zsb-danger)] bg-[var(--zsb-surface)]/90"
+                          : "opacity-0"
+                      }`}
+                    >
+                      忘了
+                    </span>
+                  </div>
+                )}
                 {/* 底层空间景深叠板 */}
                 {dueCards.length > 2 && (
                   <div
@@ -773,11 +868,16 @@ export function FlashcardsPage() {
                   />
                 )}
 
-                <div
+                <motion.div
                   className="zsb-3d-card relative z-10 min-h-[360px]"
-                  style={{
-                    transform: `rotateX(${tilt.rx}deg) rotateY(${(revealed ? 180 : 0) + tilt.ry}deg)`,
+                  animate={{
+                    rotateX: tilt.rx,
+                    rotateY: (revealed ? 180 : 0) + tilt.ry,
+                    x: swipeDragX,
+                    rotate: swipeDragX * 0.04,
                   }}
+                  transition={SPRING.card}
+                  style={{ transformStyle: "preserve-3d" }}
                 >
                   {/* 正面晶面 */}
                   <div
@@ -906,10 +1006,10 @@ export function FlashcardsPage() {
 
                     <div className="text-[12px] text-[var(--zsb-text-muted)] text-center pt-2 font-mono-index">
                       <span className="hidden md:inline">选择回忆流畅度 · 快捷键 1 / 2 / 3 / 4</span>
-                      <span className="md:hidden">左滑重来 · 右滑良好 · 或点下方评分</span>
+                      <span className="md:hidden">左滑忘了 · 右滑记得 · 或点下方评分</span>
                     </div>
                   </div>
-                </div>
+                </motion.div>
               </div>
 
               {/* 卡片编辑面板 */}
@@ -1048,21 +1148,26 @@ export function FlashcardsPage() {
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                     {(
                       [
-                        [1, "重来", "完全忘了", "#C93B57"],
-                        [2, "困难", "勉强想起", "#C27A1E"],
-                        [3, "良好", "正常想起", "#226655"],
+                        [1, "忘了", "完全忘了", "#C93B57"],
+                        [2, "模糊", "勉强想起", "#C27A1E"],
+                        [3, "记得", "正常想起", "#226655"],
                         [4, "简单", "脱口而出", "#665292"],
                       ] as const
                     ).map(([rating, title, sub, accent]) => {
                       const nextHint =
-                        currentCard.interval_preview?.[String(rating) as "1" | "2" | "3" | "4"] ?? sub;
+                        previewMap?.[rating] ??
+                        currentCard.interval_preview?.[String(rating) as "1" | "2" | "3" | "4"] ??
+                        sub;
                       const isRecommended = recommendedRating === rating;
                       return (
                         <button
                           key={rating}
                           type="button"
                           disabled={reviewMutation.isPending}
-                          onClick={() => reviewMutation.mutate({ cardId: currentCard.id, rating })}
+                          onClick={() => {
+                            triggerHaptic(rating === 1 ? "error" : rating >= 3 ? "success" : "select");
+                            reviewMutation.mutate({ cardId: currentCard.id, rating });
+                          }}
                           className={`cursor-pointer group rounded-[6px] border py-3 px-3 text-left transition disabled:opacity-50 flex items-center justify-between hover:-translate-y-0.5 ${
                             isRecommended
                               ? "border-[var(--zsb-accent)] bg-[var(--zsb-accent-soft)]/60 ring-1 ring-[var(--zsb-accent)]"
@@ -1075,13 +1180,12 @@ export function FlashcardsPage() {
                               style={{ backgroundColor: accent }}
                             />
                             <div className="min-w-0">
-                              <div className="text-[13px] font-bold text-[var(--zsb-ink)]">{title}</div>
-                              <div className="text-[11px] font-mono-index text-[var(--zsb-accent)] truncate">
-                                {nextHint}
+                              <div className="text-[13px] font-bold text-[var(--zsb-ink)]">
+                                {title} · <span className="font-mono-index text-[12px] text-[var(--zsb-accent)]">{nextHint}</span>
                               </div>
                             </div>
                           </div>
-                          <kbd className="zsb-keycap">{rating}</kbd>
+                          <kbd className="hidden sm:inline-flex zsb-keycap">{rating}</kbd>
                         </button>
                       );
                     })}
@@ -1117,21 +1221,23 @@ export function FlashcardsPage() {
             <div className="grid grid-cols-4 gap-1.5">
               {(
                 [
-                  [1, "重来", "#C93B57"],
-                  [2, "困难", "#C27A1E"],
-                  [3, "良好", "#226655"],
+                  [1, "忘了", "#C93B57"],
+                  [2, "模糊", "#C27A1E"],
+                  [3, "记得", "#226655"],
                   [4, "简单", "#665292"],
                 ] as const
               ).map(([rating, title, accent]) => {
                 const nextHint =
-                  currentCard.interval_preview?.[String(rating) as "1" | "2" | "3" | "4"] ?? "";
+                  previewMap?.[rating] ??
+                  currentCard.interval_preview?.[String(rating) as "1" | "2" | "3" | "4"] ??
+                  "";
                 return (
                   <button
                     key={rating}
                     type="button"
                     disabled={reviewMutation.isPending}
                     onClick={() => {
-                      triggerHaptic(rating >= 3 ? "success" : "select");
+                      triggerHaptic(rating === 1 ? "error" : rating >= 3 ? "success" : "select");
                       reviewMutation.mutate({ cardId: currentCard.id, rating });
                     }}
                     className="min-h-[46px] px-1.5 py-1 rounded-[8px] border border-[var(--zsb-border-strong)] bg-[var(--zsb-surface)] flex flex-col items-center justify-center leading-tight active:scale-95 disabled:opacity-50"

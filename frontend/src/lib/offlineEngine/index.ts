@@ -423,7 +423,7 @@ function cardOutput(card: Flashcard, now: Date): Flashcard {
   return { ...card, interval_preview: previewFsrsIntervals(card.fsrs_state, now) };
 }
 
-function practiceOutput(attempt: Attempt, question: QuestionFull, duplicate: boolean): PracticeSubmitResponse {
+function practiceOutput(db: OfflineDatabase, attempt: Attempt, question: QuestionFull, duplicate: boolean): PracticeSubmitResponse {
   const replayManual = duplicate && (question.q_type === "essay" || question.q_type === "calc");
   const status = replayManual ? "pending_review" : attempt.grading_status;
   return {
@@ -431,6 +431,8 @@ function practiceOutput(attempt: Attempt, question: QuestionFull, duplicate: boo
     grading_status: status, score_obtained: replayManual ? 0 : attempt.score_obtained, max_score: attempt.max_score,
     correct_answer: question.answer_json, analysis_md: question.analysis_md, scoring_points: scoringPoints(question),
     wrong_book_updated: status === "wrong",
+    wrong_book_id: status === "wrong" || status === "partial"
+      ? db.wrong_book.find((row) => row.question_id === attempt.question_id)?.id ?? null : null,
   };
 }
 
@@ -607,11 +609,11 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Omit<Api,
     async submitPractice(body) {
       return write((db, now) => {
         const replay = db.attempt_logs.find((row) => row.client_submission_id === body.client_submission_id);
-        if (replay) return practiceOutput(replay, questionAt(db, replay.question_id, replay.question_version), true);
+        if (replay) return practiceOutput(db, replay, questionAt(db, replay.question_id, replay.question_version), true);
         const question = questionAt(db, body.question_id, body.question_version);
         const row = attempt(db, now.toISOString(), question, body.mode, body.client_submission_id,
           body.user_answer, body.time_spent_sec);
-        return practiceOutput(row, question, false);
+        return practiceOutput(db, row, question, false);
       });
     },
     async selfGradeAttempt(id, body) {
@@ -641,7 +643,7 @@ export function createOfflineApi(options: OfflineStorageOptions = {}): Omit<Api,
             }
           }
         }
-        return practiceOutput(row, question, false);
+        return practiceOutput(db, row, question, false);
       });
     },
     async getWrongBook(params) {

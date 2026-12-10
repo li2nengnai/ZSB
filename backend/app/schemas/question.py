@@ -128,6 +128,7 @@ class PracticeSubmitOut(BaseModel):
     analysis_md: str
     scoring_points: list[dict[str, Any]]
     wrong_book_updated: bool
+    wrong_book_id: int | None = None
 
 
 class SelfGradeIn(BaseModel):

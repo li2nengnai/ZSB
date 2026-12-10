@@ -1,7 +1,8 @@
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, type PanInfo } from "framer-motion";
 import { X } from "lucide-react";
 import { triggerHaptic } from "@/lib/haptics";
+import { SPRING, t } from "@/lib/motion";
 
 export interface BottomSheetProps {
   open: boolean;
@@ -11,12 +12,14 @@ export interface BottomSheetProps {
   headerRight?: ReactNode;
   children: ReactNode;
   maxHeightClass?: string;
+  /** Optional viewport-height snap ratios, e.g. [0.5, 0.92]. */
+  snapPoints?: number[];
   ariaLabel?: string;
 }
 
 /**
  * Native-feeling iOS spring bottom sheet with drag-to-dismiss handle,
- * safe-area padding, and Washi editorial surface.
+ * optional snapPoints, safe-area padding, and Washi editorial surface.
  */
 export function BottomSheet({
   open,
@@ -26,8 +29,18 @@ export function BottomSheet({
   headerRight,
   children,
   maxHeightClass = "max-h-[84dvh]",
+  snapPoints,
   ariaLabel,
 }: BottomSheetProps) {
+  const sortedSnaps = snapPoints && snapPoints.length > 0
+    ? [...snapPoints].sort((a, b) => a - b)
+    : null;
+  const [snapIdx, setSnapIdx] = useState(0);
+
+  useEffect(() => {
+    if (open) setSnapIdx(0);
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -43,11 +56,37 @@ export function BottomSheet({
   }, [open, onClose]);
 
   const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
+    if (sortedSnaps && sortedSnaps.length > 1) {
+      const vh = typeof window !== "undefined" ? window.innerHeight : 800;
+      const lowestPx = sortedSnaps[0] * vh;
+      const goingUp = info.velocity.y < -260 || info.offset.y < -64;
+      const goingDown = info.velocity.y > 260 || info.offset.y > 64;
+      if (goingUp && snapIdx < sortedSnaps.length - 1) {
+        triggerHaptic("select");
+        setSnapIdx(snapIdx + 1);
+        return;
+      }
+      if (goingDown && snapIdx > 0) {
+        triggerHaptic("select");
+        setSnapIdx(snapIdx - 1);
+        return;
+      }
+      if (info.offset.y > Math.min(88, lowestPx * 0.4) || info.velocity.y > 480) {
+        triggerHaptic("tap");
+        onClose();
+      }
+      return;
+    }
+
     if (info.offset.y > 88 || info.velocity.y > 480) {
       triggerHaptic("tap");
       onClose();
     }
   };
+
+  const activeSnapHeight = sortedSnaps
+    ? `${Math.round(sortedSnaps[Math.min(snapIdx, sortedSnaps.length - 1)] * 100)}dvh`
+    : undefined;
 
   return (
     <AnimatePresence>
@@ -60,22 +99,26 @@ export function BottomSheet({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.16 }}
+          transition={t.base}
           onClick={onClose}
-          className="fixed inset-0 z-50 bg-black/42 backdrop-blur-[2px] flex items-end justify-center"
+          className="fixed inset-0 z-50 bg-[rgba(21,19,16,0.36)] backdrop-blur-[2px] flex items-end justify-center"
         >
           <motion.div
             initial={{ y: "100%" }}
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
-            transition={{ type: "spring", stiffness: 420, damping: 38, mass: 0.85 }}
+            transition={SPRING.sheet}
             drag="y"
             dragConstraints={{ top: 0, bottom: 0 }}
             dragElastic={{ top: 0.04, bottom: 0.35 }}
             onDragEnd={handleDragEnd}
             onClick={(e) => e.stopPropagation()}
-            className={`w-full max-w-[540px] zsb-mobile-sheet flex flex-col overflow-hidden ${maxHeightClass}`}
-            style={{ paddingBottom: "max(0.875rem, env(safe-area-inset-bottom))" }}
+            className={`w-full max-w-[540px] zsb-mobile-sheet flex flex-col overflow-hidden ${sortedSnaps ? "" : maxHeightClass}`}
+            style={{
+              height: activeSnapHeight,
+              maxHeight: activeSnapHeight ?? undefined,
+              paddingBottom: "max(16px, env(safe-area-inset-bottom))",
+            }}
           >
             {/* Grab handle */}
             <div className="pt-2.5 pb-1 flex justify-center cursor-grab active:cursor-grabbing shrink-0">
