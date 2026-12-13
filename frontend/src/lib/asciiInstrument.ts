@@ -144,11 +144,43 @@ function typeset(role: Role) {
     }
   };
   // 连续线：按线段长度自动补足字距（字距 = .55em），保证 ASCII 线条不出现断点。
-  // 三件器物都靠它画闭合轮廓——之前手写 count 太少，线条缺字看起来就是"残缺"。
+  // 三件器物都靠它画闭合轮廓。
   const line = (a: XYZ, b: XYZ, em: number, color = ink, strength = 1, upright = false) => {
     const len = Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2]);
     const n = Math.max(2, Math.round(len / (em * .55)) + 1);
     rule(a, b, upright ? "|" : "-", n, em, color, strength, 4, upright);
+  };
+  // 字符点阵：形体的"肉"由 ASCII 字符本身堆出来，不是几条线勾轮廓。
+  // 每个字符一个格，格宽 = em，字距 1.04 格，行距由调用方给定。
+  const art = (rows: readonly string[], g: { x0: number; y0: number; dx: number; dy: number; z: number }) => {
+    const tone = (ch: string) =>
+      ch === "#" ? ink : ch === "=" ? jade : ch === "+" || ch === "%" ? gold
+      : ch === "o" ? jade : ch === ":" ? mist : mist;
+    rows.forEach((row, r) => {
+      for (let c = 0; c < row.length; ++c) {
+        const ch = row[c];
+        if (ch === " ") continue;
+        mark([g.x0 + c * g.dx, g.y0 - r * g.dy, g.z], ch, g.dx * 1.04,
+          tone(ch), ch === "#" ? 1 : .88, 0, 4);
+      }
+    });
+  };
+  // 生成轮廓 + 纹理的字符行：half(r) 给出该行的半宽（单位：格）
+  const slab = (H: number, W: number, half: (r: number) => number,
+    grain: (r: number, c: number) => string) => {
+    const rows: string[] = [];
+    const mid = (W - 1) / 2;
+    for (let r = 0; r < H; ++r) {
+      const h = half(r);
+      let row = "";
+      for (let c = 0; c < W; ++c) {
+        const d = Math.abs(c - mid);
+        if (d > h) { row += " "; continue; }
+        row += h - d < .62 ? "#" : grain(r, c);
+      }
+      rows.push(row);
+    }
+    return rows;
   };
 
   if (role === "core") {
@@ -217,91 +249,53 @@ function typeset(role: Role) {
     }
     run([0,0,.86],"d/dx",.315,ink);
   } else if (role === "icosa") {
-    // 正二十面体（Ø.88）：闭合的六边形轮廓 + 内切八面体骨架 + 一条数据总线。
-    // 轮廓必须首尾相接——上一版只画了下右和上左两条棱，看上去就是残片。
-    const R = .88, rise = R * .866;
-    const v: Record<string, XYZ> = {
-      l: [-R, 0, 0], r: [R, 0, 0],
-      tl: [-R / 2, rise, 0], tr: [R / 2, rise, 0],
-      bl: [-R / 2, -rise, 0], br: [R / 2, -rise, 0],
-    };
-    const ring = [v.tr, v.r, v.br, v.bl, v.l, v.tl] as XYZ[];
-    for (let i = 0; i < ring.length; ++i) {
-      line(ring[i], ring[(i + 1) % ring.length], .17, ink, .96);
-      mark(ring[i], "+", .20, gold, .96, 0, 4);
-    }
-    // 内切八面体投影：一圈内环，中心留给大字
-    const inner = ring.map(([x, y]) => [x * .54, y * .54, -.16] as XYZ);
-    for (let i = 0; i < inner.length; ++i) {
-      line(inner[i], inner[(i + 1) % inner.length], .105, mist, .44);
+    // 正二十面体：整块形体由字符点阵堆成（二进制 0/1 + 少量铆点），不是勾线。
+    // 网格按等宽字体比例：列距 ≈ .58 × 行距，字符才排成"字行"而不是散点。
+    const W = 21, H = 16, dx = .060, dy = .105;
+    const rows = slab(H, W,
+      (r) => r < 4 ? 2 + Math.round(r * 1.7)
+        : r < 12 ? 8
+        : Math.max(0, 8 - Math.round((r - 11) * 2)),
+      (r, c) => {
+        const h = (r * 29 + c * 13) % 19;
+        if (r % 6 === 3) return ":";
+        return h < 9 ? "0" : h < 17 ? "1" : h < 18 ? "+" : "0";
+      });
+    const cx = -(W - 1) * dx / 2, cy = (H - 1) * dy / 2;
+    art(rows, { x0: cx, y0: cy, dx, dy, z: .04 });
+    // 对偶八面体的四条内棱：压在点阵上的一层淡线，给出晶体的折面
+    const ring4: Array<[number, number]> = [[-.40, .36], [.40, .36], [.40, -.36], [-.40, -.36]];
+    for (let i = 0; i < 4; ++i) {
+      const a = ring4[i], b = ring4[(i + 1) % 4];
+      line([a[0], a[1], .09], [b[0], b[1], .09], .075, mist, .3);
     }
     // 中心大字：专业综合 150 分
-    run([0, .05, .12], "150", .40, ink, 1, 0, 4, .54);
-    // 数据总线移到下方，避免压字；两端 "|" 收口
-    const bits = "1011001";
-    for (let i = 0; i < bits.length; ++i) {
-      mark([-.255 + i * .085, -.46, .10], bits[i], .145, i % 2 ? jade : ink, .92, 0, 4);
-    }
-    mark([-.325, -.46, .10], "|", .16, gold, .88, 0, 4);
-    mark([.325, -.46, .10], "|", .16, gold, .88, 0, 4);
-    run([-.52, .34, .08], "0x", .17, jade, .9, 0, 4, .58);
-    run([.44, -.26, .08], "01", .155, mist, .8, 0, 4, .58);
-    mark([0, .60, .12], "*", .19, seal, 1, 0, 4);
-    // 每条外棱内侧补一排短刻，让轮廓有厚度
-    for (let i = 0; i < ring.length; ++i) {
-      const a = ring[i], b = ring[(i + 1) % ring.length];
-      // 内缩一圈的第二道棱：单线在隐藏石膏体后会显得"空壳"
-      line([a[0] * .94, a[1] * .94, -.05], [b[0] * .94, b[1] * .94, -.05], .11, mist, .42);
-      const n = 6;
-      for (let k = 1; k < n; ++k) {
-        const t = k / n;
-        const x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t;
-        mark([x * .90, y * .90, -.08], ".", .08, mist, .42, 0, 4);
-      }
-    }
+    run([0, cy - 7.5 * dy, .14], "150", .26, ink, 1, 0, 4, .60);
+    run([cx + 2 * dx, cy - .9 * dy, .12], "0x", .095, jade, .95, 0, 4, .62);
+    run([cx + 15 * dx, cy - 13.6 * dy, .12], "01", .09, mist, .88, 0, 4, .62);
+    mark([0, cy - .7 * dy, .12], "*", .10, seal, 1, 0, 4);
   } else if (role === "obelisk") {
-    // 方尖圭表：与真实网格对齐——四棱柱身（下 ±.52 → 上 ±.35）、双尖顶、
-    // 底部两级台阶基座（±.82 / ±.68）。轮廓闭合，碑面刻 100 分大字。
-    const yb = -.66;                       // 碑身起脚（基座顶面）
-    const halfBottom = .52, halfTop = .35, shoulder = .52, apex = 1.08;
-    for (const [x0, y0, x1, y1] of [[-.82, -.94, .82, -.78], [-.68, -.78, .68, -.66]] as const) {
-      line([x0, y0, 0], [x1, y0, 0], .17, ink, .92);
-      line([x0, y1, 0], [x1, y1, 0], .17, ink, .92);
-      line([x0, y0, 0], [x0, y1, 0], .17, ink, .92, true);
-      line([x1, y0, 0], [x1, y1, 0], .17, ink, .92, true);
-      mark([x0, y0, 0], "+", .19, gold, .95, 0, 4);
-      mark([x1, y0, 0], "+", .19, gold, .95, 0, 4);
-    }
-    // 碑身两侧收分线（外缘墨线 + 内缩一圈的淡线，替代被隐藏的石膏体量）
-    line([-halfBottom, yb, 0], [-halfTop, shoulder, 0], .17, ink, .96);
-    line([halfBottom, yb, 0], [halfTop, shoulder, 0], .17, ink, .96);
-    line([-halfBottom + .07, yb, .02], [-halfTop + .07, shoulder, .02], .12, mist, .44);
-    line([halfBottom - .07, yb, .02], [halfTop - .07, shoulder, .02], .12, mist, .44);
-    mark([-halfBottom, yb, 0], "+", .19, gold, .9, 0, 4);
-    mark([halfBottom, yb, 0], "+", .19, gold, .9, 0, 4);
-    // 锥顶：朱砂收口，肩线封口
-    line([-halfTop, shoulder, 0], [0, apex, 0], .17, seal, .98);
-    line([halfTop, shoulder, 0], [0, apex, 0], .17, seal, .98);
-    line([-halfTop, shoulder, .01], [halfTop, shoulder, .01], .14, jade, .66);
-    mark([0, apex, 0], "^", .215, seal, 1, 0, 4);
-    const halfAt = (y: number) => halfBottom + (y - yb) * (halfTop - halfBottom) / (shoulder - yb);
-    // 碑面横刻：每 .12 一道，大字上下留白
-    for (let y = -.56; y <= .42; y += .12) {
-      if (y > -.19 && y < .25) continue;
-      const w = halfAt(y) * .82;
-      line([-w, y, .03], [w, y, .03], .115, mist, .5);
-    }
+    // 方尖圭表：塔身 + 阶梯基座全部由字符点阵构成，列距同样按等宽比例收窄。
+    const W = 23, H = 20, dx = .058, dy = .105;
+    const rows = slab(H, W,
+      (r) => r < 7 ? 1 + Math.round(r * .9)
+        : r < 16 ? 7
+        : r < 18 ? 9 : 11,
+      (r, c) => {
+        if (r >= 16) return (r + c) % 3 === 0 ? "=" : ":";
+        if (r % 3 === 0) return "=";
+        const h = (r * 31 + c * 17) % 13;
+        return h < 4 ? ":" : h < 7 ? "." : h < 8 ? "o" : ":";
+      });
+    const cx = -(W - 1) * dx / 2, cy = (H - 1) * dy / 2;
+    art(rows, { x0: cx, y0: cy, dx, dy, z: .04 });
+    // 基座上沿的收口线，强调台阶转折
+    line([cx + 2 * dx, cy - 16 * dy, .09], [cx + 20 * dx, cy - 16 * dy, .09], .05, jade, .6);
+    mark([0, cy + .075, .14], "^", .13, seal, 1, 0, 4);
     // 碑面大字：公共必背 100 分
-    run([0, .04, .09], "100", .42, ink, 1, 0, 4, .54);
-    // 两侧量尺短刻
-    for (const s of [-1, 1]) {
-      for (let y = -.58; y <= .44; y += .085) {
-        const w = halfAt(y);
-        mark([s * (w - .08), y, .04], s < 0 ? ":" : ".", .095, mist, .46, 0, 4);
-      }
-    }
-    mark([0, -.34, .07], "*", .19, seal, 1, 0, 4);
-    run([-halfTop + .03, .44, .04], "01", .145, mist, .78, 0, 4, .58);
+    run([0, cy - 10.5 * dy, .14], "100", .28, ink, 1, 0, 4, .58);
+    mark([cx + 2.5 * dx, cy - 18.4 * dy, .12], "*", .10, seal, 1, 0, 4);
+    run([cx + 18 * dx, cy - 18.4 * dy, .12], "11", .09, mist, .86, 0, 4, .62);
   } else {
     // A continuous written ligature. Two counter-running alphabets pass
     // over and under at the waist; the open counters carry the initials.
