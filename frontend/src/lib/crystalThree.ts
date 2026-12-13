@@ -1,4 +1,6 @@
 import * as THREE from "three";
+import { makeCodeInstrument } from "./asciiInstrument";
+import { makeCodeFace, makeCodeStrokes } from "./crystalCodeFace";
 
 export type CrystalMorphology =
   | "core"
@@ -198,6 +200,7 @@ export interface BuiltCrystalSculpture {
   setTheme: (isDark: boolean) => void;
   /** 更新可见度、聚焦强调与朱砂印章警示状态 */
   setVisualState: (opacity: number, isHighlighted: boolean, isAlert: boolean) => void;
+  setCodeSurface: (enabled: boolean, phase: number) => void;
   dispose: () => void;
 }
 
@@ -251,6 +254,21 @@ export function buildCrystalSculpture(
     })
   );
 
+  const faceMeshes: THREE.Mesh[] = [];
+  let codeFace: ReturnType<typeof makeCodeFace> = null;
+  let instrument: ReturnType<typeof makeCodeInstrument> = null;
+  let codeEnabled = false;
+  let codeStrokes: ReturnType<typeof makeCodeStrokes> = null;
+  let faceTheme = isDark;
+  let currentOpacity = 1;
+  let currentFocus = false;
+  let currentPhase = 0;
+  const codeTheme = () => {
+    const c = getSketchColors(faceTheme);
+    instrument?.theme(faceTheme);
+    codeFace?.theme(c.paper, c.ink, c.inkMuted, c.cinnabar);
+    codeStrokes?.theme(c.ink, faceTheme ? 0x95d6c9 : 0x165a5b);
+  };
   const visibleInkMat = trackMat(
     new THREE.LineBasicMaterial({
       color: colors.ink,
@@ -349,6 +367,7 @@ export function buildCrystalSculpture(
     const occluder = new THREE.Mesh(geo, occluderMat);
     occluder.renderOrder = 1;
     holder.add(occluder);
+    faceMeshes.push(occluder);
 
     // 2. 可见实墨棱 + 背面隐藏虚棱（各自独立 BufferGeometry 以便分开控制 drawRange 与 lineDistance）
     const visEdgeGeo = trackGeo(new THREE.EdgesGeometry(geo, edgeThreshold));
@@ -809,6 +828,18 @@ export function buildCrystalSculpture(
   const hitMesh = new THREE.Mesh(hitGeo, hitMat);
   root.add(hitMesh);
 
+  const modelLines: THREE.Line[] = [];
+  const rearLines: THREE.Line[] = [];
+  const collectModelLine = (object: THREE.Object3D) => {
+    const line = object as THREE.Line;
+    if (!line.isLine || !line.visible) return;
+    // Construction tails and the duplicate dashed rear edges are not lettering.
+    if (line.material === hiddenDashMat || line.material === guideMat ||
+        (line as THREE.LineSegments).isLineSegments && line.parent?.children.some(o => o.type === "Line")) rearLines.push(line);
+    else modelLines.push(line);
+  };
+  crystalPivot.traverse(collectModelLine);
+  (accentRing as THREE.Group | null)?.traverse(collectModelLine);
   let curDraw = 1;
   let curHover = 0;
 
@@ -839,10 +870,14 @@ export function buildCrystalSculpture(
       applyDrawRanges();
     },
     setHoverProgress: (progress: number) => {
-      curHover = Math.max(0, Math.min(1, progress));
+      const next = Math.max(0, Math.min(1, progress));
+      if (Math.abs(curHover - next) < .0001) return;
+      curHover = next;
       applyDrawRanges();
     },
     setTheme: (dark: boolean) => {
+      faceTheme = dark;
+      codeTheme();
       const c = getSketchColors(dark);
       occluderMat.color.setHex(c.paper);
       visibleInkMat.color.setHex(c.ink);
@@ -854,17 +889,60 @@ export function buildCrystalSculpture(
       cinnabarMat.color.setHex(c.cinnabar);
     },
     setVisualState: (opacity: number, isHighlighted: boolean, isAlert: boolean) => {
-      visibleInkMat.opacity = (isHighlighted ? 0.98 : 0.86) * opacity;
-      hiddenDashMat.opacity = (isHighlighted ? 0.42 : 0.3) * opacity;
+      currentOpacity = opacity;
+      currentFocus = isHighlighted || isAlert;
+      visibleInkMat.opacity = (isHighlighted ? 0.98 : 0.86) * opacity * (codeEnabled ? 0.44 : 1);
+      hiddenDashMat.opacity = (isHighlighted ? 0.42 : 0.3) * opacity * (codeEnabled ? 0.33 : 1);
       innerWireMat.opacity = (isAccentCinnabar ? 0.85 : isHighlighted ? 0.62 : 0.42) * opacity;
       guideMat.opacity = (isHighlighted ? 0.5 : 0.28) * opacity;
       guideDashMat.opacity = (isHighlighted ? 0.45 : 0.24) * opacity;
       hoverDraftMat.opacity = curHover * 0.72 * opacity;
+      draftingGroup.visible = curHover > .002 && (!codeEnabled || isHighlighted);
       cinnabarMat.opacity = (isAccentCinnabar ? 0.88 : isHighlighted || isAlert ? Math.max(0.75, curHover) : 0) * opacity;
       // 淡化非焦点节点时，保持遮挡体不透明以防穿帮，但仅在极低透明度时隐藏遮挡体
       occluderMat.visible = opacity > 0.2;
+      if (codeEnabled) {
+        instrument?.state(currentPhase,opacity);
+        codeFace?.state(currentPhase, opacity, currentFocus);
+        codeStrokes?.state(opacity * (currentFocus ? 1 : morphology === "matrix" ? .55 : .76));
+      }
+    },
+    setCodeSurface: (enabled: boolean, phase: number) => {
+      currentPhase = phase;
+      if (enabled === codeEnabled) return;
+      if (enabled) instrument ??= makeCodeInstrument(morphology, root);
+      if (instrument) {
+        instrument.theme(faceTheme);
+        instrument.state(phase,currentOpacity);
+        instrument.show(enabled);
+        crystalPivot.visible = !enabled;
+        if (accentRing) accentRing.visible = !enabled;
+      } else if (enabled) {
+        codeFace ??= makeCodeFace(root);
+        if (!codeFace) return;
+        codeStrokes ??= makeCodeStrokes(modelLines, root,
+          accentRing ? [crystalPivot, coreGroup, accentRing] : [crystalPivot, coreGroup],
+          morphology === "matrix" || morphology === "cluster" ? 6.2 : 7.0);
+        codeTheme();
+        codeFace.state(phase, currentOpacity, currentFocus);
+      }
+      // Auxiliary symbols have a quiet, smaller footprint without changing
+      // label anchors, pick spheres or the original line-tooled version.
+      if (!instrument) {
+        crystalPivot.scale.setScalar(enabled ? .80 : 1);
+        accentRing?.scale.setScalar(enabled ? .80 : 1);
+      }
+      codeEnabled = enabled;
+      codeStrokes?.show(enabled);
+      for (const line of rearLines) line.visible = !enabled;
+      // Remove the three old drafting aids behind each character model.
+      axisLine.visible = projCross.visible = projEllipse.visible = !enabled;
+      for (const mesh of faceMeshes) mesh.material = (codeEnabled && codeFace) ? codeFace.material : occluderMat;
     },
     dispose: () => {
+      instrument?.dispose();
+      codeStrokes?.dispose();
+      codeFace?.dispose();
       disposablesGeo.forEach((g) => g.dispose());
       disposablesMat.forEach((m) => m.dispose());
     },

@@ -1,0 +1,347 @@
+import * as THREE from "three";
+import type { CrystalMorphology } from "./crystalThree";
+import { acquireAtlas, glyphs, releaseAtlas } from "./crystalCodeFace";
+
+type Role = "core" | "octa" | "icosa" | "obelisk" | "dodeca";
+type XYZ = [number, number, number];
+const { PI, sin, cos } = Math;
+const turn = 2 * PI;
+const ink = 0, jade = 1, gold = 2, seal = 3, mist = 4;
+
+// One indexed batch per instrument. Each quad is a single printed character.
+// The 3-D pivots move the anchors, never the texture or a filled backing plate.
+const vertex = /* glsl */ `
+attribute vec4 letter;  // atlas index, em, baseline angle, weight
+attribute vec3 plate;   // ink, motion, local phase
+uniform vec3 inks[5];
+uniform float angle;
+uniform float night;
+varying vec4 pigment;
+varying vec2 at;
+varying float symbol;
+varying float gleam;
+mat2 rot(float a) { return mat2(cos(a),sin(a),-sin(a),cos(a)); }
+void main() {
+  vec3 p = position;
+  float base = letter.z, density = letter.w;
+  float scale = length(modelViewMatrix[0].xyz);
+  vec2 tilt = vec2(modelViewMatrix[0].z,modelViewMatrix[1].z) / scale;
+  float t = angle, motion = plate.y;
+
+  if (motion == 1.) {
+    // Separate vernier advances under the fixed bearings.
+    p.xy = rot(-t) * p.xy;
+    base -= t;
+  } else if (motion == 2.) {
+    p.xz = rot(2.*t+.35*tilt.x) * p.xz;
+    p.yz = rot(.12+.10*tilt.y) * p.yz;
+    p.xy = rot(.23) * p.xy;
+    // Hidden hemisphere. Thin the converging cells near the limb.
+    density *= smoothstep(.01,.47,p.z);
+  } else if (motion == 3.) {
+    p.xz = rot(-3.*t) * p.xz;
+    p.yz = rot(.34+.05*sin(2.*t)) * p.yz;
+    p.xy = rot(-.39) * p.xy;
+    // The far orbit disappears behind the globe. No coloured depth mask.
+    float rim = smoothstep(.98,1.24,length(p.xy));
+    density *= mix(.58*rim,1.,smoothstep(-.23,.23,p.z));
+    // Let the fixed brass scale read through the moving path.
+    density *= .16+.84*smoothstep(.09,.23,abs(length(p.xy)-1.245));
+  } else if (motion == 4.) {
+    p.xz = rot(.125*sin(3.*t)+.19*tilt.x) * p.xz;
+    p.yz = rot(.062*sin(2.*t)+.12*(tilt.y-.28)) * p.yz;
+  } else if (motion == 5.) {
+    // Letter loops flex around a fixed crossing, without stretching glyphs.
+    float lift = .061*sin(4.*t - 2.7*p.x);
+    p.y += lift*abs(p.x);
+    p.z += .074*sin(3.*t+p.x);
+    base += lift*.57;
+  } else if (motion == 6.) {
+    p.y += .085*sin(4.*t - p.x*2.);
+  }
+  // Reserve the reading windows in the projected type, leaving real gaps.
+  if (motion == 2. || motion == 3.) {
+    density *= smoothstep(.96,1.22,length(p.xy/vec2(.60,.32)));
+  } else if (motion == 6.) {
+    density *= smoothstep(.94,1.18,length(p.xy/vec2(.44,.20)));
+  }
+  // A narrow moving glint on existing glyphs, no fullscreen bloom pass.
+  float sweep = (motion == 2. || motion == 3. || motion == 1.)
+    ? atan(p.y,p.x)/6.2831853 : p.y*.30+.06*p.x+plate.z;
+  float pulse = 1.-smoothstep(.0,.064,abs(fract(sweep-7.*t/6.2831853+.5)-.5));
+  vec3 dye = inks[int(plate.x)];
+  float key = plate.x == 3. ? 1. : plate.x == 2. ? .45 : 0.;
+  gleam = night * (.19*key + .48*pulse);
+  dye = mix(dye,inks[0],.33*pulse);
+  dye *= 1.+night*(.28*pulse+.07*key);
+  vec3 origin = modelViewMatrix[3].xyz;
+  // Converge along the ray to the node, not the screen centre. This keeps
+  // the binary faces registered even when the node sits at the viewport edge.
+  vec3 center = origin * (1.+p.z*scale/min(-.01,origin.z));
+  center.xy += scale*(p.xy + rot(base)*((uv-.5)*letter.y));
+  gl_Position = projectionMatrix * vec4(center,1.);
+  at = uv;
+  symbol = letter.x;
+  pigment = vec4(dye,density);
+}
+`;
+
+const fragment = /* glsl */ `
+uniform sampler2D atlas;
+uniform float alpha;
+varying vec4 pigment;
+varying vec2 at;
+varying float symbol;
+varying float gleam;
+void main() {
+  float id = floor(symbol+.5);
+  vec2 tile = vec2(mod(id,16.),5.-floor(id/16.));
+  vec2 uv = (tile+at)/vec2(16.,6.);
+  float mask = smoothstep(.078,.736,texture2D(atlas,uv,-.28).a);
+  if (gleam > .03) {
+    // Stay within this 32px cell, including at the coarser mip level.
+    vec2 softUV = (tile+clamp(at,.14,.86))/vec2(16.,6.);
+    float halo = textureLod(atlas,softUV,2.85).a;
+    mask += (1.-mask)*halo*gleam;
+  }
+  float a = mask * pigment.a * alpha;
+  if (a < .018) discard;
+  gl_FragColor = vec4(pigment.rgb,a);
+  #include <colorspace_fragment>
+}
+`;
+
+function typeset(role: Role) {
+  const pos: number[] = [], uv: number[] = [], print: number[] = [];
+  const plates: number[] = [], indices: number[] = [];
+  const mark = (p: XYZ, ch: string, em: number, color = ink, strength = 1,
+    angle = 0, motion = 0, offset = 0) => {
+    if (ch === " ") return;
+    const k = pos.length / 3, id = glyphs.indexOf(ch);
+    if (ch.length !== 1 || id < 0) throw new Error("Missing ASCII character: " + ch);
+    for (let v = 0; v < 4; ++v) {
+      pos.push(...p);
+      uv.push(v & 1, v >> 1);
+      print.push(id, em, angle, strength);
+      plates.push(color, motion, offset);
+    }
+    indices.push(k,k+1,k+2, k+2,k+1,k+3);
+  };
+  const run = (p: XYZ, text: string, em: number, color = ink, strength = 1,
+    angle = 0, motion = 0, spacing = .56) => {
+    for (let i = 0; i < text.length; ++i) {
+      const dx = (i - (text.length-1)*.5)*em*spacing;
+      mark([p[0]+dx*cos(angle),p[1]+dx*sin(angle),p[2]],text[i],em,color,strength,angle,motion);
+    }
+  };
+  const rule = (a: XYZ, b: XYZ, text: string, count: number, em: number,
+    color = ink, strength = 1, motion = 0, upright = false) => {
+    const dx = b[0]-a[0], dy = b[1]-a[1], dz = b[2]-a[2];
+    const angle = upright ? 0 : Math.atan2(dy,dx) - (dx < 0 ? PI : 0);
+    for (let i = 0; i < count; ++i) {
+      const t = (i+.5)/count;
+      mark([a[0]+t*dx,a[1]+t*dy,a[2]+t*dz],text[i%text.length],em,color,strength,angle,motion);
+    }
+  };
+
+  if (role === "core") {
+    // Eight engraved bearings, with every other station left open for air.
+    for (let i = 0; i < 80; ++i) {
+      const a = PI/2 - turn*i/80;
+      const major = i%10 === 0, half = i%5 === 0;
+      const r = major ? 1.52 : 1.47;
+      mark([r*cos(a),r*sin(a),-.16],major ? "+" : half ? "|" : ":",
+        major ? .265 : half ? .214 : .168, major ? seal : gold, major ? 1 : .87, a-PI/2);
+      if (major) {
+        const label = String(i/10*3).padStart(2,"0");
+        run([1.255*cos(a),1.255*sin(a),-.12],label,.218,ink,.98,0,0,.54);
+      }
+    }
+    for (let i=0; i<52; i++) {
+      const a=turn*i/52;
+      mark([1.042*cos(a),1.042*sin(a),-.1],i%13===0 ? "+" : "-",
+        i%13===0 ? .23 : .18, jade, i%13===0 ? 1 : .78, a-PI/2,1);
+    }
+    // Rotating latitude and longitude. Keep the poles sparse rather than
+    // printing entire rows of binary digits into the same few pixels.
+    for (let j=-5; j<=5; j++) {
+      const b=j*PI/13, r=.928*cos(b);
+      const n = Math.abs(j) > 3 ? 12 : 20;
+      for (let i=0; i<n; i++) {
+        const a=turn*i/n;
+        const key = i%4 === 0;
+        const ch = j===0 ? "+" : key ? "|" : "01:0+1"[(i+j+6)%6];
+        mark([r*cos(a),.928*sin(b),r*sin(a)],ch,.194,
+          key ? gold : (i+j)%3 ? jade : ink, key ? .98 : .78,0,2);
+      }
+    }
+    // A tilted orbit and one red sight. The rear arc passes behind the sphere.
+    for (let i=0; i<64; ++i) {
+      const a=turn*i/64;
+      if (i===1 || i===63) continue;
+      mark([1.79*cos(a),0,1.79*sin(a)],i===0 ? "*" : i%8===0 ? "+" : "-:o.:"[i%5],
+        i===0 ? .40 : i%8===0 ? .25 : .176, i%8===0 ? seal : gold,.96,0,3);
+    }
+    run([0,0,1.03],"500",.505,ink,1,0,0,.545);
+    for (const s of [-1,1]) {
+      mark([s*.515,0,1.02],s<0 ? "[" : "]",.295,gold,1);
+      mark([0,s*1.672,0],s>0 ? "^" : "v",s>0 ? .34 : .22,s>0 ? seal : gold);
+    }
+  } else if (role === "octa") {
+    // Calculus crystal. Receding ribs, fine latitude marks, then the front
+    // ridge. Split the ridge for the derivative, as on the central globe.
+    const tip: XYZ = [0,1.13,0], base: XYZ = [0,-1.13,0];
+    for (const s of [-1,1]) {
+      const corner: XYZ = [.62*s,0,0];
+      rule(tip,corner,"---+---",9,.255,s<0 ? ink : jade,.97,4);
+      rule(corner,base,"---+---",9,.255,s<0 ? jade : ink,.97,4);
+      mark(corner,"+",.275,gold,1,0,4);
+      for (let y=1; y<=3; ++y) {
+        const w=.60*(1-y/5);
+        rule([-w,.204*s*y,0],[w,.204*s*y,0],s<0 ? "10:" : ":01",6-y,.174,mist,.73,4,true);
+      }
+      const start: XYZ = [s*.18,s*.225,.50];
+      rule(start,s>0 ? tip : base,"-:-+",6,.216,jade,.98,4);
+      mark(s>0 ? tip : base,"+",.31,s>0 ? seal : ink,1,0,4);
+    }
+    for (let i=-11; i<=11; i++) {
+      const x=i/10;
+      mark([x,.49*sin(x*4.48),.78],i%5===0 ? "+" : "o",i%5===0 ? .232 : .15,seal,1,0,6);
+    }
+    run([0,0,.86],"d/dx",.315,ink);
+  } else if (role === "icosa") {
+    // Three readable facets, with a shared near corner and four pin rows.
+    const at = (a:number,b:number,h:number): XYZ =>
+      [.82*(a-b),.39*(a+b-1)+h-.47,.44*(1-a-b)];
+    for (const side of [0,1]) {
+      const edge = (t:number,h:number) => at(t*(1-side),t*side,h);
+      for (let row=0; row<4; ++row) {
+        const h=(row+.5)/4;
+        const word = ["1010","0110","1101","0011"][row];
+        for (let bit=0; bit<4; ++bit) {
+          const p = edge(.15+.232*bit,h);
+          mark(p,word[side ? 3-bit : bit],.246,side ? ink : jade,
+            side ? 1 : .91,side ? -.39 : .39,4);
+        }
+        mark(edge(1.17,h),"-",.237,gold,.98,0,4);
+      }
+      for (const h of [0,1]) {
+        rule(at(0,0,h),edge(1,h),"-",7,.203,ink,.91,4);
+        mark(edge(1,h),"+",.269,gold,1,0,4);
+      }
+      rule(edge(1,1),at(1,1,1),"-",7,.21,jade,.98,4);
+      rule(edge(1,0),edge(1,1),"|",5,.218,ink,.91,4,true);
+    }
+    rule(at(0,0,0),at(0,0,1),"|",5,.232,gold,1,4,true);
+    mark(at(0,0,1),"+",.242,seal,1,0,4);
+    mark(at(0,0,0),"+",.242,gold,1,0,4);
+    run(at(.5,.5,1),"0x",.395,jade,1,0,4);
+    mark(at(1,1,1),"*",.315,seal,1,0,4);
+  } else if (role === "obelisk") {
+    // Three separated archival plates in axonometric projection. The
+    // recessed back folds stop at the nearer sheet's silhouette.
+    for (let layer = 2; layer >= 0; --layer) {
+      const y = .53 - layer * .47;
+      const z = .28 - layer * .24;
+      const dy = .39, x = .81;
+      const accent = layer === 0 ? seal : layer === 1 ? gold : ink;
+      for (const s of [-1,1]) {
+        const side: XYZ = [s*x,y,z], lip: XYZ = [0,y-dy,z+.17];
+        if (!layer) rule(side,[0,y+dy,z-.17],"--+---",6,.27,seal,.98,4);
+        else rule(side,[s*.57,y+.115,z-.052],"--",2,.22,mist,.75,4);
+        rule(lip,side,layer ? "=-=--=" : "======",6,.264,accent,1,4);
+        mark(side,"+",.247,ink,.96,0,4);
+        if (layer < 2) {
+          mark([s*.778,y-.162,z],"|",.164,accent,.88,0,4);
+          mark([s*.778,y-.304,z],":",.174,accent,.74,0,4);
+        }
+        // Two short columns of marginalia set back from the front edge.
+        for (let j=0;j<3;j++) {
+          const f=.26+j*.182;
+          mark([s*f,y-dy+.475*f-.108,z+.10],
+            j===1 ? ":" : "-",.171,layer ? mist : ink,.82,s*.44,4);
+        }
+      }
+      mark([0,y-dy-.04,z+.18],layer===2 ? "v" : "+",.236,accent,1,0,4);
+    }
+    mark([0,.94,.13],"+",.238,gold,1,0,4);
+    run([0,.54,.38],"[ ]",.329,ink,1,0,4,.61);
+    mark([0,.54,.40],"*",.348,seal,1,0,4);
+    run([0,-.993,.02],"-::-",.202,gold,.95,0,4,.67);
+  } else {
+    // A continuous written ligature. Two counter-running alphabets pass
+    // over and under at the waist; the open counters carry the initials.
+    for (const s of [-1,1]) {
+      for (let i=0;i<26;i++) {
+        const a = (i+.5)*PI/26;
+        const x = s*1.064*sin(a);
+        const y = s*.52*sin(2*a) + .15*x;
+        const dx = s*1.064*cos(a), dy = s*1.04*cos(2*a)+.15*dx;
+        const back = i >= 13;
+        if (back && i>=25) continue;
+        const tangent = Math.atan2(dy,dx) - (dx<0 ? PI : 0);
+        const ch = i===12 || i===13 ? "|" : i%6===3 ? "+" : i%3===1 ? ":" : "-";
+        mark([x,y,back ? -.2 : .24],i===0 ? "=" : ch,i===12||i===13 ? .199 : .242,
+          i%6===3 ? seal : back ? jade : gold,back ? .86 : 1,
+          ch==="|" ? 0 : tangent,5,i/26);
+      }
+      // A second, shorter, broken pen stroke tapers out before the join.
+      for (let i=0;i<9;i++) {
+        const a=.28+.114*i, x=1.162*s*sin(a);
+        mark([x,s*.699*sin(2*a)+.15*x,.09],i===4 ? "*" : ".",
+          i===4 ? .208 : .174,i===4 ? seal : ink,.86,0,5);
+      }
+      for (let i=0;i<6;i++) {
+        const a=.24+.20*i;
+        const x=s*.897*sin(a);
+        mark([x,s*.384*sin(2*a)+.15*x,.20],i%3===0 ? ":" : ".",
+          .17,gold,.86,0,5);
+      }
+      run([s*.603,s*.099,.31],s<0 ? "Aa" : "Zz",.397,ink,1,.15,5,.568);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setIndex(indices);
+  g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
+  g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));
+  g.setAttribute("letter",new THREE.Float32BufferAttribute(print,4));
+  g.setAttribute("plate",new THREE.Float32BufferAttribute(plates,3));
+  return g;
+}
+
+export function makeCodeInstrument(kind: CrystalMorphology, root: THREE.Object3D) {
+  if (kind!=="core" && kind!=="octa" && kind!=="icosa" && kind!=="obelisk" && kind!=="dodeca") return null;
+  const texture = acquireAtlas();
+  if (!texture) return null;
+  const inks = Array.from({length:5},()=>new THREE.Color());
+  const material = new THREE.ShaderMaterial({
+    uniforms: {
+      atlas:{value:texture}, inks:{value:inks}, alpha:{value:1}, angle:{value:0}, night:{value:0},
+    },
+    vertexShader:vertex, fragmentShader:fragment, transparent:true, depthWrite:false, depthTest:false,
+  });
+  const mesh = new THREE.Mesh(typeset(kind),material);
+  mesh.renderOrder = kind==="core" ? 8 : 6;
+  mesh.visible = false;
+  root.add(mesh);
+  return {
+    show(active:boolean) { mesh.visible=active; },
+    theme(dark:boolean) {
+      const palette = dark
+        ? [0xffedd0, 0x83ddce, 0xf4be6c, 0xff8867, 0x94b9bd]
+        : [0x29231d, 0x095956, 0x89511c, 0xb32f20, 0x465e62];
+      inks.forEach((c,i)=>c.setHex(palette[i]));
+      material.uniforms.night.value=dark ? 1 : 0;
+    },
+    state(phase:number,opacity:number) {
+      material.uniforms.angle.value=turn*phase;
+      material.uniforms.alpha.value=opacity;
+    },
+    dispose() {
+      mesh.removeFromParent();
+      mesh.geometry.dispose();
+      material.dispose();
+      releaseAtlas(texture);
+    },
+  };
+}

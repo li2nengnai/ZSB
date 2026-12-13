@@ -33,7 +33,21 @@ function loadInitialPreference(): ThemePreference {
   return "light";
 }
 
+export type StarMapStyle = "original" | "cloud" | "still";
+const STAR_MAP_KEY = "zsb.star_map.style.v1";
+function readStarMapStyle(): StarMapStyle {
+  try {
+    const saved = localStorage.getItem(STAR_MAP_KEY);
+    if (saved === "original" || saved === "cloud" || saved === "still") return saved;
+  } catch {
+    // 无持久存储时仍使用默认星图。
+  }
+  return "cloud";
+}
+
 interface ThemeStore {
+  starMapStyle: StarMapStyle;
+  setStarMapStyle: (style: StarMapStyle) => void;
   mode: ThemeMode;
   preference: ThemePreference;
   toggle: () => void;
@@ -44,6 +58,15 @@ interface ThemeStore {
 const initialPref = loadInitialPreference();
 
 export const useThemeStore = create<ThemeStore>((set) => ({
+  starMapStyle: readStarMapStyle(),
+  setStarMapStyle: (starMapStyle) => {
+    try {
+      localStorage.setItem(STAR_MAP_KEY, starMapStyle);
+    } catch {
+      // 隐私模式依然可在本次会话试用。
+    }
+    set({ starMapStyle });
+  },
   mode: resolveMode(initialPref),
   preference: initialPref,
   toggle: () =>

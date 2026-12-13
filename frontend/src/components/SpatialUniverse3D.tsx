@@ -24,6 +24,8 @@ import { routeToNodeId, useSpatialStore, type WorkbenchNodeId } from "@/stores/s
 import type { SpatialPaletteKey } from "@/lib/spatialModels";
 import { computePortraitCameraFit, resolveLabelCollisions } from "@/lib/spatialMobileLayout";
 import { useThemeStore } from "@/stores/theme";
+import { createCloudTide } from "@/lib/cloudTide";
+import { makeCodeFace, makeCodeStrokes } from "@/lib/crystalCodeFace";
 
 interface WorkbenchNodeSpec {
   id: WorkbenchNodeId;
@@ -406,6 +408,33 @@ const WORKBENCH_EDGES: WorkbenchEdgeSpec[] = [
   { id: "D-06", from: "ai", to: "settings" },
 ];
 
+// Rest positions for the wide ASCII map. Stagger the front and rear
+// instruments in projection so a caption sits below its own silhouette.
+// Keep the original anchors for custom nodes and in line mode.
+const instrumentLayout: Partial<Record<WorkbenchNodeId, [number, number, number]>> = {
+  plan: [-7.62, 5.44, 4.35],
+  practice: [-9.37, 2.42, -1.45],
+  policy: [-5.76, 4.87, -4.55],
+  politics: [-4.04, -3.22, -2.35],
+  wrong: [-4.67, -2.82, 3.85],
+  settings: [-1.31, -7.14, -4.85],
+  flashcards: [1.72, -2.10, 5.15],
+  ai: [9.44, -2.7, -3.45],
+  share: [7.61, 5.09, -5.05],
+};
+
+// At portrait scale the rear ring projects onto the front row. Separate
+// the cards from settings, and leave both sides of the dial open for taps.
+const compactInstrumentLayout: typeof instrumentLayout = {
+  plan: [-5.06, 5.22, 4.35],
+  practice: [-7.72, 2.45, -1.45],
+  flashcards: [1.94, -2.43, 5.15],
+  settings: [-2.38, -4.94, -4.85],
+  knowledge: [7.38, 1.87, 2.25],
+  it_lab: [7.04, .09, 4.65],
+  ai: [7.98, -3.77, -3.45],
+};
+
 interface SpatialUniverse3DProps {
   subjects: SubjectSummary[];
   activeProfile?: ExamProfile;
@@ -415,6 +444,7 @@ interface SpatialUniverse3DProps {
 export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: SpatialUniverse3DProps) {
   const location = useLocation();
   const navigate = useNavigate();
+  const starMapStyle = useThemeStore((s) => s.starMapStyle);
   const isDark = useThemeStore((s) => s.mode === "dark");
 
   const {
@@ -495,6 +525,8 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
   const universeConfig = useSpatialStore((s) => s.universeConfig);
 
+  const layout = starMapStyle === "original" ? null :
+    isCompactViewport ? compactInstrumentLayout : instrumentLayout;
   const activeNodes = useMemo<WorkbenchNodeSpec[]>(() => {
     const hidden = new Set(universeConfig.hiddenNodeIds);
     const builtins = WORKBENCH_NODES.filter((n) => n.id === "core" || !hidden.has(n.id));
@@ -514,8 +546,11 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       drawDelay: 0.25 + (idx % 6) * 0.04,
       palette: PALETTE_BY_KEY[c.paletteKey] ?? TEAL_PALETTE,
     }));
+    if (layout) {
+      return [...builtins.map(n => ({ ...n, position: layout[n.id] ?? n.position })), ...customs];
+    }
     return [...builtins, ...customs];
-  }, [universeConfig]);
+  }, [universeConfig, layout]);
 
   const activeNodeById = useMemo(
     () => new Map<WorkbenchNodeId, WorkbenchNodeSpec>(activeNodes.map((n) => [n.id, n])),
@@ -697,6 +732,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
   const liveRef = useRef({
     isDark,
+    starMapStyle,
     isHome,
     isKnowledgePage,
     isCompactViewport,
@@ -715,6 +751,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
   });
   liveRef.current = {
     isDark,
+    starMapStyle,
     isHome,
     isKnowledgePage,
     isCompactViewport,
@@ -744,7 +781,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
   // 路由、主题、聚焦或脉冲变化时唤醒 3D 循环（子页落位后将自动休眠零耗电）
   useEffect(() => {
     wakeLoopRef.current?.();
-  }, [isHome, isKnowledgePage, isDark, divingNodeId, focusedNodeId, pulseEvent]);
+  }, [isHome, isKnowledgePage, isDark, starMapStyle, divingNodeId, focusedNodeId, hoveredId, pulseEvent, totalWrong, dueCount, activeBranches, isCompactViewport]);
 
   // 离开首页时清理首页聚焦态
   useEffect(() => {
@@ -780,6 +817,15 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, initialPortraitFit.maxDpr));
     container.innerHTML = "";
     container.appendChild(renderer.domElement);
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let tide: ReturnType<typeof createCloudTide> | null = null;
+    let tideFailed = false;
+    const removeTide = () => {
+      if (!tide) return;
+      tide.dispose();
+      tide = null;
+      for (const edge of edgeRuntimes) edge.line.visible = true;
+    };
 
     // 1. 底部测绘坐标网格 × 同心经纬圆 × 72 分度刻度（无反光纯墨线）
     const stageGroup = new THREE.Group();
@@ -925,6 +971,17 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       runtimeById.set(spec.id, rt);
       hitMeshes.push(sculpture.hitMesh);
       runtimeByHit.set(sculpture.hitMesh, rt);
+    });
+
+    // Five reading areas shared by the projected links and auxiliary type.
+    // Allocate once. These are visual clearances, never hit or layout boxes.
+    const typeWindows = nodeRuntimes.flatMap(({ spec, sculpture }) => {
+      if (spec.kind !== "core" && spec.kind !== "subject") return [];
+      const [wide, tall] = spec.morphology === "core" ? [1.73, 1.73]
+        : spec.morphology === "octa" ? [.97, 1.34]
+        : spec.morphology === "dodeca" ? [1.48, 1.06]
+        : spec.morphology === "obelisk" ? [.99, 1.35] : [1.19, 1.23];
+      return [{ root: sculpture.root, wide, tall, x: 0, y: 0, rx: 0, ry: 0 }];
     });
 
     // 3. 构建 20 条「工程制图细引线 + 线性指向箭头」（支持节点拖拽时零 GC 实时弯曲跟随）
@@ -1113,6 +1170,10 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       satMat: THREE.MeshBasicMaterial;
       satEdgeMat: THREE.LineBasicMaterial;
       satRingMat: THREE.LineBasicMaterial;
+      satLines: THREE.Line[];
+      codeSat: ReturnType<typeof makeCodeFace>;
+      codePulse: ReturnType<typeof makeCodeFace>;
+      codeStrokes: ReturnType<typeof makeCodeStrokes>;
       hitMesh: THREE.Mesh;
       arcGeo: THREE.BufferGeometry;
       arcMat: THREE.LineBasicMaterial;
@@ -1208,6 +1269,10 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         satMat,
         satEdgeMat,
         satRingMat,
+        satLines: [satEdges, satRing],
+        codeSat: null,
+        codePulse: null,
+        codeStrokes: null,
         hitMesh,
         arcGeo,
         arcMat,
@@ -1414,6 +1479,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
     const onPointerDown = (e: PointerEvent) => {
       if (!liveRef.current.isHome || liveRef.current.divingNodeId) return;
+      wakeLoopRef.current?.();
       if (e.button === 2 || e.button === 1 || (e.button === 0 && e.shiftKey)) {
         draggingPan = true;
         draggingOrbit = false;
@@ -1550,6 +1616,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     };
 
     const onPointerUp = (e: PointerEvent) => {
+      if (draggedNode || draggingPan || draggingOrbit || pinching) wakeLoopRef.current?.();
       activePointers.delete(e.pointerId);
       if (activePointers.size < 2) {
         pinching = false;
@@ -1631,6 +1698,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       if (!liveRef.current.isHome || liveRef.current.divingNodeId) return;
       const tag = (document.activeElement?.tagName ?? "").toLowerCase();
       if (tag === "input" || tag === "textarea" || tag === "select") return;
+      if (e.key.startsWith("Arrow")) wakeLoopRef.current?.();
       if (e.key === "ArrowLeft") {
         camState.goalTheta -= 0.18;
       } else if (e.key === "ArrowRight") {
@@ -1645,6 +1713,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     const onWheel = (e: WheelEvent) => {
       if (!liveRef.current.isHome || liveRef.current.divingNodeId) return;
       e.preventDefault();
+      wakeLoopRef.current?.();
       camState.goalRadius = Math.max(7.5, Math.min(46, camState.goalRadius + e.deltaY * 0.014));
     };
 
@@ -1682,28 +1751,43 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     ro.observe(container);
 
     // 动画主循环：含 2.1 秒执笔落墨开场动画 + 静谧微旋 + 子页自动休眠零 GPU 占用
-    const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+    const initiallyStill = motionQuery.matches || liveRef.current.starMapStyle === "still";
     let lastDark = liveRef.current.isDark;
     let lastFocusKey = "";
     let lastPulseTs = 0;
     let pulseEnergy = 0;
-    let introDone = prefersReducedMotion;
+    let introDone = initiallyStill;
     let rafId = 0;
     let subpageSettleFrames = 0;
     let disposed = false;
     const clock = new THREE.Clock();
     const projVec = new THREE.Vector3();
 
+    let settleUntil = 0;
     const wakeLoop = () => {
       if (disposed || document.hidden) return;
       subpageSettleFrames = 0;
+      settleUntil = performance.now() + 1450;
       if (!rafId) {
         clock.getDelta();
         rafId = requestAnimationFrame(animate);
       }
     };
     wakeLoopRef.current = wakeLoop;
+    motionQuery.addEventListener?.("change", wakeLoop);
 
+    // The desktop task panel can be collapsed or dragged. Its measured
+    // rectangle is only a label obstacle, never part of the 3-D hit map.
+    let dock: HTMLElement | null = null;
+    let dockRect: DOMRect | null = null;
+    let controls: HTMLElement | null = null;
+    let controlsTop = Infinity;
+    let nextDockRead = 0;
+    const refreshDock = () => {
+      nextDockRead = 0;
+      wakeLoop();
+    };
+    window.addEventListener("zsb-dock-placement", refreshDock);
     const onVisibilityChange = () => {
       if (document.hidden) {
         if (rafId) {
@@ -1716,7 +1800,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 
-    if (prefersReducedMotion) {
+    if (initiallyStill) {
       nodeRuntimes.forEach((rt) => rt.sculpture.setDrawProgress(1));
       stageDrawTargets.forEach((st) => st.geo.setDrawRange(0, st.total));
       edgeRuntimes.forEach((er) => {
@@ -1733,11 +1817,33 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       const live = liveRef.current;
 
       // 在 /knowledge 页时彻底休眠，把 100% WebGL 算力让给 KnowledgeGraph3D
+      const showTide = live.starMapStyle !== "original" && live.isHome && !live.divingNodeId;
+      if (!showTide) removeTide();
+      const prefersReducedMotion = motionQuery.matches || live.starMapStyle === "still";
+      const codePhase = prefersReducedMotion ? 0 : (performance.now() / 64000) % 1;
+      for (const rt of nodeRuntimes) rt.sculpture.setCodeSurface(showTide, codePhase);
+      if (!showTide) {
+        for (const bs of branchSlots) {
+          bs.codeStrokes?.show(false);
+          bs.satMesh.material = bs.satMat;
+          bs.pulseMesh.material = bs.pulseMat;
+        }
+      }
       if (live.isKnowledgePage) return;
 
       // 进入常规子页落位 16 帧后休眠，保留清晰静态底影，零后台 GPU 消耗
       const shouldSleepAfterFrame = !live.isHome && !live.divingNodeId && subpageSettleFrames >= 16;
-      if (!shouldSleepAfterFrame) {
+      // In still/reduced mode let the springs and navigation finish, then
+      // stop submitting even unchanged frames. Input and React updates wake it.
+      const stillSettled = prefersReducedMotion && live.isHome && introDone && !live.divingNodeId &&
+        !draggingOrbit && !draggingPan && !draggedNode && !pinching && simAlpha <= .002 &&
+        Math.abs(velTheta) <= .00025 && Math.abs(velPhi) <= .00025 &&
+        Math.abs(camState.goalTheta - camState.theta) < .0001 &&
+        Math.abs(camState.goalPhi - camState.phi) < .0001 &&
+        Math.abs(camState.goalRadius - camState.radius) < .001 &&
+        camState.target.distanceToSquared(camState.goalTarget) < .000001 &&
+        performance.now() > settleUntil;
+      if (!shouldSleepAfterFrame && !stillSettled) {
         rafId = requestAnimationFrame(animate);
       }
       if (!live.isHome && !live.divingNodeId) {
@@ -1854,7 +1960,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           velPhi *= damp;
         } else if (!prefersReducedMotion) {
           if (live.isHome && live.autoRotate) {
-            camState.goalTheta += dt * (live.focusedNodeId ? 0.042 : 0.055);
+            camState.goalTheta += dt * (live.focusedNodeId ? .042 : .055);
           } else if (!live.isHome) {
             camState.goalTheta += dt * 0.025;
           }
@@ -1891,9 +1997,6 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         const isSelf = spotlightId === rt.spec.id;
         const isNeighbor = Boolean(spotlightNeighbors?.has(rt.spec.id));
         const isDivingTarget = live.divingNodeId === rt.spec.id;
-        const isAlert =
-          (rt.spec.id === "wrong" && live.totalWrong > 0) ||
-          (rt.spec.id === "flashcards" && live.dueCount > 0);
 
         // 极轻微悬浮呼吸（古朴稳重）
         const bobY = prefersReducedMotion ? 0 : Math.sin(t * 0.8 + rt.spinSeed) * 0.075;
@@ -1934,7 +2037,40 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
         rt.sculpture.root.scale.setScalar(rt.curScale);
         rt.sculpture.setHoverProgress(rt.curHover);
-        rt.sculpture.setVisualState(rt.curOpacity, isSelf, isAlert);
+      }
+
+      if (showTide) {
+        for (const face of typeWindows) {
+          projVec.copy(face.root.position).applyMatrix4(camera.matrixWorldInverse);
+          const unit = projVec.z < -.1
+            ? -.5 * height * camera.projectionMatrix.elements[5] * face.root.scale.x / projVec.z : 0;
+          projVec.applyMatrix4(camera.projectionMatrix);
+          face.x = (projVec.x + 1) * width * .5;
+          face.y = (1 - projVec.y) * height * .5;
+          face.rx = face.wide * unit;
+          face.ry = face.tall * unit;
+        }
+      }
+      for (const rt of nodeRuntimes) {
+        const isSelf = spotlightId === rt.spec.id;
+        const isAlert =
+          (rt.spec.id === "wrong" && live.totalWrong > 0) ||
+          (rt.spec.id === "flashcards" && live.dueCount > 0);
+        let alpha = rt.curOpacity;
+        if (showTide && !isSelf && rt.spec.kind === "module") {
+          // A distant cluster crossing the dial must not cover its graduations.
+          // Keep the module label and pick sphere active at full strength.
+          projVec.copy(rt.sculpture.root.position).project(camera);
+          const x = (projVec.x + 1) * width * .5, y = (1 - projVec.y) * height * .5;
+          let clearance = 1;
+          for (const face of typeWindows) {
+            if (!face.rx) continue;
+            const dx = (x - face.x) / face.rx, dy = (y - face.y) / face.ry;
+            clearance = Math.min(clearance, THREE.MathUtils.smoothstep(dx*dx + dy*dy, .46, 1.78));
+          }
+          alpha *= .13 + .87 * clearance;
+        }
+        rt.sculpture.setVisualState(alpha, isSelf, isAlert);
       }
 
       // 投影 12 个节点图纸标签 + 有状态阻尼 2D 防重叠（消除旋转时瞬时换位与字形重绘颤动）
@@ -1956,7 +2092,19 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       const projectedLabels: ProjectedLabel[] = [];
       const compact = live.isCompactViewport;
       const topBound = compact ? 74 : 62;
-      const bottomPad = compact ? 142 : 58;
+      // Measure the optional exam-date row and safe-area inset together
+      // with the mobile actions. Their total height varies by profile.
+      if (showTide && performance.now() >= nextDockRead) {
+        if (!controls?.isConnected) controls = document.querySelector<HTMLElement>("[data-zsb-today-controls]");
+        const bar = controls?.getBoundingClientRect();
+        controlsTop = bar?.width ? bar.top : Infinity;
+        if (!compact) {
+          if (!dock?.isConnected) dock = document.querySelector<HTMLElement>("[data-zsb-today-dock]");
+          dockRect = dock?.getBoundingClientRect() ?? null;
+        }
+        nextDockRead = performance.now() + 150;
+      }
+      const bottomPad = Math.max(compact ? 142 : 58, showTide ? height - controlsTop + 8 : 0);
 
       for (const rt of nodeRuntimes) {
         const labelEl = labelElsRef.current.get(rt.spec.id);
@@ -1968,7 +2116,10 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         }
         // 使用稳定的 basePos 作为文字锚点（脱离 bobY 呼吸微振），防止文字上下高频微颤
         projVec.copy(rt.basePos);
-        projVec.y -= rt.spec.morphology === "core" ? (compact ? 1.85 : 2.05) : compact ? 1.38 : 1.5;
+        const offset = rt.spec.morphology === "core" ? (compact ? 1.85 : 2.05)
+          : showTide && rt.spec.kind === "module" ? (compact ? 1.01 : .94)
+          : compact ? 1.38 : 1.5;
+        projVec.y -= offset;
         projVec.project(camera);
         if (projVec.z > 1) {
           labelEl.style.opacity = "0";
@@ -1981,9 +2132,15 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         const padX = lw / 2 + (compact ? 8 : 14);
         const rawX = (projVec.x * 0.5 + 0.5) * width;
         const rawY = (-projVec.y * 0.5 + 0.5) * height;
-        const sx = Math.max(padX, Math.min(width - padX, rawX));
+        // Keep a displaced desktop label under the pointer while the user
+        // reads or clicks it. Pinning its original anchor can put it back
+        // behind the panel on mouse-enter.
+        const hold = showTide && !compact && !live.focusedNodeId &&
+          labelHoveredRef.current === rt.spec.id && rt.hasDomPos;
+        if (hold) rt.smoothPushX = rt.smoothPushY = 0;
+        const sx = Math.max(padX, Math.min(width - padX, hold ? rt.lastDomX + lw / 2 : rawX));
         const maxY = Math.max(topBound, height - bottomPad - lh);
-        const sy = Math.max(topBound, Math.min(maxY, rawY));
+        const sy = Math.max(topBound, Math.min(maxY, hold ? rt.lastDomY : rawY));
         const isHot = live.hoveredId === rt.spec.id || live.focusedNodeId === rt.spec.id;
         projectedLabels.push({
           rt,
@@ -2002,8 +2159,10 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         });
       }
 
-      const resolvedBoxes = resolveLabelCollisions(
-        projectedLabels.map((item) => ({
+      // Let the existing solver steer neighbouring captions away from the
+      // five instrument faces. These are projection-only reservations: they
+      // never change hit targets, the physics, the camera or entry order.
+      const labelBoxes = projectedLabels.map((item) => ({
           id: item.rt.spec.id,
           x: item.x,
           y: item.y + item.h * 0.5,
@@ -2016,8 +2175,38 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
             : item.rt.spec.kind === "subject"
             ? 80
             : 50,
-          pinned: item.isHot,
-        })),
+          pinned: item.isHot && (!showTide || compact || !!live.focusedNodeId || labelHoveredRef.current === item.rt.spec.id),
+        }));
+      if (showTide && !live.focusedNodeId) {
+        for (const { rt } of projectedLabels) {
+          if (rt.spec.kind !== "core" && rt.spec.kind !== "subject") continue;
+          projVec.copy(rt.basePos).applyMatrix4(camera.matrixWorldInverse);
+          if (projVec.z >= -.01) continue;
+          const unit = -.5*height*camera.projectionMatrix.elements[5]*rt.curScale/projVec.z;
+          const core = rt.spec.kind === "core";
+          const wide = rt.spec.morphology === "dodeca";
+          projVec.applyMatrix4(camera.projectionMatrix);
+          labelBoxes.push({
+            id: "plate:" + rt.spec.id,
+            x: (projVec.x+1)*width*.5, y: (1-projVec.y)*height*.5,
+            width: unit*(core ? 2.72 : wide ? 2.04 : 1.46),
+            height: unit*(core ? 2.68 : wide ? 1.21 : 1.8),
+            priority: 140, pinned: true,
+          });
+        }
+      }
+      if (showTide && !compact && !live.focusedNodeId) {
+        if (dockRect?.width) {
+          const left = Math.max(14, dockRect.left), right = Math.min(width - 14, dockRect.right);
+          const top = Math.max(topBound, dockRect.top), bottom = Math.min(height - bottomPad, dockRect.bottom);
+          if (right > left && bottom > top) labelBoxes.push({
+            id: "dock:daily", x: (left + right) / 2, y: (top + bottom) / 2,
+            width: right - left, height: bottom - top, priority: 150, pinned: true,
+          });
+        }
+      }
+      const resolvedBoxes = resolveLabelCollisions(
+        labelBoxes,
         {
           minX: compact ? 8 : 14,
           maxX: width - (compact ? 8 : 14),
@@ -2057,15 +2246,45 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         const targetPushY = item.y - item.rawY;
         item.rt.smoothPushX += (targetPushX - item.rt.smoothPushX) * pushLerp;
         item.rt.smoothPushY += (targetPushY - item.rt.smoothPushY) * pushLerp;
-        const finalX = Math.max(item.padX, Math.min(width - item.padX, item.rawX + item.rt.smoothPushX));
-        const finalY = Math.max(topBound, Math.min(item.maxY, item.rawY + item.rt.smoothPushY));
+        item.x = Math.max(item.padX, Math.min(width - item.padX, item.rawX + item.rt.smoothPushX));
+        item.y = Math.max(topBound, Math.min(item.maxY, item.rawY + item.rt.smoothPushY));
+      }
+      // During a fast orbit the interpolated captions can still cross even
+      // when their destinations are clear. Separate only colliding frames;
+      // keep the original spring targets so the correction cannot accumulate.
+      if (compact && showTide && !live.focusedNodeId) {
+        let touching = false;
+        for (let i = 0; i < projectedLabels.length; i++) {
+          const item = projectedLabels[i], box = labelBoxes[i];
+          box.x = item.x;
+          box.y = item.y + item.h * .5;
+          for (let j = 0; j < i && !touching; j++) {
+            const other = labelBoxes[j];
+            touching = Math.abs(box.x - other.x) < (box.width + other.width) * .5 + 1 &&
+              Math.abs(box.y - other.y) < (box.height + other.height) * .5 + 1;
+          }
+        }
+        if (touching) {
+          const placed = resolveLabelCollisions(labelBoxes, {
+            minX: 8, maxX: width - 8, minY: topBound, maxY: Math.max(topBound + 40, height - bottomPad),
+          }, { gapPx: 2, maxIterations: 3 });
+          for (let i = 0; i < projectedLabels.length; i++) {
+            if (!placed[i].visible) continue;
+            const item = projectedLabels[i];
+            item.x = placed[i].x;
+            item.y = placed[i].y - item.h * .5;
+          }
+        }
+      }
+      for (const item of projectedLabels) {
+        const finalX = item.x, finalY = item.y;
         item.rt.lastOrderY = finalY;
         // 运动态按物理像素精度逐帧丝滑跟随（iPhone 3x 屏 0.33px 步进，消除 2px 阶梯顿挫）；静止态保留极小防抖死区
         const targetLeft = Math.round((finalX - item.w * 0.5) * dpr) / dpr;
         const targetTop = Math.round(finalY * dpr) / dpr;
         const movedEnough =
           !item.rt.hasDomPos ||
-          isMoving ||
+          (isMoving && (targetLeft !== item.rt.lastDomX || targetTop !== item.rt.lastDomY)) ||
           Math.abs(targetLeft - item.rt.lastDomX) >= idleDeadbandPx ||
           Math.abs(targetTop - item.rt.lastDomY) >= idleDeadbandPx;
         if (movedEnough) {
@@ -2125,6 +2344,24 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
           bs.arcMat.opacity = 0.78 * eased;
           bs.pulseMat.color.setHex(accentHex);
           bs.pulseMat.opacity = 0.95 * eased;
+          if (showTide) {
+            bs.codeSat ??= makeCodeFace(bs.satGroup);
+            bs.codePulse ??= makeCodeFace(bs.pulseMesh);
+            bs.codeStrokes ??= makeCodeStrokes(bs.satLines, bs.satGroup, [bs.satMesh], 6.25);
+            if (bs.codeSat) {
+              bs.codeSat.theme(colors.paper, colors.ink, colors.inkMuted, accentHex);
+              bs.codeSat.state(codePhase, eased, true);
+              bs.satMesh.material = bs.codeSat.material;
+            }
+            if (bs.codePulse) {
+              bs.codePulse.theme(colors.paper, accentHex, colors.inkMuted, accentHex);
+              bs.codePulse.state(codePhase, eased, true);
+              bs.pulseMesh.material = bs.codePulse.material;
+            }
+            bs.codeStrokes?.theme(accentHex);
+            bs.codeStrokes?.state(eased);
+            bs.codeStrokes?.show(true);
+          }
 
           // 卫星位置沿 3D 螺旋矢量随 eased 弹性向外扩散，并带微弱轨道浮动
           const orbitAngle = prefersReducedMotion ? 0 : t * 0.22 + i * 0.35;
@@ -2256,6 +2493,21 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
         }
       }
 
+      // 字符模型和引线共享原场景的相机、射线命中及标签避让。
+      if (showTide && !tideFailed) {
+        try {
+          if (!tide) {
+            tide = createCloudTide(container, renderer.domElement);
+            for (const edge of edgeRuntimes) edge.line.visible = false;
+          }
+          tide.draw(width, height, live.isDark, camera, edgeRuntimes, typeWindows, spotlightId, projVec, t,
+            prefersReducedMotion, isFastOrbit || pinching);
+        } catch (error) {
+          removeTide();
+          tideFailed = true;
+          console.warn("字符云海不可用，已保留原版星图", error);
+        }
+      }
       renderer.render(scene, camera);
     };
 
@@ -2264,7 +2516,9 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     return () => {
       disposed = true;
       wakeLoopRef.current = null;
+      motionQuery.removeEventListener?.("change", wakeLoop);
       if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("zsb-dock-placement", refreshDock);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       ro.disconnect();
       window.removeEventListener("resize", onResize);
@@ -2278,11 +2532,17 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       domEl.removeEventListener("wheel", onWheel);
       nodeRuntimes.forEach((rt) => rt.sculpture.dispose());
       branchGeos.forEach((g) => g.dispose());
+      for (const bs of branchSlots) {
+        bs.codeStrokes?.dispose();
+        bs.codeSat?.dispose();
+        bs.codePulse?.dispose();
+      }
       branchMats.forEach((m) => m.dispose());
       edgeGeos.forEach((g) => g.dispose());
       edgeMats.forEach((m) => m.dispose());
       stageGeos.forEach((g) => g.dispose());
       stageMats.forEach((m) => m.dispose());
+      removeTide();
       renderer.dispose();
     };
   }, [activeNodes, activeEdges, activeAdjacency]);

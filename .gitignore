@@ -31,3 +31,8 @@ dist/
 .agent/
 _cleanup_backup_*/
 *.log
+
+.projectmem/events.jsonl
+.projectmem/watch.pid
+.projectmem/watch.log
+.projectmem/structure.json

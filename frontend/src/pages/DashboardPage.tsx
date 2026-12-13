@@ -134,6 +134,7 @@ export function DashboardPage() {
       return true;
     }
   });
+  const notifyDockPlacement = () => window.dispatchEvent(new Event("zsb-dock-placement"));
   const toggleTodayDock = () => {
     setTodayDockOpen((prev) => {
       const next = !prev;
@@ -1215,6 +1216,9 @@ export function DashboardPage() {
           {todayDockOpen ? (
             <motion.section
               key="today-dock-card"
+              data-zsb-today-dock=""
+              onAnimationComplete={notifyDockPlacement}
+              onDragEnd={notifyDockPlacement}
               drag
               dragMomentum={false}
               initial={{ opacity: 0, y: 12, scale: 0.97 }}
@@ -1384,6 +1388,7 @@ export function DashboardPage() {
           ) : (
             <motion.button
               key="today-dock-pill"
+              onAnimationComplete={notifyDockPlacement}
               type="button"
               initial={{ opacity: 0, scale: 0.94 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -1646,6 +1651,7 @@ export function DashboardPage() {
 
       {/* 手机端极简双键浮条（位于 5 槽底栏上方，单行不换行，零遮挡 3D 模型） */}
       <div
+        data-zsb-today-controls=""
         className="md:hidden pointer-events-auto fixed left-1/2 -translate-x-1/2 z-20 w-[calc(100vw-1.5rem)] max-w-[396px] space-y-1.5"
         style={{ bottom: "calc(68px + env(safe-area-inset-bottom))" }}
       >

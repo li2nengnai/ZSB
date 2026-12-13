@@ -255,7 +255,7 @@ export function SettingsPage() {
     triggerPulse("export");
   };
 
-  const { preference: themePref, setPreference: setThemePref } = useThemeStore();
+  const { preference: themePref, setPreference: setThemePref, starMapStyle, setStarMapStyle } = useThemeStore();
   const [flowEnabled, setFlowEnabled] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem("zsb.flags.flow") !== "off";
@@ -330,6 +330,27 @@ export function SettingsPage() {
                   </button>
                 );
               })}
+            </div>
+          </div>
+
+          <div className="zsb-hairline min-h-[56px] px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="zsb-t-ui text-[var(--zsb-ink)]">首页星图</div>
+              <div className="zsb-t-meta text-[var(--zsb-text-muted)]">
+                昼夜首页共用此样式；ASCII 模型和云浪跟随系统减少动态效果
+              </div>
+            </div>
+            <div role="group" aria-label="首页星图样式"
+              className="inline-flex items-center p-1 rounded-[var(--zsb-radius-sm)] border border-[var(--zsb-border)] bg-[var(--zsb-surface-soft)] gap-1">
+              {([
+                ["original", "原版线条"], ["cloud", "ASCII 星图"], ["still", "静态 ASCII"],
+              ] as const).map(([id, label]) => (
+                <button key={id} type="button" aria-pressed={starMapStyle === id}
+                  onClick={() => { triggerHaptic("select"); setStarMapStyle(id); }}
+                  className="min-h-[40px] px-2.5 rounded-[5px] zsb-t-ui cursor-pointer text-[var(--zsb-text-secondary)] aria-pressed:bg-[var(--zsb-surface)] aria-pressed:text-[var(--zsb-ink)] aria-pressed:font-semibold aria-pressed:shadow-[var(--zsb-shadow-1)]">
+                  {label}
+                </button>
+              ))}
             </div>
           </div>
 
