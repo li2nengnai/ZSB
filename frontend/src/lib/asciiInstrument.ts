@@ -143,13 +143,6 @@ function typeset(role: Role) {
       mark([a[0]+t*dx,a[1]+t*dy,a[2]+t*dz],text[i%text.length],em,color,strength,angle,motion);
     }
   };
-  // 连续线：按线段长度自动补足字距（字距 = .55em），保证 ASCII 线条不出现断点。
-  // 三件器物都靠它画闭合轮廓。
-  const line = (a: XYZ, b: XYZ, em: number, color = ink, strength = 1, upright = false) => {
-    const len = Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2]);
-    const n = Math.max(2, Math.round(len / (em * .55)) + 1);
-    rule(a, b, upright ? "|" : "-", n, em, color, strength, 4, upright);
-  };
   // 字符点阵：形体的"肉"由 ASCII 字符本身堆出来，不是几条线勾轮廓。
   // 每个字符一个格，格宽 = em，字距 1.04 格，行距由调用方给定。
   const art = (rows: readonly string[], g: { x0: number; y0: number; dx: number; dy: number; z: number }) => {
@@ -165,23 +158,7 @@ function typeset(role: Role) {
       }
     });
   };
-  // 生成轮廓 + 纹理的字符行：half(r) 给出该行的半宽（单位：格）
-  const slab = (H: number, W: number, half: (r: number) => number,
-    grain: (r: number, c: number) => string) => {
-    const rows: string[] = [];
-    const mid = (W - 1) / 2;
-    for (let r = 0; r < H; ++r) {
-      const h = half(r);
-      let row = "";
-      for (let c = 0; c < W; ++c) {
-        const d = Math.abs(c - mid);
-        if (d > h) { row += " "; continue; }
-        row += h - d < .62 ? "#" : grain(r, c);
-      }
-      rows.push(row);
-    }
-    return rows;
-  };
+  
 
   if (role === "core") {
     // Eight engraved bearings, with every other station left open for air.
@@ -249,53 +226,71 @@ function typeset(role: Role) {
     }
     run([0,0,.86],"d/dx",.315,ink);
   } else if (role === "icosa") {
-    // 正二十面体：整块形体由字符点阵堆成（二进制 0/1 + 少量铆点），不是勾线。
-    // 网格按等宽字体比例：列距 ≈ .58 × 行距，字符才排成"字行"而不是散点。
-    const W = 21, H = 16, dx = .060, dy = .105;
-    const rows = slab(H, W,
-      (r) => r < 4 ? 2 + Math.round(r * 1.7)
-        : r < 12 ? 8
-        : Math.max(0, 8 - Math.round((r - 11) * 2)),
-      (r, c) => {
-        const h = (r * 29 + c * 13) % 19;
-        if (r % 6 === 3) return ":";
-        return h < 9 ? "0" : h < 17 ? "1" : h < 18 ? "+" : "0";
-      });
-    const cx = -(W - 1) * dx / 2, cy = (H - 1) * dy / 2;
-    art(rows, { x0: cx, y0: cy, dx, dy, z: .04 });
-    // 对偶八面体的四条内棱：压在点阵上的一层淡线，给出晶体的折面
-    const ring4: Array<[number, number]> = [[-.40, .36], [.40, .36], [.40, -.36], [-.40, -.36]];
-    for (let i = 0; i < 4; ++i) {
-      const a = ring4[i], b = ring4[(i + 1) % 4];
-      line([a[0], a[1], .09], [b[0], b[1], .09], .075, mist, .3);
+    // 信息技术概论 · 集成电路：方形芯片 + 四边引脚 + 内部 0/1 位阵列，左上角留缺口。
+    // 方框 + 引脚在字符网格里最容易被认出来，也正好是"信息技术"的本体。
+    // 网格顶边就是上排引脚，本身不含空行；by0/by1 是芯片本体上下边框。
+    const W = 21, H = 15, dx = .062, dy = .105;
+    const bx0 = 2, bx1 = 18, by0 = 2, by1 = 12;
+    const chip: string[] = [];
+    for (let r = 0; r < H; ++r) {
+      let s = "";
+      for (let c = 0; c < W; ++c) {
+        const inside = c >= bx0 && c <= bx1 && r >= by0 && r <= by1;
+        if (inside) {
+          if (c === bx0 || c === bx1 || r === by0 || r === by1) {
+            s += c === bx0 && r === by0 ? "o" : "#";
+            continue;
+          }
+          const h = (r * 31 + c * 11) % 17;
+          const bus = r === 4 || r === 7 || r === 10;
+          s += bus ? "=" : h < 8 ? "0" : h < 16 ? "1" : "+";
+          continue;
+        }
+        const pinCol = c === 5 || c === 10 || c === 15;
+        const pinRow = r === 5 || r === 9;
+        if ((r === by0 - 1 || r === by0 - 2 || r === by1 + 1 || r === by1 + 2) && pinCol) s += "|";
+        else if ((c === bx0 - 1 || c === bx0 - 2 || c === bx1 + 1 || c === bx1 + 2) && pinRow) s += "-";
+        else s += " ";
+      }
+      chip.push(s);
     }
-    // 中心大字：专业综合 150 分
-    run([0, cy - 7.5 * dy, .14], "150", .26, ink, 1, 0, 4, .60);
-    run([cx + 2 * dx, cy - .9 * dy, .12], "0x", .095, jade, .95, 0, 4, .62);
-    run([cx + 15 * dx, cy - 13.6 * dy, .12], "01", .09, mist, .88, 0, 4, .62);
-    mark([0, cy - .7 * dy, .12], "*", .10, seal, 1, 0, 4);
-  } else if (role === "obelisk") {
-    // 方尖圭表：塔身 + 阶梯基座全部由字符点阵构成，列距同样按等宽比例收窄。
-    const W = 23, H = 20, dx = .058, dy = .105;
-    const rows = slab(H, W,
-      (r) => r < 7 ? 1 + Math.round(r * .9)
-        : r < 16 ? 7
-        : r < 18 ? 9 : 11,
-      (r, c) => {
-        if (r >= 16) return (r + c) % 3 === 0 ? "=" : ":";
-        if (r % 3 === 0) return "=";
-        const h = (r * 31 + c * 17) % 13;
-        return h < 4 ? ":" : h < 7 ? "." : h < 8 ? "o" : ":";
-      });
     const cx = -(W - 1) * dx / 2, cy = (H - 1) * dy / 2;
-    art(rows, { x0: cx, y0: cy, dx, dy, z: .04 });
-    // 基座上沿的收口线，强调台阶转折
-    line([cx + 2 * dx, cy - 16 * dy, .09], [cx + 20 * dx, cy - 16 * dy, .09], .05, jade, .6);
-    mark([0, cy + .075, .14], "^", .13, seal, 1, 0, 4);
-    // 碑面大字：公共必背 100 分
-    run([0, cy - 10.5 * dy, .14], "100", .28, ink, 1, 0, 4, .58);
-    mark([cx + 2.5 * dx, cy - 18.4 * dy, .12], "*", .10, seal, 1, 0, 4);
-    run([cx + 18 * dx, cy - 18.4 * dy, .12], "11", .09, mist, .86, 0, 4, .62);
+    art(chip, { x0: cx, y0: cy, dx, dy, z: .04 });
+    // 芯片下方丝印：专业综合 150 分（落款必须让开下排引脚，否则和引脚撞成一张网）
+    const base = cy - (H - 1) * dy;
+    const sigY = base - 2 * dy;
+    run([cx + 6 * dx, sigY, .12], "150", .20, ink, 1, 0, 4, .62);
+    mark([cx + 10.6 * dx, sigY, .12], "*", .11, seal, 1, 0, 4);
+  } else if (role === "obelisk") {
+    // 政治 · 简牍：四枚竹简竖排（简与简之间留空，别糊成一张表），三道朱绳编联，简尾落款。
+    // 竖条形的简牍天生适合字符点阵，也比"方尖碑"更贴合政策条文。
+    const slip = 4, slipW = 3, unitW = slipW + 2, gap = 1;
+    const W = slip * unitW + (slip - 1) * gap, H = 15;
+    const dx = .058, dy = .112;
+    const cords = new Set([2, 7, 12]);
+    const zhendu: string[] = [];
+    for (let r = 0; r < H; ++r) {
+      const cell = (i: number) => {
+        if (cords.has(r)) return "=".repeat(slipW);
+        const h = (r * 13 + i * 7) % 11;
+        let t = "";
+        for (let k = 0; k < slipW; ++k) {
+          const g = (h + k * 5) % 11;
+          t += g < 6 ? ":" : g < 8 ? "." : g < 9 ? "o" : "+";
+        }
+        return t;
+      };
+      const parts: string[] = [];
+      for (let i = 0; i < slip; ++i) parts.push("|" + cell(i) + "|");
+      zhendu.push(parts.join(cords.has(r) ? "-" : " "));
+    }
+    const cx = -(W - 1) * dx / 2, cy = (H - 1) * dy / 2;
+    art(zhendu, { x0: cx, y0: cy, dx, dy, z: .04 });
+    // 简牍下方落款：公共必背 100 分 + 朱印（离简尾留足空行，别贴边）
+    const base = cy - (H - 1) * dy;
+    const sigY = base - 2 * dy;
+    run([cx + 8 * dx, sigY, .12], "100", .20, ink, 1, 0, 4, .60);
+    mark([cx + 15 * dx, sigY, .12], "*", .11, seal, 1, 0, 4);
   } else {
     // A continuous written ligature. Two counter-running alphabets pass
     // over and under at the waist; the open counters carry the initials.
