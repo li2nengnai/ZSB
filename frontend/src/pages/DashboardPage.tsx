@@ -436,6 +436,7 @@ export function DashboardPage() {
                   <button
                     type="button"
                     onClick={subjectPanel.close}
+                    aria-label="关闭学科学习导航"
                     className="p-1 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
                     title="收起节点下级导览"
                   >
