@@ -1,5 +1,4 @@
 import type { WeakPatternOut } from "../../api/types";
-import { HEBEI_ZSB_BLUEPRINT } from "../hebeiExamBlueprint";
 
 export type ActionKind = "due_wrong" | "weak_drill" | "due_cards" | "mock" | "new_cards" | "explore";
 
@@ -31,7 +30,6 @@ const kindOrder: ActionKind[] = ["due_wrong", "weak_drill", "due_cards", "mock",
 export function rankNextActions(input: NbaInput, limit = 5): NextAction[] {
   const {
     dueWrongCount, weakPatterns, dueCardCount, newCardAvailable,
-    daysRemaining, daysSinceLastFullMock, weakestSubjectCode,
   } = input;
   const actions: NextAction[] = [];
 
@@ -63,20 +61,6 @@ export function rankNextActions(input: NbaInput, limit = 5): NextAction[] {
       id: "due_cards", kind: "due_cards", count: dueCardCount,
       title: `复习 ${dueCardCount} 张到期背卡`, subtitle: `约 ${estMinutes} 分钟`,
       route: "/flashcards", estMinutes, score: 60 + 2 * Math.min(dueCardCount, 40), reason: "今日到期复习",
-    });
-  }
-
-  const sprint = daysRemaining !== null && daysRemaining <= 30;
-  if (sprint || daysSinceLastFullMock === null || daysSinceLastFullMock >= 14) {
-    const subject = HEBEI_ZSB_BLUEPRINT.find(({ code }) => code === weakestSubjectCode);
-    const score = sprint ? 80 + (daysSinceLastFullMock === null || daysSinceLastFullMock >= 7 ? 20 : 0) : 40;
-    actions.push({
-      id: "mock", kind: "mock",
-      title: weakestSubjectCode ? `${subject?.name ?? weakestSubjectCode}限时模考` : "四科全真模考",
-      subtitle: sprint ? "考前冲刺 · 每周至少一场" : "保持考场手感",
-      route: weakestSubjectCode ? `/mock-exam?mode=single_subject&subject=${weakestSubjectCode}` : "/mock-exam?mode=full_4_subjects",
-      estMinutes: weakestSubjectCode ? 60 : 210, score,
-      reason: `距上次全真模考 ${daysSinceLastFullMock ?? "—"} 天`,
     });
   }
 

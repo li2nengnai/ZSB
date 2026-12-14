@@ -1,0 +1,6 @@
+/* A keyboard outline must not change the label geometry or pointer appearance. */
+button[data-zsb-subject]:focus-visible,
+aside[data-zsb-subject-panel] button:focus-visible {
+  outline:2px solid var(--zsb-accent, #a33627) !important;
+  outline-offset:2px;
+}

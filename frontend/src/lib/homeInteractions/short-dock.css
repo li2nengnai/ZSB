@@ -1,0 +1,45 @@
+/* Orientation is selected by useShortDock. No styles apply on a regular viewport. */
+[data-zsb-short-dock] {
+  --top-space: calc(54px + env(safe-area-inset-top, 0px));
+  --base-space: calc(60px + env(safe-area-inset-bottom, 0px));
+  position:fixed;
+  left: max(14px, env(safe-area-inset-left, 0px));
+  top:var(--top-space);
+  bottom:auto;
+}
+[data-zsb-short-dock] [data-task-switch] {
+  min-height:44px;
+  min-width:44px;
+  cursor:pointer;
+  touch-action:manipulation;
+}
+[data-zsb-short-dock] [data-task-switch='open'] {
+  font-size:13px;
+  padding-inline: 14px;
+  background-color:var(--zsb-surface);
+}
+[data-zsb-short-dock] [data-zsb-today-dock] {
+  max-height:calc(100vh - var(--top-space) - var(--base-space));
+  max-height:calc(100dvh - var(--top-space) - var(--base-space));
+  overflow:auto;
+  overscroll-behavior:contain;
+  scroll-padding-top:48px;
+  scrollbar-width:thin;
+  scrollbar-color: var(--zsb-border) transparent;
+  touch-action:pan-y !important;
+  cursor:default !important;
+  transform:none !important;
+  padding-top:0;
+}
+[data-zsb-short-dock] [data-zsb-today-dock] > :first-child {
+  position:sticky;
+  top:0;
+  z-index:2;
+  background:var(--zsb-surface-soft);
+  border-bottom:1px solid var(--zsb-border);
+}
+[data-zsb-short-dock] [data-task-switch]:focus-visible,
+[data-zsb-short-dock] [data-zsb-today-dock]:focus-visible {
+  outline:2px solid var(--zsb-accent);
+  outline-offset:-3px;
+}

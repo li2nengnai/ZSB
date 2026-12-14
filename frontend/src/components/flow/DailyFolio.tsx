@@ -15,6 +15,7 @@ export interface DailyFolioProps {
   completedMinutes: number;
   subjects?: SubjectSummary[];
   compact?: boolean;
+  focusOverview?: boolean;
   onSetExamDate: () => void;
   onStartFlow: () => void;
   onSelectAction: (action: NextAction) => void;
@@ -43,6 +44,7 @@ export function DailyFolio({
   completedMinutes,
   subjects,
   compact = false,
+  focusOverview = false,
   onSetExamDate,
   onStartFlow,
   onSelectAction,
@@ -55,7 +57,7 @@ export function DailyFolio({
   const flowBtnLabel =
     flow.status === "running"
       ? `继续连学 · 第 ${flow.index + 1}/${flow.steps.length} 步`
-      : `一键连学 · 约 ${Math.max(1, totalEstMinutes)} 分钟`;
+      : focusOverview ? "开始连学" : `一键连学 · 约 ${Math.max(1, totalEstMinutes)} 分钟`;
 
   return (
     <motion.section
@@ -136,6 +138,8 @@ export function DailyFolio({
 
       {/* 主操作按钮 + 今日数字遥测 */}
       <div className="zsb-hairline pt-2.5 space-y-2">
+        {(!focusOverview || flow.status === "running" ||
+          actions.some(a => a.kind === "due_wrong" || a.kind === "weak_drill" || a.kind === "due_cards")) && (
         <InkPressable
           variant="seal"
           size={compact ? "md" : "lg"}
@@ -145,7 +149,7 @@ export function DailyFolio({
         >
           <span>{flowBtnLabel}</span>
           <ArrowRight className="w-4 h-4" />
-        </InkPressable>
+        </InkPressable>)}
 
         <div className="flex items-center justify-center flex-wrap gap-x-2 gap-y-0.5 zsb-t-meta text-[var(--zsb-text-secondary)]">
           <span>

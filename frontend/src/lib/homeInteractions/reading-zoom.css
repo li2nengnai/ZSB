@@ -1,0 +1,5 @@
+/* Only supersede Three's inline touch-action:none while the document is
+   magnified. Keep the original pointer targets, scroll areas and buttons. */
+html[data-zsb-page-zoomed] canvas[data-engine^="three.js"] {
+  touch-action: auto !important;
+}

@@ -1,0 +1,24 @@
+/* Only the original full-scene desktop mouse instructions; no changes to the canvases or hit regions. */
+@media (min-width: 768px) {
+  #root .zsb-grain .pointer-events-none.select-none >
+  .fixed.right-6.bottom-16.text-right.font-mono-index.leading-relaxed {
+    opacity: 1;
+    color: var(--zsb-ink-soft);
+    isolation: isolate;
+    text-shadow: 0 0 1px var(--zsb-canvas);
+    pointer-events: none;
+  }
+  #root .zsb-grain .pointer-events-none.select-none >
+  .fixed.right-6.bottom-16.text-right.font-mono-index.leading-relaxed::before {
+    content: '';
+    position: absolute;
+    inset: -7px -10px;
+    z-index: -1;
+    background: var(--zsb-canvas);
+    opacity: .91;
+    mask-image: linear-gradient(to right, transparent, #000 11px, #000 calc(100% - 9px), transparent),
+                linear-gradient(to bottom, transparent, #000 8px, #000 calc(100% - 8px), transparent);
+    mask-composite: intersect;
+    pointer-events: none;
+  }
+}

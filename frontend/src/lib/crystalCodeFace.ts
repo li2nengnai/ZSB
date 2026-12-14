@@ -1,4 +1,11 @@
 import * as THREE from "three";
+import { glyphModules } from "./glyph-nodes.js";
+
+// The original, non-home and near-lens paths retain their own materials.
+export function glyphSurfaceEnabled() {
+  return typeof window !== "undefined" && window.location.pathname === "/" &&
+    new URLSearchParams(window.location.search).get("models") !== "classic";
+}
 
 let atlas: THREE.CanvasTexture | null = null;
 let uses = 0;
@@ -86,17 +93,26 @@ uniform float phase;
 varying vec3 viewNormal;
 void main() {
   vec2 grid = (gl_FragCoord.xy - typeGrid.xy) / typeGrid.zw;
-  float shade = dot(normalize(viewNormal),normalize(vec3(-.48,.62,.67))) * .5 + .5;
+  vec3 n = normalize(viewNormal);
+  vec3 light = normalize(vec3(-.54,.73,.78));
+  float shade = max(.0,dot(n,light));
   float r = hash(floor(grid));
   float signal = 1. - smoothstep(.018,.16,abs(fract(grid.y*.053-phase)-.52));
   vec3 pigment = mix(lowInk,ink,.23 + .69*(1.-shade) + .06*signal);
-  pigment = mix(pigment,seal,step(.94,r) * (.67+.33*focus));
+  pigment = mix(pigment,seal,step(.94,r) * (.18+.42*focus));
   // A recessed, very light code grain gives the planes direction without
   // drawing a block of text over the silhouette. Balance linear light at night.
   float daylight = step(.25,paper.r);
   float slope = 1.-shade;
-  float pattern = mix(.024,.16,daylight) * (.36+1.18*slope+.35*signal);
-  vec3 base = mix(paper,lowInk,mix(.016,.105,daylight)*slope*alpha);
+  float pattern = mix(.033,.16,daylight) * (.40+.88*slope+.27*signal);
+  // Quiet paper facets, with a dark-to-light inversion at night. A narrow
+  // edge reflection shows the silhouette when a face turns away.
+  float lip = pow(1.-min(1.,abs(n.z)),3.);
+  float value = mix(shade,slope,daylight);
+  float window = pow(max(.0,dot(n,normalize(light+vec3(0.,0.,1.)))),24.);
+  vec3 alloy = mix(vec3(.15,.21,.228),vec3(.059,.103,.109),daylight);
+  vec3 base = mix(paper,alloy,mix(.23,.55,daylight)*(.16+.84*value+.10*lip)*alpha);
+  base += vec3(.059,.067,.070)*window*alpha;
   vec3 tone = mix(base,pigment,letterAt(grid)*alpha*pattern);
   gl_FragColor = vec4(tone,1.);
   #include <colorspace_fragment>
@@ -106,6 +122,7 @@ void main() {
 export function makeCodeFace(anchor: THREE.Object3D) {
   const map = acquireAtlas();
   if (!map) return null;
+  const letters = glyphSurfaceEnabled();
   const material = new THREE.ShaderMaterial({
     uniforms: {
       atlas: { value: map },
@@ -118,7 +135,9 @@ export function makeCodeFace(anchor: THREE.Object3D) {
       phase: { value: 0 },
     },
     vertexShader: vert,
-    fragmentShader: frag,
+    fragmentShader: letters ? typeset + glyphModules : frag,
+    transparent: letters,
+    depthWrite: true,
     polygonOffset: true,
     polygonOffsetFactor: 2.2,
     polygonOffsetUnits: 2.2,
@@ -163,7 +182,10 @@ void main() {
   vec2 delta = (q.xy / q.w - v.xy) * (.5 - uv.x) * screen.xy;
   float len = max(length(delta), .001);
   vec2 axis = delta / len;
-  float em = screen.w * screen.z * (1. - .13*detail.z);
+  // A receding stroke should lose visual weight before its letters collide.
+  float z = (modelViewMatrix * vec4(position,0.)).z / length(modelViewMatrix[0].xyz);
+  float fore = smoothstep(-.74,.69,z);
+  float em = screen.w * screen.z * (1. - .13*detail.z) * (.84+.19*fore);
   vec2 normal = vec2(-axis.y, axis.x);
   // No lattice snap: moving one vertex a fraction of a pixel simply moves
   // the string with it. Keep a constant font size while the edge turns.
@@ -172,10 +194,10 @@ void main() {
   gl_Position = vec4(v, 1.);
   float run = len / (.59 * em);
   cell = vec2((uv.x - .5) * run + detail.x + .5, uv.y);
-  style = vec3(detail.y * smoothstep(.24,.83,run), detail.z, log2(28./em));
+  style = vec3(detail.y * (.33+.51*fore) * smoothstep(.24,.83,run), detail.z, log2(28./em));
 }
 `;
-const strokeFragment = /* glsl */ `
+const strokeFragment = (letters: boolean) => /* glsl */ `
 uniform sampler2D atlas;
 uniform vec3 pigment;
 uniform vec3 orbit;
@@ -191,7 +213,13 @@ void main() {
   vec2 uv = (vec2(mod(id,16.),5.-floor(id/16.)) +
        vec2(.5 + (fract(cell.x)-.5)*.57,cell.y)) / vec2(16.,6.);
   float a = textureLod(atlas,uv,clamp(style.z,0.,2.)).a;
-  float mask = smoothstep(.09,.78,a) * style.x;
+  // At the size of the outer stations, punctuation alone breaks into
+  // unrelated specks. Keep a subdued, subpixel seam on each real edge
+  // in the existing batch; the orbit stays more open than the silhouette.
+  float halfWidth = clamp(.65*fwidth(cell.y),.035,.115);
+  float seam = 1.-smoothstep(.0,halfWidth,abs(cell.y-.5));
+  float mark = ${letters ? "smoothstep(.055,.67,a) * .96" : "smoothstep(.085,.75,a) * .65"};
+  float mask = max(mark,seam*mix(${letters ? ".14,.07" : ".77,.28"},style.y)) * style.x;
   if (mask < .025) discard;
   gl_FragColor = vec4(mix(pigment,orbit,style.y), mask*opacity);
   #include <colorspace_fragment>
@@ -213,7 +241,7 @@ export function makeCodeStrokes(
       pigment: { value: new THREE.Color() }, orbit: { value: new THREE.Color() },
       opacity: { value: 1 },
     },
-    vertexShader: strokeVertex, fragmentShader: strokeFragment,
+    vertexShader: strokeVertex, fragmentShader: strokeFragment(glyphSurfaceEnabled()),
     transparent: true, depthWrite: false,
   });
   material.onBeforeRender = renderer => {

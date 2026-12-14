@@ -8,6 +8,12 @@ import { bootstrapOtaRuntime } from "./lib/otaUpdater";
 import { hydrateOfflineStorage } from "./lib/offlineEngine/idbBridge";
 import { initBakedPaperTextures } from "./lib/paperTexture";
 import "./index.css";
+import "./lib/homeInteractions/reading-zoom.js";
+import "./lib/homeInteractions/scene-touch.js";
+import "./lib/homeInteractions/reading-zoom.css";
+import "./lib/homeInteractions/study-hints.css";
+import "./lib/homeInteractions/short-dock.css";
+import "./lib/homeInteractions/subject-focus.css";
 
 initBakedPaperTextures();
 

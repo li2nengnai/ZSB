@@ -19,6 +19,8 @@ import {
   Flame,
   GraduationCap,
   Moon,
+  Orbit,
+  Focus,
   MoreHorizontal,
   Network,
   PanelRight,
@@ -71,6 +73,7 @@ import { InkToastHost } from "@/components/ink";
 import { routeVariants, t } from "@/lib/motion";
 import { runWithThemeReveal } from "@/lib/themeReveal";
 import { useRouteMotion } from "@/lib/useRouteMotion";
+import { useHomeLens } from "@/lib/useHomeLens";
 
 const DROP_ALLOWED_EXTS = new Set([
   "zip", "xml", "pdf", "docx", "doc", "pptx", "txt", "md", "json", "xlsx", "csv", "html", "htm", "png", "jpg", "jpeg", "webp", "heic",
@@ -443,6 +446,8 @@ export function Layout() {
   }, [enqueueWechatFiles, navigate]);
 
   const isHome = location.pathname === "/" || location.pathname === "";
+  const lens = useHomeLens();
+  const focusHome = isHome && lens.near;
 
   useEffect(() => {
     if (!loaded) void loadWorkspace();
@@ -608,13 +613,13 @@ export function Layout() {
   const showMobileTabBar = !location.pathname.startsWith("/practice");
 
   return (
-    <div className="min-h-dvh zsb-grain relative overflow-x-clip">
+    <div className="min-h-dvh zsb-grain relative overflow-x-clip" data-home-view={focusHome ? "near" : undefined}>
       {/* 底层持久化 3D 矿物晶雕宇宙（常驻全站，子页自动休眠零耗电） */}
-      <SpatialUniverse3D
+      {!focusHome && <SpatialUniverse3D
         subjects={subjects}
         activeProfile={activeProfile ?? undefined}
         dueCount={totalDue}
-      />
+      />}
 
       {/* 顶部空间 HUD：首页悬浮于 3D 之上；子页改为文档流实底吸顶彻底杜绝横屏状态栏穿帮 */}
       {isHome ? (
@@ -644,6 +649,13 @@ export function Layout() {
           </div>
 
           <div className="pointer-events-auto flex items-center gap-2 md:gap-1.5 shrink-0">
+            {lens.allowed && (
+              <button type="button" className="zsb-spatial-hud near-lens-toggle" onClick={lens.toggle}
+                aria-label={lens.near ? "切换到全景星图" : "切换到近景学习台"}>
+                {lens.near ? <Orbit size={16} /> : <Focus size={16} />}
+                {lens.near ? "全景" : "近景"}
+              </button>
+            )}
             {availableUpdate && (
               <button
                 type="button"
@@ -750,7 +762,7 @@ export function Layout() {
               type="button"
               onClick={handleToggleTheme}
               title={isDark ? "切换和纸亮色" : "切换松墨暗色"}
-              className="hidden md:flex zsb-spatial-hud h-[36px] w-[36px] items-center justify-center text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)] shrink-0"
+              className="near-theme hidden md:flex zsb-spatial-hud h-[36px] w-[36px] items-center justify-center text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)] shrink-0"
             >
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>

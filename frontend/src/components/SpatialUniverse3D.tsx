@@ -469,6 +469,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
   const branchElsRef = useRef<Map<number, HTMLButtonElement>>(new Map());
   const diveTimerRef = useRef<number | null>(null);
 
+  const [graphicsUnavailable, setGraphicsUnavailable] = useState(false);
   const [hoveredId, setHoveredId] = useState<WorkbenchNodeId | null>(null);
   const labelHoveredRef = useRef<WorkbenchNodeId | null>(null);
   const wakeLoopRef = useRef<(() => void) | null>(null);
@@ -812,7 +813,23 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
 
     const initialPortraitFit = computePortraitCameraFit({ width: initW, height: initH }, 22.0, 42);
     const camera = new THREE.PerspectiveCamera(initialPortraitFit.fovDeg, initW / initH, 0.1, 220);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+    // Keep the same context attributes, but never let a disabled WebGL
+    // context take down the workbench or its subject navigation.
+    const canvas = document.createElement("canvas");
+    let renderer: THREE.WebGLRenderer;
+    try {
+      const context = canvas.getContext("webgl2", {
+        antialias: true, alpha: true, powerPreference: "high-performance",
+      });
+      if (!context) {
+        setGraphicsUnavailable(true);
+        return;
+      }
+      renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, alpha: true });
+    } catch {
+      setGraphicsUnavailable(true);
+      return;
+    }
     renderer.setSize(initW, initH);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, initialPortraitFit.maxDpr));
     container.innerHTML = "";
@@ -1724,6 +1741,7 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
     domEl.style.touchAction = "none";
     const onContextLost = (e: Event) => {
       e.preventDefault();
+      setGraphicsUnavailable(true);
     };
     domEl.addEventListener("webglcontextlost", onContextLost);
     domEl.addEventListener("contextmenu", onContextMenu);
@@ -2545,7 +2563,28 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
       removeTide();
       renderer.dispose();
     };
-  }, [activeNodes, activeEdges, activeAdjacency]);
+  }, [activeNodes, activeEdges, activeAdjacency, graphicsUnavailable]);
+
+  if (graphicsUnavailable) {
+    if (!isHome) return null;
+    return (
+      <section aria-label="星图目录" data-full-static=""
+        className="fixed z-0 inset-x-4 top-[calc(70px+env(safe-area-inset-top))] bottom-[calc(184px+env(safe-area-inset-bottom))] md:left-[354px] md:right-8 md:bottom-20 overflow-y-auto overscroll-contain">
+        <div className="mx-auto max-w-2xl">
+          <h2 className="font-editorial text-lg text-[var(--zsb-ink)]">星图目录</h2>
+          <p className="mb-3 mt-1 text-xs text-[var(--zsb-text-secondary)]">3D 暂不可用，可从目录进入各个工作台。</p>
+          <div className="grid grid-cols-2 gap-x-4 lg:grid-cols-3">
+            {activeNodes.map(spec => (
+              <button key={spec.id} type="button" onClick={() => handleNodeInteract(spec.id)}
+                className="min-h-12 border-t border-[var(--zsb-border)] text-left text-sm text-[var(--zsb-ink)] hover:text-[var(--zsb-accent)]">
+                {spec.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   // 实时节点角标数据
   const getNodeBadge = (spec: WorkbenchNodeSpec): { text: string; alert?: boolean } | null => {
@@ -2681,6 +2720,11 @@ export function SpatialUniverse3D({ subjects, activeProfile, dueCount }: Spatial
             <button
               key={spec.id}
               type="button"
+              {...(isHome && spec.kind === "subject" ? {
+                "data-zsb-subject": spec.id,
+                "aria-haspopup": "dialog" as const,
+                "aria-expanded": focusedNodeId === spec.id,
+              } : {})}
               ref={(el) => {
                 if (el) labelElsRef.current.set(spec.id, el);
                 else labelElsRef.current.delete(spec.id);

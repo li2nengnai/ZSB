@@ -1,12 +1,14 @@
 import * as THREE from "three";
+import { makeFullInstrument } from "./fullInstrument";
+import { engraveFocus, focusPalette } from "./focusInstruments";
 import type { CrystalMorphology } from "./crystalThree";
-import { acquireAtlas, glyphs, releaseAtlas } from "./crystalCodeFace";
+import { acquireAtlas, glyphs, releaseAtlas, glyphSurfaceEnabled } from "./crystalCodeFace";
+import { glyphModel } from "./glyph-nodes.js";
 
 type Role = "core" | "octa" | "icosa" | "obelisk" | "dodeca";
 type XYZ = [number, number, number];
-const { PI, sin, cos } = Math;
-const turn = 2 * PI;
-const ink = 0, jade = 1, gold = 2, seal = 3, mist = 4;
+const turn = 2 * Math.PI;
+const ink = 0;
 
 // One indexed batch per instrument. Each quad is a single printed character.
 // The 3-D pivots move the anchors, never the texture or a filled backing plate.
@@ -14,6 +16,7 @@ const vertex = /* glsl */ `
 attribute vec4 letter;  // atlas index, em, baseline angle, weight
 attribute vec3 plate;   // ink, motion, local phase
 uniform vec3 inks[5];
+uniform vec2 readingWindow;
 uniform float angle;
 uniform float night;
 varying vec4 pigment;
@@ -61,7 +64,7 @@ void main() {
   }
   // Reserve the reading windows in the projected type, leaving real gaps.
   if (motion == 2. || motion == 3.) {
-    density *= smoothstep(.96,1.22,length(p.xy/vec2(.60,.32)));
+    density *= smoothstep(.96,1.22,length(p.xy/readingWindow));
   } else if (motion == 6.) {
     density *= smoothstep(.94,1.18,length(p.xy/vec2(.44,.20)));
   }
@@ -127,202 +130,7 @@ function typeset(role: Role) {
     }
     indices.push(k,k+1,k+2, k+2,k+1,k+3);
   };
-  const run = (p: XYZ, text: string, em: number, color = ink, strength = 1,
-    angle = 0, motion = 0, spacing = .56) => {
-    for (let i = 0; i < text.length; ++i) {
-      const dx = (i - (text.length-1)*.5)*em*spacing;
-      mark([p[0]+dx*cos(angle),p[1]+dx*sin(angle),p[2]],text[i],em,color,strength,angle,motion);
-    }
-  };
-  const rule = (a: XYZ, b: XYZ, text: string, count: number, em: number,
-    color = ink, strength = 1, motion = 0, upright = false) => {
-    const dx = b[0]-a[0], dy = b[1]-a[1], dz = b[2]-a[2];
-    const angle = upright ? 0 : Math.atan2(dy,dx) - (dx < 0 ? PI : 0);
-    for (let i = 0; i < count; ++i) {
-      const t = (i+.5)/count;
-      mark([a[0]+t*dx,a[1]+t*dy,a[2]+t*dz],text[i%text.length],em,color,strength,angle,motion);
-    }
-  };
-  // 字符点阵：形体的"肉"由 ASCII 字符本身堆出来，不是几条线勾轮廓。
-  // 每个字符一个格，格宽 = em，字距 1.04 格，行距由调用方给定。
-  const art = (rows: readonly string[], g: { x0: number; y0: number; dx: number; dy: number; z: number }) => {
-    const tone = (ch: string) =>
-      ch === "#" ? ink : ch === "=" ? jade : ch === "+" || ch === "%" ? gold
-      : ch === "o" ? jade : ch === ":" ? mist : mist;
-    rows.forEach((row, r) => {
-      for (let c = 0; c < row.length; ++c) {
-        const ch = row[c];
-        if (ch === " ") continue;
-        mark([g.x0 + c * g.dx, g.y0 - r * g.dy, g.z], ch, g.dx * 1.04,
-          tone(ch), ch === "#" ? 1 : .88, 0, 4);
-      }
-    });
-  };
-  
-
-  if (role === "core") {
-    // Eight engraved bearings, with every other station left open for air.
-    for (let i = 0; i < 80; ++i) {
-      const a = PI/2 - turn*i/80;
-      const major = i%10 === 0, half = i%5 === 0;
-      const r = major ? 1.52 : 1.47;
-      mark([r*cos(a),r*sin(a),-.16],major ? "+" : half ? "|" : ":",
-        major ? .265 : half ? .214 : .168, major ? seal : gold, major ? 1 : .87, a-PI/2);
-      if (major) {
-        const label = String(i/10*3).padStart(2,"0");
-        run([1.255*cos(a),1.255*sin(a),-.12],label,.218,ink,.98,0,0,.54);
-      }
-    }
-    for (let i=0; i<52; i++) {
-      const a=turn*i/52;
-      mark([1.042*cos(a),1.042*sin(a),-.1],i%13===0 ? "+" : "-",
-        i%13===0 ? .23 : .18, jade, i%13===0 ? 1 : .78, a-PI/2,1);
-    }
-    // Rotating latitude and longitude. Keep the poles sparse rather than
-    // printing entire rows of binary digits into the same few pixels.
-    for (let j=-5; j<=5; j++) {
-      const b=j*PI/13, r=.928*cos(b);
-      const n = Math.abs(j) > 3 ? 12 : 20;
-      for (let i=0; i<n; i++) {
-        const a=turn*i/n;
-        const key = i%4 === 0;
-        const ch = j===0 ? "+" : key ? "|" : "01:0+1"[(i+j+6)%6];
-        mark([r*cos(a),.928*sin(b),r*sin(a)],ch,.194,
-          key ? gold : (i+j)%3 ? jade : ink, key ? .98 : .78,0,2);
-      }
-    }
-    // A tilted orbit and one red sight. The rear arc passes behind the sphere.
-    for (let i=0; i<64; ++i) {
-      const a=turn*i/64;
-      if (i===1 || i===63) continue;
-      mark([1.79*cos(a),0,1.79*sin(a)],i===0 ? "*" : i%8===0 ? "+" : "-:o.:"[i%5],
-        i===0 ? .40 : i%8===0 ? .25 : .176, i%8===0 ? seal : gold,.96,0,3);
-    }
-    run([0,0,1.03],"500",.505,ink,1,0,0,.545);
-    for (const s of [-1,1]) {
-      mark([s*.515,0,1.02],s<0 ? "[" : "]",.295,gold,1);
-      mark([0,s*1.672,0],s>0 ? "^" : "v",s>0 ? .34 : .22,s>0 ? seal : gold);
-    }
-  } else if (role === "octa") {
-    // Calculus crystal. Receding ribs, fine latitude marks, then the front
-    // ridge. Split the ridge for the derivative, as on the central globe.
-    const tip: XYZ = [0,1.13,0], base: XYZ = [0,-1.13,0];
-    for (const s of [-1,1]) {
-      const corner: XYZ = [.62*s,0,0];
-      rule(tip,corner,"---+---",9,.255,s<0 ? ink : jade,.97,4);
-      rule(corner,base,"---+---",9,.255,s<0 ? jade : ink,.97,4);
-      mark(corner,"+",.275,gold,1,0,4);
-      for (let y=1; y<=3; ++y) {
-        const w=.60*(1-y/5);
-        rule([-w,.204*s*y,0],[w,.204*s*y,0],s<0 ? "10:" : ":01",6-y,.174,mist,.73,4,true);
-      }
-      const start: XYZ = [s*.18,s*.225,.50];
-      rule(start,s>0 ? tip : base,"-:-+",6,.216,jade,.98,4);
-      mark(s>0 ? tip : base,"+",.31,s>0 ? seal : ink,1,0,4);
-    }
-    for (let i=-11; i<=11; i++) {
-      const x=i/10;
-      mark([x,.49*sin(x*4.48),.78],i%5===0 ? "+" : "o",i%5===0 ? .232 : .15,seal,1,0,6);
-    }
-    run([0,0,.86],"d/dx",.315,ink);
-  } else if (role === "icosa") {
-    // 信息技术概论 · 集成电路：方形芯片 + 四边引脚 + 内部 0/1 位阵列，左上角留缺口。
-    // 方框 + 引脚在字符网格里最容易被认出来，也正好是"信息技术"的本体。
-    // 网格顶边就是上排引脚，本身不含空行；by0/by1 是芯片本体上下边框。
-    const W = 21, H = 15, dx = .062, dy = .105;
-    const bx0 = 2, bx1 = 18, by0 = 2, by1 = 12;
-    const chip: string[] = [];
-    for (let r = 0; r < H; ++r) {
-      let s = "";
-      for (let c = 0; c < W; ++c) {
-        const inside = c >= bx0 && c <= bx1 && r >= by0 && r <= by1;
-        if (inside) {
-          if (c === bx0 || c === bx1 || r === by0 || r === by1) {
-            s += c === bx0 && r === by0 ? "o" : "#";
-            continue;
-          }
-          const h = (r * 31 + c * 11) % 17;
-          const bus = r === 4 || r === 7 || r === 10;
-          s += bus ? "=" : h < 8 ? "0" : h < 16 ? "1" : "+";
-          continue;
-        }
-        const pinCol = c === 5 || c === 10 || c === 15;
-        const pinRow = r === 5 || r === 9;
-        if ((r === by0 - 1 || r === by0 - 2 || r === by1 + 1 || r === by1 + 2) && pinCol) s += "|";
-        else if ((c === bx0 - 1 || c === bx0 - 2 || c === bx1 + 1 || c === bx1 + 2) && pinRow) s += "-";
-        else s += " ";
-      }
-      chip.push(s);
-    }
-    const cx = -(W - 1) * dx / 2, cy = (H - 1) * dy / 2;
-    art(chip, { x0: cx, y0: cy, dx, dy, z: .04 });
-    // 芯片下方丝印：专业综合 150 分（落款必须让开下排引脚，否则和引脚撞成一张网）
-    const base = cy - (H - 1) * dy;
-    const sigY = base - 2 * dy;
-    run([cx + 6 * dx, sigY, .12], "150", .20, ink, 1, 0, 4, .62);
-    mark([cx + 10.6 * dx, sigY, .12], "*", .11, seal, 1, 0, 4);
-  } else if (role === "obelisk") {
-    // 政治 · 简牍：四枚竹简竖排（简与简之间留空，别糊成一张表），三道朱绳编联，简尾落款。
-    // 竖条形的简牍天生适合字符点阵，也比"方尖碑"更贴合政策条文。
-    const slip = 4, slipW = 3, unitW = slipW + 2, gap = 1;
-    const W = slip * unitW + (slip - 1) * gap, H = 15;
-    const dx = .058, dy = .112;
-    const cords = new Set([2, 7, 12]);
-    const zhendu: string[] = [];
-    for (let r = 0; r < H; ++r) {
-      const cell = (i: number) => {
-        if (cords.has(r)) return "=".repeat(slipW);
-        const h = (r * 13 + i * 7) % 11;
-        let t = "";
-        for (let k = 0; k < slipW; ++k) {
-          const g = (h + k * 5) % 11;
-          t += g < 6 ? ":" : g < 8 ? "." : g < 9 ? "o" : "+";
-        }
-        return t;
-      };
-      const parts: string[] = [];
-      for (let i = 0; i < slip; ++i) parts.push("|" + cell(i) + "|");
-      zhendu.push(parts.join(cords.has(r) ? "-" : " "));
-    }
-    const cx = -(W - 1) * dx / 2, cy = (H - 1) * dy / 2;
-    art(zhendu, { x0: cx, y0: cy, dx, dy, z: .04 });
-    // 简牍下方落款：公共必背 100 分 + 朱印（离简尾留足空行，别贴边）
-    const base = cy - (H - 1) * dy;
-    const sigY = base - 2 * dy;
-    run([cx + 8 * dx, sigY, .12], "100", .20, ink, 1, 0, 4, .60);
-    mark([cx + 15 * dx, sigY, .12], "*", .11, seal, 1, 0, 4);
-  } else {
-    // A continuous written ligature. Two counter-running alphabets pass
-    // over and under at the waist; the open counters carry the initials.
-    for (const s of [-1,1]) {
-      for (let i=0;i<26;i++) {
-        const a = (i+.5)*PI/26;
-        const x = s*1.064*sin(a);
-        const y = s*.52*sin(2*a) + .15*x;
-        const dx = s*1.064*cos(a), dy = s*1.04*cos(2*a)+.15*dx;
-        const back = i >= 13;
-        if (back && i>=25) continue;
-        const tangent = Math.atan2(dy,dx) - (dx<0 ? PI : 0);
-        const ch = i===12 || i===13 ? "|" : i%6===3 ? "+" : i%3===1 ? ":" : "-";
-        mark([x,y,back ? -.2 : .24],i===0 ? "=" : ch,i===12||i===13 ? .199 : .242,
-          i%6===3 ? seal : back ? jade : gold,back ? .86 : 1,
-          ch==="|" ? 0 : tangent,5,i/26);
-      }
-      // A second, shorter, broken pen stroke tapers out before the join.
-      for (let i=0;i<9;i++) {
-        const a=.28+.114*i, x=1.162*s*sin(a);
-        mark([x,s*.699*sin(2*a)+.15*x,.09],i===4 ? "*" : ".",
-          i===4 ? .208 : .174,i===4 ? seal : ink,.86,0,5);
-      }
-      for (let i=0;i<6;i++) {
-        const a=.24+.20*i;
-        const x=s*.897*sin(a);
-        mark([x,s*.384*sin(2*a)+.15*x,.20],i%3===0 ? ":" : ".",
-          .17,gold,.86,0,5);
-      }
-      run([s*.603,s*.099,.31],s<0 ? "Aa" : "Zz",.397,ink,1,.15,5,.568);
-    }
-  }
+  engraveFocus(role, mark);
   const g = new THREE.BufferGeometry();
   g.setIndex(indices);
   g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));
@@ -332,13 +140,27 @@ function typeset(role: Role) {
   return g;
 }
 
-export function makeCodeInstrument(kind: CrystalMorphology, root: THREE.Object3D) {
+export function makeCodeInstrument(kind: CrystalMorphology, root: THREE.Object3D, near = false) {
   if (kind!=="core" && kind!=="octa" && kind!=="icosa" && kind!=="obelisk" && kind!=="dodeca") return null;
+  if (!near) {
+    if (!glyphSurfaceEnabled()) return makeFullInstrument(kind, root);
+    return glyphModel(kind, root, {
+      Material: THREE.ShaderMaterial,
+      Mesh: THREE.Mesh,
+      Buffer: THREE.BufferGeometry,
+      Attr: THREE.Float32BufferAttribute,
+      Color: THREE.Color,
+      openAtlas: acquireAtlas,
+      closeAtlas: releaseAtlas,
+      alphabet: glyphs,
+    });
+  }
   const texture = acquireAtlas();
   if (!texture) return null;
   const inks = Array.from({length:5},()=>new THREE.Color());
   const material = new THREE.ShaderMaterial({
     uniforms: {
+      readingWindow:{value:new THREE.Vector2(.63,.47)},
       atlas:{value:texture}, inks:{value:inks}, alpha:{value:1}, angle:{value:0}, night:{value:0},
     },
     vertexShader:vertex, fragmentShader:fragment, transparent:true, depthWrite:false, depthTest:false,
@@ -350,9 +172,7 @@ export function makeCodeInstrument(kind: CrystalMorphology, root: THREE.Object3D
   return {
     show(active:boolean) { mesh.visible=active; },
     theme(dark:boolean) {
-      const palette = dark
-        ? [0xffedd0, 0x83ddce, 0xf4be6c, 0xff8867, 0x94b9bd]
-        : [0x29231d, 0x095956, 0x89511c, 0xb32f20, 0x465e62];
+      const palette = focusPalette(kind,dark);
       inks.forEach((c,i)=>c.setHex(palette[i]));
       material.uniforms.night.value=dark ? 1 : 0;
     },

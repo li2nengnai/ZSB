@@ -1,3 +1,6 @@
+import * as React from "react";
+import { useShortDock } from "@/lib/homeInteractions/short-dock.js";
+import { useSubjectPanel } from "@/lib/homeInteractions/subject-focus.js";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -48,6 +51,8 @@ import { useSpatialStore, type WorkbenchNodeId } from "@/stores/spatial";
 import { useStudyFlow } from "@/stores/studyFlow";
 import { useThemeStore } from "@/stores/theme";
 import { useWorkspaceStore } from "@/stores/workspace";
+import { useHomeLens } from "@/lib/useHomeLens";
+import { FocusHome } from "@/components/FocusHome";
 
 const QUICK_DIRECTORY: Array<{
   label: string;
@@ -102,6 +107,7 @@ const PALETTE_OPTIONS: Array<{ value: SpatialPaletteKey; label: string; dot: str
  */
 export function DashboardPage() {
   const navigate = useNavigate();
+  const { near } = useHomeLens();
   const qc = useQueryClient();
   const isDark = useThemeStore((s) => s.mode === "dark");
   const { state, savePartial } = useWorkspaceStore();
@@ -134,8 +140,10 @@ export function DashboardPage() {
       return true;
     }
   });
+  const shortDock = useShortDock(React, todayDockOpen);
   const notifyDockPlacement = () => window.dispatchEvent(new Event("zsb-dock-placement"));
-  const toggleTodayDock = () => {
+  const toggleTodayDock: React.MouseEventHandler<HTMLButtonElement> = (event) => {
+    if (shortDock.short) return shortDock.toggle(event);
     setTodayDockOpen((prev) => {
       const next = !prev;
       try {
@@ -361,10 +369,17 @@ export function DashboardPage() {
   }, [focusedSpine?.subject_code]);
 
   const showNodeInspector = Boolean(
-    !briefingOpen && (focusedSubject || focusedNodeId === "core")
+    !near && !briefingOpen && (focusedSubject || focusedNodeId === "core")
   );
+  const subjectPanel = useSubjectPanel(React, showNodeInspector && focusedSpine ? focusedSubject ?? null : null, setFocusedNodeId);
 
   const diveTo = (nodeId: WorkbenchNodeId, route: string) => {
+    if (near) {
+      setBriefingOpen(false);
+      setDirectoryOpen(false);
+      navigate(route);
+      return;
+    }
     setBriefingOpen(false);
     setDirectoryOpen(false);
     setFocusedNodeId(nodeId);
@@ -377,11 +392,16 @@ export function DashboardPage() {
 
   return (
     <div className="relative min-h-dvh w-full pointer-events-none select-none">
+      {near && <FocusHome subjects={subjects} profile={activeProfile} days={countdownDays}
+        paused={briefingOpen || directoryOpen || modelManagerOpen}
+        onDirectory={() => setDirectoryOpen(true)} onBriefing={() => setBriefingOpen(true)}
+        flowEnabled={flowFlagEnabled} resume={handleStartOrResumeFlow} />}
       {/* 点击首页 3D 学科/主核节点后，右侧滑出「节点下级导览面板」（清晰展示直达入口与考纲下级章节/考点） */}
       <AnimatePresence>
         {showNodeInspector && (
           <motion.aside
             key={`node-inspector-${focusedNodeId}`}
+            {...subjectPanel.attributes}
             initial={{ opacity: 0, x: 36 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: 36 }}
@@ -415,7 +435,7 @@ export function DashboardPage() {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setFocusedNodeId(null)}
+                    onClick={subjectPanel.close}
                     className="p-1 rounded-[5px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08]"
                     title="收起节点下级导览"
                   >
@@ -778,6 +798,7 @@ export function DashboardPage() {
               {/* v0.21 今日一页 DailyFolio（关闭实验开关时回退 TodayBoostLoopPanel） */}
               {flowFlagEnabled ? (
                 <DailyFolio
+                  focusOverview={near}
                   actions={nbaActions}
                   daysRemaining={countdownDays}
                   showSetDateCta={Boolean(activeProfile && activeProfile.policy_status !== "historical")}
@@ -1208,24 +1229,27 @@ export function DashboardPage() {
         )}
       </AnimatePresence>
 
+      {!near && <>
       {/* 桌面端左侧默认展开「今日提分主卡」（手机端改由底栏「今日任务」抽屉承接，彻底释放 3D 星图视口） */}
       <div
+        data-zsb-short-dock={shortDock.short ? "" : undefined}
         className="hidden md:block pointer-events-auto fixed left-4 z-20 max-w-[calc(100vw-1.5rem)] bottom-[calc(max(0.625rem,env(safe-area-inset-bottom))+52px)] xl:bottom-[max(0.75rem,env(safe-area-inset-bottom))]"
       >
         <AnimatePresence mode="wait" initial={false}>
-          {todayDockOpen ? (
+          {shortDock.open ? (
             <motion.section
               key="today-dock-card"
+              {...shortDock.region}
               data-zsb-today-dock=""
               onAnimationComplete={notifyDockPlacement}
               onDragEnd={notifyDockPlacement}
-              drag
+              drag={!shortDock.short}
               dragMomentum={false}
               initial={{ opacity: 0, y: 12, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={t.base}
-              title="按住空白处可自由拖动位置"
+              title={shortDock.short ? undefined : "按住空白处可自由拖动位置"}
               className="zsb-spatial-hud w-[296px] sm:w-[316px] max-w-[calc(100vw-1.5rem)] p-2.5 space-y-2 cursor-grab active:cursor-grabbing"
             >
               <div className="flex items-center justify-between gap-2">
@@ -1237,6 +1261,7 @@ export function DashboardPage() {
                 </div>
                 <button
                   type="button"
+                  {...shortDock.attrs}
                   onClick={toggleTodayDock}
                   title="收起今日任务卡，畅览 3D 星图"
                   className="p-1 rounded-[4px] text-[var(--zsb-text-muted)] hover:text-[var(--zsb-ink)] hover:bg-black/[0.05] dark:hover:bg-white/[0.08] transition"
@@ -1388,6 +1413,7 @@ export function DashboardPage() {
           ) : (
             <motion.button
               key="today-dock-pill"
+              {...shortDock.attrs}
               onAnimationComplete={notifyDockPlacement}
               type="button"
               initial={{ opacity: 0, scale: 0.94 }}
@@ -1407,6 +1433,8 @@ export function DashboardPage() {
           )}
         </AnimatePresence>
       </div>
+
+      </>}
 
       {/* 手机端「今日任务与 3D 控制台」底部半屏抽屉（释放首页 3D 星图，避免多层重叠误触） */}
       <AnimatePresence>
@@ -1649,6 +1677,7 @@ export function DashboardPage() {
         )}
       </AnimatePresence>
 
+      {!near && <>
       {/* 手机端极简双键浮条（位于 5 槽底栏上方，单行不换行，零遮挡 3D 模型） */}
       <div
         data-zsb-today-controls=""
@@ -1788,6 +1817,7 @@ export function DashboardPage() {
           </div>
         </div>
       </div>
+      </>}
     </div>
   );
 }

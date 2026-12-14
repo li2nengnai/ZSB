@@ -12,7 +12,7 @@ interface Edge {
   lineMat: THREE.Material;
 }
 /** 仅在选择字符星图后创建。沿用原 Three.js 投影、时钟和交互，不另开动画循环。 */
-export function createCloudTide(host: HTMLElement, renderer: HTMLCanvasElement) {
+export function createCloudTide(host: HTMLElement, renderer: HTMLCanvasElement, near = false) {
   const { sin, cos, PI, min, max, abs } = Math, tau = PI * 2;
   const sky = document.createElement("canvas");
   sky.setAttribute("aria-hidden", "true");
@@ -25,7 +25,8 @@ export function createCloudTide(host: HTMLElement, renderer: HTMLCanvasElement) 
   const links = document.createElement("canvas");
   links.setAttribute("aria-hidden", "true");
   links.style.cssText = sky.style.cssText;
-  host.prepend(sky, links);
+  if (near) host.prepend(sky);
+  else host.prepend(sky, links);
   let w = 0, h = 0, d = 1, dark: boolean | null = null;
   let sc: CanvasRenderingContext2D, lc: CanvasRenderingContext2D;
   let sun: HTMLCanvasElement, haze: HTMLCanvasElement, clouds: HTMLCanvasElement;
@@ -137,19 +138,24 @@ export function createCloudTide(host: HTMLElement, renderer: HTMLCanvasElement) 
     h = H;
     if (dark !== D) atlasCache.clear();
     dark = D;
-    mobile = w < 768;
+    mobile = w < (near ? 960 : 768);
     d = Math.min(2, devicePixelRatio, Math.sqrt(4000000 / (w * h)));
     red = D ? '#fb9979' : '#ae3c23';
     navy = D ? '#c7efe9' : '#123d46';
     jade = D ? '#7fccc0' : '#1d6265';
     gold = D ? '#f9cf87' : '#ae691d';
-    sky.style.opacity = D ? ".64" : ".69";
+    sky.style.opacity = near ? (D ? ".61" : ".54") : D ? ".64" : ".69";
     links.style.opacity = ".63";
     sc = surface(sky, w, h);
-    lc = surface(links, w, h);
+    if (!near) lc = surface(links, w, h);
     skyH = mobile ? min(h * .135, 142) : min(h * .148, 154);
     waterH = mobile ? min(h * .151, 132) : min(h * .189, 206);
     waterY = h - (mobile ? 166 : 8) - waterH * .71;
+    if (near) {
+      skyH = mobile ? min(h * .173, 100) : min(h * .156, 147);
+      waterH = mobile ? min(h * .193, 125) : min(h * .171, 187);
+      waterY = h - waterH * .721;
+    }
     sun = buildSun(skyH);
     haze = buildCloud(w + 104, skyH, false);
     clouds = buildCloud(w + 104, skyH, true);
@@ -286,9 +292,9 @@ export function createCloudTide(host: HTMLElement, renderer: HTMLCanvasElement) 
   function atmosphere() {
     sc.clearRect(0, 0, w, h);
     sc.globalAlpha = 1;
-    const y = mobile ? 39 : 16;
+    const y = near ? -.04 * skyH : mobile ? 39 : 16;
     band(haze, y, skyH, false);
-    sc.drawImage(sun, (w - skyH) / 2, y - .08 * skyH, skyH, skyH);
+    sc.drawImage(sun, w * (near && !mobile ? .683 : .5) - skyH / 2, y - .08 * skyH, skyH, skyH);
     band(clouds, y, skyH, true);
     cloudScroll(y, -1);
     cloudScroll(y, 1);
@@ -357,7 +363,7 @@ export function createCloudTide(host: HTMLElement, renderer: HTMLCanvasElement) 
         atmosphere();
         lastSky = elapsed;
       }
-      if (reset || elapsed - prev >= 1 / (interacting ? 60 : 30) - .001) {
+      if (!near && (reset || elapsed - prev >= 1 / (interacting ? 60 : 30) - .001)) {
         lc.clearRect(0, 0, w, h);
         paths(camera, edges, spotlight, tmp);
         clearBehindType(fronts);
